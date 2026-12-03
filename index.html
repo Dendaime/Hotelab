@@ -12963,6 +12963,7 @@ function getBejermanBalanceRows(){
    if(f && f>(lastMovMap.get(k)||''))lastMovMap.set(k,f);
   });
 
+  const matchedRecKeys=new Set();
   let list=bejStockRaw
    .filter(s=>!depFilter || String(s.deposito||'').trim()===depFilter)
    .map(s=>{
@@ -12971,7 +12972,12 @@ function getBejermanBalanceRows(){
     const k=`${code}||${dep}`;
     const stockBejerman=Number(s.cantidad_um1||0);
     const art=bejFindInCatalog(s.articulo_codigo);
-    const recEntry=bejSelectedRecId?bejFindInRecMap(s.articulo_codigo):null;
+    let recEntry=null;
+    if(bejSelectedRecId){
+     for(const v of bejCodeVariants(s.articulo_codigo)){
+      if(bejSelectedRecMap.has(v)){recEntry=bejSelectedRecMap.get(v);matchedRecKeys.add(v);break;}
+     }
+    }
     const recQty=bejSelectedRecId?(recEntry?Number(recEntry.total||0):0):null;
     const diff=bejSelectedRecId?(recQty-stockBejerman):null;
     return {
@@ -12985,9 +12991,33 @@ function getBejermanBalanceRows(){
      enCatalogo:!!art,
      art,
      recQty,
-     diff
+     diff,
+     soloEnRecuento:false
     };
    });
+
+  // Agregar artículos contados en el Recuento físico que NO existen en Stock Bejerman (para ese depósito o en general)
+  if(bejSelectedRecId){
+   bejSelectedRecMap.forEach((entry,recKey)=>{
+    if(matchedRecKeys.has(recKey))return;
+    const art=bejFindInCatalog(recKey);
+    const qty=Number(entry.total||0);
+    list.push({
+     codigo:art?art.codigo:recKey,
+     codeKey:recKey,
+     descripcion:(entry.descripcion||(art?art.descripcion:'')||'').trim(),
+     deposito:depFilter||'Sin stock Bejerman',
+     movCount:0,
+     stockBejerman:0,
+     ultimoMov:'',
+     enCatalogo:!!art,
+     art,
+     recQty:qty,
+     diff:qty,
+     soloEnRecuento:true
+    });
+   });
+  }
 
   if(q){
    list=list.filter(it=>(`${it.codigo} ${it.descripcion} ${it.deposito}`).toLocaleLowerCase('es').includes(q));
@@ -13040,13 +13070,41 @@ function getBejermanBalanceRows(){
   if(f && f>acc.ultimoMov)acc.ultimoMov=f;
  });
 
+ const matchedRecKeys=new Set();
  let list=[...map.values()].map(item=>{
   const art=bejFindInCatalog(item.codigo);
-  const recEntry=bejSelectedRecId?bejFindInRecMap(item.codigo):null;
+  let recEntry=null;
+  if(bejSelectedRecId){
+   for(const v of bejCodeVariants(item.codigo)){
+    if(bejSelectedRecMap.has(v)){recEntry=bejSelectedRecMap.get(v);matchedRecKeys.add(v);break;}
+   }
+  }
   const recQty=bejSelectedRecId?(recEntry?Number(recEntry.total||0):0):null;
   const diff=bejSelectedRecId?(recQty-item.stockBejerman):null;
-  return {...item,enCatalogo:!!art,art,recQty,diff};
+  return {...item,enCatalogo:!!art,art,recQty,diff,soloEnRecuento:false};
  });
+
+ if(bejSelectedRecId){
+  bejSelectedRecMap.forEach((entry,recKey)=>{
+   if(matchedRecKeys.has(recKey))return;
+   const art=bejFindInCatalog(recKey);
+   const qty=Number(entry.total||0);
+   list.push({
+    codigo:art?art.codigo:recKey,
+    codeKey:recKey,
+    descripcion:(entry.descripcion||(art?art.descripcion:'')||'').trim(),
+    deposito:depFilter||'Sin stock Bejerman',
+    movCount:0,
+    stockBejerman:0,
+    ultimoMov:'',
+    enCatalogo:!!art,
+    art,
+    recQty:qty,
+    diff:qty,
+    soloEnRecuento:true
+   });
+  });
+ }
 
  if(q){
   list=list.filter(it=>(`${it.codigo} ${it.descripcion} ${it.deposito}`).toLocaleLowerCase('es').includes(q));
@@ -13114,7 +13172,10 @@ function renderBejermanBalance(){
     <div style="font-size:12px;color:var(--muted)">${esc(it.descripcion)}</div>
    </td>
    <td>${catCell}</td>
-   <td><strong>${esc(it.deposito)}</strong></td>
+   <td>
+    <strong>${esc(it.deposito)}</strong>
+    ${it.soloEnRecuento?'<div style="margin-top:2px"><span class="bejBadge warn">Solo en recuento</span></div>':''}
+   </td>
    <td style="text-align:right">${it.movCount}</td>
    <td style="text-align:right;font-weight:800">${esc(bejFormatNum(it.stockBejerman))}</td>
    <td style="text-align:right">${recCell}</td>
@@ -13196,21 +13257,32 @@ function exportBejermanMovimientosExcel(){
 function exportBejermanBalanceExcel(){
  const rows=getBejermanBalanceRows();
  if(!rows.length){alert('No hay registros de balance para exportar.');return;}
- const data=rows.map(it=>({
-  'Código Artículo':it.codigo,
-  'Descripción':it.descripcion,
-  'En Catálogo Hotelito':it.enCatalogo?'Sí':'No',
-  'Depósito':it.deposito,
-  'Movimientos':it.movCount,
-  'Stock Bejerman (SUM)':it.stockBejerman,
-  'Recuento Físico':bejSelectedRecId?it.recQty:'',
-  'Diferencia (Recuento - Bejerman)':bejSelectedRecId?it.diff:'',
-  'Último Movimiento':it.ultimoMov||''
- }));
+ const data=rows.map(it=>{
+  let estado='';
+  if(bejSelectedRecId){
+   const d=it.diff||0;
+   if(it.soloEnRecuento)estado='Sobrante (solo en recuento)';
+   else if(Math.abs(d)<0.0001)estado='OK';
+   else if(d>0)estado='Sobrante (ajustar +)';
+   else estado='Faltante (ajustar -)';
+  }
+  return {
+   'Código Artículo':it.codigo,
+   'Descripción':it.descripcion,
+   'En Catálogo Hotelito':it.enCatalogo?'Sí':'No',
+   'Depósito':it.deposito,
+   'Movimientos':it.movCount,
+   'Stock Bejerman':it.stockBejerman,
+   'Recuento Físico':bejSelectedRecId?it.recQty:'',
+   'Diferencia (Recuento - Bejerman)':bejSelectedRecId?it.diff:'',
+   'Estado Conciliación':estado,
+   'Último Movimiento':it.ultimoMov||''
+  };
+ });
  const ws=XLSX.utils.json_to_sheet(data);
  const wb=XLSX.utils.book_new();
- XLSX.utils.book_append_sheet(wb,ws,'Balance_BSU');
- XLSX.writeFile(wb,`Hotelito_Bejerman_BSU_Balance_${new Date().toISOString().slice(0,10)}.xlsx`);
+ XLSX.utils.book_append_sheet(wb,ws,'Conciliacion_BSU');
+ XLSX.writeFile(wb,`Hotelito_Bejerman_BSU_Conciliacion_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
 
 // Eventos UI Bejerman BSU
