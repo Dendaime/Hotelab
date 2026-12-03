@@ -26,7 +26,7 @@ if (-not $ServiceRoleKey.StartsWith("sb_secret_")) {
 $baseUrl = "$($SupabaseUrl.TrimEnd('/'))/rest/v1/bejerman_sync_requests"
 
 # 1. Buscar pedido pendiente más antiguo
-$pending = Invoke-RestMethod -Uri "$baseUrl?estado=eq.pendiente&order=solicitado_en.asc&limit=1" -Method Get -Headers $headers -UserAgent "HotelitoSync/1.0" -TimeoutSec 20
+$pending = Invoke-RestMethod -Uri "${baseUrl}?estado=eq.pendiente&order=solicitado_en.asc&limit=1" -Method Get -Headers $headers -UserAgent "HotelitoSync/1.0" -TimeoutSec 20
 if (-not $pending -or $pending.Count -eq 0) {
     exit 0
 }
@@ -37,7 +37,7 @@ $reqId = $req.id
 # 2. Marcar como en_proceso
 $nowIso = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 $bodyStart = [System.Text.Encoding]::UTF8.GetBytes((ConvertTo-Json @{ estado = "en_proceso"; iniciado_en = $nowIso } -Compress))
-Invoke-RestMethod -Uri "$baseUrl?id=eq.$reqId" -Method Patch -Headers $headers -Body $bodyStart -UserAgent "HotelitoSync/1.0" -TimeoutSec 20 | Out-Null
+Invoke-RestMethod -Uri "${baseUrl}?id=eq.$reqId" -Method Patch -Headers $headers -Body $bodyStart -UserAgent "HotelitoSync/1.0" -TimeoutSec 20 | Out-Null
 
 # 3. Ejecutar sincronización
 $statusFinal = "completado"
@@ -56,5 +56,5 @@ try {
 # 4. Marcar como completado / error
 $endIso = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 $bodyEnd = [System.Text.Encoding]::UTF8.GetBytes((ConvertTo-Json @{ estado = $statusFinal; finalizado_en = $endIso; detalle = $detalle } -Compress))
-Invoke-RestMethod -Uri "$baseUrl?id=eq.$reqId" -Method Patch -Headers $headers -Body $bodyEnd -UserAgent "HotelitoSync/1.0" -TimeoutSec 20 | Out-Null
+Invoke-RestMethod -Uri "${baseUrl}?id=eq.$reqId" -Method Patch -Headers $headers -Body $bodyEnd -UserAgent "HotelitoSync/1.0" -TimeoutSec 20 | Out-Null
 exit 0
