@@ -754,7 +754,7 @@ input::placeholder{color:#9aa8ad}
  <div class="drawerConnWrap" id="drawerExternalConns" hidden>
   <button type="button" class="sideDrawerItem" id="drawerOpenConexionesBtn">
    <span class="sideDrawerItemLeft"><span>🔌</span><span>Conexiones</span></span>
-   <span id="drawerConnSummaryBadge" style="font-size:11px;font-weight:700;color:var(--muted)">0/2</span>
+   <span id="drawerConnSummaryBadge" style="font-size:11px;font-weight:700;color:var(--muted)">0/3</span>
   </button>
  </div>
 
@@ -2148,7 +2148,6 @@ input::placeholder{color:#9aa8ad}
    <div id="bejConnStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px">Sincronización automática vía agente SQL (SV-BEJERBD · SBDAE002).</div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
     <button type="button" class="secondary sm" id="bejConnCheckBtn">↻ Verificar estado</button>
-    <button type="button" class="sm" id="bejConnOpenBtn">🏢 Abrir Bienes de Uso</button>
    </div>
   </div>
  </div>
@@ -9946,14 +9945,17 @@ function saveVestaSession(sess){
 const EXT_CREDS_CACHE={};
 let extAutoConnectStarted=false;
 
+let bejConnOk=false;
+
 function updateDrawerConnSummary(){
  const badge=$('drawerConnSummaryBadge');
  if(!badge)return;
  const vOk=!!vestaSession?.accessToken;
  const aOk=!!(typeof acgmSession!=='undefined' && (acgmSession?.cookie || acgmSession?.token));
- const cnt=(vOk?1:0)+(aOk?1:0);
- badge.textContent=`${cnt}/2`;
- badge.style.color=cnt===2?'var(--accent2)':(cnt===1?'var(--warn)':'var(--muted)');
+ const bOk=!!bejConnOk;
+ const cnt=(vOk?1:0)+(aOk?1:0)+(bOk?1:0);
+ badge.textContent=`${cnt}/3`;
+ badge.style.color=cnt===3?'var(--accent2)':(cnt>0?'var(--warn)':'var(--muted)');
 }
 
 async function saveExternalCreds(sistema,usuario,password){
@@ -13192,26 +13194,25 @@ async function refreshBejermanConnCard(){
   if(error)throw error;
   const last=data && data[0] ? data[0].sincronizado_en : null;
   if(last){
+   bejConnOk=true;
    badge.textContent='● Sincronizado';
    badge.style.color='#15803d';
    status.innerHTML=`<span style="color:#15803d;font-weight:700">● Activo</span> vía agente SQL (<strong>SV-BEJERBD · SBDAE002</strong>)<br>Última sincronización: <strong>${esc(bejFormatDateTimeAR(last))}</strong>`;
   }else{
+   bejConnOk=false;
    badge.textContent='Sin datos';
    badge.style.color='var(--warn)';
    status.textContent='Tabla conectada, pero aún no se recibieron movimientos desde SV-BEJERBD.';
   }
  }catch(e){
+  bejConnOk=false;
   badge.textContent='Sin conexión';
   badge.style.color='var(--danger)';
   status.textContent='No se pudo verificar el estado de Bejerman: '+(e.message||String(e));
  }
+ updateDrawerConnSummary();
 }
 if($('bejConnCheckBtn'))$('bejConnCheckBtn').addEventListener('click',refreshBejermanConnCard);
-if($('bejConnOpenBtn'))$('bejConnOpenBtn').addEventListener('click',()=>{
- if(typeof hide==='function')hide('conexionesModal');
- if(typeof setView==='function')setView('movimientos');
- switchMovSubTab('bejerman');
-});
 if($('conexionesModal')){
  const _bejObs=new MutationObserver(()=>{
   if($('conexionesModal').classList.contains('show')||$('conexionesModal').style.display==='flex'){
@@ -13220,6 +13221,7 @@ if($('conexionesModal')){
  });
  _bejObs.observe($('conexionesModal'),{attributes:true,attributeFilter:['class','style']});
 }
+setTimeout(()=>{if(isEditor)refreshBejermanConnCard();},2500);
 
 cfgLoad();
 </script>
