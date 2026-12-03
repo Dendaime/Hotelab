@@ -214,5 +214,93 @@ for ($i = 0; $i -lt $total; $i += $BatchSize) {
     }
 }
 
-Write-Log "Sincronización finalizada correctamente. Total procesado: $sent registros."
+Write-Log "Sincronización de movimientos finalizada. Total procesado: $sent registros."
+
+# ============================================================================
+# 2. SINCRONIZACIÓN DE STOCK OFICIAL (dbo.Stock -> public.bejerman_stock_bsu)
+# ============================================================================
+$SqlStockQuery = @"
+SELECT
+    LTRIM(RTRIM(a.art_CodGen))
+        + CASE WHEN LTRIM(RTRIM(ISNULL(a.art_CodEle1, ''))) <> '' THEN '-' + LTRIM(RTRIM(a.art_CodEle1)) ELSE '' END
+        + CASE WHEN LTRIM(RTRIM(ISNULL(a.art_CodEle2, ''))) <> '' THEN '-' + LTRIM(RTRIM(a.art_CodEle2)) ELSE '' END
+        + CASE WHEN LTRIM(RTRIM(ISNULL(a.art_CodEle3, ''))) <> '' THEN '-' + LTRIM(RTRIM(a.art_CodEle3)) ELSE '' END
+        AS articulo_codigo,
+    LTRIM(RTRIM(ISNULL(s.stkdep_Cod, ''))) AS deposito,
+    LTRIM(RTRIM(ISNULL(a.art_DescGen, ''))) AS articulo_descripcion,
+    LTRIM(RTRIM(ISNULL(a.artcla_Cod, ''))) AS clase,
+    CAST(ISNULL(s.stk_CantUM1, 0) AS DECIMAL(14,3)) AS cantidad_um1,
+    CAST(ISNULL(s.stk_CantUM2, 0) AS DECIMAL(14,3)) AS cantidad_um2,
+    CAST(ISNULL(s.stk_CantCompUM1, 0) AS DECIMAL(14,3)) AS comprometido_um1,
+    LTRIM(RTRIM(ISNULL(s.stkusu_Codigo, ''))) AS usuario_mod,
+    s.stk_FecMod AS fecha_modificacion
+FROM dbo.Stock s
+INNER JOIN dbo.Articulos a
+    ON s.stkart_CodGen                 = a.art_CodGen
+   AND ISNULL(s.stkart_CodEle1, '')    = ISNULL(a.art_CodEle1, '')
+   AND ISNULL(s.stkart_CodEle2, '')    = ISNULL(a.art_CodEle2, '')
+   AND ISNULL(s.stkart_CodEle3, '')    = ISNULL(a.art_CodEle3, '')
+WHERE a.artcla_Cod = 'BSU'
+ORDER BY s.stkdep_Cod ASC, a.art_CodGen ASC;
+"@
+
+$stockRows = New-Object System.Collections.Generic.List[object]
+Write-Log "Consultando stock oficial (dbo.Stock) en $SqlServer / $SqlDatabase..."
+$conn2 = New-Object System.Data.SqlClient.SqlConnection($ConnectionString)
+try {
+    $conn2.Open()
+    $cmd2 = $conn2.CreateCommand()
+    $cmd2.CommandText = $SqlStockQuery
+    $cmd2.CommandTimeout = 120
+    $reader2 = $cmd2.ExecuteReader()
+    try {
+        while ($reader2.Read()) {
+            $fechaMod2 = if ($reader2.IsDBNull(8)) { $null } else { ([datetime]$reader2.GetValue(8)).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ") }
+            $stockRows.Add([ordered]@{
+                articulo_codigo      = [string]$reader2.GetValue(0)
+                deposito             = [string]$reader2.GetValue(1)
+                articulo_descripcion = [string]$reader2.GetValue(2)
+                clase                = [string]$reader2.GetValue(3)
+                cantidad_um1         = [decimal]$reader2.GetValue(4)
+                cantidad_um2         = [decimal]$reader2.GetValue(5)
+                comprometido_um1     = [decimal]$reader2.GetValue(6)
+                usuario_mod          = [string]$reader2.GetValue(7)
+                fecha_modificacion   = $fechaMod2
+                sincronizado_en      = $syncTimestamp
+            })
+        }
+    } finally {
+        $reader2.Close()
+    }
+} finally {
+    if ($conn2.State -eq [System.Data.ConnectionState]::Open) { $conn2.Close() }
+    $conn2.Dispose()
+}
+
+$totalStock = $stockRows.Count
+Write-Log "Stock oficial BSU obtenido: $totalStock registros."
+
+if ($totalStock -gt 0) {
+    $stockEndpoint = "$($SupabaseUrl.TrimEnd('/'))/rest/v1/bejerman_stock_bsu"
+    $sentStock = 0
+    for ($i = 0; $i -lt $totalStock; $i += $BatchSize) {
+        $count = [Math]::Min($BatchSize, $totalStock - $i)
+        $batch = $stockRows.GetRange($i, $count)
+        $json = ConvertTo-Json -InputObject @($batch) -Depth 4 -Compress
+        $bodyBytes = [System.Text.Encoding]::UTF8.GetBytes($json)
+        try {
+            Invoke-RestMethod -Uri $stockEndpoint -Method Post -Headers $headers -Body $bodyBytes -UserAgent "HotelitoSync/1.0" -TimeoutSec 60 | Out-Null
+            $sentStock += $count
+            Write-Log "Lote stock enviado: $sentStock / $totalStock"
+        } catch {
+            Write-Log "Error enviando lote stock ($i..$($i + $count - 1)): $($_.Exception.Message)" "ERROR"
+            if ($_.ErrorDetails -and $_.ErrorDetails.Message) {
+                Write-Log "Detalle Supabase: $($_.ErrorDetails.Message)" "ERROR"
+            }
+            exit 1
+        }
+    }
+    Write-Log "Sincronización de stock oficial finalizada. Total procesado: $sentStock registros."
+}
+
 exit 0

@@ -12614,6 +12614,7 @@ renderVestaRecepciones=function(){
 let bejLoaded=false;
 let bejLoading=false;
 let bejMovimientosRaw=[];
+let bejStockRaw=[];
 let bejMode='movimientos'; // 'movimientos' | 'balance'
 let bejOnlyMissingCat=false;
 let bejBalOnlyNonZero=true;
@@ -12727,6 +12728,24 @@ async function loadBejermanMovimientos(){
    from+=pageSize;
   }
   bejMovimientosRaw=allRows;
+  // Cargar también stock oficial (dbo.Stock -> bejerman_stock_bsu)
+  try{
+   let sFrom=0,sAll=[];
+   while(true){
+    const {data:sData,error:sErr}=await sb
+     .from('bejerman_stock_bsu')
+     .select('articulo_codigo,deposito,articulo_descripcion,clase,cantidad_um1,cantidad_um2,comprometido_um1,usuario_mod,fecha_modificacion,sincronizado_en')
+     .order('deposito',{ascending:true})
+     .order('articulo_codigo',{ascending:true})
+     .range(sFrom,sFrom+pageSize-1);
+    if(sErr)break;
+    const sChunk=sData||[];
+    sAll=sAll.concat(sChunk);
+    if(sChunk.length<pageSize || sAll.length>=20000)break;
+    sFrom+=pageSize;
+   }
+   bejStockRaw=sAll;
+  }catch{bejStockRaw=[];}
   bejLoaded=true;
   populateBejermanFilters();
   updateBejermanSyncLabel();
@@ -12777,7 +12796,10 @@ function updateBejermanSyncLabel(){
 }
 
 function populateBejermanFilters(){
- const depos=[...new Set(bejMovimientosRaw.map(r=>String(r.deposito||'').trim()).filter(Boolean))].sort();
+ const depos=[...new Set([
+  ...bejMovimientosRaw.map(r=>String(r.deposito||'').trim()),
+  ...bejStockRaw.map(r=>String(r.deposito||'').trim())
+ ].filter(Boolean))].sort();
  const users=[...new Set(bejMovimientosRaw.map(r=>String(r.usuario_bejerman||'').trim()).filter(Boolean))].sort();
  const tipos=[...new Set(bejMovimientosRaw.map(r=>String(r.tipo_comprobante||'').trim()).filter(Boolean))].sort();
 
@@ -12926,8 +12948,71 @@ function getBejermanBalanceRows(){
  const depFilter=$('bejBalDeposito')?.value||'';
  const fechaCorte=$('bejBalFechaCorte')?.value||'';
  const q=($('bejBalSearch')?.value||'').trim().toLocaleLowerCase('es');
- const map=new Map();
 
+ // Fuente oficial: dbo.Stock (bejerman_stock_bsu) si ya fue sincronizada
+ if(bejStockRaw.length){
+  const movCountMap=new Map();
+  const lastMovMap=new Map();
+  bejMovimientosRaw.forEach(r=>{
+   const f=String(r.fecha_emision||'').slice(0,10);
+   if(fechaCorte && f && f>fechaCorte)return;
+   const dep=String(r.deposito||'').trim()||'SIN DEP.';
+   const code=bejNormCode(r.articulo_codigo)||'SIN CÓDIGO';
+   const k=`${code}||${dep}`;
+   movCountMap.set(k,(movCountMap.get(k)||0)+1);
+   if(f && f>(lastMovMap.get(k)||''))lastMovMap.set(k,f);
+  });
+
+  let list=bejStockRaw
+   .filter(s=>!depFilter || String(s.deposito||'').trim()===depFilter)
+   .map(s=>{
+    const dep=String(s.deposito||'').trim()||'SIN DEP.';
+    const code=bejNormCode(s.articulo_codigo)||'SIN CÓDIGO';
+    const k=`${code}||${dep}`;
+    const stockBejerman=Number(s.cantidad_um1||0);
+    const art=bejFindInCatalog(s.articulo_codigo);
+    const recEntry=bejSelectedRecId?bejFindInRecMap(s.articulo_codigo):null;
+    const recQty=bejSelectedRecId?(recEntry?Number(recEntry.total||0):0):null;
+    const diff=bejSelectedRecId?(recQty-stockBejerman):null;
+    return {
+     codigo:String(s.articulo_codigo||'').trim()||code,
+     codeKey:code,
+     descripcion:String(s.articulo_descripcion||'').trim(),
+     deposito:dep,
+     movCount:movCountMap.get(k)||0,
+     stockBejerman,
+     ultimoMov:lastMovMap.get(k)||(s.fecha_modificacion?String(s.fecha_modificacion).slice(0,10):''),
+     enCatalogo:!!art,
+     art,
+     recQty,
+     diff
+    };
+   });
+
+  if(q){
+   list=list.filter(it=>(`${it.codigo} ${it.descripcion} ${it.deposito}`).toLocaleLowerCase('es').includes(q));
+  }
+  if(bejBalOnlyNonZero){
+   list=list.filter(it=>Math.abs(it.stockBejerman)>0.0001 || (bejSelectedRecId && Math.abs(it.recQty||0)>0.0001));
+  }
+  if(bejBalOnlyMissing){
+   list=list.filter(it=>!it.enCatalogo);
+  }
+  if(bejBalOnlyDiff && bejSelectedRecId){
+   list=list.filter(it=>Math.abs(it.diff||0)>0.0001);
+  }
+  list.sort((a,b)=>{
+   if(bejSelectedRecId){
+    const da=Math.abs(a.diff||0),db=Math.abs(b.diff||0);
+    if(da!==db)return db-da;
+   }
+   return a.codigo.localeCompare(b.codigo,'es');
+  });
+  return list;
+ }
+
+ // Fallback si aún no se sincronizó bejerman_stock_bsu: sumar cantidad_comprobante / cantidad_stock
+ const map=new Map();
  bejMovimientosRaw.forEach(r=>{
   const f=String(r.fecha_emision||'').slice(0,10);
   if(fechaCorte && f && f>fechaCorte)return;
@@ -12949,7 +13034,8 @@ function getBejermanBalanceRows(){
    map.set(key,acc);
   }
   acc.movCount++;
-  acc.stockBejerman+=Number(r.cantidad_stock||0);
+  const qty=Number(r.cantidad_stock||0)!==0?Number(r.cantidad_stock):Number(r.cantidad_comprobante||0);
+  acc.stockBejerman+=qty;
   if(!acc.descripcion && r.articulo_descripcion)acc.descripcion=String(r.articulo_descripcion).trim();
   if(f && f>acc.ultimoMov)acc.ultimoMov=f;
  });
