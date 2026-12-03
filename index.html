@@ -12605,10 +12605,31 @@ let bejSelectedRecMap=new Map(); // codigo_upper -> { total, descripcion }
 
 function bejNormCode(c){return String(c||'').trim().toUpperCase();}
 
-function bejFindInCatalog(codigo){
+function bejCodeVariants(codigo){
  const key=bejNormCode(codigo);
- if(!key)return null;
- return all.find(x=>bejNormCode(x.codigo)===key)||null;
+ if(!key)return [];
+ const vars=[key];
+ if(key.startsWith('B') && key.length>1)vars.push(key.slice(1));
+ else vars.push('B'+key);
+ return vars;
+}
+
+function bejFindInCatalog(codigo){
+ const vars=bejCodeVariants(codigo);
+ if(!vars.length)return null;
+ for(const v of vars){
+  const found=all.find(x=>bejNormCode(x.codigo)===v);
+  if(found)return found;
+ }
+ return null;
+}
+
+function bejFindInRecMap(codigo){
+ const vars=bejCodeVariants(codigo);
+ for(const v of vars){
+  if(bejSelectedRecMap.has(v))return bejSelectedRecMap.get(v);
+ }
+ return null;
 }
 
 function bejShowError(msg){
@@ -12913,7 +12934,7 @@ function getBejermanBalanceRows(){
 
  let list=[...map.values()].map(item=>{
   const art=bejFindInCatalog(item.codigo);
-  const recEntry=bejSelectedRecId?bejSelectedRecMap.get(item.codeKey):null;
+  const recEntry=bejSelectedRecId?bejFindInRecMap(item.codigo):null;
   const recQty=bejSelectedRecId?(recEntry?Number(recEntry.total||0):0):null;
   const diff=bejSelectedRecId?(recQty-item.stockBejerman):null;
   return {...item,enCatalogo:!!art,art,recQty,diff};
