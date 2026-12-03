@@ -1395,7 +1395,7 @@ input::placeholder{color:#9aa8ad}
      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <div class="acgmTipoSwitch" id="bejModeSwitch" style="margin-bottom:0">
        <button type="button" class="acgmTipoBtn active" data-bej-mode="movimientos">📋 Movimientos</button>
-       <button type="button" class="acgmTipoBtn" data-bej-mode="balance">📊 Balance por Bien y Depósito</button>
+       <button type="button" class="acgmTipoBtn" data-bej-mode="balance">📦 Stock por Depósito a fecha</button>
       </div>
       <button type="button" class="secondary sm" id="bejRefreshBtn">↻ Actualizar</button>
      </div>
@@ -1457,17 +1457,22 @@ input::placeholder{color:#9aa8ad}
      </div>
     </div>
 
-    <!-- MODO 2: BALANCE POR BIEN DE USO Y DEPÓSITO (CRUCE CON RECUENTOS) -->
+    <!-- MODO 2: STOCK POR DEPÓSITO A FECHA DETERMINADA (CRUCE CON RECUENTOS) -->
     <div id="bejBalanceArea" hidden>
      <div class="toolbar">
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)">
+       Stock al:
+       <input id="bejBalFechaCorte" type="date" title="Calcular stock acumulado hasta esta fecha inclusive">
+      </label>
       <select id="bejBalDeposito" title="Filtrar por depósito"><option value="">Todos los depósitos</option></select>
-      <select id="bejBalRecuento" title="Comparar contra recuento físico de Hotelito" style="min-width:240px">
+      <select id="bejBalRecuento" title="Comparar contra recuento físico de Hotelito" style="min-width:220px">
        <option value="">Sin comparar con recuento físico…</option>
       </select>
-      <input id="bejBalSearch" placeholder="Buscar código o descripción…" style="flex:1;min-width:190px">
+      <input id="bejBalSearch" placeholder="Buscar código o descripción…" style="flex:1;min-width:170px">
+      <button type="button" class="auditChipBtn active" id="bejBalOnlyNonZeroBtn" title="Ocultar artículos cuyo stock acumulado a la fecha sea 0">≠0 Solo con stock</button>
       <button type="button" class="auditChipBtn" id="bejBalOnlyDiffBtn" title="Mostrar solo filas con diferencia entre Bejerman y el Recuento físico">≠ Solo con diferencias</button>
       <button type="button" class="auditChipBtn" id="bejBalOnlyMissingBtn" title="Mostrar solo bienes que no existen en el Catálogo maestro">⚠ Sin catalogar</button>
-      <button type="button" class="secondary" id="bejExportBalBtn">↓ Exportar Balance Excel</button>
+      <button type="button" class="secondary" id="bejExportBalBtn">↓ Exportar Stock Excel</button>
      </div>
 
      <div class="meta">
@@ -12597,6 +12602,7 @@ let bejLoading=false;
 let bejMovimientosRaw=[];
 let bejMode='movimientos'; // 'movimientos' | 'balance'
 let bejOnlyMissingCat=false;
+let bejBalOnlyNonZero=true;
 let bejBalOnlyDiff=false;
 let bejBalOnlyMissing=false;
 let bejRecuentosList=[];
@@ -12904,10 +12910,13 @@ function renderBejermanMovimientos(){
 
 function getBejermanBalanceRows(){
  const depFilter=$('bejBalDeposito')?.value||'';
+ const fechaCorte=$('bejBalFechaCorte')?.value||'';
  const q=($('bejBalSearch')?.value||'').trim().toLocaleLowerCase('es');
  const map=new Map();
 
  bejMovimientosRaw.forEach(r=>{
+  const f=String(r.fecha_emision||'').slice(0,10);
+  if(fechaCorte && f && f>fechaCorte)return;
   const dep=String(r.deposito||'').trim()||'SIN DEP.';
   if(depFilter && dep!==depFilter)return;
   const code=bejNormCode(r.articulo_codigo)||'SIN CÓDIGO';
@@ -12928,7 +12937,6 @@ function getBejermanBalanceRows(){
   acc.movCount++;
   acc.stockBejerman+=Number(r.cantidad_stock||0);
   if(!acc.descripcion && r.articulo_descripcion)acc.descripcion=String(r.articulo_descripcion).trim();
-  const f=String(r.fecha_emision||'').slice(0,10);
   if(f && f>acc.ultimoMov)acc.ultimoMov=f;
  });
 
@@ -12942,6 +12950,9 @@ function getBejermanBalanceRows(){
 
  if(q){
   list=list.filter(it=>(`${it.codigo} ${it.descripcion} ${it.deposito}`).toLocaleLowerCase('es').includes(q));
+ }
+ if(bejBalOnlyNonZero){
+  list=list.filter(it=>Math.abs(it.stockBejerman)>0.0001 || (bejSelectedRecId && Math.abs(it.recQty||0)>0.0001));
  }
  if(bejBalOnlyMissing){
   list=list.filter(it=>!it.enCatalogo);
@@ -12968,7 +12979,9 @@ function renderBejermanBalance(){
  if(!tbody)return;
 
  if(label){
-  label.textContent=`${rows.length.toLocaleString('es-AR')} combinaciones Bien de Uso × Depósito`;
+  const fc=$('bejBalFechaCorte')?.value||'';
+  const fcTxt=fc?` al ${bejFormatDateAR(fc)}`:'';
+  label.textContent=`Stock teórico Bejerman${fcTxt}: ${rows.length.toLocaleString('es-AR')} ítems (Bien de Uso × Depósito)`;
  }
 
  if(!rows.length){
@@ -13122,9 +13135,18 @@ if($('bejOnlyMissingCatBtn'))$('bejOnlyMissingCatBtn').addEventListener('click',
 });
 if($('bejExportMovBtn'))$('bejExportMovBtn').addEventListener('click',exportBejermanMovimientosExcel);
 
+if($('bejBalFechaCorte')){
+ if(!$('bejBalFechaCorte').value)$('bejBalFechaCorte').value=new Date().toISOString().slice(0,10);
+ $('bejBalFechaCorte').addEventListener('change',renderBejermanBalance);
+}
 if($('bejBalDeposito'))$('bejBalDeposito').addEventListener('change',renderBejermanBalance);
 if($('bejBalRecuento'))$('bejBalRecuento').addEventListener('change',onBejermanRecuentoChange);
 if($('bejBalSearch'))$('bejBalSearch').addEventListener('input',renderBejermanBalance);
+if($('bejBalOnlyNonZeroBtn'))$('bejBalOnlyNonZeroBtn').addEventListener('click',()=>{
+ bejBalOnlyNonZero=!bejBalOnlyNonZero;
+ $('bejBalOnlyNonZeroBtn').classList.toggle('active',bejBalOnlyNonZero);
+ renderBejermanBalance();
+});
 if($('bejBalOnlyDiffBtn'))$('bejBalOnlyDiffBtn').addEventListener('click',()=>{
  bejBalOnlyDiff=!bejBalOnlyDiff;
  $('bejBalOnlyDiffBtn').classList.toggle('active',bejBalOnlyDiff);
