@@ -1470,7 +1470,10 @@ input::placeholder{color:#9aa8ad}
        <option value="">Sin comparar con recuento físico…</option>
       </select>
       <input id="bejBalSearch" placeholder="Buscar código o descripción…" style="flex:1;min-width:170px">
-      <button type="button" class="auditChipBtn active" id="bejBalOnlyNonZeroBtn" title="Ocultar artículos cuyo stock acumulado a la fecha sea 0">≠0 Solo con stock</button>
+      <select id="bejBalStockMode" title="Mostrar solo artículos con stock o stock completo incluyendo cantidad 0">
+       <option value="nonzero">Solo con stock (≠ 0)</option>
+       <option value="all">Stock completo (incluye 0)</option>
+      </select>
       <button type="button" class="auditChipBtn" id="bejBalOnlyDiffBtn" title="Mostrar solo filas con diferencia entre Bejerman y el Recuento físico">≠ Solo con diferencias</button>
       <button type="button" class="auditChipBtn" id="bejBalOnlyMissingBtn" title="Mostrar solo bienes que no existen en el Catálogo maestro">⚠ Sin catalogar</button>
       <button type="button" class="secondary" id="bejExportBalBtn">↓ Exportar Stock Excel</button>
@@ -13316,9 +13319,8 @@ if($('bejBalFechaCorte')){
 if($('bejBalDeposito'))$('bejBalDeposito').addEventListener('change',renderBejermanBalance);
 if($('bejBalRecuento'))$('bejBalRecuento').addEventListener('change',onBejermanRecuentoChange);
 if($('bejBalSearch'))$('bejBalSearch').addEventListener('input',renderBejermanBalance);
-if($('bejBalOnlyNonZeroBtn'))$('bejBalOnlyNonZeroBtn').addEventListener('click',()=>{
- bejBalOnlyNonZero=!bejBalOnlyNonZero;
- $('bejBalOnlyNonZeroBtn').classList.toggle('active',bejBalOnlyNonZero);
+if($('bejBalStockMode'))$('bejBalStockMode').addEventListener('change',()=>{
+ bejBalOnlyNonZero=$('bejBalStockMode').value==='nonzero';
  renderBejermanBalance();
 });
 if($('bejBalOnlyDiffBtn'))$('bejBalOnlyDiffBtn').addEventListener('click',()=>{
