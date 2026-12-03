@@ -1397,6 +1397,7 @@ input::placeholder{color:#9aa8ad}
        <button type="button" class="acgmTipoBtn active" data-bej-mode="movimientos">📋 Movimientos</button>
        <button type="button" class="acgmTipoBtn" data-bej-mode="balance">📦 Stock por Depósito a fecha</button>
       </div>
+      <button type="button" class="sm" id="bejSyncNowBtn" title="Solicitar sincronización inmediata al servidor Bejerman">⚡ Sincronizar ahora</button>
       <button type="button" class="secondary sm" id="bejRefreshBtn">↻ Actualizar</button>
      </div>
     </div>
@@ -2148,6 +2149,7 @@ input::placeholder{color:#9aa8ad}
    <div id="bejConnStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px">Sincronización automática vía agente SQL (SV-BEJERBD · SBDAE002).</div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
     <button type="button" class="secondary sm" id="bejConnCheckBtn">↻ Verificar estado</button>
+    <button type="button" class="sm" id="bejConnSyncNowBtn">⚡ Sincronizar ahora</button>
    </div>
   </div>
  </div>
@@ -13379,6 +13381,65 @@ if($('conexionesModal')){
  });
  _bejObs.observe($('conexionesModal'),{attributes:true,attributeFilter:['class','style']});
 }
+let bejSyncPollTimer=null;
+
+async function requestBejermanSyncNow(){
+ if(!isEditor){
+  bejShowError('Solo los editores pueden solicitar una sincronización con Bejerman.');
+  return;
+ }
+ const btns=[$('bejSyncNowBtn'),$('bejConnSyncNowBtn')].filter(Boolean);
+ btns.forEach(b=>{b.disabled=true;b.textContent='⏳ Solicitando…';});
+ bejShowError('');
+ try{
+  const email=(typeof currentUser!=='undefined' && currentUser?.email)?currentUser.email:'editor';
+  const {data,error}=await sb
+   .from('bejerman_sync_requests')
+   .insert({estado:'pendiente',solicitado_por:email})
+   .select('id,estado')
+   .single();
+  if(error)throw error;
+  const reqId=data.id;
+  if($('bejLastSyncLabel'))$('bejLastSyncLabel').textContent='⏳ Solicitud enviada… esperando al servidor Bejerman (hasta 1-2 min)';
+  btns.forEach(b=>{b.textContent='⏳ Sincronizando…';});
+
+  if(bejSyncPollTimer)clearInterval(bejSyncPollTimer);
+  let tries=0;
+  bejSyncPollTimer=setInterval(async()=>{
+   tries++;
+   try{
+    const {data:st,error:stErr}=await sb
+     .from('bejerman_sync_requests')
+     .select('estado,detalle')
+     .eq('id',reqId)
+     .single();
+    if(stErr)throw stErr;
+    if(st.estado==='completado'){
+     clearInterval(bejSyncPollTimer);bejSyncPollTimer=null;
+     btns.forEach(b=>{b.disabled=false;b.textContent='⚡ Sincronizar ahora';});
+     await loadBejermanMovimientos();
+     await refreshBejermanConnCard();
+    }else if(st.estado==='error'){
+     clearInterval(bejSyncPollTimer);bejSyncPollTimer=null;
+     btns.forEach(b=>{b.disabled=false;b.textContent='⚡ Sincronizar ahora';});
+     bejShowError('Error en la sincronización de Bejerman: '+(st.detalle||'Error desconocido'));
+     updateBejermanSyncLabel();
+    }else if(tries>=36){
+     clearInterval(bejSyncPollTimer);bejSyncPollTimer=null;
+     btns.forEach(b=>{b.disabled=false;b.textContent='⚡ Sincronizar ahora';});
+     bejShowError('La solicitud quedó pendiente. Verificá que la sesión de Escritorio Remoto esté abierta y la tarea de escucha activa.');
+     updateBejermanSyncLabel();
+    }
+   }catch{}
+  },5000);
+ }catch(e){
+  btns.forEach(b=>{b.disabled=false;b.textContent='⚡ Sincronizar ahora';});
+  bejShowError('No se pudo enviar la solicitud de sincronización: '+(e.message||String(e)));
+ }
+}
+if($('bejSyncNowBtn'))$('bejSyncNowBtn').addEventListener('click',requestBejermanSyncNow);
+if($('bejConnSyncNowBtn'))$('bejConnSyncNowBtn').addEventListener('click',requestBejermanSyncNow);
+
 setTimeout(()=>{if(isEditor)refreshBejermanConnCard();},2500);
 
 cfgLoad();
