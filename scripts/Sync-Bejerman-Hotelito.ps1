@@ -216,6 +216,16 @@ for ($i = 0; $i -lt $total; $i += $BatchSize) {
 
 Write-Log "Sincronización de movimientos finalizada. Total procesado: $sent registros."
 
+# Eliminar de Supabase los movimientos que fueron borrados en Bejerman dentro de la ventana sincronizada
+$fechaDesdeStr = $FechaDesde.ToString("yyyy-MM-dd")
+$deleteMovUrl = "${endpoint}?fecha_emision=gte.${fechaDesdeStr}&sincronizado_en=lt.${syncTimestamp}"
+try {
+    Invoke-RestMethod -Uri $deleteMovUrl -Method Delete -Headers $headers -UserAgent "HotelitoSync/1.0" -TimeoutSec 60 | Out-Null
+    Write-Log "Limpieza de movimientos eliminados en Bejerman (>= $fechaDesdeStr) completada."
+} catch {
+    Write-Log "Advertencia al limpiar movimientos eliminados: $($_.Exception.Message)" "WARN"
+}
+
 # ============================================================================
 # 2. SINCRONIZACIÓN DE STOCK OFICIAL (dbo.Stock -> public.bejerman_stock_bsu)
 # ============================================================================
@@ -301,6 +311,12 @@ if ($totalStock -gt 0) {
         }
     }
     Write-Log "Sincronización de stock oficial finalizada. Total procesado: $sentStock registros."
+    try {
+        Invoke-RestMethod -Uri "${stockEndpoint}?sincronizado_en=lt.${syncTimestamp}" -Method Delete -Headers $headers -UserAgent "HotelitoSync/1.0" -TimeoutSec 60 | Out-Null
+        Write-Log "Limpieza de registros obsoletos de stock completada."
+    } catch {
+        Write-Log "Advertencia al limpiar stock obsoleto: $($_.Exception.Message)" "WARN"
+    }
 }
 
 exit 0
