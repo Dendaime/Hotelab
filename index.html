@@ -693,6 +693,8 @@ input::placeholder{color:#9aa8ad}
 .bejBadge.neutral{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
 .bejLinkBtn{background:none;border:0;padding:0;color:var(--teal);font-weight:700;cursor:pointer;text-decoration:underline;font:inherit;text-align:left}
 .bejLinkBtn:hover{opacity:.8}
+.drawerOpenNewTab{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;font-size:13px;color:var(--muted);opacity:.65;transition:all .15s;margin-left:auto;flex-shrink:0}
+.drawerOpenNewTab:hover{background:var(--panel2);color:var(--teal);opacity:1}
 </style>
 </head>
 <body>
@@ -731,23 +733,26 @@ input::placeholder{color:#9aa8ad}
  <nav class="sideDrawerNav">
   <button type="button" class="sideDrawerItem active" id="drawerTabPlanificacion" data-drawer-view="planificacion" hidden>
    <span class="sideDrawerItemLeft"><span>🗓️</span><span>Planificación</span></span>
-   <span class="badgeCount" id="drawerPlanBadge" hidden>0</span>
+   <span style="display:inline-flex;align-items:center;gap:6px"><span class="badgeCount" id="drawerPlanBadge" hidden>0</span><span class="drawerOpenNewTab" data-open-new-tab="planificacion" title="Abrir Planificación en nueva pestaña">↗</span></span>
   </button>
   <button type="button" class="sideDrawerItem" id="drawerTabCatalogo" data-drawer-view="catalogo">
    <span class="sideDrawerItemLeft"><span>📦</span><span>Catálogo maestro</span></span>
+   <span class="drawerOpenNewTab" data-open-new-tab="catalogo" title="Abrir Catálogo en nueva pestaña">↗</span>
   </button>
   <button type="button" class="sideDrawerItem" id="drawerTabRecuentos" data-drawer-view="recuentos" hidden>
    <span class="sideDrawerItemLeft"><span>📋</span><span>Recuentos físicos</span></span>
-   <span class="badgeCount" id="drawerPrealtasBadge" hidden>0</span>
+   <span style="display:inline-flex;align-items:center;gap:6px"><span class="badgeCount" id="drawerPrealtasBadge" hidden>0</span><span class="drawerOpenNewTab" data-open-new-tab="recuentos" title="Abrir Recuentos en nueva pestaña">↗</span></span>
   </button>
   <button type="button" class="sideDrawerItem" id="drawerTabPrealtas" data-drawer-view="prealtas" hidden style="display:none!important">
    <span class="sideDrawerItemLeft"><span>✨</span><span>Pre-altas pendientes</span></span>
   </button>
   <button type="button" class="sideDrawerItem" id="drawerTabMovimientos" data-drawer-view="movimientos" hidden>
    <span class="sideDrawerItemLeft"><span>📥</span><span>Control de movimientos</span></span>
+   <span class="drawerOpenNewTab" data-open-new-tab="movimientos" title="Abrir Control de movimientos en nueva pestaña">↗</span>
   </button>
   <button type="button" class="sideDrawerItem" id="drawerTabCompras" data-drawer-view="compras" hidden>
    <span class="sideDrawerItemLeft"><span>🧾</span><span>Compras y gastos Adm.</span></span>
+   <span class="drawerOpenNewTab" data-open-new-tab="compras" title="Abrir Compras en nueva pestaña">↗</span>
   </button>
  </nav>
 
@@ -3445,6 +3450,51 @@ function closeSideDrawer(){
  $('sideDrawer').classList.remove('show');
 }
 
+function getHashRoute(){
+ const raw=String(location.hash||'').replace(/^#/,'');
+ const p=new URLSearchParams(raw);
+ return {
+  view:p.get('view')||'',
+  sub:p.get('sub')||'',
+  mode:p.get('mode')||''
+ };
+}
+
+function buildHashUrl(view,sub,mode){
+ const p=new URLSearchParams();
+ if(view)p.set('view',view);
+ if(view==='movimientos' && sub)p.set('sub',sub);
+ if(view==='movimientos' && sub==='bejerman' && mode)p.set('mode',mode);
+ const base=location.href.split('#')[0];
+ return `${base}#${p.toString()}`;
+}
+
+function syncUrlAndTitle(){
+ const sub=(activeView==='movimientos' && typeof activeMovSub!=='undefined')?activeMovSub:'';
+ const mode=(sub==='bejerman' && typeof bejMode!=='undefined')?bejMode:'';
+ try{
+  const newHash=buildHashUrl(activeView,sub,mode).split('#')[1]||'';
+  if(location.hash.replace(/^#/,'')!==newHash){
+   history.replaceState(null,'','#'+newHash);
+  }
+ }catch{}
+ const titles={
+  planificacion:'Hotelito · Planificación',
+  catalogo:'Hotelito · Catálogo maestro',
+  recuentos:'Hotelito · Recuentos físicos',
+  prealtas:'Hotelito · Pre-altas',
+  compras:'Hotelito · Compras (ACGM)',
+  movimientos:sub==='bejerman'
+   ?(mode==='balance'?'Hotelito · Stock BSU (Bejerman)':'Hotelito · Bienes de Uso (Bejerman)')
+   :(sub==='preelab'?'Hotelito · Pre-Elaborados':(sub==='produccion'?'Hotelito · Producción':'Hotelito · Planillas de recepción'))
+ };
+ document.title=titles[activeView]||'Hotelito';
+}
+
+function openHotelitoNewTab(view,sub,mode){
+ window.open(buildHashUrl(view,sub,mode),'_blank');
+}
+
 function switchView(view){
  if(!isEditor)view='catalogo';
  else if(isAuditoriaServicios() && view!=='catalogo' && view!=='recuentos')view='catalogo';
@@ -3468,6 +3518,7 @@ function switchView(view){
  $('viewMovimientos').hidden=view!=='movimientos';
  $('viewCompras').hidden=view!=='compras';
  closeSideDrawer();
+ syncUrlAndTitle();
  if(view==='recuentos')loadRecuentos();
  if(view==='prealtas')loadPrealtasInbox();
  if(view==='planificacion')loadPlannerModule();
@@ -3510,7 +3561,21 @@ function applyEditorUiState(){
   switchView('catalogo');
  }else if(!hasInitialEditorLanding){
   hasInitialEditorLanding=true;
-  switchView(isAudit?'catalogo':'planificacion');
+  const hr=getHashRoute();
+  const validViews=['planificacion','catalogo','recuentos','prealtas','movimientos','compras'];
+  const targetView=(hr.view && validViews.includes(hr.view))?hr.view:(isAudit?'catalogo':'planificacion');
+  if(targetView==='movimientos' && hr.sub && typeof switchMovSubTab==='function'){
+   if(hr.sub==='bejerman' && (hr.mode==='movimientos'||hr.mode==='balance')){
+    bejMode=hr.mode;
+    document.querySelectorAll('#bejModeSwitch [data-bej-mode]').forEach(b=>b.classList.toggle('active',b.dataset.bejMode===bejMode));
+    if($('bejMovimientosArea'))$('bejMovimientosArea').hidden=bejMode!=='movimientos';
+    if($('bejBalanceArea'))$('bejBalanceArea').hidden=bejMode!=='balance';
+   }
+   switchView('movimientos');
+   switchMovSubTab(hr.sub);
+  }else{
+   switchView(targetView);
+  }
  }else if(isAudit && activeView!=='catalogo' && activeView!=='recuentos'){
   switchView('catalogo');
  }
@@ -13441,6 +13506,55 @@ async function requestBejermanSyncNow(){
 }
 if($('bejSyncNowBtn'))$('bejSyncNowBtn').addEventListener('click',requestBejermanSyncNow);
 if($('bejConnSyncNowBtn'))$('bejConnSyncNowBtn').addEventListener('click',requestBejermanSyncNow);
+
+// Soporte multi-pestaña: ↗ en menú lateral, Ctrl+Clic y clic medio en pestañas y sub-pestañas
+document.querySelectorAll('[data-open-new-tab]').forEach(el=>{
+ el.addEventListener('click',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  openHotelitoNewTab(el.dataset.openNewTab);
+  closeSideDrawer();
+ });
+});
+document.querySelectorAll('.navTab[data-view], .sideDrawerItem[data-drawer-view]').forEach(btn=>{
+ const view=btn.dataset.view||btn.dataset.drawerView;
+ btn.title=(btn.title?btn.title+' · ':'')+'Ctrl+Clic o clic medio: abrir en nueva pestaña';
+ btn.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey){
+   e.preventDefault();
+   e.stopImmediatePropagation();
+   openHotelitoNewTab(view);
+  }
+ },true);
+ btn.addEventListener('auxclick',e=>{
+  if(e.button===1){
+   e.preventDefault();
+   openHotelitoNewTab(view);
+  }
+ });
+});
+document.querySelectorAll('#viewMovimientos [data-mov-sub]').forEach(btn=>{
+ const sub=btn.dataset.movSub;
+ btn.title='Ctrl+Clic o clic medio: abrir en nueva pestaña';
+ btn.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey){
+   e.preventDefault();
+   e.stopImmediatePropagation();
+   openHotelitoNewTab('movimientos',sub);
+   return;
+  }
+  setTimeout(syncUrlAndTitle,0);
+ },true);
+ btn.addEventListener('auxclick',e=>{
+  if(e.button===1){
+   e.preventDefault();
+   openHotelitoNewTab('movimientos',sub);
+  }
+ });
+});
+document.querySelectorAll('#bejModeSwitch [data-bej-mode]').forEach(btn=>{
+ btn.addEventListener('click',()=>setTimeout(syncUrlAndTitle,0));
+});
 
 setTimeout(()=>{if(isEditor)refreshBejermanConnCard();},2500);
 
