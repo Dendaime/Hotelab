@@ -699,6 +699,15 @@ input::placeholder{color:#9aa8ad}
 .cruceRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .cruceRow label{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
 .cruceRow select{min-width:165px}
+.cruceMainRow{cursor:pointer}
+.cruceMainRow:hover{background:var(--panel2)}
+.cruceChevron{display:inline-block;width:16px;font-size:12px;color:var(--muted);transition:transform .15s;margin-right:4px}
+.cruceMainRow.expanded .cruceChevron{transform:rotate(90deg);color:var(--teal)}
+.cruceDetailRow td{background:var(--panel2);padding:10px 14px 12px 28px!important;border-top:0}
+.cruceSubTable{width:100%;border-collapse:collapse;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cruceSubTable th{font-size:11px;text-transform:uppercase;color:var(--muted);background:var(--panel2);padding:6px 10px;text-align:left;border-bottom:1px solid var(--line)}
+.cruceSubTable td{padding:6px 10px!important;border-bottom:1px solid var(--line);background:transparent!important}
+.cruceSubTable tr:last-child td{border-bottom:0}
 </style>
 </head>
 <body>
@@ -913,6 +922,7 @@ input::placeholder{color:#9aa8ad}
      </select>
      <button id="consolidateSelectedBtn" disabled>∑ Consolidar abiertos (0)</button>
      <button class="secondary" id="openCompareRecuentosBtn">⇄ Comparar recuentos</button>
+     <button class="secondary" id="openImportRecuentoModalBtn">↑ Importar Excel</button>
      <button id="openNewRecuentoModalBtn">+ Nuevo recuento</button>
     </div>
 
@@ -1530,10 +1540,8 @@ input::placeholder{color:#9aa8ad}
 
     <div id="cruceErrorBox" class="notice warn" hidden></div>
 
-    <section class="metrics" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+    <section class="metrics" style="grid-template-columns:repeat(4,minmax(0,1fr))">
      <div class="metric"><div class="k">Artículos en vista</div><div class="v" id="cruceMetArts">0</div></div>
-     <div class="metric"><div class="k">Total Entradas</div><div class="v teal" id="cruceMetEnt">0</div></div>
-     <div class="metric"><div class="k">Total Salidas</div><div class="v" id="cruceMetSal" style="color:var(--warn)">0</div></div>
      <div class="metric"><div class="k">Saldo Bejerman</div><div class="v" id="cruceMetSaldo">0</div></div>
      <div class="metric"><div class="k">Total Recuentos</div><div class="v" id="cruceMetRec">0</div></div>
      <div class="metric"><div class="k">Diferencia Real</div><div class="v" id="cruceMetDiff" style="color:var(--danger)">0</div></div>
@@ -1559,7 +1567,7 @@ input::placeholder{color:#9aa8ad}
 
     <div class="meta">
      <span id="cruceCountLabel">Listo para analizar</span>
-     <span id="cruceHintLabel">Diferencia Real = (Recuento 1 + Recuento 2 + Recuento 3) − Saldo Bejerman (Entradas − Salidas)</span>
+     <span id="cruceHintLabel">Tocá una fila para desplegar sus movimientos individuales (+ / −) · Diferencia Real = Total Recuentos − Saldo Bejerman</span>
     </div>
 
     <div class="tablewrap">
@@ -1567,8 +1575,6 @@ input::placeholder{color:#9aa8ad}
       <thead>
        <tr>
         <th>Bien de Uso</th>
-        <th style="text-align:right">Entradas</th>
-        <th style="text-align:right">Salidas</th>
         <th style="text-align:right">Saldo Bejerman</th>
         <th id="cruceThRec1" style="text-align:right" hidden>Recuento 1</th>
         <th id="cruceThRec2" style="text-align:right" hidden>Recuento 2</th>
@@ -2268,6 +2274,47 @@ input::placeholder{color:#9aa8ad}
   <div class="dialogActions">
    <button class="secondary" data-close="newRecuentoModal">Cancelar</button>
    <button id="createRecuentoBtn">+ Crear recuento</button>
+  </div>
+ </div>
+</div>
+
+<div id="importRecuentoExcelModal" class="overlay">
+ <div class="dialog" style="max-width:540px">
+  <button class="secondary closeDialog" data-close="importRecuentoExcelModal">Cerrar</button>
+  <h2>↑ Importar recuento desde Excel</h2>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Completá los datos del recuento y adjuntá un archivo Excel (<code>.xlsx</code>, <code>.xls</code> o <code>.csv</code>) con las columnas <strong>Código</strong> y <strong>Cantidad total</strong>. El recuento quedará identificado con la etiqueta <strong>Importado</strong>.</p>
+  <div style="display:grid;gap:10px">
+   <div>
+    <label for="impRecNombre">Nombre del recuento *</label>
+    <input id="impRecNombre" maxlength="145" placeholder="Ej. Recuento BSU Diciembre 2026 - Hotel Purmamarca">
+   </div>
+   <div>
+    <label for="impRecResponsable">Auditor / Responsable *</label>
+    <input id="impRecResponsable" maxlength="120" placeholder="Nombre y apellido del auditor">
+   </div>
+   <div>
+    <label for="impRecTipo">Tipo de recuento *</label>
+    <select id="impRecTipo">
+     <option value="bienes_uso">Bienes de uso</option>
+     <option value="insumos_preelaborados">Insumos / Pre-elaborados</option>
+    </select>
+   </div>
+   <div>
+    <label for="impRecReferenciaSelect">Recuento de referencia (opcional)</label>
+    <select id="impRecReferenciaSelect">
+     <option value="">Sin referencia</option>
+    </select>
+   </div>
+   <div>
+    <label for="impRecFileInput">Archivo Excel (Código + Cantidad total) *</label>
+    <input id="impRecFileInput" type="file" accept=".xlsx,.xls,.csv">
+   </div>
+   <div id="impRecPreviewBox" class="notice info" hidden style="font-size:12.5px"></div>
+  </div>
+  <div id="impRecError" class="error" style="margin-top:8px"></div>
+  <div class="dialogActions">
+   <button class="secondary" data-close="importRecuentoExcelModal">Cancelar</button>
+   <button id="confirmImportRecuentoBtn" disabled>↑ Importar recuento</button>
   </div>
  </div>
 </div>
@@ -5087,9 +5134,10 @@ function renderRecuentos(){
       : `<span title="Disponible para recuentos abiertos sincronizados" style="color:var(--muted);font-size:12px">—</span>`}
     </td>
     <td>
-     <strong>${esc(r.nombre)}</strong>
+     <strong>${esc(cleanRecuentoNombre(r.nombre))}</strong>
+     ${isImportedRecuento(r)?'<span class="bejBadge info" style="margin-left:6px">📥 Importado</span>':''}
      ${r._offlinePending?'<span class="syncTag">Pendiente sync</span>':''}
-     ${refObj?`<div style="font-size:11px;color:var(--muted);margin-top:2px">Ref: ${esc(refObj.nombre)}</div>`:''}
+     ${refObj?`<div style="font-size:11px;color:var(--muted);margin-top:2px">Ref: ${esc(cleanRecuentoNombre(refObj.nombre))}</div>`:''}
     </td>
     <td>${recTipoPill(r.tipo)}</td>
     <td>${esc(r.responsable||'—')}</td>
@@ -5408,7 +5456,8 @@ async function openRecuentoWork(r){
  activeRecuento=r;
  $('recuentosListPanel').hidden=true;
  $('recuentoWorkPanel').hidden=false;
- $('workRecNombre').textContent=r.nombre;
+ $('workRecNombre').innerHTML=esc(cleanRecuentoNombre(r.nombre))+
+  (isImportedRecuento(r)?' <span class="bejBadge info" style="vertical-align:middle;margin-left:6px">📥 Importado</span>':'');
  if($('workSummarySearch'))$('workSummarySearch').value='';
  if($('workRecTipo'))$('workRecTipo').innerHTML=recTipoPill(r.tipo);
  $('workRecEstado').innerHTML=recEstadoPill(r.estado);
@@ -13726,15 +13775,27 @@ function getCruceRowsData(){
     art,
     entradas:0,
     salidas:0,
-    porDeposito:{}
+    porDeposito:{},
+    movs:[]
    };
    byCode.set(ck,acc);
   }
   const {entrada,salida}=cruceClassifyMov(r);
+  const signedQty=entrada-salida;
   acc.entradas+=entrada;
   acc.salidas+=salida;
   if(!acc.porDeposito[dep])acc.porDeposito[dep]=0;
-  acc.porDeposito[dep]+=(entrada-salida);
+  acc.porDeposito[dep]+=signedQty;
+  acc.movs.push({
+   movimiento_id:r.movimiento_id,
+   fecha_emision:f,
+   tipo_comprobante:r.tipo_comprobante||'',
+   comprobante:[r.letra,r.punto_venta,r.numero_comprobante].filter(Boolean).join('-'),
+   deposito:dep,
+   signedQty,
+   usuario:r.usuario_bejerman||'',
+   causa:r.causa_emision||''
+  });
   if(!acc.descripcion && r.articulo_descripcion)acc.descripcion=String(r.articulo_descripcion).trim();
  });
 
@@ -13752,12 +13813,14 @@ function getCruceRowsData(){
     art,
     entradas:0,
     salidas:0,
-    porDeposito:{}
+    porDeposito:{},
+    movs:[]
    });
   });
  });
 
  let rows=[...byCode.values()].map(acc=>{
+  acc.movs.sort((a,b)=>(b.fecha_emision||'').localeCompare(a.fecha_emision||'') || (Number(b.movimiento_id||0)-Number(a.movimiento_id||0)));
   const saldo=acc.entradas-acc.salidas;
   const rVals=recMaps.map(rm=>{
    if(!rm)return 0;
@@ -13789,6 +13852,8 @@ function getCruceRowsData(){
  return {rows,recIds,selDeps,hasAnyRec};
 }
 
+const cruceExpandedKeys=new Set();
+
 async function renderCruceMovRecuentos(){
  cruceShowError('');
  const recIds=[$('cruceRec1')?.value||'',$('cruceRec2')?.value||'',$('cruceRec3')?.value||''];
@@ -13813,12 +13878,10 @@ async function renderCruceMovRecuentos(){
  });
 
  // KPIs
- let sumEnt=0,sumSal=0,sumSaldo=0,sumRec=0;
- rows.forEach(r=>{sumEnt+=r.entradas;sumSal+=r.salidas;sumSaldo+=r.saldo;sumRec+=r.totalRec;});
+ let sumSaldo=0,sumRec=0;
+ rows.forEach(r=>{sumSaldo+=r.saldo;sumRec+=r.totalRec;});
  const netDiff=hasAnyRec?(sumRec-sumSaldo):0;
  if($('cruceMetArts'))$('cruceMetArts').textContent=rows.length.toLocaleString('es-AR');
- if($('cruceMetEnt'))$('cruceMetEnt').textContent=bejFormatNum(sumEnt);
- if($('cruceMetSal'))$('cruceMetSal').textContent=bejFormatNum(sumSal);
  if($('cruceMetSaldo'))$('cruceMetSaldo').textContent=bejFormatNum(sumSaldo);
  if($('cruceMetRec'))$('cruceMetRec').textContent=hasAnyRec?bejFormatNum(sumRec):'—';
  if($('cruceMetDiff')){
@@ -13843,7 +13906,10 @@ async function renderCruceMovRecuentos(){
  }
  if(empty)empty.hidden=true;
 
+ const visibleColSpan=4+recIds.filter(Boolean).length;
+
  tbody.innerHTML=rows.map(it=>{
+  const isOpen=cruceExpandedKeys.has(it.canonKey);
   const codeHtml=it.art
    ? `<button type="button" class="bejLinkBtn" data-cruce-open-cat="${esc(it.art.codigo)}" title="Abrir ficha en Catálogo Hotelito">${esc(it.codigo)}</button>`
    : `<strong>${esc(it.codigo)}</strong> <span class="bejBadge danger" style="font-size:10px">Sin catálogo</span>`;
@@ -13860,13 +13926,39 @@ async function renderCruceMovRecuentos(){
    else diffHtml=`<span class="bejBadge danger">${esc(bejFormatNum(d))}</span>`;
   }
 
-  return `<tr>
+  let detailHtml='';
+  if(isOpen){
+   if(!it.movs.length){
+    detailHtml=`<tr class="cruceDetailRow" data-cruce-detail="${esc(it.canonKey)}"><td colspan="${visibleColSpan}" style="color:var(--muted);font-style:italic">Sin movimientos en Bejerman en el rango de fechas y depósitos seleccionados.</td></tr>`;
+   }else{
+    const subRows=it.movs.map(m=>{
+     const qNum=Number(m.signedQty||0);
+     const signStr=qNum>0?`+${bejFormatNum(qNum)}`:(qNum<0?`${bejFormatNum(qNum)}`:'0');
+     const qColor=qNum>0?'color:var(--teal)':(qNum<0?'color:var(--danger)':'color:var(--muted)');
+     return `<tr>
+      <td>${esc(bejFormatDateAR(m.fecha_emision))}</td>
+      <td><span class="bejBadge ${bejTipoBadgeClass(m.tipo_comprobante)}">${esc(m.tipo_comprobante||'—')}</span> ${esc(m.comprobante||'')}</td>
+      <td><strong>${esc(m.deposito)}</strong></td>
+      <td style="text-align:right;font-weight:800;${qColor}">${esc(signStr)}</td>
+      <td style="color:var(--muted)">${esc(m.usuario||'—')}${m.causa?' · '+esc(m.causa):''}</td>
+     </tr>`;
+    }).join('');
+    detailHtml=`<tr class="cruceDetailRow" data-cruce-detail="${esc(it.canonKey)}">
+     <td colspan="${visibleColSpan}">
+      <table class="cruceSubTable">
+       <thead><tr><th>Fecha</th><th>Comprobante</th><th>Depósito</th><th style="text-align:right">Movimiento (+ / −)</th><th>Usuario / Causa</th></tr></thead>
+       <tbody>${subRows}</tbody>
+      </table>
+     </td>
+    </tr>`;
+   }
+  }
+
+  return `<tr class="cruceMainRow${isOpen?' expanded':''}" data-cruce-key="${esc(it.canonKey)}">
    <td>
-    <div>${codeHtml}</div>
-    <div style="font-size:12px;color:var(--muted)">${esc(it.descripcion)}</div>
+    <div><span class="cruceChevron">▸</span>${codeHtml} <span style="font-size:11px;color:var(--muted);margin-left:4px">(${it.movs.length} mov.)</span></div>
+    <div style="font-size:12px;color:var(--muted);padding-left:20px">${esc(it.descripcion)}</div>
    </td>
-   <td style="text-align:right;color:var(--teal);font-weight:700">${esc(bejFormatNum(it.entradas))}</td>
-   <td style="text-align:right;color:var(--warn);font-weight:700">${esc(bejFormatNum(it.salidas))}</td>
    <td style="text-align:right">
     <div style="font-weight:800">${esc(bejFormatNum(it.saldo))}</div>
     ${depBreak?`<div style="font-size:11px;color:var(--muted)">${esc(depBreak)}</div>`:''}
@@ -13876,11 +13968,22 @@ async function renderCruceMovRecuentos(){
    <td style="text-align:right"${recIds[2]?'':' hidden'}>${esc(bejFormatNum(it.r3))}</td>
    <td style="text-align:right;font-weight:800">${hasAnyRec?esc(bejFormatNum(it.totalRec)):'<span style="color:var(--muted)">—</span>'}</td>
    <td style="text-align:right">${diffHtml}</td>
-  </tr>`;
+  </tr>${detailHtml}`;
  }).join('');
 
+ tbody.querySelectorAll('.cruceMainRow').forEach(tr=>{
+  tr.addEventListener('click',e=>{
+   if(e.target.closest('[data-cruce-open-cat]'))return;
+   const k=tr.dataset.cruceKey;
+   if(cruceExpandedKeys.has(k))cruceExpandedKeys.delete(k);
+   else cruceExpandedKeys.add(k);
+   renderCruceMovRecuentos();
+  });
+ });
+
  tbody.querySelectorAll('[data-cruce-open-cat]').forEach(btn=>{
-  btn.addEventListener('click',()=>{
+  btn.addEventListener('click',e=>{
+   e.stopPropagation();
    const art=bejFindInCatalog(btn.dataset.cruceOpenCat);
    if(art && typeof openDetail==='function')openDetail(art);
   });
@@ -13899,9 +14002,8 @@ function exportCruceMovRecuentosExcel(){
    'Código':it.codigo,
    'Descripción':it.descripcion,
    'Depósitos':selDeps.length?selDeps.join(', '):'Todos',
-   'Entradas (Bejerman)':it.entradas,
-   'Salidas (Bejerman)':it.salidas,
-   'Saldo Bejerman (Ent-Sal)':it.saldo,
+   'Movimientos':it.movs.length,
+   'Saldo Bejerman':it.saldo,
    'Desglose Depósitos':Object.entries(it.porDeposito).map(([d,v])=>`${d}: ${v}`).join(' | ')
   };
   if(recIds[0])obj[r1Name]=it.r1;
@@ -13992,6 +14094,252 @@ document.querySelectorAll('#viewMovimientos [data-mov-sub]').forEach(btn=>{
 document.querySelectorAll('#bejModeSwitch [data-bej-mode]').forEach(btn=>{
  btn.addEventListener('click',()=>setTimeout(syncUrlAndTitle,0));
 });
+
+// ============================================================================
+// IMPORTAR RECUENTO DESDE EXCEL (CÓDIGO + CANTIDAD TOTAL)
+// ============================================================================
+const IMP_REC_PREFIX='[IMPORTADO] ';
+let impRecParsedItems=[];
+
+function isImportedRecuento(r){
+ return /^\[IMPORTADO\]\s*/i.test(String(r?.nombre||''));
+}
+
+function cleanRecuentoNombre(nombre){
+ return String(nombre||'').replace(/^\[IMPORTADO\]\s*/i,'').trim();
+}
+
+function openImportRecuentoModal(){
+ if(!isEditor||!currentUser){
+  alert('Necesitás permisos de editor para importar un recuento.');
+  return;
+ }
+ impRecParsedItems=[];
+ if($('impRecNombre'))$('impRecNombre').value='';
+ if($('impRecResponsable') && !$('impRecResponsable').value){
+  $('impRecResponsable').value=$('recResponsable')?.value||'';
+ }
+ if($('impRecTipo'))$('impRecTipo').value='bienes_uso';
+ if($('impRecFileInput'))$('impRecFileInput').value='';
+ if($('impRecPreviewBox')){$('impRecPreviewBox').hidden=true;$('impRecPreviewBox').textContent='';}
+ if($('impRecError'))$('impRecError').textContent='';
+ if($('confirmImportRecuentoBtn'))$('confirmImportRecuentoBtn').disabled=true;
+
+ const refSel=$('impRecReferenciaSelect');
+ if(refSel){
+  refSel.innerHTML='<option value="">Sin referencia</option>'+recuentos.map(r=>{
+   return `<option value="${esc(r.id)}">${esc(cleanRecuentoNombre(r.nombre))} (${esc(formatDate(r.creado_en))})</option>`;
+  }).join('');
+ }
+ show('importRecuentoExcelModal');
+ setTimeout(()=>$('impRecNombre')?.focus(),50);
+}
+
+function parseNumberFlexible(val){
+ if(typeof val==='number')return Number.isFinite(val)?val:NaN;
+ let s=String(val??'').trim();
+ if(!s)return NaN;
+ // Soportar formatos es-AR (1.234,50) o estándar (1234.50)
+ if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)){
+  s=s.replace(/\./g,'').replace(',','.');
+ }else if(s.includes(',') && !s.includes('.')){
+  s=s.replace(',','.');
+ }
+ const n=Number(s);
+ return Number.isFinite(n)?n:NaN;
+}
+
+async function handleImportRecuentoFileChange(e){
+ impRecParsedItems=[];
+ const errEl=$('impRecError');
+ const prevEl=$('impRecPreviewBox');
+ const btn=$('confirmImportRecuentoBtn');
+ if(errEl)errEl.textContent='';
+ if(prevEl){prevEl.hidden=true;prevEl.textContent='';}
+ if(btn)btn.disabled=true;
+
+ const file=e.target.files && e.target.files[0];
+ if(!file)return;
+
+ try{
+  const buf=await file.arrayBuffer();
+  const wb=XLSX.read(buf,{type:'array'});
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  const rawRows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+  if(!rawRows.length)throw new Error('El archivo está vacío.');
+
+  // Detectar fila de encabezado o usar columnas A (0) y B (1) directamente
+  let startIdx=0;
+  let codeCol=0;
+  let qtyCol=1;
+  const normH=v=>String(v||'').trim().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const firstRow=rawRows[0].map(normH);
+  const cIdx=firstRow.findIndex(h=>h.includes('cod'));
+  const qIdx=firstRow.findIndex(h=>h.includes('cant')||h.includes('total')||h.includes('qty')||h.includes('stock'));
+  if(cIdx!==-1 || qIdx!==-1){
+   codeCol=cIdx!==-1?cIdx:0;
+   qtyCol=qIdx!==-1?qIdx:(codeCol===0?1:0);
+   startIdx=1;
+  }
+
+  const agg=new Map(); // codeUpper -> { rawCode, qty, art }
+  let skipped=0;
+  for(let i=startIdx;i<rawRows.length;i++){
+   const row=rawRows[i];
+   if(!row || !row.length)continue;
+   const rawCode=String(row[codeCol]??'').trim();
+   const qty=parseNumberFlexible(row[qtyCol]);
+   if(!rawCode || !Number.isFinite(qty)){skipped++;continue;}
+   const art=bejFindInCatalog(rawCode);
+   const key=art?bejNormCode(art.codigo):bejNormCode(rawCode);
+   const prev=agg.get(key);
+   if(prev)prev.qty+=qty;
+   else agg.set(key,{rawCode:art?art.codigo:rawCode,qty,art});
+  }
+
+  impRecParsedItems=[...agg.values()];
+  if(!impRecParsedItems.length){
+   throw new Error('No se encontraron filas válidas con Código y Cantidad total.');
+  }
+
+  const inCat=impRecParsedItems.filter(x=>!!x.art).length;
+  const noCat=impRecParsedItems.length-inCat;
+  const sumQty=impRecParsedItems.reduce((s,x)=>s+x.qty,0);
+
+  if(prevEl){
+   prevEl.hidden=false;
+   prevEl.innerHTML=`<strong>Archivo listo:</strong> ${impRecParsedItems.length} artículos únicos (total unidades: <strong>${esc(bejFormatNum(sumQty))}</strong>) · ${inCat} en Catálogo maestro${noCat?` · <span style="color:var(--warn);font-weight:700">${noCat} sin catalogar (se cargarán como pre-alta)</span>`:''}${skipped?` · ${skipped} fila(s) omitidas`:''}.`;
+  }
+  if(btn)btn.disabled=false;
+ }catch(err){
+  if(errEl)errEl.textContent='No se pudo leer el Excel: '+(err.message||String(err));
+ }
+}
+
+async function confirmImportRecuentoExcel(){
+ if(!isEditor||!currentUser)return;
+ if(!navigator.onLine){
+  $('impRecError').textContent='La importación desde Excel requiere conexión a internet.';
+  return;
+ }
+ const nombreRaw=$('impRecNombre').value.trim();
+ const responsable=$('impRecResponsable').value.trim();
+ const tipo=normalizeRecTipo($('impRecTipo')?.value||'bienes_uso');
+ const chosenRefId=$('impRecReferenciaSelect')?.value||'';
+ $('impRecError').textContent='';
+
+ if(!nombreRaw){$('impRecError').textContent='Ingresá un nombre para identificar el recuento.';$('impRecNombre').focus();return;}
+ if(!responsable){$('impRecError').textContent='Ingresá el nombre del auditor o responsable.';$('impRecResponsable').focus();return;}
+ if(!impRecParsedItems.length){$('impRecError').textContent='Seleccioná un archivo Excel válido.';return;}
+
+ const btn=$('confirmImportRecuentoBtn');
+ btn.disabled=true;
+ const origTxt=btn.textContent;
+ btn.textContent='⏳ Importando…';
+
+ const nowIso=new Date().toISOString();
+ const recId=newUuid();
+ const storedName=IMP_REC_PREFIX+cleanRecuentoNombre(nombreRaw);
+
+ try{
+  // 1. Crear cabecera del recuento
+  const newRecObj={
+   id:recId,
+   nombre:storedName,
+   responsable,
+   tipo,
+   estado:'abierto',
+   creado_por:currentUser.id,
+   creado_en:nowIso,
+   cerrado_por:null,
+   cerrado_en:null,
+   consolidado_en_id:null
+  };
+  const {error:recErr}=await sb.from('recuentos').insert(newRecObj);
+  if(recErr)throw recErr;
+
+  // 2. Preparar pre-altas (para códigos que no existen en catálogo), recuento_articulos y recuento_parciales
+  const prealtasRows=[];
+  const raRows=[];
+  const parcialesRows=[];
+
+  impRecParsedItems.forEach(it=>{
+   const raId=newUuid();
+   const pId=newUuid();
+   if(it.art){
+    raRows.push({
+     id:raId,
+     recuento_id:recId,
+     articulo_codigo:it.art.codigo,
+     prealta_id:null,
+     ultimo_numero_parcial:1,
+     creado_en:nowIso
+    });
+   }else{
+    const preId=newUuid();
+    prealtasRows.push({
+     id:preId,
+     recuento_id:recId,
+     descripcion:`[${it.rawCode}] Importado Excel`,
+     categoria:'Importado Excel',
+     estado:'pendiente',
+     articulo_codigo:null,
+     creado_por:currentUser.id,
+     creado_en:nowIso
+    });
+    raRows.push({
+     id:raId,
+     recuento_id:recId,
+     articulo_codigo:null,
+     prealta_id:preId,
+     ultimo_numero_parcial:1,
+     creado_en:nowIso
+    });
+   }
+   parcialesRows.push({
+    id:pId,
+    recuento_articulo_id:raId,
+    numero:1,
+    nombre:'Importado Excel',
+    expresion:String(it.qty),
+    cantidad:it.qty,
+    observacion:'Importado desde Excel',
+    creado_por:currentUser.id,
+    creado_en:nowIso
+   });
+  });
+
+  const insertBatches=async(table,arr)=>{
+   const size=300;
+   for(let i=0;i<arr.length;i+=size){
+    const {error}=await sb.from(table).insert(arr.slice(i,i+size));
+    if(error)throw error;
+   }
+  };
+
+  if(prealtasRows.length)await insertBatches('recuento_prealtas',prealtasRows);
+  if(raRows.length)await insertBatches('recuento_articulos',raRows);
+  if(parcialesRows.length)await insertBatches('recuento_parciales',parcialesRows);
+
+  if(chosenRefId)setRecuentoRefId(recId,chosenRefId);
+
+  hide('importRecuentoExcelModal');
+  await loadRecuentos();
+  await openRecuentoWork(newRecObj);
+  if(typeof loadBejermanRecuentosList==='function')loadBejermanRecuentosList();
+ }catch(err){
+  console.error('Error importando recuento Excel:',err);
+  $('impRecError').textContent='Error al importar recuento: '+(err.message||String(err));
+ }finally{
+  btn.disabled=false;
+  btn.textContent=origTxt;
+ }
+}
+
+if($('openImportRecuentoModalBtn'))$('openImportRecuentoModalBtn').addEventListener('click',openImportRecuentoModal);
+if($('impRecFileInput'))$('impRecFileInput').addEventListener('change',handleImportRecuentoFileChange);
+if($('confirmImportRecuentoBtn'))$('confirmImportRecuentoBtn').addEventListener('click',confirmImportRecuentoExcel);
+if($('importRecuentoExcelModal'))$('importRecuentoExcelModal').addEventListener('click',e=>{if(e.target===$('importRecuentoExcelModal'))hide('importRecuentoExcelModal');});
 
 setTimeout(()=>{if(isEditor)refreshBejermanConnCard();},2500);
 
