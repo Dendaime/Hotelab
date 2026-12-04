@@ -679,7 +679,7 @@ input::placeholder{color:#9aa8ad}
 
  .vestaLoginInline{width:100%}
  .vestaLoginInline input,.vestaLoginInline button{width:100%;min-width:0}
- #vestaRecepcionesArea .metrics,#acgmComprasArea .metrics,#movSubBejerman .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #vestaRecepcionesArea .metrics,#acgmComprasArea .metrics,#movSubBejerman .metrics,#movSubCruce .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .firmasGrid{grid-template-columns:1fr}
  .detail{padding:15px}
  .photo{max-height:240px}
@@ -695,6 +695,10 @@ input::placeholder{color:#9aa8ad}
 .bejLinkBtn:hover{opacity:.8}
 .drawerOpenNewTab{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;font-size:13px;color:var(--muted);opacity:.65;transition:all .15s;margin-left:auto;flex-shrink:0}
 .drawerOpenNewTab:hover{background:var(--panel2);color:var(--teal);opacity:1}
+.cruceFilterCard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:grid;gap:10px}
+.cruceRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cruceRow label{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.cruceRow select{min-width:165px}
 </style>
 </head>
 <body>
@@ -1250,6 +1254,7 @@ input::placeholder{color:#9aa8ad}
      <button type="button" class="subNavTab" data-mov-sub="preelab">🍳 Mov. Pre-Elaborados</button>
      <button type="button" class="subNavTab" data-mov-sub="produccion">🏭 Mov. Producción</button>
      <button type="button" class="subNavTab" data-mov-sub="bejerman">🏢 Bienes de Uso (Bejerman)</button>
+     <button type="button" class="subNavTab" data-mov-sub="cruce">⚖️ Cruce Mov. vs Recuentos</button>
     </div>
     <div class="auditFilterBar" id="vCatBar" style="margin:0">
      <button type="button" class="auditChipBtn active" id="vCatAllBtn">Todas</button>
@@ -1509,6 +1514,74 @@ input::placeholder{color:#9aa8ad}
      </div>
     </div>
    </div><!-- /movSubBejerman -->
+
+   <!-- SUB-VISTA E: CRUCE DE MOVIMIENTOS VS RECUENTOS (HASTA 3 DEPÓSITOS × HASTA 3 RECUENTOS) -->
+   <div id="movSubCruce" hidden>
+    <div class="bejSyncBar">
+     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span>⚖️ <strong>Cruce de Movimientos BSU vs Recuentos Físicos</strong></span>
+      <span id="cruceSyncLabel" style="color:var(--muted)">Compará entradas, salidas y saldo de hasta 3 depósitos contra hasta 3 recuentos</span>
+     </div>
+     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="secondary sm" id="cruceRefreshBtn">↻ Actualizar datos</button>
+      <button type="button" class="secondary sm" id="cruceExportExcelBtn">↓ Exportar Excel</button>
+     </div>
+    </div>
+
+    <div id="cruceErrorBox" class="notice warn" hidden></div>
+
+    <section class="metrics" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+     <div class="metric"><div class="k">Artículos en vista</div><div class="v" id="cruceMetArts">0</div></div>
+     <div class="metric"><div class="k">Total Entradas</div><div class="v teal" id="cruceMetEnt">0</div></div>
+     <div class="metric"><div class="k">Total Salidas</div><div class="v" id="cruceMetSal" style="color:var(--warn)">0</div></div>
+     <div class="metric"><div class="k">Saldo Bejerman</div><div class="v" id="cruceMetSaldo">0</div></div>
+     <div class="metric"><div class="k">Total Recuentos</div><div class="v" id="cruceMetRec">0</div></div>
+     <div class="metric"><div class="k">Diferencia Real</div><div class="v" id="cruceMetDiff" style="color:var(--danger)">0</div></div>
+    </section>
+
+    <div class="cruceFilterCard">
+     <div class="cruceRow">
+      <label>Desde: <input id="cruceDesde" type="date" title="Fecha emisión desde (opcional)"></label>
+      <label>Hasta (corte): <input id="cruceHasta" type="date" title="Fecha emisión hasta inclusive"></label>
+      <select id="cruceDep1" title="Depósito 1"><option value="">Depósito 1 (Todos si vacío)</option></select>
+      <select id="cruceDep2" title="Depósito 2 (opcional)"><option value="">Depósito 2 (opcional)</option></select>
+      <select id="cruceDep3" title="Depósito 3 (opcional)"><option value="">Depósito 3 (opcional)</option></select>
+     </div>
+     <div class="cruceRow">
+      <select id="cruceRec1" title="Recuento físico 1"><option value="">Recuento 1 (seleccionar…)</option></select>
+      <select id="cruceRec2" title="Recuento físico 2 (opcional)"><option value="">Recuento 2 (opcional)</option></select>
+      <select id="cruceRec3" title="Recuento físico 3 (opcional)"><option value="">Recuento 3 (opcional)</option></select>
+      <input id="cruceSearch" placeholder="Buscar código o descripción…" style="flex:1;min-width:190px">
+      <button type="button" class="auditChipBtn" id="cruceOnlyDiffBtn" title="Mostrar solo artículos con diferencia entre Recuentos y Saldo Bejerman">≠ Solo con diferencias</button>
+      <button type="button" class="auditChipBtn active" id="cruceOnlyActiveBtn" title="Ocultar artículos con 0 movimientos y 0 en recuentos">≠0 Con actividad</button>
+     </div>
+    </div>
+
+    <div class="meta">
+     <span id="cruceCountLabel">Listo para analizar</span>
+     <span id="cruceHintLabel">Diferencia Real = (Recuento 1 + Recuento 2 + Recuento 3) − Saldo Bejerman (Entradas − Salidas)</span>
+    </div>
+
+    <div class="tablewrap">
+     <table>
+      <thead>
+       <tr>
+        <th>Bien de Uso</th>
+        <th style="text-align:right">Entradas</th>
+        <th style="text-align:right">Salidas</th>
+        <th style="text-align:right">Saldo Bejerman</th>
+        <th id="cruceThRec1" style="text-align:right" hidden>Recuento 1</th>
+        <th id="cruceThRec2" style="text-align:right" hidden>Recuento 2</th>
+        <th id="cruceThRec3" style="text-align:right" hidden>Recuento 3</th>
+        <th style="text-align:right">Total Recuentos</th>
+        <th style="text-align:right">Diferencia Real</th>
+       </tr>
+      </thead>
+      <tbody id="cruceRows"></tbody>
+     </table>
+     <div class="empty" id="cruceEmpty" hidden>No hay artículos para los filtros seleccionados.</div>
+    </div>
+   </div><!-- /movSubCruce -->
   </div><!-- /viewMovimientos -->
 
   <!-- VISTA 6: COMPRAS Y GASTOS ADM. (PAGO A PROVEEDORES / ACGM) -->
@@ -3484,9 +3557,11 @@ function syncUrlAndTitle(){
   recuentos:'Hotelito · Recuentos físicos',
   prealtas:'Hotelito · Pre-altas',
   compras:'Hotelito · Compras (ACGM)',
-  movimientos:sub==='bejerman'
-   ?(mode==='balance'?'Hotelito · Stock BSU (Bejerman)':'Hotelito · Bienes de Uso (Bejerman)')
-   :(sub==='preelab'?'Hotelito · Pre-Elaborados':(sub==='produccion'?'Hotelito · Producción':'Hotelito · Planillas de recepción'))
+  movimientos:sub==='cruce'
+   ?'Hotelito · Cruce Mov. vs Recuentos'
+   :(sub==='bejerman'
+    ?(mode==='balance'?'Hotelito · Stock BSU (Bejerman)':'Hotelito · Bienes de Uso (Bejerman)')
+    :(sub==='preelab'?'Hotelito · Pre-Elaborados':(sub==='produccion'?'Hotelito · Producción':'Hotelito · Planillas de recepción')))
  };
  document.title=titles[activeView]||'Hotelito';
 }
@@ -10959,10 +11034,12 @@ function switchMovSubTab(sub){
  if($('movSubPreelab'))$('movSubPreelab').hidden=sub!=='preelab';
  if($('movSubProduccion'))$('movSubProduccion').hidden=sub!=='produccion';
  if($('movSubBejerman'))$('movSubBejerman').hidden=sub!=='bejerman';
- if($('vCatBar'))$('vCatBar').hidden=sub==='bejerman';
+ if($('movSubCruce'))$('movSubCruce').hidden=sub!=='cruce';
+ if($('vCatBar'))$('vCatBar').hidden=(sub==='bejerman' || sub==='cruce');
  if(sub==='preelab' && typeof initVestaPreelabSub==='function')initVestaPreelabSub();
  if(sub==='produccion' && typeof initVestaProduccionSub==='function')initVestaProduccionSub();
  if(sub==='bejerman' && typeof initBejermanSub==='function')initBejermanSub();
+ if(sub==='cruce' && typeof initCruceMovRecuentosSub==='function')initCruceMovRecuentosSub();
 }
 
 document.querySelectorAll('#viewMovimientos [data-mov-sub]').forEach(btn=>{
@@ -13506,6 +13583,366 @@ async function requestBejermanSyncNow(){
 }
 if($('bejSyncNowBtn'))$('bejSyncNowBtn').addEventListener('click',requestBejermanSyncNow);
 if($('bejConnSyncNowBtn'))$('bejConnSyncNowBtn').addEventListener('click',requestBejermanSyncNow);
+
+// ============================================================================
+// CRUCE DE MOVIMIENTOS BSU VS RECUENTOS (HASTA 3 DEPÓSITOS × HASTA 3 RECUENTOS)
+// ============================================================================
+let cruceOnlyDiff=false;
+let cruceOnlyActive=true;
+const cruceRecCache=new Map(); // recId -> Map(code_upper -> { total, descripcion })
+
+function cruceShowError(msg){
+ const box=$('cruceErrorBox');
+ if(!box)return;
+ if(!msg){box.hidden=true;box.textContent='';return;}
+ box.hidden=false;
+ box.textContent=msg;
+}
+
+function cruceClassifyMov(r){
+ const cs=Number(r.cantidad_stock||0);
+ const cc=Number(r.cantidad_comprobante||0);
+ const raw=cs!==0?cs:cc;
+ if(!Number.isFinite(raw) || raw===0)return {entrada:0,salida:0};
+ if(raw<0)return {entrada:0,salida:Math.abs(raw)};
+ const tipo=String(r.tipo_comprobante||'').trim().toUpperCase();
+ if(['SAL','CON','TRS','EGR','BAJ'].includes(tipo))return {entrada:0,salida:raw};
+ return {entrada:raw,salida:0};
+}
+
+function crucePopulateSelectors(){
+ const depos=[...new Set([
+  ...bejMovimientosRaw.map(r=>String(r.deposito||'').trim()),
+  ...bejStockRaw.map(r=>String(r.deposito||'').trim())
+ ].filter(Boolean))].sort();
+
+ [['cruceDep1','Depósito 1 (Todos si vacío)'],['cruceDep2','Depósito 2 (opcional)'],['cruceDep3','Depósito 3 (opcional)']].forEach(([id,defLbl])=>{
+  const sel=$(id);
+  if(!sel)return;
+  const prev=sel.value;
+  sel.innerHTML=`<option value="">${defLbl}</option>`+depos.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  if(prev && depos.includes(prev))sel.value=prev;
+ });
+
+ const recOpts=bejRecuentosList.map(r=>{
+  const f=r.creado_en?bejFormatDateAR(r.creado_en):'';
+  const est=r.estado?` [${r.estado}]`:'';
+  return `<option value="${esc(r.id)}">${esc(r.nombre||'Recuento')} (${esc(f)})${esc(est)}</option>`;
+ }).join('');
+
+ [['cruceRec1','Recuento 1 (seleccionar…)'],['cruceRec2','Recuento 2 (opcional)'],['cruceRec3','Recuento 3 (opcional)']].forEach(([id,defLbl])=>{
+  const sel=$(id);
+  if(!sel)return;
+  const prev=sel.value;
+  sel.innerHTML=`<option value="">${defLbl}</option>`+recOpts;
+  if(prev && bejRecuentosList.some(r=>r.id===prev))sel.value=prev;
+ });
+
+ if($('cruceHasta') && !$('cruceHasta').value){
+  $('cruceHasta').value=new Date().toISOString().slice(0,10);
+ }
+}
+
+async function cruceEnsureRecLoaded(recId){
+ if(!recId)return null;
+ if(cruceRecCache.has(recId))return cruceRecCache.get(recId);
+ const det=await fetchFullRecuentoDetails(recId);
+ const map=new Map();
+ (det.items||[]).forEach(it=>{
+  const k=bejNormCode(it.codigo);
+  if(!k || k==='PRE-ALTA')return;
+  const prev=map.get(k);
+  if(prev)prev.total+=Number(it.total||0);
+  else map.set(k,{total:Number(it.total||0),descripcion:it.descripcion||''});
+ });
+ cruceRecCache.set(recId,map);
+ return map;
+}
+
+function cruceLookupInRec(recMap,codigo){
+ if(!recMap)return null;
+ for(const v of bejCodeVariants(codigo)){
+  if(recMap.has(v))return {key:v,entry:recMap.get(v)};
+ }
+ return null;
+}
+
+async function initCruceMovRecuentosSub(){
+ if(!isEditor){
+  cruceShowError('Solo los editores pueden usar el cruce de movimientos contra recuentos.');
+  return;
+ }
+ cruceShowError('');
+ if(!bejLoaded && !bejLoading){
+  await Promise.all([loadBejermanMovimientos(),loadBejermanRecuentosList()]);
+ }else if(!bejRecuentosList.length){
+  await loadBejermanRecuentosList();
+ }
+ crucePopulateSelectors();
+ await renderCruceMovRecuentos();
+}
+
+function cruceGetShortRecName(recId,fallback){
+ const found=bejRecuentosList.find(r=>r.id===recId);
+ if(!found)return fallback;
+ const n=String(found.nombre||fallback).trim();
+ return n.length>22?n.slice(0,21)+'…':n;
+}
+
+function getCruceRowsData(){
+ const desde=$('cruceDesde')?.value||'';
+ const hasta=$('cruceHasta')?.value||'';
+ const selDeps=[...new Set([$('cruceDep1')?.value,$('cruceDep2')?.value,$('cruceDep3')?.value].filter(Boolean))];
+ const recIds=[$('cruceRec1')?.value||'',$('cruceRec2')?.value||'',$('cruceRec3')?.value||''];
+ const recMaps=recIds.map(id=>id?(cruceRecCache.get(id)||null):null);
+ const hasAnyRec=recIds.some(Boolean);
+ const q=($('cruceSearch')?.value||'').trim().toLocaleLowerCase('es');
+
+ // Agrupar movimientos por código normalizado (unificando B-prefijo con catálogo si existe)
+ const byCode=new Map();
+ const canonKeyOf=code=>{
+  const art=bejFindInCatalog(code);
+  if(art)return bejNormCode(art.codigo);
+  const k=bejNormCode(code);
+  return (k.startsWith('B') && k.length>1)?k.slice(1):k;
+ };
+
+ bejMovimientosRaw.forEach(r=>{
+  const f=String(r.fecha_emision||'').slice(0,10);
+  if(desde && f && f<desde)return;
+  if(hasta && f && f>hasta)return;
+  const dep=String(r.deposito||'').trim()||'SIN DEP.';
+  if(selDeps.length && !selDeps.includes(dep))return;
+
+  const ck=canonKeyOf(r.articulo_codigo);
+  if(!ck)return;
+  let acc=byCode.get(ck);
+  if(!acc){
+   const art=bejFindInCatalog(r.articulo_codigo);
+   acc={
+    canonKey:ck,
+    codigo:String(r.articulo_codigo||'').trim()||ck,
+    descripcion:String(r.articulo_descripcion||(art?art.descripcion:'')||'').trim(),
+    art,
+    entradas:0,
+    salidas:0,
+    porDeposito:{}
+   };
+   byCode.set(ck,acc);
+  }
+  const {entrada,salida}=cruceClassifyMov(r);
+  acc.entradas+=entrada;
+  acc.salidas+=salida;
+  if(!acc.porDeposito[dep])acc.porDeposito[dep]=0;
+  acc.porDeposito[dep]+=(entrada-salida);
+  if(!acc.descripcion && r.articulo_descripcion)acc.descripcion=String(r.articulo_descripcion).trim();
+ });
+
+ // Agregar artículos que estén en cualquiera de los 3 recuentos seleccionados (aunque tengan 0 movs.)
+ recMaps.forEach(rm=>{
+  if(!rm)return;
+  rm.forEach((entry,recCode)=>{
+   const ck=canonKeyOf(recCode);
+   if(!ck || byCode.has(ck))return;
+   const art=bejFindInCatalog(recCode);
+   byCode.set(ck,{
+    canonKey:ck,
+    codigo:art?art.codigo:recCode,
+    descripcion:(entry.descripcion||(art?art.descripcion:'')||'').trim(),
+    art,
+    entradas:0,
+    salidas:0,
+    porDeposito:{}
+   });
+  });
+ });
+
+ let rows=[...byCode.values()].map(acc=>{
+  const saldo=acc.entradas-acc.salidas;
+  const rVals=recMaps.map(rm=>{
+   if(!rm)return 0;
+   const hit=cruceLookupInRec(rm,acc.codigo)||cruceLookupInRec(rm,acc.canonKey);
+   return hit?Number(hit.entry.total||0):0;
+  });
+  const totalRec=rVals[0]+rVals[1]+rVals[2];
+  const diff=hasAnyRec?(totalRec-saldo):null;
+  return {...acc,saldo,r1:rVals[0],r2:rVals[1],r3:rVals[2],totalRec,diff,hasAnyRec};
+ });
+
+ if(q){
+  rows=rows.filter(it=>(`${it.codigo} ${it.descripcion}`).toLocaleLowerCase('es').includes(q));
+ }
+ if(cruceOnlyActive){
+  rows=rows.filter(it=>Math.abs(it.entradas)>0.0001 || Math.abs(it.salidas)>0.0001 || Math.abs(it.totalRec)>0.0001);
+ }
+ if(cruceOnlyDiff && hasAnyRec){
+  rows=rows.filter(it=>Math.abs(it.diff||0)>0.0001);
+ }
+
+ rows.sort((a,b)=>{
+  if(hasAnyRec){
+   const da=Math.abs(a.diff||0),db=Math.abs(b.diff||0);
+   if(da!==db)return db-da;
+  }
+  return a.codigo.localeCompare(b.codigo,'es');
+ });
+ return {rows,recIds,selDeps,hasAnyRec};
+}
+
+async function renderCruceMovRecuentos(){
+ cruceShowError('');
+ const recIds=[$('cruceRec1')?.value||'',$('cruceRec2')?.value||'',$('cruceRec3')?.value||''];
+ const toLoad=recIds.filter(id=>id && !cruceRecCache.has(id));
+ if(toLoad.length){
+  if($('cruceCountLabel'))$('cruceCountLabel').textContent='Cargando detalle de recuentos seleccionados…';
+  try{
+   await Promise.all(toLoad.map(id=>cruceEnsureRecLoaded(id)));
+  }catch(e){
+   cruceShowError('Error al cargar recuento físico: '+(e.message||String(e)));
+  }
+ }
+
+ const {rows,selDeps,hasAnyRec}=getCruceRowsData();
+
+ // Encabezados dinámicos R1, R2, R3
+ [0,1,2].forEach(i=>{
+  const th=$(`cruceThRec${i+1}`);
+  if(!th)return;
+  th.hidden=!recIds[i];
+  if(recIds[i])th.textContent=cruceGetShortRecName(recIds[i],`Recuento ${i+1}`);
+ });
+
+ // KPIs
+ let sumEnt=0,sumSal=0,sumSaldo=0,sumRec=0;
+ rows.forEach(r=>{sumEnt+=r.entradas;sumSal+=r.salidas;sumSaldo+=r.saldo;sumRec+=r.totalRec;});
+ const netDiff=hasAnyRec?(sumRec-sumSaldo):0;
+ if($('cruceMetArts'))$('cruceMetArts').textContent=rows.length.toLocaleString('es-AR');
+ if($('cruceMetEnt'))$('cruceMetEnt').textContent=bejFormatNum(sumEnt);
+ if($('cruceMetSal'))$('cruceMetSal').textContent=bejFormatNum(sumSal);
+ if($('cruceMetSaldo'))$('cruceMetSaldo').textContent=bejFormatNum(sumSaldo);
+ if($('cruceMetRec'))$('cruceMetRec').textContent=hasAnyRec?bejFormatNum(sumRec):'—';
+ if($('cruceMetDiff')){
+  $('cruceMetDiff').textContent=hasAnyRec?((netDiff>0?'+':'')+bejFormatNum(netDiff)):'—';
+  $('cruceMetDiff').style.color=!hasAnyRec?'var(--muted)':(Math.abs(netDiff)<0.0001?'var(--teal)':(netDiff<0?'var(--danger)':'#0369a1'));
+ }
+
+ const label=$('cruceCountLabel');
+ if(label){
+  const depTxt=selDeps.length?`Depósitos: ${selDeps.join(', ')}`:'Todos los depósitos';
+  const recCnt=recIds.filter(Boolean).length;
+  label.textContent=`${rows.length.toLocaleString('es-AR')} artículos · ${depTxt} · ${recCnt} recuento(s) seleccionado(s)`;
+ }
+
+ const tbody=$('cruceRows');
+ const empty=$('cruceEmpty');
+ if(!tbody)return;
+ if(!rows.length){
+  tbody.innerHTML='';
+  if(empty)empty.hidden=false;
+  return;
+ }
+ if(empty)empty.hidden=true;
+
+ tbody.innerHTML=rows.map(it=>{
+  const codeHtml=it.art
+   ? `<button type="button" class="bejLinkBtn" data-cruce-open-cat="${esc(it.art.codigo)}" title="Abrir ficha en Catálogo Hotelito">${esc(it.codigo)}</button>`
+   : `<strong>${esc(it.codigo)}</strong> <span class="bejBadge danger" style="font-size:10px">Sin catálogo</span>`;
+  const depBreak=Object.entries(it.porDeposito)
+   .filter(([,v])=>Math.abs(v)>0.0001)
+   .map(([d,v])=>`${d}: ${bejFormatNum(v)}`)
+   .join(' · ');
+
+  let diffHtml='<span style="color:var(--muted)">—</span>';
+  if(hasAnyRec){
+   const d=it.diff||0;
+   if(Math.abs(d)<0.0001)diffHtml='<span class="bejBadge ok">0 (OK)</span>';
+   else if(d>0)diffHtml=`<span class="bejBadge info">+${esc(bejFormatNum(d))}</span>`;
+   else diffHtml=`<span class="bejBadge danger">${esc(bejFormatNum(d))}</span>`;
+  }
+
+  return `<tr>
+   <td>
+    <div>${codeHtml}</div>
+    <div style="font-size:12px;color:var(--muted)">${esc(it.descripcion)}</div>
+   </td>
+   <td style="text-align:right;color:var(--teal);font-weight:700">${esc(bejFormatNum(it.entradas))}</td>
+   <td style="text-align:right;color:var(--warn);font-weight:700">${esc(bejFormatNum(it.salidas))}</td>
+   <td style="text-align:right">
+    <div style="font-weight:800">${esc(bejFormatNum(it.saldo))}</div>
+    ${depBreak?`<div style="font-size:11px;color:var(--muted)">${esc(depBreak)}</div>`:''}
+   </td>
+   <td style="text-align:right"${recIds[0]?'':' hidden'}>${esc(bejFormatNum(it.r1))}</td>
+   <td style="text-align:right"${recIds[1]?'':' hidden'}>${esc(bejFormatNum(it.r2))}</td>
+   <td style="text-align:right"${recIds[2]?'':' hidden'}>${esc(bejFormatNum(it.r3))}</td>
+   <td style="text-align:right;font-weight:800">${hasAnyRec?esc(bejFormatNum(it.totalRec)):'<span style="color:var(--muted)">—</span>'}</td>
+   <td style="text-align:right">${diffHtml}</td>
+  </tr>`;
+ }).join('');
+
+ tbody.querySelectorAll('[data-cruce-open-cat]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+   const art=bejFindInCatalog(btn.dataset.cruceOpenCat);
+   if(art && typeof openDetail==='function')openDetail(art);
+  });
+ });
+}
+
+function exportCruceMovRecuentosExcel(){
+ const {rows,recIds,selDeps,hasAnyRec}=getCruceRowsData();
+ if(!rows.length){alert('No hay datos para exportar.');return;}
+ const r1Name=recIds[0]?cruceGetShortRecName(recIds[0],'Recuento 1'):'Recuento 1';
+ const r2Name=recIds[1]?cruceGetShortRecName(recIds[1],'Recuento 2'):'Recuento 2';
+ const r3Name=recIds[2]?cruceGetShortRecName(recIds[2],'Recuento 3'):'Recuento 3';
+
+ const data=rows.map(it=>{
+  const obj={
+   'Código':it.codigo,
+   'Descripción':it.descripcion,
+   'Depósitos':selDeps.length?selDeps.join(', '):'Todos',
+   'Entradas (Bejerman)':it.entradas,
+   'Salidas (Bejerman)':it.salidas,
+   'Saldo Bejerman (Ent-Sal)':it.saldo,
+   'Desglose Depósitos':Object.entries(it.porDeposito).map(([d,v])=>`${d}: ${v}`).join(' | ')
+  };
+  if(recIds[0])obj[r1Name]=it.r1;
+  if(recIds[1])obj[r2Name]=it.r2;
+  if(recIds[2])obj[r3Name]=it.r3;
+  obj['Total Recuentos']=hasAnyRec?it.totalRec:'';
+  obj['Diferencia Real (Rec - Saldo)']=hasAnyRec?it.diff:'';
+  if(hasAnyRec){
+   const d=it.diff||0;
+   obj['Estado']=Math.abs(d)<0.0001?'OK':(d>0?'Sobrante':'Faltante real');
+  }
+  return obj;
+ });
+ const ws=XLSX.utils.json_to_sheet(data);
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,ws,'Cruce_Mov_Recuentos');
+ XLSX.writeFile(wb,`Hotelito_Cruce_BSU_Recuentos_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+// Eventos UI Cruce Mov. vs Recuentos
+if($('cruceRefreshBtn'))$('cruceRefreshBtn').addEventListener('click',async()=>{
+ cruceRecCache.clear();
+ await Promise.all([loadBejermanMovimientos(),loadBejermanRecuentosList()]);
+ crucePopulateSelectors();
+ await renderCruceMovRecuentos();
+});
+if($('cruceExportExcelBtn'))$('cruceExportExcelBtn').addEventListener('click',exportCruceMovRecuentosExcel);
+['cruceDesde','cruceHasta','cruceDep1','cruceDep2','cruceDep3','cruceRec1','cruceRec2','cruceRec3'].forEach(id=>{
+ if($(id))$(id).addEventListener('change',renderCruceMovRecuentos);
+});
+if($('cruceSearch'))$('cruceSearch').addEventListener('input',renderCruceMovRecuentos);
+if($('cruceOnlyDiffBtn'))$('cruceOnlyDiffBtn').addEventListener('click',()=>{
+ cruceOnlyDiff=!cruceOnlyDiff;
+ $('cruceOnlyDiffBtn').classList.toggle('active',cruceOnlyDiff);
+ renderCruceMovRecuentos();
+});
+if($('cruceOnlyActiveBtn'))$('cruceOnlyActiveBtn').addEventListener('click',()=>{
+ cruceOnlyActive=!cruceOnlyActive;
+ $('cruceOnlyActiveBtn').classList.toggle('active',cruceOnlyActive);
+ renderCruceMovRecuentos();
+});
 
 // Soporte multi-pestaña: ↗ en menú lateral, Ctrl+Clic y clic medio en pestañas y sub-pestañas
 document.querySelectorAll('[data-open-new-tab]').forEach(el=>{
