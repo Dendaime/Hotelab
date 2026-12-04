@@ -5760,7 +5760,7 @@ function buildRecuentoConsolidatedItems(raList,parcialesList,prealtasList,sortMo
 async function sbSelectInChunks(table,selectCols,colName,ids,orderCol){
  if(!ids||!ids.length)return [];
  const out=[];
- const chunkSize=100;
+ const chunkSize=40;
  for(let i=0;i<ids.length;i+=chunkSize){
   const slice=ids.slice(i,i+chunkSize);
   let q=sb.from(table).select(selectCols).in(colName,slice);
@@ -5768,6 +5768,23 @@ async function sbSelectInChunks(table,selectCols,colName,ids,orderCol){
   const {data,error}=await q;
   if(error)throw error;
   if(data&&data.length)out.push(...data);
+ }
+ return out;
+}
+
+async function sbSelectAllByEq(table,selectCols,colName,val,orderCol){
+ const out=[];
+ const pageSize=1000;
+ let from=0;
+ while(true){
+  let q=sb.from(table).select(selectCols).eq(colName,val);
+  if(orderCol)q=q.order(orderCol,{ascending:true});
+  const {data,error}=await q.range(from,from+pageSize-1);
+  if(error)throw error;
+  const chunk=data||[];
+  out.push(...chunk);
+  if(chunk.length<pageSize || out.length>=20000)break;
+  from+=pageSize;
  }
  return out;
 }
@@ -5786,17 +5803,10 @@ async function fetchFullRecuentoDetails(recuentoId){
   throw new Error('Sin conexión y sin copia local almacenada para este recuento.');
  }
 
- const [{data:raList,error:raErr},{data:preList,error:preErr}]=await Promise.all([
-  sb.from('recuento_articulos')
-    .select('id,recuento_id,articulo_codigo,prealta_id,ultimo_numero_parcial,creado_en')
-    .eq('recuento_id',recuentoId),
-  sb.from('recuento_prealtas')
-    .select('id,recuento_id,descripcion,categoria,estado,articulo_codigo,creado_por,creado_en')
-    .eq('recuento_id',recuentoId)
-    .order('creado_en',{ascending:true})
+ const [raList,preList]=await Promise.all([
+  sbSelectAllByEq('recuento_articulos','id,recuento_id,articulo_codigo,prealta_id,ultimo_numero_parcial,creado_en','recuento_id',recuentoId,'creado_en'),
+  sbSelectAllByEq('recuento_prealtas','id,recuento_id,descripcion,categoria,estado,articulo_codigo,creado_por,creado_en','recuento_id',recuentoId,'creado_en')
  ]);
- if(raErr)throw raErr;
- if(preErr)throw preErr;
 
  const raIds=(raList||[]).map(x=>x.id);
  const pList=await sbSelectInChunks(
@@ -6279,19 +6289,10 @@ async function loadWorkRecuentoData(){
 
   if(navigator.onLine){
    try{
-    const [{data:raData,error:raErr},{data:preData,error:preErr}]=await Promise.all([
-     sb.from('recuento_articulos')
-       .select('id,recuento_id,articulo_codigo,prealta_id,ultimo_numero_parcial,creado_en')
-       .eq('recuento_id',activeRecuento.id),
-     sb.from('recuento_prealtas')
-       .select('id,recuento_id,descripcion,categoria,estado,articulo_codigo,creado_por,creado_en')
-       .eq('recuento_id',activeRecuento.id)
-       .order('creado_en',{ascending:true})
+    [raList,preList]=await Promise.all([
+     sbSelectAllByEq('recuento_articulos','id,recuento_id,articulo_codigo,prealta_id,ultimo_numero_parcial,creado_en','recuento_id',activeRecuento.id,'creado_en'),
+     sbSelectAllByEq('recuento_prealtas','id,recuento_id,descripcion,categoria,estado,articulo_codigo,creado_por,creado_en','recuento_id',activeRecuento.id,'creado_en')
     ]);
-    if(raErr)throw raErr;
-    if(preErr)throw preErr;
-    raList=raData||[];
-    preList=preData||[];
 
     const raIds=raList.map(x=>x.id);
     if(raIds.length){
@@ -13684,7 +13685,8 @@ function crucePopulateSelectors(){
  const recOpts=bejRecuentosList.map(r=>{
   const f=r.creado_en?bejFormatDateAR(r.creado_en):'';
   const est=r.estado?` [${r.estado}]`:'';
-  return `<option value="${esc(r.id)}">${esc(r.nombre||'Recuento')} (${esc(f)})${esc(est)}</option>`;
+  const imp=isImportedRecuento(r)?' [Importado]':'';
+  return `<option value="${esc(r.id)}">${esc(cleanRecuentoNombre(r.nombre||'Recuento'))}${imp} (${esc(f)})${esc(est)}</option>`;
  }).join('');
 
  [['cruceRec1','Recuento 1 (seleccionar…)'],['cruceRec2','Recuento 2 (opcional)'],['cruceRec3','Recuento 3 (opcional)']].forEach(([id,defLbl])=>{
