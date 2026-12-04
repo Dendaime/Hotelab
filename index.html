@@ -5757,6 +5757,21 @@ function buildRecuentoConsolidatedItems(raList,parcialesList,prealtasList,sortMo
  return out;
 }
 
+async function sbSelectInChunks(table,selectCols,colName,ids,orderCol){
+ if(!ids||!ids.length)return [];
+ const out=[];
+ const chunkSize=100;
+ for(let i=0;i<ids.length;i+=chunkSize){
+  const slice=ids.slice(i,i+chunkSize);
+  let q=sb.from(table).select(selectCols).in(colName,slice);
+  if(orderCol)q=q.order(orderCol,{ascending:true});
+  const {data,error}=await q;
+  if(error)throw error;
+  if(data&&data.length)out.push(...data);
+ }
+ return out;
+}
+
 async function fetchFullRecuentoDetails(recuentoId){
  if(!navigator.onLine){
   const snap=await idbGet('recuento_snapshots',recuentoId);
@@ -5784,16 +5799,13 @@ async function fetchFullRecuentoDetails(recuentoId){
  if(preErr)throw preErr;
 
  const raIds=(raList||[]).map(x=>x.id);
- let pList=[];
- if(raIds.length){
-  const {data:ps,error:pErr}=await sb
-   .from('recuento_parciales')
-   .select('id,recuento_articulo_id,numero,nombre,expresion,cantidad,observacion,creado_por,creado_en,actualizado_en')
-   .in('recuento_articulo_id',raIds)
-   .order('numero',{ascending:true});
-  if(pErr)throw pErr;
-  pList=ps||[];
- }
+ const pList=await sbSelectInChunks(
+  'recuento_parciales',
+  'id,recuento_articulo_id,numero,nombre,expresion,cantidad,observacion,creado_por,creado_en,actualizado_en',
+  'recuento_articulo_id',
+  raIds,
+  'numero'
+ );
 
  return {
   raList:raList||[],
@@ -6283,28 +6295,24 @@ async function loadWorkRecuentoData(){
 
     const raIds=raList.map(x=>x.id);
     if(raIds.length){
-     const {data:pData,error:pErr}=await sb
-      .from('recuento_parciales')
-      .select('id,recuento_articulo_id,numero,nombre,expresion,cantidad,observacion,creado_por,creado_en,actualizado_en')
-      .in('recuento_articulo_id',raIds)
-      .order('numero',{ascending:true});
-     if(pErr)throw pErr;
-     pList=pData||[];
+     pList=await sbSelectInChunks(
+      'recuento_parciales',
+      'id,recuento_articulo_id,numero,nombre,expresion,cantidad,observacion,creado_por,creado_en,actualizado_en',
+      'recuento_articulo_id',
+      raIds,
+      'numero'
+     );
     }
 
     const pIds=pList.map(x=>x.id);
     const preIds=preList.map(x=>x.id);
     if(pIds.length || preIds.length){
-     const orParts=[];
-     if(pIds.length)orParts.push(`parcial_id.in.(${pIds.join(',')})`);
-     if(preIds.length)orParts.push(`prealta_id.in.(${preIds.join(',')})`);
-     const {data:fData,error:fErr}=await sb
-      .from('recuento_fotografias')
-      .select('id,parcial_id,prealta_id,archivo,nombre_original,tipo_mime,creado_por,creado_en')
-      .or(orParts.join(','))
-      .order('creado_en',{ascending:true});
-     if(fErr)throw fErr;
-     fList=fData||[];
+     const [fByP,fByPre]=await Promise.all([
+      sbSelectInChunks('recuento_fotografias','id,parcial_id,prealta_id,archivo,nombre_original,tipo_mime,creado_por,creado_en','parcial_id',pIds,'creado_en'),
+      sbSelectInChunks('recuento_fotografias','id,parcial_id,prealta_id,archivo,nombre_original,tipo_mime,creado_por,creado_en','prealta_id',preIds,'creado_en')
+     ]);
+     const seenF=new Set();
+     fList=[...fByP,...fByPre].filter(f=>{if(seenF.has(f.id))return false;seenF.add(f.id);return true;});
      await signStoragePaths(fList.map(f=>f.archivo));
     }
 
