@@ -3823,6 +3823,15 @@ function getHashRoute(){
  };
 }
 
+const INITIAL_HASH_ROUTE=getHashRoute();
+
+function getSavedTabRoute(){
+ try{
+  const raw=sessionStorage.getItem('hotelab_tab_route');
+  return raw?JSON.parse(raw):null;
+ }catch{return null;}
+}
+
 function buildHashUrl(view,sub,mode){
  const p=new URLSearchParams();
  if(view)p.set('view',view);
@@ -3833,6 +3842,8 @@ function buildHashUrl(view,sub,mode){
 }
 
 function syncUrlAndTitle(){
+ // No sobrescribir el hash ni la ruta guardada durante el arranque antes de resolver sesión editor
+ if(!isEditor && !hasInitialEditorLanding)return;
  const sub=(activeView==='movimientos' && typeof activeMovSub!=='undefined')?activeMovSub:'';
  const mode=(sub==='bejerman' && typeof bejMode!=='undefined')?bejMode:'';
  try{
@@ -3840,6 +3851,7 @@ function syncUrlAndTitle(){
   if(location.hash.replace(/^#/,'')!==newHash){
    history.replaceState(null,'','#'+newHash);
   }
+  sessionStorage.setItem('hotelab_tab_route',JSON.stringify({view:activeView,sub,mode}));
  }catch{}
  const titles={
   planificacion:'Hotelab · Planificación',
@@ -3930,7 +3942,10 @@ function applyEditorUiState(){
   switchView('catalogo');
  }else if(!hasInitialEditorLanding){
   hasInitialEditorLanding=true;
-  const hr=getHashRoute();
+  const saved=getSavedTabRoute();
+  const hr=(INITIAL_HASH_ROUTE && INITIAL_HASH_ROUTE.view)
+   ? INITIAL_HASH_ROUTE
+   : (getHashRoute().view ? getHashRoute() : (saved||{}));
   const validViews=['planificacion','catalogo','recuentos','prealtas','movimientos','compras'];
   const targetView=(hr.view && validViews.includes(hr.view))?hr.view:(isAudit?'catalogo':'planificacion');
   if(targetView==='movimientos' && hr.sub && typeof switchMovSubTab==='function'){
@@ -11351,6 +11366,7 @@ function switchMovSubTab(sub){
  if(sub==='cruce' && typeof initCruceMovRecuentosSub==='function')initCruceMovRecuentosSub();
  if(sub==='kardex' && typeof initKardexBejermanSub==='function')initKardexBejermanSub();
  if(sub==='kardexvesta' && typeof initKardexVestaSub==='function')initKardexVestaSub();
+ syncUrlAndTitle();
 }
 
 document.querySelectorAll('#viewMovimientos [data-mov-sub]').forEach(btn=>{
