@@ -14212,9 +14212,11 @@ async function initCruceMovRecuentosSub(){
  }
  cruceShowError('');
  if(!bejLoaded && !bejLoading){
-  await Promise.all([loadBejermanMovimientos(),loadBejermanRecuentosList()]);
- }else if(!bejRecuentosList.length){
-  await loadBejermanRecuentosList();
+  await Promise.all([loadBejermanMovimientos(),loadBejermanRecuentosList(),cruceLoadCloudState()]);
+ }else{
+  const tasks=[cruceLoadCloudState()];
+  if(!bejRecuentosList.length)tasks.push(loadBejermanRecuentosList());
+  await Promise.all(tasks);
  }
  crucePopulateSelectors();
  await renderCruceMovRecuentos();
@@ -14379,8 +14381,14 @@ const cruceLinkSelSob=new Set();
 const cruceLinkSelFal=new Set();
 let cruceLinkActiveTab='build';
 
+let cruceCloudLoaded=false;
+let cruceObsMemCache=null;
+let cruceLinksMemCache=null;
+
 function cruceLoadAllLinks(){
- try{return JSON.parse(localStorage.getItem(CRUCE_LINKS_LS_KEY)||'{}')||{};}catch{return {};}
+ if(cruceLinksMemCache)return cruceLinksMemCache;
+ try{cruceLinksMemCache=JSON.parse(localStorage.getItem(CRUCE_LINKS_LS_KEY)||'{}')||{};}catch{cruceLinksMemCache={};}
+ return cruceLinksMemCache;
 }
 function cruceGetLinksForCtx(obsCtx){
  const all=cruceLoadAllLinks();
@@ -14390,7 +14398,89 @@ function cruceGetLinksForCtx(obsCtx){
 function cruceSaveLinksForCtx(obsCtx,list){
  const all=cruceLoadAllLinks();
  all[obsCtx]=list||[];
+ cruceLinksMemCache=all;
  try{localStorage.setItem(CRUCE_LINKS_LS_KEY,JSON.stringify(all));}catch{}
+}
+async function cruceLoadCloudState(force=false){
+ if(!sb || !isEditor)return;
+ if(cruceCloudLoaded && !force)return;
+ try{
+  const [obsRes,lnkRes]=await Promise.all([
+   sb.from('cruce_observaciones').select('contexto_key,canon_key,estado,cls').limit(5000),
+   sb.from('cruce_vinculos').select('id,contexto_key,sobrantes,faltantes,net_diff,creado_en').order('creado_en',{ascending:false}).limit(2000)
+  ]);
+  if(!obsRes.error && Array.isArray(obsRes.data)){
+   const map={};
+   obsRes.data.forEach(r=>{
+    if(!r.contexto_key || !r.canon_key || !r.estado)return;
+    map[r.contexto_key+'::'+r.canon_key]={estado:r.estado,cls:r.cls||cruceObsToneOf(r.estado)};
+    cruceSaveCustomObs(r.estado);
+   });
+   cruceObsMemCache=map;
+   try{localStorage.setItem(CRUCE_OBS_LS_KEY,JSON.stringify(map));}catch{}
+  }
+  if(!lnkRes.error && Array.isArray(lnkRes.data)){
+   const byCtx={};
+   lnkRes.data.forEach(r=>{
+    if(!r.id || !r.contexto_key)return;
+    if(!byCtx[r.contexto_key])byCtx[r.contexto_key]=[];
+    byCtx[r.contexto_key].push({
+     id:r.id,
+     createdAt:r.creado_en||'',
+     sobrantes:Array.isArray(r.sobrantes)?r.sobrantes:[],
+     faltantes:Array.isArray(r.faltantes)?r.faltantes:[],
+     netDiff:Number(r.net_diff||0)
+    });
+   });
+   cruceLinksMemCache=byCtx;
+   try{localStorage.setItem(CRUCE_LINKS_LS_KEY,JSON.stringify(byCtx));}catch{}
+  }
+  if(!obsRes.error && !lnkRes.error)cruceCloudLoaded=true;
+ }catch(e){
+  console.warn('No se pudo sincronizar observaciones/vínculos de cruce desde Supabase:',e);
+ }
+}
+async function cruceUpsertObsCloud(obsCtx,canonKey,estado,cls){
+ if(!sb || !isEditor)return;
+ try{
+  const {error}=await sb.from('cruce_observaciones').upsert({
+   contexto_key:obsCtx,
+   canon_key:canonKey,
+   estado,
+   cls:cls||cruceObsToneOf(estado),
+   actualizado_por:currentUser?.email||currentUser?.id||null,
+   actualizado_en:new Date().toISOString()
+  },{onConflict:'contexto_key,canon_key'});
+  if(error)console.warn('Error guardando observación en Supabase:',error.message);
+ }catch(e){console.warn('Error guardando observación en Supabase:',e);}
+}
+async function cruceDeleteObsCloud(obsCtx,canonKey){
+ if(!sb || !isEditor)return;
+ try{
+  const {error}=await sb.from('cruce_observaciones').delete().eq('contexto_key',obsCtx).eq('canon_key',canonKey);
+  if(error)console.warn('Error eliminando observación en Supabase:',error.message);
+ }catch(e){console.warn('Error eliminando observación en Supabase:',e);}
+}
+async function cruceInsertLinkCloud(obsCtx,grp){
+ if(!sb || !isEditor)return;
+ try{
+  const {error}=await sb.from('cruce_vinculos').insert({
+   id:grp.id,
+   contexto_key:obsCtx,
+   sobrantes:grp.sobrantes,
+   faltantes:grp.faltantes,
+   net_diff:grp.netDiff,
+   creado_por:currentUser?.email||currentUser?.id||null
+  });
+  if(error)console.warn('Error guardando vínculo en Supabase:',error.message);
+ }catch(e){console.warn('Error guardando vínculo en Supabase:',e);}
+}
+async function cruceDeleteLinkCloud(groupId){
+ if(!sb || !isEditor)return;
+ try{
+  const {error}=await sb.from('cruce_vinculos').delete().eq('id',groupId);
+  if(error)console.warn('Error eliminando vínculo en Supabase:',error.message);
+ }catch(e){console.warn('Error eliminando vínculo en Supabase:',e);}
 }
 function cruceFormatLinksText(links){
  if(!links || !links.length)return '';
@@ -14407,6 +14497,7 @@ function cruceDeleteLinkGroup(groupId){
  const obsCtx=cruceObsCtxKey(recIds);
  const list=cruceGetLinksForCtx(obsCtx).filter(g=>g.id!==groupId);
  cruceSaveLinksForCtx(obsCtx,list);
+ cruceDeleteLinkCloud(groupId);
  cruceCloseColPop();
  renderCruceMovRecuentos();
  if($('cruceLinksModal') && !$('cruceLinksModal').hidden)cruceRenderLinksModal();
@@ -14699,10 +14790,13 @@ function cruceObsToneOf(label){
  return hit?hit.cls:'warn';
 }
 function cruceLoadObsOverrides(){
- try{return JSON.parse(localStorage.getItem(CRUCE_OBS_LS_KEY)||'{}')||{};}catch{return {};}
+ if(cruceObsMemCache)return cruceObsMemCache;
+ try{cruceObsMemCache=JSON.parse(localStorage.getItem(CRUCE_OBS_LS_KEY)||'{}')||{};}catch{cruceObsMemCache={};}
+ return cruceObsMemCache;
 }
 function cruceSaveObsOverrides(map){
- try{localStorage.setItem(CRUCE_OBS_LS_KEY,JSON.stringify(map||{}));}catch{}
+ cruceObsMemCache=map||{};
+ try{localStorage.setItem(CRUCE_OBS_LS_KEY,JSON.stringify(cruceObsMemCache));}catch{}
 }
 function cruceLoadCustomObs(){
  try{
@@ -14780,9 +14874,12 @@ function cruceOpenObsEditor(item,anchorEl){
   const map=cruceLoadObsOverrides();
   if(!txt){
    delete map[obsCtx+'::'+item.canonKey];
+   cruceDeleteObsCloud(obsCtx,item.canonKey);
   }else{
-   map[obsCtx+'::'+item.canonKey]={estado:txt,cls:tone?.value||cruceObsToneOf(txt)};
+   const cls=tone?.value||cruceObsToneOf(txt);
+   map[obsCtx+'::'+item.canonKey]={estado:txt,cls};
    cruceSaveCustomObs(txt);
+   cruceUpsertObsCloud(obsCtx,item.canonKey,txt,cls);
   }
   cruceSaveObsOverrides(map);
   cruceCloseColPop();
@@ -14798,6 +14895,7 @@ function cruceOpenObsEditor(item,anchorEl){
   const map=cruceLoadObsOverrides();
   delete map[obsCtx+'::'+item.canonKey];
   cruceSaveObsOverrides(map);
+  cruceDeleteObsCloud(obsCtx,item.canonKey);
   cruceCloseColPop();
   renderCruceMovRecuentos();
  });
@@ -15903,12 +16001,19 @@ if($('cruceLinkConfirmBtn'))$('cruceLinkConfirmBtn').addEventListener('click',()
  if(!sobrantes.length || !faltantes.length)return;
  const netDiff=sobrantes.reduce((a,b)=>a+b.diff,0)+faltantes.reduce((a,b)=>a+b.diff,0);
  const obsCtx=cruceObsCtxKey(recIds);
+ const newGrp={id:'lnk_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),createdAt:new Date().toISOString(),sobrantes,faltantes,netDiff};
  const list=cruceGetLinksForCtx(obsCtx);
- list.unshift({id:'lnk_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),createdAt:new Date().toISOString(),sobrantes,faltantes,netDiff});
+ list.unshift(newGrp);
  cruceSaveLinksForCtx(obsCtx,list);
+ cruceInsertLinkCloud(obsCtx,newGrp);
  // Quitar override manual previo si hubiera en estos artículos para que muestre "Ver cruce"
  const obsMap=cruceLoadObsOverrides();
- [...sobrantes,...faltantes].forEach(x=>{delete obsMap[obsCtx+'::'+x.canonKey];});
+ [...sobrantes,...faltantes].forEach(x=>{
+  if(obsMap[obsCtx+'::'+x.canonKey]){
+   delete obsMap[obsCtx+'::'+x.canonKey];
+   cruceDeleteObsCloud(obsCtx,x.canonKey);
+  }
+ });
  cruceSaveObsOverrides(obsMap);
  cruceLinkSelSob.clear();
  cruceLinkSelFal.clear();
@@ -15934,7 +16039,7 @@ document.addEventListener('keydown',e=>{
 });
 if($('cruceRefreshBtn'))$('cruceRefreshBtn').addEventListener('click',async()=>{
  cruceRecCache.clear();
- await Promise.all([loadBejermanMovimientos(),loadBejermanRecuentosList()]);
+ await Promise.all([loadBejermanMovimientos(),loadBejermanRecuentosList(),cruceLoadCloudState(true)]);
  crucePopulateSelectors();
  await renderCruceMovRecuentos();
 });
