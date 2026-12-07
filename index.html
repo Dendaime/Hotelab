@@ -6550,6 +6550,7 @@ async function signStoragePaths(paths){
 
 async function loadWorkRecuentoData(){
  if(!activeRecuento)return;
+ const recId=activeRecuento.id;
 
  try{
   let raList=[], preList=[], pList=[], fList=[];
@@ -6557,8 +6558,8 @@ async function loadWorkRecuentoData(){
   if(navigator.onLine){
    try{
     [raList,preList]=await Promise.all([
-     sbSelectAllByEq('recuento_articulos','id,recuento_id,articulo_codigo,prealta_id,ultimo_numero_parcial,creado_en','recuento_id',activeRecuento.id,'creado_en'),
-     sbSelectAllByEq('recuento_prealtas','id,recuento_id,descripcion,categoria,estado,articulo_codigo,creado_por,creado_en','recuento_id',activeRecuento.id,'creado_en')
+     sbSelectAllByEq('recuento_articulos','id,recuento_id,articulo_codigo,prealta_id,ultimo_numero_parcial,creado_en','recuento_id',recId,'creado_en'),
+     sbSelectAllByEq('recuento_prealtas','id,recuento_id,descripcion,categoria,estado,articulo_codigo,creado_por,creado_en','recuento_id',recId,'creado_en')
     ]);
 
     const raIds=raList.map(x=>x.id);
@@ -6585,7 +6586,7 @@ async function loadWorkRecuentoData(){
     }
 
     await idbPut('recuento_snapshots',{
-     recuento_id:activeRecuento.id,
+     recuento_id:recId,
      raList,
      preList,
      pList,
@@ -6594,7 +6595,7 @@ async function loadWorkRecuentoData(){
     });
    }catch(netErr){
     console.warn('Cargando snapshot local del recuento:',netErr);
-    const snap=await idbGet('recuento_snapshots',activeRecuento.id);
+    const snap=await idbGet('recuento_snapshots',recId);
     if(snap){
      raList=snap.raList||[];
      preList=snap.preList||[];
@@ -6603,7 +6604,7 @@ async function loadWorkRecuentoData(){
     }
    }
   }else{
-   const snap=await idbGet('recuento_snapshots',activeRecuento.id);
+   const snap=await idbGet('recuento_snapshots',recId);
    if(snap){
     raList=snap.raList||[];
     preList=snap.preList||[];
@@ -6612,8 +6613,12 @@ async function loadWorkRecuentoData(){
    }
   }
 
+  // Si el usuario cerró o salió del recuento mientras se cargaba, salir sin error
+  if(!activeRecuento || activeRecuento.id!==recId)return;
+
   const {ops,photos}=await getPendingQueues();
-  const recOps=ops.filter(o=>o.recuento_id===activeRecuento.id);
+  if(!activeRecuento || activeRecuento.id!==recId)return;
+  const recOps=ops.filter(o=>o.recuento_id===recId);
 
   recOps.forEach(op=>{
    if(op.type==='create_prealta'){
@@ -6634,7 +6639,7 @@ async function loadWorkRecuentoData(){
     if(!ra){
      ra={
       id:op.payload.ra_id,
-      recuento_id:activeRecuento.id,
+      recuento_id:recId,
       articulo_codigo:op.payload.articulo_codigo||null,
       prealta_id:op.payload.prealta_id||null,
       ultimo_numero_parcial:0
@@ -6664,7 +6669,7 @@ async function loadWorkRecuentoData(){
     if(!targetRa){
      targetRa={
       id:op.payload.target_ra_id,
-      recuento_id:activeRecuento.id,
+      recuento_id:recId,
       articulo_codigo:op.payload.target_articulo_codigo||null,
       prealta_id:op.payload.target_prealta_id||null,
       ultimo_numero_parcial:0
@@ -6692,7 +6697,7 @@ async function loadWorkRecuentoData(){
    }
   });
 
-  const recPhotos=photos.filter(ph=>ph.recuento_id===activeRecuento.id);
+  const recPhotos=photos.filter(ph=>ph.recuento_id===recId);
   recPhotos.forEach(ph=>{
    if(!fList.some(f=>f.id===ph.foto_id)){
     const localPath=`local://${ph.foto_id}`;
@@ -6712,6 +6717,8 @@ async function loadWorkRecuentoData(){
     });
    }
   });
+
+  if(!activeRecuento || activeRecuento.id!==recId)return;
 
   workRecuentoArticulos=raList;
   workPrealtas=preList;
@@ -6733,6 +6740,7 @@ async function loadWorkRecuentoData(){
   await updateSyncIndicator();
 
  }catch(e){
+  if(!activeRecuento || activeRecuento.id!==recId)return;
   console.error('Error al cargar datos del recuento:',e);
   alert('No se pudieron cargar los datos del recuento: '+(e.message||e));
  }
