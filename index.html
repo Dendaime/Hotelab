@@ -1043,6 +1043,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
        <button class="secondary" id="exportRecuentoExcelBtn">↓ Excel</button>
        <button class="secondary" id="exportRecuentoPdfBtn">↓ PDF</button>
        <button class="secondary" id="openRecHistorialBtn">Historial</button>
+       <button class="secondary" id="editWorkRecuentoBtn" hidden>Editar</button>
        <button class="danger" id="closeRecuentoBtn" hidden>Cerrar recuento</button>
        <button class="warnBtn" id="reopenRecuentoBtn" hidden>Reabrir recuento</button>
        <button class="secondary" id="refreshWorkRecuento">Actualizar</button>
@@ -2528,6 +2529,35 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
   <div class="dialogActions">
    <button class="secondary" data-close="importRecuentoExcelModal">Cancelar</button>
    <button id="confirmImportRecuentoBtn" disabled>↑ Importar recuento</button>
+  </div>
+ </div>
+</div>
+
+<div id="editRecuentoModal" class="overlay">
+ <div class="dialog" style="max-width:520px">
+  <button class="secondary closeDialog" data-close="editRecuentoModal">Cerrar</button>
+  <h2>Editar recuento abierto</h2>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Modificá el nombre, el auditor responsable o el recuento de referencia de este recuento abierto.</p>
+  <div style="display:grid;gap:10px">
+   <div>
+    <label for="editRecNombre">Nombre del recuento *</label>
+    <input id="editRecNombre" maxlength="145" placeholder="Nombre del recuento">
+   </div>
+   <div>
+    <label for="editRecResponsable">Auditor / Responsable *</label>
+    <input id="editRecResponsable" maxlength="120" placeholder="Nombre y apellido del auditor">
+   </div>
+   <div>
+    <label for="editRecReferenciaSelect">Recuento de referencia (opcional)</label>
+    <select id="editRecReferenciaSelect">
+     <option value="">Sin referencia</option>
+    </select>
+   </div>
+  </div>
+  <div id="editRecError" class="error" style="margin-top:8px"></div>
+  <div class="dialogActions">
+   <button class="secondary" data-close="editRecuentoModal">Cancelar</button>
+   <button id="saveEditRecuentoBtn">Guardar cambios</button>
   </div>
  </div>
 </div>
@@ -5364,8 +5394,9 @@ function renderRecuentos(){
      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
       <button type="button" class="secondary sm" data-dl-excel="${esc(r.id)}">Excel</button>
       <button type="button" class="secondary sm" data-dl-pdf="${esc(r.id)}">PDF</button>
+      ${isOpenRec?`<button type="button" class="secondary sm" data-edit-rec="${esc(r.id)}" title="Editar nombre, responsable o referencia">Editar</button>`:''}
       ${isOpenRec && !r._offlinePending?`<button type="button" class="danger sm" data-close-rec="${esc(r.id)}" title="Cerrar recuento">Cerrar</button>`:''}
-      ${isOpenRec?`<button type="button" class="iconDelBtn" data-del-rec="${esc(r.id)}" title="Eliminar recuento abierto"></button>`:''}
+      ${isOpenRec?`<button type="button" class="iconDelBtn" data-del-rec="${esc(r.id)}" title="Eliminar recuento abierto">✕</button>`:''}
      </div>
     </td>
    </tr>
@@ -5708,6 +5739,7 @@ async function openRecuentoWork(r){
  }
 
  $('openNewPrealtaBtn').hidden=!isOpenEditable;
+ if($('editWorkRecuentoBtn'))$('editWorkRecuentoBtn').hidden=!isOpenEditable;
  $('closeRecuentoBtn').hidden=!isOpenEditable;
  $('reopenRecuentoBtn').hidden=!(isClosed && canEditThisRec);
  $('addParcialSection').style.display=isOpenEditable?'grid':'none';
@@ -15477,6 +15509,88 @@ document.querySelectorAll('[data-open-new-sub]').forEach(el=>{
   closeSideDrawer();
  },true);
 });
+
+// ============================================================================
+// EDITAR RECUENTO ABIERTO (NOMBRE, RESPONSABLE, REFERENCIA)
+// ============================================================================
+let editingRecuentoObj=null;
+
+function openEditRecuentoModal(r){
+ if(!r || r.estado!=='abierto' || !canEditRecuento(r))return;
+ editingRecuentoObj=r;
+ if($('editRecNombre'))$('editRecNombre').value=cleanRecuentoNombre(r.nombre||'');
+ if($('editRecResponsable'))$('editRecResponsable').value=r.responsable||'';
+ if($('editRecError'))$('editRecError').textContent='';
+ const refSel=$('editRecReferenciaSelect');
+ if(refSel){
+  const curRef=getRecuentoRefId(r.id);
+  refSel.innerHTML='<option value="">Sin referencia</option>'+recuentos
+   .filter(x=>x.id!==r.id && !x._offlinePending)
+   .map(x=>`<option value="${esc(x.id)}">${esc(cleanRecuentoNombre(x.nombre||'Recuento'))} (${esc(x.estado||'')})</option>`)
+   .join('');
+  refSel.value=(curRef && recuentos.some(x=>x.id===curRef))?curRef:'';
+ }
+ show('editRecuentoModal');
+ setTimeout(()=>$('editRecNombre')?.focus(),50);
+}
+
+async function saveEditRecuento(){
+ if(!editingRecuentoObj || !isEditor)return;
+ const r=editingRecuentoObj;
+ const nombreRaw=($('editRecNombre')?.value||'').trim();
+ const responsable=($('editRecResponsable')?.value||'').trim();
+ const chosenRefId=$('editRecReferenciaSelect')?.value||'';
+ if($('editRecError'))$('editRecError').textContent='';
+
+ if(!nombreRaw){$('editRecError').textContent='Ingresá un nombre para el recuento.';$('editRecNombre').focus();return;}
+ if(!responsable){$('editRecError').textContent='Ingresá el auditor o responsable.';$('editRecResponsable').focus();return;}
+
+ const storedName=(isImportedRecuento(r)?IMP_REC_PREFIX:'')+cleanRecuentoNombre(nombreRaw);
+ const btn=$('saveEditRecuentoBtn');
+ btn.disabled=true;
+ const origTxt=btn.textContent;
+ btn.textContent='Guardando…';
+
+ try{
+  if(navigator.onLine && !r._offlinePending){
+   const {error}=await sb
+    .from('recuentos')
+    .update({nombre:storedName,responsable})
+    .eq('id',r.id);
+   if(error)throw error;
+  }
+  r.nombre=storedName;
+  r.responsable=responsable;
+  setRecuentoRefId(r.id,chosenRefId);
+
+  hide('editRecuentoModal');
+  await loadRecuentos();
+  if(activeRecuento && activeRecuento.id===r.id){
+   const fresh=recuentos.find(x=>x.id===r.id)||r;
+   await openRecuentoWork(fresh);
+  }
+  if(typeof loadBejermanRecuentosList==='function')loadBejermanRecuentosList();
+ }catch(err){
+  console.error('Error editando recuento:',err);
+  if($('editRecError'))$('editRecError').textContent='No se pudo guardar: '+(err.message||String(err));
+ }finally{
+  btn.disabled=false;
+  btn.textContent=origTxt;
+ }
+}
+
+if($('recRows'))$('recRows').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-edit-rec]');
+ if(!btn)return;
+ e.stopPropagation();
+ const found=recuentos.find(x=>x.id===btn.dataset.editRec);
+ if(found)openEditRecuentoModal(found);
+});
+if($('editWorkRecuentoBtn'))$('editWorkRecuentoBtn').addEventListener('click',()=>{
+ if(activeRecuento)openEditRecuentoModal(activeRecuento);
+});
+if($('saveEditRecuentoBtn'))$('saveEditRecuentoBtn').addEventListener('click',saveEditRecuento);
+if($('editRecuentoModal'))$('editRecuentoModal').addEventListener('click',e=>{if(e.target===$('editRecuentoModal'))hide('editRecuentoModal');});
 
 setTimeout(()=>{if(isEditor)refreshBejermanConnCard();},2500);
 
