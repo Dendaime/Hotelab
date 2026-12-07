@@ -763,6 +763,35 @@ input::placeholder{color:#9aa8ad}
 .cruceObsPill.info{background:#e0f2fe;color:#075985;border:1px solid #bae6fd}
 .cruceObsPill.danger{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
 .cruceObsPill.neutral{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.cruceLinkModal{position:fixed;inset:0;z-index:320;background:rgba(16,32,38,.52);display:flex;align-items:center;justify-content:center;padding:16px}
+.cruceLinkModal[hidden]{display:none!important}
+.cruceLinkDialog{width:min(1080px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 60px #0d1c2247;overflow:hidden}
+.cruceLinkHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.cruceLinkHead h3{margin:0;font-size:16px}
+.cruceLinkTabs{display:flex;gap:6px;padding:10px 18px 0;border-bottom:1px solid var(--line);background:var(--panel)}
+.cruceLinkTab{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;font:700 12.5px inherit;color:var(--muted);cursor:pointer}
+.cruceLinkTab:hover{color:var(--hover-ink)}
+.cruceLinkTab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.cruceLinkBody{padding:14px 18px;overflow-y:auto;flex:1;display:grid;gap:12px;align-content:start}
+.cruceLinkSuggest{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:12px}
+.cruceLinkSugChip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:600;cursor:pointer;color:var(--text)}
+.cruceLinkSugChip:hover{background:var(--hover-bg);border-color:var(--hover-border);color:var(--hover-ink)}
+.cruceLinkTools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cruceLinkGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cruceLinkCol{border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;background:var(--panel)}
+.cruceLinkColHead{padding:8px 12px;background:var(--panel2);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cruceLinkList{max-height:310px;overflow-y:auto;display:grid;align-content:start}
+.cruceLinkItem{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;font-size:12.5px}
+.cruceLinkItem:last-child{border-bottom:0}
+.cruceLinkItem:hover{background:var(--hover-bg)}
+.cruceLinkItem.checked{background:#edf8f6}
+.cruceLinkItem.nearMatch{box-shadow:inset 3px 0 0 var(--hover-border)}
+.cruceLinkFoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);background:var(--panel2)}
+.cruceLinkSummary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12.5px}
+.cruceLinkCard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);display:grid;gap:8px}
+.cruceLinkPopList{display:grid;gap:6px;max-height:240px;overflow-y:auto}
+.cruceLinkPopGrp{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--panel2);display:grid;gap:4px;font-size:11.5px}
+@media (max-width:780px){.cruceLinkGrid{grid-template-columns:1fr}}
 .kardexSearchWrap{position:relative;flex:1;min-width:260px}
 .kardexSuggest{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px #10202626;max-height:280px;overflow-y:auto}
 .kardexSuggestItem{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--text);font:inherit}
@@ -1645,6 +1674,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
       <span id="cruceSyncLabel" style="color:var(--muted)">Compará entradas, salidas y saldo de hasta 3 depósitos contra hasta 3 recuentos</span>
      </div>
      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="secondary sm" id="cruceVerCrucesBtn">⇄ Ver cruces</button>
       <button type="button" class="secondary sm" id="cruceRefreshBtn">↻ Actualizar datos</button>
       <div class="cruceMultiWrap" id="cruceExportWrap">
        <button type="button" class="secondary sm" id="cruceExportBtn">↓ Exportar ▾</button>
@@ -1721,6 +1751,58 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
      <div class="empty" id="cruceEmpty" hidden>No hay artículos para los filtros seleccionados.</div>
     </div>
     <div id="cruceColPop" class="cruceColPop" hidden></div>
+    <div id="cruceLinksModal" class="cruceLinkModal" hidden>
+     <div class="cruceLinkDialog" role="dialog" aria-modal="true" aria-label="Ver cruces">
+      <div class="cruceLinkHead">
+       <div>
+        <h3>Ver cruces · Compensación de Sobrantes y Faltantes</h3>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Tildá uno o más artículos con sobrante y uno o más con faltante para calcular la diferencia resultante y vincular el cruce</div>
+       </div>
+       <button type="button" class="secondary sm" id="cruceLinksCloseBtn" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="cruceLinkTabs">
+       <button type="button" class="cruceLinkTab active" id="cruceLinkTabBuild">Armar cruce</button>
+       <button type="button" class="cruceLinkTab" id="cruceLinkTabSaved">Cruces vinculados (0)</button>
+      </div>
+      <div class="cruceLinkBody" id="cruceLinkBuildPane">
+       <div class="cruceLinkSuggest" id="cruceLinkSuggestBar" hidden></div>
+       <div class="cruceLinkTools">
+        <select id="cruceLinkCatFilter" style="min-width:190px"><option value="">Todas las categorías</option></select>
+        <input id="cruceLinkSobSearch" placeholder="Buscar sobrantes (+)…" style="flex:1;min-width:160px">
+        <input id="cruceLinkFalSearch" placeholder="Buscar faltantes (−)…" style="flex:1;min-width:160px">
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap">
+         <input type="checkbox" id="cruceLinkHideLinked" checked> Ocultar ya vinculados
+        </label>
+       </div>
+       <div class="cruceLinkGrid">
+        <div class="cruceLinkCol">
+         <div class="cruceLinkColHead">
+          <span>Sobrantes (+)</span>
+          <span id="cruceLinkSobCount" style="color:var(--muted);font-weight:600">0</span>
+         </div>
+         <div class="cruceLinkList" id="cruceLinkSobList"></div>
+        </div>
+        <div class="cruceLinkCol">
+         <div class="cruceLinkColHead">
+          <span>Faltantes (−)</span>
+          <span id="cruceLinkFalCount" style="color:var(--muted);font-weight:600">0</span>
+         </div>
+         <div class="cruceLinkList" id="cruceLinkFalList"></div>
+        </div>
+       </div>
+      </div>
+      <div class="cruceLinkBody" id="cruceLinkSavedPane" hidden>
+       <div id="cruceLinkSavedList" style="display:grid;gap:10px"></div>
+      </div>
+      <div class="cruceLinkFoot" id="cruceLinkFoot">
+       <div class="cruceLinkSummary" id="cruceLinkSummary">Seleccioná al menos 1 sobrante y 1 faltante para evaluar el cruce.</div>
+       <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="secondary sm" id="cruceLinkClearSelBtn">Limpiar selección</button>
+        <button type="button" class="sm" id="cruceLinkConfirmBtn" disabled style="background:var(--accent);color:#fff;border-color:var(--accent)">Vincular cruce</button>
+       </div>
+      </div>
+     </div>
+    </div>
    </div><!-- /movSubCruce -->
 
    <!-- SUB-VISTA F: KARDEX BEJERMAN (FICHA CRONOLÓGICA DE EXISTENCIAS BSU) -->
@@ -14229,6 +14311,7 @@ function getCruceRowsData(){
  const recMetas=recIds.map(id=>cruceParseRecMeta(id,hasta));
  const obsCtx=cruceObsCtxKey(recIds);
  const obsMap=cruceLoadObsOverrides();
+ const ctxLinks=cruceGetLinksForCtx(obsCtx);
 
  let rows=[...byCode.values()].map(acc=>{
   acc.movs.sort((a,b)=>(b.fecha_emision||'').localeCompare(a.fecha_emision||'') || (Number(b.movimiento_id||0)-Number(a.movimiento_id||0)));
@@ -14243,18 +14326,31 @@ function getCruceRowsData(){
   const categoria=(acc.art && acc.art.categoria)?acc.art.categoria:'Sin catalogar';
   const row={...acc,categoria,saldo,r1:rVals[0],r2:rVals[1],r3:rVals[2],totalRec,diff,hasAnyRec};
   const autoObs=cruceComputeEstado(row,recMetas,hasAnyRec);
+  const linkedGrps=ctxLinks.filter(g=>g.sobrantes.some(x=>x.canonKey===row.canonKey) || g.faltantes.some(x=>x.canonKey===row.canonKey));
   const ov=obsMap[obsCtx+'::'+row.canonKey];
   if(ov && ov.estado){
    return {
     ...row,
+    cruceLinks:linkedGrps,
     estado:ov.estado,
     estadoCls:ov.cls||cruceObsToneOf(ov.estado),
     estadoDetalle:`Manual${autoObs.estado?` (Auto: ${autoObs.estado})`:''}`,
     estadoManual:true,
-    estadoAuto:autoObs.estado||''
+    estadoAuto:linkedGrps.length?'Ver cruce':(autoObs.estado||'')
    };
   }
-  return {...row,...autoObs,estadoManual:false,estadoAuto:autoObs.estado||''};
+  if(linkedGrps.length){
+   return {
+    ...row,
+    cruceLinks:linkedGrps,
+    estado:'Ver cruce',
+    estadoCls:'warn',
+    estadoDetalle:cruceFormatLinksText(linkedGrps),
+    estadoManual:false,
+    estadoAuto:'Ver cruce'
+   };
+  }
+  return {...row,...autoObs,cruceLinks:[],estadoManual:false,estadoAuto:autoObs.estado||''};
  });
 
  if(q){
@@ -14269,6 +14365,7 @@ function getCruceRowsData(){
 const CRUCE_BUILTIN_OBS=[
  {label:'Sin diferencia',cls:'ok'},
  {label:'Sin diferencia total, ver cruce',cls:'warn'},
+ {label:'Ver cruce',cls:'warn'},
  {label:'Faltante por posibles compras posteriores',cls:'warn'},
  {label:'Sobrante por posibles bajas posteriores',cls:'warn'},
  {label:'Sin recuento',cls:'neutral'},
@@ -14277,6 +14374,320 @@ const CRUCE_BUILTIN_OBS=[
  {label:'Faltante',cls:'danger'},
  {label:'Sobrante',cls:'info'}
 ];
+const CRUCE_LINKS_LS_KEY='hotelab_cruce_links_v1';
+const cruceLinkSelSob=new Set();
+const cruceLinkSelFal=new Set();
+let cruceLinkActiveTab='build';
+
+function cruceLoadAllLinks(){
+ try{return JSON.parse(localStorage.getItem(CRUCE_LINKS_LS_KEY)||'{}')||{};}catch{return {};}
+}
+function cruceGetLinksForCtx(obsCtx){
+ const all=cruceLoadAllLinks();
+ const arr=all[obsCtx];
+ return Array.isArray(arr)?arr:[];
+}
+function cruceSaveLinksForCtx(obsCtx,list){
+ const all=cruceLoadAllLinks();
+ all[obsCtx]=list||[];
+ try{localStorage.setItem(CRUCE_LINKS_LS_KEY,JSON.stringify(all));}catch{}
+}
+function cruceFormatLinksText(links){
+ if(!links || !links.length)return '';
+ return links.map(g=>{
+  const sTxt=(g.sobrantes||[]).map(x=>`${x.codigo} (+${bejFormatNum(x.diff)})`).join(', ');
+  const fTxt=(g.faltantes||[]).map(x=>`${x.codigo} (${bejFormatNum(x.diff)})`).join(', ');
+  const nd=Number(g.netDiff||0);
+  const ndTxt=Math.abs(nd)<0.0001?'0 (Exacto)':((nd>0?'+':'')+bejFormatNum(nd));
+  return `Sobrantes: ${sTxt} | Faltantes: ${fTxt} | Dif. cruce: ${ndTxt}`;
+ }).join(' // ');
+}
+function cruceDeleteLinkGroup(groupId){
+ const recIds=[cruceSelectedRecs[0]||'',cruceSelectedRecs[1]||'',cruceSelectedRecs[2]||''];
+ const obsCtx=cruceObsCtxKey(recIds);
+ const list=cruceGetLinksForCtx(obsCtx).filter(g=>g.id!==groupId);
+ cruceSaveLinksForCtx(obsCtx,list);
+ cruceCloseColPop();
+ renderCruceMovRecuentos();
+ if($('cruceLinksModal') && !$('cruceLinksModal').hidden)cruceRenderLinksModal();
+}
+function cruceOpenLinkedDetailPop(item,anchorEl){
+ const pop=$('cruceColPop');
+ if(!pop || !item)return;
+ const popKey='lnk:'+item.canonKey;
+ if(cruceOpenColPop===popKey && !pop.hidden){cruceCloseColPop();return;}
+ cruceOpenColPop=popKey;
+ const grps=item.cruceLinks||[];
+ const grpsHtml=grps.map(g=>{
+  const nd=Number(g.netDiff||0);
+  const ndBadge=Math.abs(nd)<0.0001
+   ? '<span class="bejBadge ok">0 (Exacto)</span>'
+   : (nd>0?`<span class="bejBadge info">+${esc(bejFormatNum(nd))}</span>`:`<span class="bejBadge danger">${esc(bejFormatNum(nd))}</span>`);
+  const sHtml=(g.sobrantes||[]).map(x=>`<div><strong style="color:#0369a1">+${esc(bejFormatNum(x.diff))}</strong> · <strong>${esc(x.codigo)}</strong> <span style="color:var(--muted)">${esc(x.descripcion||'')}</span></div>`).join('');
+  const fHtml=(g.faltantes||[]).map(x=>`<div><strong style="color:var(--danger)">${esc(bejFormatNum(x.diff))}</strong> · <strong>${esc(x.codigo)}</strong> <span style="color:var(--muted)">${esc(x.descripcion||'')}</span></div>`).join('');
+  return `<div class="cruceLinkPopGrp">
+   <div style="font-weight:700;color:var(--muted);font-size:10.5px;text-transform:uppercase">Sobrantes (+)</div>
+   ${sHtml}
+   <div style="font-weight:700;color:var(--muted);font-size:10.5px;text-transform:uppercase;margin-top:3px">Faltantes (−)</div>
+   ${fHtml}
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;padding-top:4px;border-top:1px solid var(--line)">
+    <span>Dif. resultante: ${ndBadge}</span>
+    <button type="button" class="secondary sm" data-unlink-grp="${esc(g.id)}" style="padding:2px 7px;font-size:11px">Desvincular</button>
+   </div>
+  </div>`;
+ }).join('');
+ pop.innerHTML=`
+  <div class="cruceColPopTitle"><span>Cruce vinculado · ${esc(item.codigo)}</span></div>
+  <div class="cruceLinkPopList">${grpsHtml}</div>
+  <div class="cruceColPopFoot">
+   <button type="button" class="secondary sm" id="clnkEditObsBtn">Editar etiqueta</button>
+   <button type="button" class="secondary sm" id="clnkCloseBtn">Cerrar</button>
+  </div>`;
+ pop.style.width='330px';
+ pop.hidden=false;
+ const rect=anchorEl.getBoundingClientRect();
+ const pw=pop.offsetWidth||330,ph=pop.offsetHeight||240;
+ let left=rect.right-pw;
+ if(left<8)left=Math.max(8,rect.left);
+ if(left+pw>window.innerWidth-8)left=Math.max(8,window.innerWidth-pw-8);
+ let top=rect.bottom+6;
+ if(top+ph>window.innerHeight-8)top=Math.max(8,rect.top-ph-6);
+ pop.style.left=left+'px';
+ pop.style.top=top+'px';
+
+ pop.querySelectorAll('[data-unlink-grp]').forEach(b=>{
+  b.addEventListener('click',e=>{e.stopPropagation();cruceDeleteLinkGroup(b.dataset.unlinkGrp);});
+ });
+ if($('clnkEditObsBtn'))$('clnkEditObsBtn').addEventListener('click',e=>{
+  e.stopPropagation();
+  pop.style.width='';
+  cruceOpenColPop='';
+  cruceOpenObsEditor(item,anchorEl);
+ });
+ if($('clnkCloseBtn'))$('clnkCloseBtn').addEventListener('click',()=>{pop.style.width='';cruceCloseColPop();});
+}
+function cruceOpenLinksModal(){
+ const modal=$('cruceLinksModal');
+ if(!modal)return;
+ const {hasAnyRec}=getCruceRowsData();
+ if(!hasAnyRec){alert('Seleccioná al menos 1 recuento físico para analizar cruces de sobrantes y faltantes.');return;}
+ cruceCloseColPop();
+ cruceLinkActiveTab='build';
+ modal.hidden=false;
+ cruceRenderLinksModal();
+}
+function cruceCloseLinksModal(){
+ const modal=$('cruceLinksModal');
+ if(modal)modal.hidden=true;
+}
+function cruceRenderLinksModal(){
+ const {baseRows,recIds}=getCruceRowsData();
+ const obsCtx=cruceObsCtxKey(recIds);
+ const savedLinks=cruceGetLinksForCtx(obsCtx);
+ const linkedKeySet=new Set();
+ savedLinks.forEach(g=>{
+  (g.sobrantes||[]).forEach(x=>linkedKeySet.add(x.canonKey));
+  (g.faltantes||[]).forEach(x=>linkedKeySet.add(x.canonKey));
+ });
+
+ if($('cruceLinkTabSaved'))$('cruceLinkTabSaved').textContent=`Cruces vinculados (${savedLinks.length})`;
+ if($('cruceLinkTabBuild'))$('cruceLinkTabBuild').classList.toggle('active',cruceLinkActiveTab==='build');
+ if($('cruceLinkTabSaved'))$('cruceLinkTabSaved').classList.toggle('active',cruceLinkActiveTab==='saved');
+ if($('cruceLinkBuildPane'))$('cruceLinkBuildPane').hidden=cruceLinkActiveTab!=='build';
+ if($('cruceLinkSavedPane'))$('cruceLinkSavedPane').hidden=cruceLinkActiveTab!=='saved';
+ if($('cruceLinkFoot'))$('cruceLinkFoot').hidden=cruceLinkActiveTab!=='build';
+
+ if(cruceLinkActiveTab==='saved'){
+  const listEl=$('cruceLinkSavedList');
+  if(!listEl)return;
+  if(!savedLinks.length){
+   listEl.innerHTML='<div style="text-align:center;color:var(--muted);padding:28px">Todavía no hay cruces vinculados para los recuentos seleccionados.</div>';
+   return;
+  }
+  listEl.innerHTML=savedLinks.map(g=>{
+   const nd=Number(g.netDiff||0);
+   const ndBadge=Math.abs(nd)<0.0001
+    ? '<span class="bejBadge ok">0 (Cruce exacto)</span>'
+    : (nd>0?`<span class="bejBadge info">+${esc(bejFormatNum(nd))}</span>`:`<span class="bejBadge danger">${esc(bejFormatNum(nd))}</span>`);
+   return `<div class="cruceLinkCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+     <div style="font-size:12px;color:var(--muted)">Diferencia resultante: ${ndBadge}</div>
+     <button type="button" class="secondary sm" data-modal-unlink="${esc(g.id)}">Desvincular</button>
+    </div>
+    <div class="cruceLinkGrid">
+     <div>
+      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Sobrantes (+)</div>
+      ${(g.sobrantes||[]).map(x=>`<div style="font-size:12.5px;margin-bottom:2px"><strong style="color:#0369a1">+${esc(bejFormatNum(x.diff))}</strong> · <strong>${esc(x.codigo)}</strong> <span style="color:var(--muted)">${esc(x.descripcion||'')}</span></div>`).join('')}
+     </div>
+     <div>
+      <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Faltantes (−)</div>
+      ${(g.faltantes||[]).map(x=>`<div style="font-size:12.5px;margin-bottom:2px"><strong style="color:var(--danger)">${esc(bejFormatNum(x.diff))}</strong> · <strong>${esc(x.codigo)}</strong> <span style="color:var(--muted)">${esc(x.descripcion||'')}</span></div>`).join('')}
+     </div>
+    </div>
+   </div>`;
+  }).join('');
+  listEl.querySelectorAll('[data-modal-unlink]').forEach(b=>{
+   b.addEventListener('click',()=>cruceDeleteLinkGroup(b.dataset.modalUnlink));
+  });
+  return;
+ }
+
+ const allSob=baseRows.filter(r=>(r.diff||0)>0.0001);
+ const allFal=baseRows.filter(r=>(r.diff||0)<-0.0001);
+ const byKey=new Map(baseRows.map(r=>[r.canonKey,r]));
+ // Limpiar selecciones que ya no existan
+ [...cruceLinkSelSob].forEach(k=>{if(!byKey.has(k))cruceLinkSelSob.delete(k);});
+ [...cruceLinkSelFal].forEach(k=>{if(!byKey.has(k))cruceLinkSelFal.delete(k);});
+
+ // Categorías en el modal
+ const catSel=$('cruceLinkCatFilter');
+ if(catSel){
+  const curCat=catSel.value;
+  const cats=[...new Set([...allSob,...allFal].map(r=>r.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  catSel.innerHTML='<option value="">Todas las categorías</option>'+cats.map(c=>`<option value="${esc(c)}"${curCat===c?' selected':''}>${esc(c)}</option>`).join('');
+ }
+
+ // Sugerencias rápidas (pares con cantidades opuestas iguales o muy similares)
+ const sugBar=$('cruceLinkSuggestBar');
+ if(sugBar){
+  const unlSob=allSob.filter(r=>!linkedKeySet.has(r.canonKey));
+  const unlFal=allFal.filter(r=>!linkedKeySet.has(r.canonKey));
+  const pairs=[];
+  unlSob.forEach(s=>{
+   unlFal.forEach(f=>{
+    const gap=Math.abs(s.diff+f.diff);
+    const maxQ=Math.max(s.diff,Math.abs(f.diff));
+    if(gap<=Math.max(1,maxQ*0.15)){
+     const sameCat=(s.categoria && s.categoria===f.categoria)?0:1;
+     pairs.push({s,f,gap,sameCat,rel:gap/Math.max(1,maxQ)});
+    }
+   });
+  });
+  pairs.sort((a,b)=>a.gap-b.gap || a.sameCat-b.sameCat || b.s.diff-a.s.diff);
+  const usedS=new Set(),usedF=new Set(),topPairs=[];
+  for(const p of pairs){
+   if(usedS.has(p.s.canonKey) || usedF.has(p.f.canonKey))continue;
+   usedS.add(p.s.canonKey);usedF.add(p.f.canonKey);
+   topPairs.push(p);
+   if(topPairs.length>=6)break;
+  }
+  if(topPairs.length){
+   sugBar.hidden=false;
+   sugBar.innerHTML='<strong style="font-size:11.5px;color:var(--muted)">Coincidencias sugeridas:</strong>'+topPairs.map((p,i)=>
+    `<button type="button" class="cruceLinkSugChip" data-sug-idx="${i}" title="${esc(p.s.descripcion+' ↔ '+p.f.descripcion)}">${esc(p.s.codigo)} (+${esc(bejFormatNum(p.s.diff))}) ↔ ${esc(p.f.codigo)} (${esc(bejFormatNum(p.f.diff))})</button>`
+   ).join('');
+   sugBar.querySelectorAll('[data-sug-idx]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+     const p=topPairs[Number(btn.dataset.sugIdx)];
+     if(!p)return;
+     cruceLinkSelSob.clear();cruceLinkSelFal.clear();
+     cruceLinkSelSob.add(p.s.canonKey);cruceLinkSelFal.add(p.f.canonKey);
+     cruceRenderLinksModal();
+    });
+   });
+  }else{
+   sugBar.hidden=true;
+  }
+ }
+
+ // Suma actual seleccionada para ordenar por cercanía
+ let sumSob=0,sumFal=0;
+ cruceLinkSelSob.forEach(k=>{const r=byKey.get(k);if(r)sumSob+=r.diff;});
+ cruceLinkSelFal.forEach(k=>{const r=byKey.get(k);if(r)sumFal+=r.diff;}); // negativo
+
+ const catF=catSel?.value||'';
+ const qSob=($('cruceLinkSobSearch')?.value||'').trim().toLocaleLowerCase('es');
+ const qFal=($('cruceLinkFalSearch')?.value||'').trim().toLocaleLowerCase('es');
+ const hideLinked=$('cruceLinkHideLinked')?.checked!==false;
+
+ const filterList=(arr,qStr,selSet)=>arr.filter(r=>{
+  if(selSet.has(r.canonKey))return true;
+  if(hideLinked && linkedKeySet.has(r.canonKey))return false;
+  if(catF && r.categoria!==catF)return false;
+  if(qStr && !(`${r.codigo} ${r.descripcion} ${r.categoria}`).toLocaleLowerCase('es').includes(qStr))return false;
+  return true;
+ });
+
+ const visSob=filterList(allSob,qSob,cruceLinkSelSob);
+ const visFal=filterList(allFal,qFal,cruceLinkSelFal);
+
+ const targetForFal=Math.max(0,sumSob+sumFal); // cuánto faltante falta cubrir
+ const targetForSob=Math.max(0,-(sumSob+sumFal)); // cuánto sobrante falta cubrir
+
+ const falMags=visFal.map(r=>Math.abs(r.diff));
+ const sobMags=visSob.map(r=>r.diff);
+ const minGapTo=(v,arr)=>arr.length?Math.min(...arr.map(x=>Math.abs(x-v))):999999;
+
+ visSob.sort((a,b)=>{
+  const ca=cruceLinkSelSob.has(a.canonKey)?0:1,cb=cruceLinkSelSob.has(b.canonKey)?0:1;
+  if(ca!==cb)return ca-cb;
+  if(targetForSob>0.0001)return Math.abs(a.diff-targetForSob)-Math.abs(b.diff-targetForSob);
+  return minGapTo(a.diff,falMags)-minGapTo(b.diff,falMags) || b.diff-a.diff;
+ });
+ visFal.sort((a,b)=>{
+  const ca=cruceLinkSelFal.has(a.canonKey)?0:1,cb=cruceLinkSelFal.has(b.canonKey)?0:1;
+  if(ca!==cb)return ca-cb;
+  if(targetForFal>0.0001)return Math.abs(Math.abs(a.diff)-targetForFal)-Math.abs(Math.abs(b.diff)-targetForFal);
+  return minGapTo(Math.abs(a.diff),sobMags)-minGapTo(Math.abs(b.diff),sobMags) || Math.abs(b.diff)-Math.abs(a.diff);
+ });
+
+ if($('cruceLinkSobCount'))$('cruceLinkSobCount').textContent=`${visSob.length} art.`;
+ if($('cruceLinkFalCount'))$('cruceLinkFalCount').textContent=`${visFal.length} art.`;
+
+ const renderCol=(el,arr,selSet,isSob)=>{
+  if(!el)return;
+  if(!arr.length){
+   el.innerHTML='<div style="padding:18px;text-align:center;color:var(--muted);font-size:12px">Sin artículos en esta columna.</div>';
+   return;
+  }
+  const target=isSob?targetForSob:targetForFal;
+  el.innerHTML=arr.map(r=>{
+   const chk=selSet.has(r.canonKey);
+   const mag=Math.abs(r.diff);
+   const near=!chk && target>0.0001 && (Math.abs(mag-target)<=Math.max(1,target*0.15) || mag<=target);
+   const isLnk=linkedKeySet.has(r.canonKey);
+   return `<label class="cruceLinkItem${chk?' checked':''}${near?' nearMatch':''}">
+    <input type="checkbox" data-lnk-side="${isSob?'sob':'fal'}" data-lnk-key="${esc(r.canonKey)}"${chk?' checked':''}>
+    <div style="flex:1;min-width:0">
+     <div style="display:flex;justify-content:space-between;gap:6px;align-items:center">
+      <span><strong>${esc(r.codigo)}</strong> <span class="bejBadge neutral" style="font-size:10px">${esc(r.categoria)}</span>${isLnk?' <span class="bejBadge warn" style="font-size:10px">Vinculado</span>':''}</span>
+      <span class="bejBadge ${isSob?'info':'danger'}">${isSob?'+':''}${esc(bejFormatNum(r.diff))}</span>
+     </div>
+     <div style="font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.descripcion)}</div>
+    </div>
+   </label>`;
+  }).join('');
+  el.querySelectorAll('input[data-lnk-key]').forEach(cb=>{
+   cb.addEventListener('change',()=>{
+    const set=cb.dataset.lnkSide==='sob'?cruceLinkSelSob:cruceLinkSelFal;
+    if(cb.checked)set.add(cb.dataset.lnkKey);
+    else set.delete(cb.dataset.lnkKey);
+    cruceRenderLinksModal();
+   });
+  });
+ };
+
+ renderCol($('cruceLinkSobList'),visSob,cruceLinkSelSob,true);
+ renderCol($('cruceLinkFalList'),visFal,cruceLinkSelFal,false);
+
+ // Resumen y botón Vincular
+ const canLink=cruceLinkSelSob.size>0 && cruceLinkSelFal.size>0;
+ const net=sumSob+sumFal;
+ const sumEl=$('cruceLinkSummary');
+ if(sumEl){
+  if(!cruceLinkSelSob.size && !cruceLinkSelFal.size){
+   sumEl.innerHTML='<span style="color:var(--muted)">Seleccioná al menos 1 sobrante y 1 faltante para evaluar el cruce.</span>';
+  }else{
+   const netBadge=Math.abs(net)<0.0001
+    ? '<span class="bejBadge ok">0 (Cruce exacto)</span>'
+    : (net>0?`<span class="bejBadge info">+${esc(bejFormatNum(net))}</span>`:`<span class="bejBadge danger">${esc(bejFormatNum(net))}</span>`);
+   sumEl.innerHTML=`<span>Sobrantes: <strong style="color:#0369a1">+${esc(bejFormatNum(sumSob))}</strong> (${cruceLinkSelSob.size})</span>
+    <span>Faltantes: <strong style="color:var(--danger)">${esc(bejFormatNum(sumFal))}</strong> (${cruceLinkSelFal.size})</span>
+    <span>Diferencia resultante: ${netBadge}</span>`;
+  }
+ }
+ if($('cruceLinkConfirmBtn'))$('cruceLinkConfirmBtn').disabled=!canLink;
+}
 const CRUCE_OBS_LS_KEY='hotelab_cruce_obs_overrides_v1';
 const CRUCE_CUSTOM_OBS_LS_KEY='hotelab_cruce_custom_obs_v1';
 
@@ -14618,7 +15029,7 @@ function cruceApplyColFiltersAndSort(list,hasAnyRec){
 
 function cruceCloseColPop(){
  const pop=$('cruceColPop');
- if(pop)pop.hidden=true;
+ if(pop){pop.hidden=true;pop.style.width='';}
  cruceOpenColPop='';
 }
 
@@ -14977,7 +15388,9 @@ async function renderCruceMovRecuentos(){
   el.addEventListener('click',e=>{
    e.stopPropagation();
    const item=rowsByKey.get(el.dataset.cruceObsEdit);
-   if(item)cruceOpenObsEditor(item,el);
+   if(!item)return;
+   if(item.cruceLinks && item.cruceLinks.length && item.estado==='Ver cruce')cruceOpenLinkedDetailPop(item,el);
+   else cruceOpenObsEditor(item,el);
   });
  });
 
@@ -15013,6 +15426,7 @@ function exportCruceMovRecuentosExcel(){
   obj['Diferencia Real (Rec - Saldo)']=hasAnyRec?it.diff:'';
   obj['Estado']=it.estado||'';
   obj['Detalle Estado']=it.estadoDetalle||'';
+  obj['Cruce vinculado']=cruceFormatLinksText(it.cruceLinks);
   return obj;
  });
  const ws=XLSX.utils.json_to_sheet(data);
@@ -15050,6 +15464,7 @@ function exportCruceMovRecuentosHtml(){
    estadoManual:!!it.estadoManual,
    estadoAuto:it.estadoAuto||'',
    estadoAutoCls:it.estadoManual?cruceObsToneOf(it.estadoAuto||''):(it.estadoCls||'neutral'),
+   cruceLinks:it.cruceLinks||[],
    movs:it.movs
   }))
  };
@@ -15131,6 +15546,8 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 .cruceObsPill.info{background:#e0f2fe;color:#075985;border:1px solid #bae6fd}
 .cruceObsPill.danger{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
 .cruceObsPill.neutral{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.cruceLinkPopList{display:grid;gap:6px;max-height:240px;overflow-y:auto}
+.cruceLinkPopGrp{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--panel2);display:grid;gap:4px;font-size:11.5px}
 @media (max-width:760px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.toolbar,.noPrint,.cruceColFltBtn,.cruceColPop{display:none!important}body{padding:0;background:#fff}}
 </style>
@@ -15229,7 +15646,30 @@ function matchNum(val,f){
 function isColAct(c){if(colSort.col===c && colSort.dir)return true;const f=colFilters[c];if(!f)return false;if(c==='bien')return !!(f.q.trim()||f.cat);if(c==='diff')return !!(f.op||f.min!==''||f.max!==''||f.estado);return !!(f.op||f.min!==''||f.max!=='');}
 function hasAnyColFlt(){return Object.keys(colFilters).some(c=>isColAct(c));}
 function resetCol(c){if(c==='bien')colFilters.bien={q:'',cat:''};else if(c==='diff')colFilters.diff={op:'',min:'',max:'',estado:''};else if(colFilters[c])colFilters[c]={op:'',min:'',max:''};if(colSort.col===c)colSort={col:'',dir:''};}
-function closeColPop(){$('colPop').hidden=true;openColPop='';}
+function closeColPop(){$('colPop').hidden=true;$('colPop').style.width='';openColPop='';}
+function openLinkedDetailPop(it,el){
+ const pop=$('colPop');
+ const pk='lnk:'+it.canonKey;
+ if(openColPop===pk && !pop.hidden){closeColPop();return;}
+ openColPop=pk;
+ const grps=it.cruceLinks||[];
+ const grpsH=grps.map(g=>{
+  const nd=Number(g.netDiff||0);
+  const ndB=Math.abs(nd)<0.0001?'<span class="badge ok">0 (Exacto)</span>':(nd>0?'<span class="badge info">+'+esc(fmtNum(nd))+'</span>':'<span class="badge danger">'+esc(fmtNum(nd))+'</span>');
+  const sH=(g.sobrantes||[]).map(x=>'<div><strong style="color:#0369a1">+'+esc(fmtNum(x.diff))+'</strong> · <strong>'+esc(x.codigo)+'</strong> <span style="color:var(--muted)">'+esc(x.descripcion||'')+'</span></div>').join('');
+  const fH=(g.faltantes||[]).map(x=>'<div><strong style="color:var(--danger)">'+esc(fmtNum(x.diff))+'</strong> · <strong>'+esc(x.codigo)+'</strong> <span style="color:var(--muted)">'+esc(x.descripcion||'')+'</span></div>').join('');
+  return '<div class="cruceLinkPopGrp"><div style="font-weight:700;color:var(--muted);font-size:10.5px;text-transform:uppercase">Sobrantes (+)</div>'+sH+'<div style="font-weight:700;color:var(--muted);font-size:10.5px;text-transform:uppercase;margin-top:3px">Faltantes (−)</div>'+fH+'<div style="margin-top:4px;padding-top:4px;border-top:1px solid var(--line)">Dif. resultante: '+ndB+'</div></div>';
+ }).join('');
+ pop.innerHTML='<div class="cruceColPopTitle"><span>Cruce vinculado · '+esc(it.codigo)+'</span></div><div class="cruceLinkPopList">'+grpsH+'</div><div class="cruceColPopFoot"><button type="button" id="lEd">Editar etiqueta</button><button type="button" id="lCl">Cerrar</button></div>';
+ pop.style.width='330px';
+ pop.hidden=false;
+ const r=el.getBoundingClientRect(),pw=pop.offsetWidth||330,ph=pop.offsetHeight||240;
+ let left=r.right-pw;if(left<8)left=Math.max(8,r.left);if(left+pw>window.innerWidth-8)left=Math.max(8,window.innerWidth-pw-8);
+ let top=r.bottom+6;if(top+ph>window.innerHeight-8)top=Math.max(8,r.top-ph-6);
+ pop.style.left=left+'px';pop.style.top=top+'px';
+ $('lEd').addEventListener('click',e=>{e.stopPropagation();pop.style.width='';openColPop='';openObsEditor(it,el);});
+ $('lCl').addEventListener('click',closeColPop);
+}
 function saveHtmlObs(){
  try{
   const m={};
@@ -15405,7 +15845,13 @@ function render(){
   });
  });
  tb.querySelectorAll('[data-obs-k]').forEach(el=>{
-  el.addEventListener('click',e=>{e.stopPropagation();const it=byK.get(el.dataset.obsK);if(it)openObsEditor(it,el);});
+  el.addEventListener('click',e=>{
+   e.stopPropagation();
+   const it=byK.get(el.dataset.obsK);
+   if(!it)return;
+   if(it.cruceLinks && it.cruceLinks.length && it.estado==='Ver cruce')openLinkedDetailPop(it,el);
+   else openObsEditor(it,el);
+  });
  });
  tb.querySelectorAll('.cruceMainRow').forEach(tr=>{
   tr.addEventListener('click',e=>{if(e.target.closest('[data-obs-k]'))return;const k=tr.dataset.k;if(expanded.has(k))expanded.delete(k);else expanded.add(k);render();});
@@ -15438,6 +15884,37 @@ render();
 }
 
 // Eventos UI Cruce Mov. vs Recuentos
+if($('cruceVerCrucesBtn'))$('cruceVerCrucesBtn').addEventListener('click',cruceOpenLinksModal);
+if($('cruceLinksCloseBtn'))$('cruceLinksCloseBtn').addEventListener('click',cruceCloseLinksModal);
+if($('cruceLinksModal'))$('cruceLinksModal').addEventListener('click',e=>{if(e.target===$('cruceLinksModal'))cruceCloseLinksModal();});
+if($('cruceLinkTabBuild'))$('cruceLinkTabBuild').addEventListener('click',()=>{cruceLinkActiveTab='build';cruceRenderLinksModal();});
+if($('cruceLinkTabSaved'))$('cruceLinkTabSaved').addEventListener('click',()=>{cruceLinkActiveTab='saved';cruceRenderLinksModal();});
+if($('cruceLinkCatFilter'))$('cruceLinkCatFilter').addEventListener('change',cruceRenderLinksModal);
+if($('cruceLinkSobSearch'))$('cruceLinkSobSearch').addEventListener('input',cruceRenderLinksModal);
+if($('cruceLinkFalSearch'))$('cruceLinkFalSearch').addEventListener('input',cruceRenderLinksModal);
+if($('cruceLinkHideLinked'))$('cruceLinkHideLinked').addEventListener('change',cruceRenderLinksModal);
+if($('cruceLinkClearSelBtn'))$('cruceLinkClearSelBtn').addEventListener('click',()=>{cruceLinkSelSob.clear();cruceLinkSelFal.clear();cruceRenderLinksModal();});
+if($('cruceLinkConfirmBtn'))$('cruceLinkConfirmBtn').addEventListener('click',()=>{
+ if(!cruceLinkSelSob.size || !cruceLinkSelFal.size)return;
+ const {baseRows,recIds}=getCruceRowsData();
+ const byKey=new Map(baseRows.map(r=>[r.canonKey,r]));
+ const sobrantes=[...cruceLinkSelSob].map(k=>byKey.get(k)).filter(Boolean).map(r=>({canonKey:r.canonKey,codigo:r.codigo,descripcion:r.descripcion,diff:r.diff}));
+ const faltantes=[...cruceLinkSelFal].map(k=>byKey.get(k)).filter(Boolean).map(r=>({canonKey:r.canonKey,codigo:r.codigo,descripcion:r.descripcion,diff:r.diff}));
+ if(!sobrantes.length || !faltantes.length)return;
+ const netDiff=sobrantes.reduce((a,b)=>a+b.diff,0)+faltantes.reduce((a,b)=>a+b.diff,0);
+ const obsCtx=cruceObsCtxKey(recIds);
+ const list=cruceGetLinksForCtx(obsCtx);
+ list.unshift({id:'lnk_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),createdAt:new Date().toISOString(),sobrantes,faltantes,netDiff});
+ cruceSaveLinksForCtx(obsCtx,list);
+ // Quitar override manual previo si hubiera en estos artículos para que muestre "Ver cruce"
+ const obsMap=cruceLoadObsOverrides();
+ [...sobrantes,...faltantes].forEach(x=>{delete obsMap[obsCtx+'::'+x.canonKey];});
+ cruceSaveObsOverrides(obsMap);
+ cruceLinkSelSob.clear();
+ cruceLinkSelFal.clear();
+ renderCruceMovRecuentos();
+ cruceRenderLinksModal();
+});
 document.querySelectorAll('[data-cruce-col-flt]').forEach(btn=>{
  btn.addEventListener('click',e=>{
   e.stopPropagation();
@@ -15453,7 +15930,7 @@ document.addEventListener('click',e=>{
  if($('cruceColPop') && !$('cruceColPop').hidden && !e.target.closest('#cruceColPop') && !e.target.closest('[data-cruce-col-flt]') && !e.target.closest('[data-cruce-obs-edit]'))cruceCloseColPop();
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape')cruceCloseColPop();
+ if(e.key==='Escape'){cruceCloseColPop();cruceCloseLinksModal();}
 });
 if($('cruceRefreshBtn'))$('cruceRefreshBtn').addEventListener('click',async()=>{
  cruceRecCache.clear();
