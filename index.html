@@ -1646,10 +1646,10 @@ input::placeholder{color:#9aa8ad}
         <th>Comprobante / Causa</th>
         <th>Depósito / Sector</th>
         <th>Usuario</th>
+        <th style="text-align:right">Costo total</th>
         <th style="text-align:right">Entrada</th>
         <th style="text-align:right">Salida</th>
-        <th style="text-align:right">Saldo Acumulado</th>
-        <th style="text-align:right">Costo total</th>
+        <th style="text-align:right">Saldo Final</th>
        </tr>
       </thead>
       <tbody id="kardexRows"></tbody>
@@ -1677,7 +1677,7 @@ input::placeholder{color:#9aa8ad}
      <div class="metric"><div class="k">Saldo inicial</div><div class="v" id="kvMetIni">—</div></div>
      <div class="metric"><div class="k">Entradas período</div><div class="v teal" id="kvMetEnt">—</div></div>
      <div class="metric"><div class="k">Salidas período</div><div class="v" id="kvMetSal" style="color:var(--danger)">—</div></div>
-     <div class="metric"><div class="k">Saldo final Kardex</div><div class="v" id="kvMetFin">—</div></div>
+     <div class="metric"><div class="k">Saldo final período</div><div class="v" id="kvMetFin">—</div></div>
      <div class="metric"><div class="k">Último stock Vesta</div><div class="v" id="kvMetStockVesta">—</div></div>
     </section>
 
@@ -1698,7 +1698,7 @@ input::placeholder{color:#9aa8ad}
 
     <div class="meta">
      <span id="kvCountLabel">Elegí un insumo o pre-elaborado para generar su Kardex</span>
-     <span>Orden cronológico (más antiguo → más reciente) · Unifica Recepciones, Pre-Elaborados y Producción de Vesta</span>
+     <span>Orden cronológico (más antiguo → más reciente) · Última columna: Saldo Final al cierre del período</span>
     </div>
 
     <div class="tablewrap">
@@ -1709,10 +1709,10 @@ input::placeholder{color:#9aa8ad}
         <th>Origen / Comprobante</th>
         <th>Detalle / Proveedor / Obs.</th>
         <th>Usuario / Resp.</th>
+        <th style="text-align:right">Costo</th>
         <th style="text-align:right">Entrada</th>
         <th style="text-align:right">Salida</th>
-        <th style="text-align:right">Saldo Acumulado</th>
-        <th style="text-align:right">Stock Vesta / Costo</th>
+        <th style="text-align:right">Saldo Final</th>
        </tr>
       </thead>
       <tbody id="kvRows"></tbody>
@@ -14612,25 +14612,32 @@ function getKardexData(){
   })
   .sort((a,b)=>(String(a.fecha_emision||'')).localeCompare(String(b.fecha_emision||'')) || (Number(a.movimiento_id||0)-Number(b.movimiento_id||0)));
 
- let saldoInicial=0;
+ // Stock oficial actual desde dbo.Stock (bejerman_stock_bsu)
+ const hasOfficialStock=bejStockRaw.length>0;
+ const stockOficial=bejStockRaw
+  .filter(s=>bejNormCode(s.articulo_codigo)===selKey && (!depFilter || String(s.deposito||'').trim()===depFilter))
+  .reduce((acc,s)=>acc+Number(s.cantidad_um1||0),0);
+
+ let deltaBefore=0;
+ let deltaAfter=0;
  let totalEntradas=0;
  let totalSalidas=0;
- let running=0;
- const ledger=[];
+ const periodMovs=[];
 
  allArtMovs.forEach(r=>{
   const f=String(r.fecha_emision||'').slice(0,10);
-  if(hasta && f && f>hasta)return;
   const {entrada,salida}=cruceClassifyMov(r);
-  if(desde && f && f<desde){
-   saldoInicial+=(entrada-salida);
+  if(hasta && f && f>hasta){
+   deltaAfter+=(entrada-salida);
    return;
   }
-  if(ledger.length===0)running=saldoInicial;
-  running+=(entrada-salida);
+  if(desde && f && f<desde){
+   deltaBefore+=(entrada-salida);
+   return;
+  }
   totalEntradas+=entrada;
   totalSalidas+=salida;
-  ledger.push({
+  periodMovs.push({
    fecha:f,
    tipo:r.tipo_comprobante||'',
    comprobante:[r.letra,r.punto_venta,r.numero_comprobante].filter(Boolean).join('-'),
@@ -14640,17 +14647,19 @@ function getKardexData(){
    usuario:r.usuario_bejerman||'—',
    entrada,
    salida,
-   saldo:running,
    costo:Number(r.costo_total||0)
   });
  });
 
- const saldoFinal=saldoInicial+totalEntradas-totalSalidas;
+ // Si tenemos stock oficial (dbo.Stock), anclamos el saldo final al cierre del período (stockOficial - deltaAfter)
+ const saldoFinal=hasOfficialStock?(stockOficial-deltaAfter):(deltaBefore+totalEntradas-totalSalidas);
+ const saldoInicial=saldoFinal-(totalEntradas-totalSalidas);
 
- // Stock oficial actual desde dbo.Stock (bejerman_stock_bsu)
- const stockOficial=bejStockRaw
-  .filter(s=>bejNormCode(s.articulo_codigo)===selKey && (!depFilter || String(s.deposito||'').trim()===depFilter))
-  .reduce((acc,s)=>acc+Number(s.cantidad_um1||0),0);
+ let running=saldoInicial;
+ const ledger=periodMovs.map(m=>{
+  running+=(m.entrada-m.salida);
+  return {...m,saldo:running};
+ });
 
  return {artMeta,catArt,depFilter,desde,hasta,saldoInicial,totalEntradas,totalSalidas,saldoFinal,stockOficial,ledger};
 }
@@ -14691,22 +14700,21 @@ function renderKardex(){
   $('kardexCountLabel').textContent=`${data.ledger.length} movimiento(s) en el período${data.desde?' desde '+bejFormatDateAR(data.desde):''}${data.hasta?' hasta '+bejFormatDateAR(data.hasta):''}`;
  }
 
- if(!data.ledger.length && !data.desde){
+ if(!data.ledger.length && !data.desde && Math.abs(data.saldoFinal)<0.0001){
   if(tbody)tbody.innerHTML='';
-  if(empty){empty.hidden=false;empty.textContent='Este artículo no registra movimientos en el depósito y rango de fechas seleccionados.';}
+  if(empty){empty.hidden=false;empty.textContent='Este artículo no registra movimientos ni saldo en el depósito y rango de fechas seleccionados.';}
   return;
  }
  if(empty)empty.hidden=true;
 
  const htmlRows=[];
- if(data.desde){
+ if(data.desde || Math.abs(data.saldoInicial)>0.0001){
   htmlRows.push(`<tr class="kardexSummaryRow">
-   <td>${esc(bejFormatDateAR(data.desde))}</td>
-   <td colspan="3">Saldo inicial acumulado anterior al ${esc(bejFormatDateAR(data.desde))}</td>
+   <td>${esc(data.desde?bejFormatDateAR(data.desde):'—')}</td>
+   <td colspan="4">${data.desde?`Saldo inicial acumulado anterior al ${esc(bejFormatDateAR(data.desde))}`:'Saldo inicial anterior a los movimientos sincronizados'}</td>
    <td style="text-align:right">—</td>
    <td style="text-align:right">—</td>
    <td style="text-align:right">${esc(bejFormatNum(data.saldoInicial))}</td>
-   <td style="text-align:right">—</td>
   </tr>`);
  }
 
@@ -14724,19 +14732,18 @@ function renderKardex(){
     ${m.sector!=null?`<div style="font-size:11px;color:var(--muted)">Sector ${esc(m.sector)}</div>`:''}
    </td>
    <td>${esc(m.usuario)}</td>
+   <td style="text-align:right;white-space:nowrap">${formatMoneyAR(m.costo)}</td>
    <td style="text-align:right;color:var(--teal);font-weight:700">${m.entrada>0?'+'+esc(bejFormatNum(m.entrada)):'<span style="color:var(--muted)">—</span>'}</td>
    <td style="text-align:right;color:var(--danger);font-weight:700">${m.salida>0?'−'+esc(bejFormatNum(m.salida)):'<span style="color:var(--muted)">—</span>'}</td>
    <td style="text-align:right;font-weight:800;${saldoColor}">${esc(bejFormatNum(m.saldo))}</td>
-   <td style="text-align:right;white-space:nowrap">${formatMoneyAR(m.costo)}</td>
   </tr>`);
  });
 
  htmlRows.push(`<tr class="kardexSummaryRow">
-  <td colspan="4">Saldo final del período (${data.ledger.length} mov.)</td>
+  <td colspan="5">Saldo final al cierre del período${data.hasta?' ('+esc(bejFormatDateAR(data.hasta))+')':''} · ${data.ledger.length} mov.</td>
   <td style="text-align:right;color:var(--teal)">+${esc(bejFormatNum(data.totalEntradas))}</td>
   <td style="text-align:right;color:var(--danger)">−${esc(bejFormatNum(data.totalSalidas))}</td>
   <td style="text-align:right;${data.saldoFinal<0?'color:var(--danger)':''}">${esc(bejFormatNum(data.saldoFinal))}</td>
-  <td style="text-align:right">—</td>
  </tr>`);
 
  if(tbody)tbody.innerHTML=htmlRows.join('');
@@ -14746,18 +14753,18 @@ function exportKardexExcel(){
  const data=getKardexData();
  if(!data){alert('Seleccioná primero un artículo para exportar su Kardex.');return;}
  const rows=[];
- if(data.desde){
+ if(data.desde || Math.abs(data.saldoInicial)>0.0001){
   rows.push({
-   'Fecha':data.desde,
+   'Fecha':data.desde||'',
    'Tipo':'SALDO INI.',
-   'Comprobante':'Anterior al '+bejFormatDateAR(data.desde),
+   'Comprobante':data.desde?'Anterior al '+bejFormatDateAR(data.desde):'Saldo inicial',
    'Causa':'',
    'Depósito':data.depFilter||'Todos',
    'Usuario':'',
+   'Costo Total':0,
    'Entrada':0,
    'Salida':0,
-   'Saldo Acumulado':data.saldoInicial,
-   'Costo Total':0
+   'Saldo Final':data.saldoInicial
   });
  }
  data.ledger.forEach(m=>{
@@ -14768,23 +14775,23 @@ function exportKardexExcel(){
    'Causa':m.causa,
    'Depósito':m.deposito,
    'Usuario':m.usuario,
+   'Costo Total':m.costo,
    'Entrada':m.entrada,
    'Salida':m.salida,
-   'Saldo Acumulado':m.saldo,
-   'Costo Total':m.costo
+   'Saldo Final':m.saldo
   });
  });
  rows.push({
-  'Fecha':'',
+  'Fecha':data.hasta||'',
   'Tipo':'SALDO FIN.',
-  'Comprobante':'Totales período',
+  'Comprobante':'Stock al cierre del período',
   'Causa':'',
   'Depósito':data.depFilter||'Todos',
   'Usuario':'',
+  'Costo Total':'',
   'Entrada':data.totalEntradas,
   'Salida':data.totalSalidas,
-  'Saldo Acumulado':data.saldoFinal,
-  'Costo Total':''
+  'Saldo Final':data.saldoFinal
  });
  const ws=XLSX.utils.json_to_sheet(rows);
  const wb=XLSX.utils.book_new();
@@ -15030,25 +15037,40 @@ function getKardexVestaData(){
   .filter(m=>m.key===kvSelectedKey && (!origenFilter || m.origen===origenFilter))
   .sort((a,b)=>(a.ts||a.fecha||'').localeCompare(b.ts||b.fecha||''));
 
- let saldoInicial=0,totalEntradas=0,totalSalidas=0,running=0;
+ let deltaBefore=0,deltaAfter=0,totalEntradas=0,totalSalidas=0;
  let lastStockVesta=null;
- const ledger=[];
+ let periodEndStockVesta=null;
+ const periodMovs=[];
 
  artMovs.forEach(m=>{
   if(m.stockVesta!=null)lastStockVesta=m.stockVesta;
-  if(hasta && m.fecha && m.fecha>hasta)return;
-  if(desde && m.fecha && m.fecha<desde){
-   saldoInicial+=(m.entrada-m.salida);
+  if(hasta && m.fecha && m.fecha>hasta){
+   deltaAfter+=(m.entrada-m.salida);
    return;
   }
-  if(ledger.length===0)running=saldoInicial;
-  running+=(m.entrada-m.salida);
+  if(m.stockVesta!=null)periodEndStockVesta=m.stockVesta;
+  if(desde && m.fecha && m.fecha<desde){
+   deltaBefore+=(m.entrada-m.salida);
+   return;
+  }
   totalEntradas+=m.entrada;
   totalSalidas+=m.salida;
-  ledger.push({...m,saldo:running});
+  periodMovs.push(m);
  });
 
- const saldoFinal=saldoInicial+totalEntradas-totalSalidas;
+ // Si Vesta registra stock_actual, anclamos el saldo final al cierre del período
+ let saldoFinal;
+ if(periodEndStockVesta!=null)saldoFinal=periodEndStockVesta;
+ else if(lastStockVesta!=null)saldoFinal=lastStockVesta-deltaAfter;
+ else saldoFinal=deltaBefore+totalEntradas-totalSalidas;
+
+ const saldoInicial=saldoFinal-(totalEntradas-totalSalidas);
+ let running=saldoInicial;
+ const ledger=periodMovs.map(m=>{
+  running=m.stockVesta!=null?m.stockVesta:(running+m.entrada-m.salida);
+  return {...m,saldo:running};
+ });
+
  return {artMeta,origenFilter,desde,hasta,saldoInicial,totalEntradas,totalSalidas,saldoFinal,lastStockVesta,ledger};
 }
 
@@ -15082,7 +15104,7 @@ function renderKardexVesta(){
   $('kvCountLabel').textContent=`${data.ledger.length} movimiento(s) en el período${data.desde?' desde '+bejFormatDateAR(data.desde):''}${data.hasta?' hasta '+bejFormatDateAR(data.hasta):''}`;
  }
 
- if(!data.ledger.length && !data.desde){
+ if(!data.ledger.length && !data.desde && Math.abs(data.saldoFinal)<0.0001){
   if(tbody)tbody.innerHTML='';
   if(empty){empty.hidden=false;empty.textContent='Este artículo no registra movimientos en Vesta para los filtros seleccionados.';}
   return;
@@ -15090,23 +15112,20 @@ function renderKardexVesta(){
  if(empty)empty.hidden=true;
 
  const htmlRows=[];
- if(data.desde){
+ if(data.desde || Math.abs(data.saldoInicial)>0.0001){
   htmlRows.push(`<tr class="kardexSummaryRow">
-   <td>${esc(bejFormatDateAR(data.desde))}</td>
-   <td colspan="3">Saldo inicial acumulado anterior al ${esc(bejFormatDateAR(data.desde))}</td>
+   <td>${esc(data.desde?bejFormatDateAR(data.desde):'—')}</td>
+   <td colspan="4">${data.desde?`Saldo inicial acumulado anterior al ${esc(bejFormatDateAR(data.desde))}`:'Saldo inicial anterior al período'}</td>
    <td style="text-align:right">—</td>
    <td style="text-align:right">—</td>
    <td style="text-align:right">${esc(bejFormatNum(data.saldoInicial))}</td>
-   <td style="text-align:right">—</td>
   </tr>`);
  }
 
  data.ledger.forEach(m=>{
   const badgeCls=m.origen==='recepcion'?'ok':(m.origen==='produccion'?'warn':'info');
   const saldoColor=m.saldo<0?'color:var(--danger)':'';
-  const extraCol=m.stockVesta!=null
-   ? `Stock: <strong>${esc(bejFormatNum(m.stockVesta))}</strong>`
-   : (m.costo!=null?formatMoneyAR(m.costo):'<span style="color:var(--muted)">—</span>');
+  const costoCol=m.costo!=null?formatMoneyAR(m.costo):'<span style="color:var(--muted)">—</span>';
   htmlRows.push(`<tr>
    <td style="font-weight:700;white-space:nowrap">${esc(bejFormatDateAR(m.fecha))}</td>
    <td>
@@ -15115,19 +15134,18 @@ function renderKardexVesta(){
    </td>
    <td style="font-size:12px;color:var(--muted)">${esc(m.detalle||'—')}</td>
    <td>${esc(m.usuario)}</td>
+   <td style="text-align:right;white-space:nowrap">${costoCol}</td>
    <td style="text-align:right;color:var(--teal);font-weight:700">${m.entrada>0?'+'+esc(bejFormatNum(m.entrada)):'<span style="color:var(--muted)">—</span>'}</td>
    <td style="text-align:right;color:var(--danger);font-weight:700">${m.salida>0?'−'+esc(bejFormatNum(m.salida)):'<span style="color:var(--muted)">—</span>'}</td>
    <td style="text-align:right;font-weight:800;${saldoColor}">${esc(bejFormatNum(m.saldo))}</td>
-   <td style="text-align:right;white-space:nowrap">${extraCol}</td>
   </tr>`);
  });
 
  htmlRows.push(`<tr class="kardexSummaryRow">
-  <td colspan="4">Saldo final del período (${data.ledger.length} mov.)</td>
+  <td colspan="5">Saldo final al cierre del período${data.hasta?' ('+esc(bejFormatDateAR(data.hasta))+')':''} · ${data.ledger.length} mov.</td>
   <td style="text-align:right;color:var(--teal)">+${esc(bejFormatNum(data.totalEntradas))}</td>
   <td style="text-align:right;color:var(--danger)">−${esc(bejFormatNum(data.totalSalidas))}</td>
   <td style="text-align:right;${data.saldoFinal<0?'color:var(--danger)':''}">${esc(bejFormatNum(data.saldoFinal))}</td>
-  <td style="text-align:right">—</td>
  </tr>`);
 
  if(tbody)tbody.innerHTML=htmlRows.join('');
@@ -15137,17 +15155,17 @@ function exportKardexVestaExcel(){
  const data=getKardexVestaData();
  if(!data){alert('Seleccioná primero un insumo o pre-elaborado para exportar su Kardex.');return;}
  const rows=[];
- if(data.desde){
+ if(data.desde || Math.abs(data.saldoInicial)>0.0001){
   rows.push({
-   'Fecha':data.desde,
+   'Fecha':data.desde||'',
    'Origen':'SALDO INI.',
-   'Comprobante':'Anterior al '+bejFormatDateAR(data.desde),
+   'Comprobante':data.desde?'Anterior al '+bejFormatDateAR(data.desde):'Saldo inicial',
    'Detalle':'',
    'Usuario':'',
+   'Costo':0,
    'Entrada':0,
    'Salida':0,
-   'Saldo Acumulado':data.saldoInicial,
-   'Stock Vesta':''
+   'Saldo Final':data.saldoInicial
   });
  }
  data.ledger.forEach(m=>{
@@ -15157,22 +15175,22 @@ function exportKardexVestaExcel(){
    'Comprobante':m.comprobante,
    'Detalle':m.detalle,
    'Usuario':m.usuario,
+   'Costo':m.costo!=null?m.costo:'',
    'Entrada':m.entrada,
    'Salida':m.salida,
-   'Saldo Acumulado':m.saldo,
-   'Stock Vesta':m.stockVesta!=null?m.stockVesta:''
+   'Saldo Final':m.saldo
   });
  });
  rows.push({
-  'Fecha':'',
+  'Fecha':data.hasta||'',
   'Origen':'SALDO FIN.',
-  'Comprobante':'Totales período',
+  'Comprobante':'Stock al cierre del período',
   'Detalle':'',
   'Usuario':'',
+  'Costo':'',
   'Entrada':data.totalEntradas,
   'Salida':data.totalSalidas,
-  'Saldo Acumulado':data.saldoFinal,
-  'Stock Vesta':data.lastStockVesta!=null?data.lastStockVesta:''
+  'Saldo Final':data.saldoFinal
  });
  const ws=XLSX.utils.json_to_sheet(rows);
  const wb=XLSX.utils.book_new();
