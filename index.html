@@ -15649,6 +15649,7 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 @media (max-width:760px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.toolbar,.noPrint,.cruceColFltBtn,.cruceColPop{display:none!important}body{padding:0;background:#fff}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>
 </head>
 <body>
 <div class="wrap">
@@ -15658,6 +15659,7 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
    <div class="headSub" id="repSub"></div>
   </div>
   <div class="noPrint" style="display:flex;gap:8px;flex-wrap:wrap">
+   <button type="button" id="exportXlsxBtn">↓ Exportar Excel</button>
    <button type="button" id="toggleAllBtn">Expandir todos</button>
    <button type="button" onclick="window.print()">Imprimir / PDF</button>
   </div>
@@ -15954,7 +15956,55 @@ function render(){
  tb.querySelectorAll('.cruceMainRow').forEach(tr=>{
   tr.addEventListener('click',e=>{if(e.target.closest('[data-obs-k]'))return;const k=tr.dataset.k;if(expanded.has(k))expanded.delete(k);else expanded.add(k);render();});
  });
+ window._lastCruceList=list;
 }
+function fmtLinksTxt(links){
+ if(!links||!links.length)return '';
+ return links.map(g=>{
+  const sT=(g.sobrantes||[]).map(x=>x.codigo+' (+'+fmtNum(x.diff)+')').join(', ');
+  const fT=(g.faltantes||[]).map(x=>x.codigo+' ('+fmtNum(x.diff)+')').join(', ');
+  const nd=Number(g.netDiff||0);
+  const ndT=Math.abs(nd)<0.0001?'0 (Exacto)':((nd>0?'+':'')+fmtNum(nd));
+  return 'Sobrantes: '+sT+' | Faltantes: '+fT+' | Dif. cruce: '+ndT;
+ }).join(' // ');
+}
+function exportHtmlToExcel(){
+ const rows=window._lastCruceList||D.rows||[];
+ if(!rows.length){alert('No hay datos para exportar.');return;}
+ const data=rows.map(it=>{
+  const obj={
+   'Código':it.codigo,
+   'Descripción':it.descripcion,
+   'Categoría':it.categoria||'Sin catalogar',
+   'Depósitos':D.selDeps.length?D.selDeps.join(', '):'Todos',
+   'Saldo Bejerman':it.saldo,
+   'Desglose Depósitos':Object.entries(it.porDeposito||{}).map(([d,v])=>d+': '+v).join(' | ')
+  };
+  if(D.recNames[0])obj[D.recNames[0]]=it.r1;
+  if(D.recNames[1])obj[D.recNames[1]]=it.r2;
+  if(D.recNames[2])obj[D.recNames[2]]=it.r3;
+  obj['Total Recuentos']=D.hasAnyRec?it.totalRec:'';
+  obj['Diferencia Real (Rec - Saldo)']=D.hasAnyRec?it.diff:'';
+  obj['Estado']=it.estado||'';
+  obj['Detalle Estado']=it.estadoDetalle||'';
+  obj['Cruce vinculado']=fmtLinksTxt(it.cruceLinks);
+  return obj;
+ });
+ const fname='Hotelab_Cruce_BSU_Recuentos_'+new Date().toISOString().slice(0,10);
+ if(typeof XLSX!=='undefined'){
+  const ws=XLSX.utils.json_to_sheet(data);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Cruce_Mov_Recuentos');
+  XLSX.writeFile(wb,fname+'.xlsx');
+  return;
+ }
+ const cols=Object.keys(data[0]);
+ const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='\\uFEFF'+[cols.map(csvCell).join(';'),...data.map(r=>cols.map(c=>csvCell(r[c])).join(';'))].join('\\r\\n');
+ const b=new Blob([csv],{type:'text/csv;charset=utf-8'});
+ const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=fname+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);
+}
+$('exportXlsxBtn').addEventListener('click',exportHtmlToExcel);
 document.querySelectorAll('[data-col-flt]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openColFilterPop(b.dataset.colFlt,b);}));
 $('clearColFltsBtn').addEventListener('click',()=>{Object.keys(colFilters).forEach(c=>resetCol(c));closeColPop();render();});
 document.addEventListener('click',e=>{if(!$('colPop').hidden && !e.target.closest('#colPop') && !e.target.closest('[data-col-flt]') && !e.target.closest('[data-obs-k]'))closeColPop();});
