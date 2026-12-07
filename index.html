@@ -1421,10 +1421,21 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
     </div>
    </div>
 
+   <div id="vestaUnitBar" class="bejSyncBar" style="margin-bottom:12px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+     <span style="font-size:12.5px;color:var(--muted);font-weight:700">Unidad de negocio:</span>
+     <div style="display:inline-flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="auditChipBtn active" data-vesta-unit="HMS">Vesta HMS · Manantial</button>
+      <button type="button" class="auditChipBtn" data-vesta-unit="MWR">Vesta MWR · Maimará</button>
+     </div>
+    </div>
+    <span id="vestaUnitStatusBadge" style="font-size:12px;color:var(--muted)"></span>
+   </div>
+
    <!-- SUB-VISTA A: PLANILLAS DE RECEPCIÓN (VESTA) -->
    <div id="movSubRecepciones">
    <div id="vestaDisconnectedNotice" class="notice info" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-    <span>Desconectado de <strong>Vesta</strong>. Conectá tu cuenta desde el menú lateral izquierdo.</span>
+    <span id="vestaDisconnectedText">Desconectado de <strong>Vesta HMS</strong>. Conectá tu cuenta desde Conexiones externas.</span>
     <button type="button" class="sm" id="openVestaDrawerBtn">Conectar Vesta</button>
    </div>
 
@@ -2548,17 +2559,33 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
 
   <div class="card" style="padding:14px;margin-bottom:12px">
    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-    <strong style="font-size:14px">Vesta</strong>
+    <strong style="font-size:14px">Vesta HMS · Manantial del Silencio</strong>
     <span id="vestaConnBadge" style="font-size:11.5px;font-weight:700;color:var(--muted)">Desconectado</span>
    </div>
-   <div id="vestaConnStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px">Desconectado. Iniciá sesión con tu usuario de Vesta.</div>
+   <div id="vestaConnStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px">Desconectado. Iniciá sesión con tu usuario de Vesta HMS.</div>
    <div id="vestaLoginForm" style="display:grid;gap:8px">
-    <input id="vestaLoginUser" placeholder="Usuario Vesta" autocomplete="off">
-    <input id="vestaLoginPass" type="password" placeholder="Contraseña Vesta" autocomplete="off">
-    <button type="button" class="sm" id="vestaLoginBtn">Guardar y conectar Vesta</button>
+    <input id="vestaLoginUser" placeholder="Usuario Vesta HMS" autocomplete="off">
+    <input id="vestaLoginPass" type="password" placeholder="Contraseña Vesta HMS" autocomplete="off">
+    <button type="button" class="sm" id="vestaLoginBtn">Guardar y conectar Vesta HMS</button>
    </div>
    <div id="vestaConnectedActions" style="display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end">
     <button type="button" class="danger sm" id="vestaLogoutBtn">Desconectar</button>
+   </div>
+  </div>
+
+  <div class="card" style="padding:14px;margin-bottom:12px">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+    <strong style="font-size:14px">Vesta MWR · Maimará Wine Resort</strong>
+    <span id="vestaMwrConnBadge" style="font-size:11.5px;font-weight:700;color:var(--muted)">Desconectado</span>
+   </div>
+   <div id="vestaMwrConnStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px">Desconectado. Iniciá sesión con tu usuario de Vesta MWR.</div>
+   <div id="vestaMwrLoginForm" style="display:grid;gap:8px">
+    <input id="vestaMwrLoginUser" placeholder="Usuario Vesta MWR" autocomplete="off">
+    <input id="vestaMwrLoginPass" type="password" placeholder="Contraseña Vesta MWR" autocomplete="off">
+    <button type="button" class="sm" id="vestaMwrLoginBtn">Guardar y conectar Vesta MWR</button>
+   </div>
+   <div id="vestaMwrConnectedActions" style="display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+    <button type="button" class="danger sm" id="vestaMwrLogoutBtn">Desconectar</button>
    </div>
   </div>
 
@@ -2613,6 +2640,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
      <option value="insumos_preelaborados">Insumos / Pre-elaborados</option>
     </select>
    </div>
+   <div id="recUnidadWrap" hidden>
+    <label for="recUnidadNegocio">Unidad de negocio (Base Vesta) *</label>
+    <select id="recUnidadNegocio">
+     <option value="HMS">Hotel Manantial del Silencio (Vesta HMS)</option>
+     <option value="MWR">Maimará Wine Resort (Vesta MWR)</option>
+    </select>
+   </div>
    <div>
     <label for="recReferenciaSelect">Recuento de referencia (opcional)</label>
     <select id="recReferenciaSelect">
@@ -2649,6 +2683,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
      <option value="insumos_preelaborados">Insumos / Pre-elaborados</option>
     </select>
    </div>
+   <div id="impRecUnidadWrap" hidden>
+    <label for="impRecUnidadNegocio">Unidad de negocio (Base Vesta) *</label>
+    <select id="impRecUnidadNegocio">
+     <option value="HMS">Hotel Manantial del Silencio (Vesta HMS)</option>
+     <option value="MWR">Maimará Wine Resort (Vesta MWR)</option>
+    </select>
+   </div>
    <div>
     <label for="impRecReferenciaSelect">Recuento de referencia (opcional)</label>
     <select id="impRecReferenciaSelect">
@@ -2682,6 +2723,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
    <div>
     <label for="editRecResponsable">Auditor / Responsable *</label>
     <input id="editRecResponsable" maxlength="120" placeholder="Nombre y apellido del auditor">
+   </div>
+   <div id="editRecUnidadWrap" hidden>
+    <label for="editRecUnidadNegocio">Unidad de negocio (Base Vesta)</label>
+    <select id="editRecUnidadNegocio">
+     <option value="HMS">Hotel Manantial del Silencio (Vesta HMS)</option>
+     <option value="MWR">Maimará Wine Resort (Vesta MWR)</option>
+    </select>
    </div>
    <div>
     <label for="editRecReferenciaSelect">Recuento de referencia (opcional)</label>
@@ -2843,86 +2891,107 @@ function canEditRecuento(rec){
 }
 
 let vestaCatalogAll=[];
-let vestaCatalogLoading=false;
+const vestaCatalogByUnit={HMS:[],MWR:[]};
+const vestaCatalogLoadingByUnit={HMS:false,MWR:false};
 
+function normalizeVestaUnit(u){
+ return String(u||'').trim().toUpperCase()==='MWR'?'MWR':'HMS';
+}
+function getRecuentoUnidad(rec=activeRecuento){
+ return normalizeVestaUnit(rec?.unidad_negocio);
+}
+function vestaUnitShortLabel(u){
+ return normalizeVestaUnit(u)==='MWR'?'Vesta MWR':'Vesta HMS';
+}
 function normalizeRecTipo(tipo){
  return tipo==='insumos_preelaborados'?'insumos_preelaborados':'bienes_uso';
 }
 function isVestaRecuento(rec=activeRecuento){
  return normalizeRecTipo(rec?.tipo)==='insumos_preelaborados';
 }
-function recTipoPill(tipo){
- return normalizeRecTipo(tipo)==='insumos_preelaborados'
-  ?'<span class="pill consolidado">Insumos / Pre-elab.</span>'
-  :'<span class="pill">Bienes de uso</span>';
+function recTipoPill(tipo,unidad){
+ if(normalizeRecTipo(tipo)==='insumos_preelaborados'){
+  const u=normalizeVestaUnit(unidad);
+  return `<span class="pill consolidado">Insumos / Pre-elab. · ${u}</span>`;
+ }
+ return '<span class="pill">Bienes de uso</span>';
 }
 function getRecuentoCatalog(rec=activeRecuento){
- return isVestaRecuento(rec)?vestaCatalogAll:all;
+ if(!isVestaRecuento(rec))return all;
+ const u=getRecuentoUnidad(rec);
+ return vestaCatalogByUnit[u]||[];
 }
 function findRecuentoArticle(codigo,rec=activeRecuento){
  if(!codigo)return null;
  const cat=getRecuentoCatalog(rec);
- return cat.find(x=>x.codigo===codigo)||all.find(x=>x.codigo===codigo)||vestaCatalogAll.find(x=>x.codigo===codigo)||null;
+ return cat.find(x=>x.codigo===codigo)||all.find(x=>x.codigo===codigo)||vestaCatalogByUnit.HMS.find(x=>x.codigo===codigo)||vestaCatalogByUnit.MWR.find(x=>x.codigo===codigo)||null;
 }
 
-async function loadVestaRecuentoCatalog(forceRefresh=false){
+async function loadVestaRecuentoCatalog(forceRefresh=false,unitArg=null){
+ const unit=normalizeVestaUnit(unitArg||getRecuentoUnidad(activeRecuento));
+ const uLabel=vestaUnitShortLabel(unit);
+ const idbKey=unit==='MWR'?'vesta_catalog_mwr':'vesta_catalog_all';
  const statusEl=$('workVestaStatusText');
  const btn=$('workVestaSyncBtn');
  const updateStatus=(msg,color='var(--muted)')=>{
   if(statusEl){statusEl.textContent=msg;statusEl.style.color=color;}
  };
 
- if(!forceRefresh && !vestaCatalogAll.length){
+ if(!forceRefresh && !vestaCatalogByUnit[unit].length){
   try{
-   const cached=await idbGet('kv','vesta_catalog_all');
+   const cached=await idbGet('kv',idbKey);
    if(Array.isArray(cached) && cached.length){
-    vestaCatalogAll=cached;
+    vestaCatalogByUnit[unit]=cached;
+    if(unit==='HMS')vestaCatalogAll=cached;
    }
   }catch{}
  }
 
- if(!forceRefresh && vestaCatalogAll.length){
-  const insCnt=vestaCatalogAll.filter(x=>x._vestaSource==='insumo').length;
-  const preCnt=vestaCatalogAll.filter(x=>x._vestaSource==='preelaborado').length;
-  updateStatus(`Catálogo Vesta listo: ${insCnt} insumos · ${preCnt} pre-elaborados`,'var(--accent2)');
-  return vestaCatalogAll;
+ if(!forceRefresh && vestaCatalogByUnit[unit].length){
+  const list=vestaCatalogByUnit[unit];
+  const insCnt=list.filter(x=>x._vestaSource==='insumo').length;
+  const preCnt=list.filter(x=>x._vestaSource==='preelaborado').length;
+  updateStatus(`Catálogo ${uLabel} listo: ${insCnt} insumos · ${preCnt} pre-elaborados`,'var(--accent2)');
+  return list;
  }
 
  if(!navigator.onLine){
-  updateStatus(vestaCatalogAll.length
-   ?`Catálogo Vesta (offline): ${vestaCatalogAll.length} artículos`
-   :'Sin conexión y sin caché local del catálogo Vesta.','var(--warn)');
-  return vestaCatalogAll;
+  const list=vestaCatalogByUnit[unit];
+  updateStatus(list.length
+   ?`Catálogo ${uLabel} (offline): ${list.length} artículos`
+   :`Sin conexión y sin caché local del catálogo ${uLabel}.`,'var(--warn)');
+  return list;
  }
 
  if(typeof loadVestaSession==='function' && !vestaSession?.accessToken)loadVestaSession();
- if(!vestaSession?.accessToken){
-  updateStatus('Conectá tu cuenta de Vesta en el menú lateral para cargar insumos y pre-elaborados.','var(--warn)');
-  return vestaCatalogAll;
+ if(typeof loadVestaMwrSession==='function' && !vestaMwrSession?.cookie && !vestaMwrSession?.accessToken)loadVestaMwrSession();
+ if(typeof isVestaUnitConnected==='function' && !isVestaUnitConnected(unit)){
+  updateStatus(`Conectá tu cuenta de ${uLabel} en Conexiones externas para cargar insumos y pre-elaborados.`,'var(--warn)');
+  return vestaCatalogByUnit[unit];
  }
 
- if(vestaCatalogLoading)return vestaCatalogAll;
- vestaCatalogLoading=true;
+ if(vestaCatalogLoadingByUnit[unit])return vestaCatalogByUnit[unit];
+ vestaCatalogLoadingByUnit[unit]=true;
  if(btn)btn.disabled=true;
- updateStatus('Sincronizando insumos y pre-elaborados desde Vesta…','var(--muted)');
+ updateStatus(`Sincronizando insumos y pre-elaborados desde ${uLabel}…`,'var(--muted)');
 
  try{
   const byCode=new Map();
 
-  // 1. Stock de Insumos (paginado)
+  // 1. Stock de Insumos (paginado, compatible con HMS y MWR)
   let pageIns=1, totalInsPages=1;
   while(pageIns<=totalInsPages && pageIns<=30){
-   const res=await vestaFetch(`/insumos?pagina=${pageIns}&tamanoPagina=200&catalogo=false`);
+   const res=await vestaFetchForUnit(unit,`/insumos?pagina=${pageIns}&tamanoPagina=200&catalogo=false`);
    const json=await res.json().catch(()=>({}));
    if(!res.ok)throw new Error(json.message||json.error||`Error HTTP ${res.status} al consultar insumos`);
-   const rows=Array.isArray(json.data)?json.data:[];
+   const rows=Array.isArray(json.data)?json.data:(Array.isArray(json.data?.items)?json.data.items:[]);
    rows.forEach(it=>{
     if(it.estado && String(it.estado).toLowerCase()==='inactivo')return;
     const codigo=String(it.codigo||'').trim();
     const descripcion=String(it.nombre_insumo||'').trim();
     if(!codigo || !descripcion)return;
     const catParts=[it.nombre_familia,it.nombre_grupo].filter(Boolean).join(' / ');
-    const um=String(it.nombre_unidad_medida||'').trim();
+    const um=String(it.nombre_unidad_medida||it.unidad||'').trim();
     byCode.set(codigo,{
      codigo,
      descripcion,
@@ -2931,26 +3000,27 @@ async function loadVestaRecuentoCatalog(forceRefresh=false){
      activo:true,
      verificacion_foto:'Sin foto',
      foto_archivo:null,
-     _vestaSource:'insumo'
+     _vestaSource:'insumo',
+     _vestaUnit:unit
     });
    });
-   totalInsPages=Number(json.paginacion?.totalPagina||1);
+   totalInsPages=Number(json.paginacion?.totalPagina||json.paginacion?.totalPages||json.data?.pagination?.totalPages||1);
    if(!rows.length)break;
    pageIns++;
   }
 
-  // 2. Stock de Pre-Elaborados (paginado)
+  // 2. Stock de Pre-Elaborados (paginado, compatible con HMS y MWR)
   let pagePre=1, totalPrePages=1;
   while(pagePre<=totalPrePages && pagePre<=15){
-   const res=await vestaFetch(`/preelaborados?pagina=${pagePre}&tamanoPagina=200`);
+   const res=await vestaFetchForUnit(unit,`/preelaborados?pagina=${pagePre}&tamanoPagina=200`);
    const json=await res.json().catch(()=>({}));
    if(!res.ok)throw new Error(json.message||json.error||`Error HTTP ${res.status} al consultar pre-elaborados`);
-   const rows=Array.isArray(json.data)?json.data:[];
+   const rows=Array.isArray(json.data)?json.data:(Array.isArray(json.data?.items)?json.data.items:[]);
    rows.forEach(it=>{
     const codigo=String(it.codigo_preelaborado||'').trim();
     const descripcion=String(it.nombre||'').trim();
     if(!codigo || !descripcion)return;
-    const um=String(it.unidad_medida||'').trim();
+    const um=String(it.unidad_medida||it.unidad||'').trim();
     byCode.set(codigo,{
      codigo,
      descripcion,
@@ -2959,27 +3029,30 @@ async function loadVestaRecuentoCatalog(forceRefresh=false){
      activo:true,
      verificacion_foto:'Sin foto',
      foto_archivo:null,
-     _vestaSource:'preelaborado'
+     _vestaSource:'preelaborado',
+     _vestaUnit:unit
     });
    });
-   totalPrePages=Number(json.paginacion?.totalPagina||1);
+   totalPrePages=Number(json.paginacion?.totalPagina||json.paginacion?.totalPages||json.data?.pagination?.totalPages||1);
    if(!rows.length)break;
    pagePre++;
   }
 
-  vestaCatalogAll=[...byCode.values()].sort((a,b)=>a.descripcion.localeCompare(b.descripcion,'es'));
-  await idbPut('kv',vestaCatalogAll,'vesta_catalog_all').catch(()=>{});
+  const list=[...byCode.values()].sort((a,b)=>a.descripcion.localeCompare(b.descripcion,'es'));
+  vestaCatalogByUnit[unit]=list;
+  if(unit==='HMS')vestaCatalogAll=list;
+  await idbPut('kv',list,idbKey).catch(()=>{});
 
-  const insCnt=vestaCatalogAll.filter(x=>x._vestaSource==='insumo').length;
-  const preCnt=vestaCatalogAll.filter(x=>x._vestaSource==='preelaborado').length;
-  updateStatus(`Catálogo Vesta sincronizado: ${insCnt} insumos · ${preCnt} pre-elaborados`,'var(--accent2)');
-  return vestaCatalogAll;
+  const insCnt=list.filter(x=>x._vestaSource==='insumo').length;
+  const preCnt=list.filter(x=>x._vestaSource==='preelaborado').length;
+  updateStatus(`Catálogo ${uLabel} sincronizado: ${insCnt} insumos · ${preCnt} pre-elaborados`,'var(--accent2)');
+  return list;
  }catch(e){
-  console.error('Error al cargar catálogo Vesta:',e);
-  updateStatus('Error al cargar Vesta: '+(e.message||e),'var(--danger)');
-  return vestaCatalogAll;
+  console.error(`Error al cargar catálogo ${uLabel}:`,e);
+  updateStatus(`Error al cargar ${uLabel}: `+(e.message||e),'var(--danger)');
+  return vestaCatalogByUnit[unit];
  }finally{
-  vestaCatalogLoading=false;
+  vestaCatalogLoadingByUnit[unit]=false;
   if(btn)btn.disabled=false;
  }
 }
@@ -3356,15 +3429,21 @@ async function processSyncQueues(manual=false){
   for(const op of ops){
    try{
     if(op.type==='create_recuento'){
-     const {error}=await sb.from('recuentos').upsert({
+     const recPayload={
       id:op.payload.id,
       nombre:op.payload.nombre,
       responsable:op.payload.responsable,
       tipo:normalizeRecTipo(op.payload.tipo),
+      unidad_negocio:normalizeVestaUnit(op.payload.unidad_negocio),
       estado:'abierto',
       creado_por:currentUser.id,
       creado_en:op.payload.creado_en
-     },{onConflict:'id',ignoreDuplicates:true});
+     };
+     let {error}=await sb.from('recuentos').upsert(recPayload,{onConflict:'id',ignoreDuplicates:true});
+     if(error && String(error.message||'').includes('unidad_negocio')){
+      delete recPayload.unidad_negocio;
+      ({error}=await sb.from('recuentos').upsert(recPayload,{onConflict:'id',ignoreDuplicates:true}));
+     }
      if(error)throw error;
 
     }else if(op.type==='create_prealta'){
@@ -4063,7 +4142,7 @@ function applyEditorUiState(){
  $('drawerTabCompras').hidden=!canCat;
  $('drawerExternalConns').hidden=!canCat;
  if($('recSubPrealtasBtn'))$('recSubPrealtasBtn').hidden=!canCat;
- if(canCat){loadVestaSession();updateVestaAuthUI();loadAcgmSession();updateAcgmAuthUI();}
+ if(canCat){loadVestaSession();loadVestaMwrSession();updateVestaAuthUI();loadAcgmSession();updateAcgmAuthUI();}
  $('drawerModeLabel').textContent=isAudit
   ?'Auditoría de servicios'
   :(isEditor?'Modo editor habilitado':'Modo consulta pública');
@@ -5537,7 +5616,7 @@ function renderRecuentos(){
      ${r._offlinePending?'<span class="syncTag">Pendiente sync</span>':''}
      ${refObj?`<div style="font-size:11px;color:var(--muted);margin-top:2px">Ref: ${esc(cleanRecuentoNombre(refObj.nombre))}</div>`:''}
     </td>
-    <td>${recTipoPill(r.tipo)}</td>
+    <td>${recTipoPill(r.tipo,r.unidad_negocio)}</td>
     <td>${esc(r.responsable||'—')}</td>
     <td>${formatDate(r.creado_en)}</td>
     <td>${recEstadoPill(r.estado)}</td>
@@ -5723,11 +5802,13 @@ async function createRecuento(){
  const btn=$('createRecuentoBtn');
  btn.disabled=true;
 
+ const unidad_negocio=tipo==='insumos_preelaborados'?normalizeVestaUnit($('recUnidadNegocio')?.value):'HMS';
  const newRecObj={
   id:newUuid(),
   nombre,
   responsable,
   tipo,
+  unidad_negocio,
   estado:'abierto',
   creado_por:currentUser.id,
   creado_en:new Date().toISOString(),
@@ -5858,7 +5939,7 @@ async function openRecuentoWork(r){
  $('workRecNombre').innerHTML=esc(cleanRecuentoNombre(r.nombre))+
   (isImportedRecuento(r)?' <span class="bejBadge info" style="vertical-align:middle;margin-left:6px">Importado</span>':'');
  if($('workSummarySearch'))$('workSummarySearch').value='';
- if($('workRecTipo'))$('workRecTipo').innerHTML=recTipoPill(r.tipo);
+ if($('workRecTipo'))$('workRecTipo').innerHTML=recTipoPill(r.tipo,r.unidad_negocio);
  $('workRecEstado').innerHTML=recEstadoPill(r.estado);
  $('workRecMeta').textContent=
   `Auditor/Auditores: ${r.responsable||'—'} · Creado: ${formatDate(r.creado_en)}`+
@@ -10529,12 +10610,17 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
 }
 
 /* =========================================================
-   MÓDULO CONTROL DE MOVIMIENTOS · CONECTOR VESTA
+   MÓDULO CONTROL DE MOVIMIENTOS · CONECTOR VESTA (HMS + MWR)
    ========================================================= */
 const VESTA_API_URL='https://vesta-back-424032572499.us-central1.run.app/api';
 const VESTA_STORAGE_KEY='hotelito_vesta_session';
+const VESTA_MWR_PROXY_URL='https://dhcwsqgnbkcoxlrlatey.supabase.co/functions/v1/vesta-mwr-proxy';
+const VESTA_MWR_STORAGE_KEY='hotelab_vesta_mwr_session';
+const VESTA_ACTIVE_UNIT_KEY='hotelab_active_vesta_unit';
 
+let activeVestaUnit=(()=>{try{return normalizeVestaUnit(localStorage.getItem(VESTA_ACTIVE_UNIT_KEY));}catch{return 'HMS';}})();
 let vestaSession=null;
+let vestaMwrSession=null;
 let vestaRecepcionesRaw=[];
 let vestaAuditFilter='all';
 
@@ -10553,6 +10639,27 @@ function saveVestaSession(sess){
  }catch{}
 }
 
+function loadVestaMwrSession(){
+ try{
+  const raw=localStorage.getItem(VESTA_MWR_STORAGE_KEY);
+  vestaMwrSession=raw?JSON.parse(raw):null;
+ }catch{vestaMwrSession=null;}
+}
+
+function saveVestaMwrSession(sess){
+ vestaMwrSession=sess;
+ try{
+  if(sess)localStorage.setItem(VESTA_MWR_STORAGE_KEY,JSON.stringify(sess));
+  else localStorage.removeItem(VESTA_MWR_STORAGE_KEY);
+ }catch{}
+}
+
+function isVestaUnitConnected(unit=activeVestaUnit){
+ const u=normalizeVestaUnit(unit);
+ if(u==='MWR')return !!(vestaMwrSession?.cookie || vestaMwrSession?.accessToken);
+ return !!vestaSession?.accessToken;
+}
+
 const EXT_CREDS_CACHE={};
 let extAutoConnectStarted=false;
 
@@ -10561,12 +10668,13 @@ let bejConnOk=false;
 function updateDrawerConnSummary(){
  const badge=$('drawerConnSummaryBadge');
  if(!badge)return;
- const vOk=!!vestaSession?.accessToken;
+ const vHmsOk=!!vestaSession?.accessToken;
+ const vMwrOk=!!(vestaMwrSession?.cookie || vestaMwrSession?.accessToken);
  const aOk=!!(typeof acgmSession!=='undefined' && (acgmSession?.cookie || acgmSession?.token));
  const bOk=!!bejConnOk;
- const cnt=(vOk?1:0)+(aOk?1:0)+(bOk?1:0);
- badge.textContent=`${cnt}/3`;
- badge.style.color=cnt===3?'var(--accent2)':(cnt>0?'var(--warn)':'var(--muted)');
+ const cnt=(vHmsOk?1:0)+(vMwrOk?1:0)+(aOk?1:0)+(bOk?1:0);
+ badge.textContent=`${cnt}/4`;
+ badge.style.color=cnt===4?'var(--accent2)':(cnt>0?'var(--warn)':'var(--muted)');
 }
 
 async function saveExternalCreds(sistema,usuario,password){
@@ -10643,6 +10751,23 @@ async function vestaSilentRelogin(){
  }catch{return false;}
 }
 
+async function vestaMwrSilentRelogin(){
+ const creds=await fetchExternalCreds('vesta_mwr');
+ if(!creds)return false;
+ try{
+  const res=await fetch(VESTA_MWR_PROXY_URL,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({action:'login',payload:{login:creds.usuario,password:creds.password}})
+  });
+  const json=await res.json().catch(()=>({}));
+  if(!res.ok || !json.ok || (!json.cookie && !json.accessToken))return false;
+  saveVestaMwrSession({cookie:json.cookie||'',accessToken:json.accessToken||'',refreshToken:json.refreshToken||'',user:json.user||{login:creds.usuario}});
+  updateVestaAuthUI();
+  return true;
+ }catch{return false;}
+}
+
 async function acgmSilentRelogin(){
  const creds=await fetchExternalCreds('acgm');
  if(!creds)return false;
@@ -10665,12 +10790,15 @@ async function autoConnectExternalSystems(){
  extAutoConnectStarted=true;
  try{
   loadVestaSession();
+  loadVestaMwrSession();
   loadAcgmSession();
   const tasks=[];
   if(!vestaSession?.accessToken)tasks.push(vestaSilentRelogin());
+  if(!vestaMwrSession?.cookie && !vestaMwrSession?.accessToken)tasks.push(vestaMwrSilentRelogin());
   if(!acgmSession?.cookie && !acgmSession?.token)tasks.push(acgmSilentRelogin());
   if(tasks.length)await Promise.allSettled(tasks);
  }catch{}
+ updateVestaAuthUI();
  updateDrawerConnSummary();
 }
 
@@ -10679,32 +10807,76 @@ async function openConexionesModal(){
  updateVestaAuthUI();
  updateAcgmAuthUI();
  show('conexionesModal');
- const [vc,ac]=await Promise.all([fetchExternalCreds('vesta'),fetchExternalCreds('acgm')]);
+ const [vc,vmc,ac]=await Promise.all([fetchExternalCreds('vesta'),fetchExternalCreds('vesta_mwr'),fetchExternalCreds('acgm')]);
  if(vc?.usuario && $('vestaLoginUser') && !$('vestaLoginUser').value)$('vestaLoginUser').value=vc.usuario;
+ if(vmc?.usuario && $('vestaMwrLoginUser') && !$('vestaMwrLoginUser').value)$('vestaMwrLoginUser').value=vmc.usuario;
  if(ac?.usuario && $('acgmLoginUser') && !$('acgmLoginUser').value)$('acgmLoginUser').value=ac.usuario;
 }
 
+function updateVestaUnitBarUI(){
+ document.querySelectorAll('#vestaUnitBar [data-vesta-unit]').forEach(b=>{
+  b.classList.toggle('active',b.dataset.vestaUnit===activeVestaUnit);
+ });
+ const st=$('vestaUnitStatusBadge');
+ if(st){
+  const ok=isVestaUnitConnected(activeVestaUnit);
+  const lbl=vestaUnitShortLabel(activeVestaUnit);
+  st.innerHTML=ok
+   ? `<span style="color:var(--accent2);font-weight:700">● ${esc(lbl)} conectado</span>`
+   : `<span style="color:var(--warn);font-weight:700">● ${esc(lbl)} desconectado</span>`;
+ }
+}
+
 function updateVestaAuthUI(){
- const connected=!!vestaSession?.accessToken;
- const hasOffline=(typeof getOfflineVestaRows==='function') && getOfflineVestaRows().length>0;
- $('vestaLoginForm').style.display=connected?'none':'grid';
- $('vestaConnectedActions').style.display=connected?'flex':'none';
- $('vestaRecepcionesArea').hidden=!(connected || hasOffline);
+ // Tarjeta Vesta HMS
+ const hmsOk=!!vestaSession?.accessToken;
+ if($('vestaLoginForm'))$('vestaLoginForm').style.display=hmsOk?'none':'grid';
+ if($('vestaConnectedActions'))$('vestaConnectedActions').style.display=hmsOk?'flex':'none';
+ const hmsBadge=$('vestaConnBadge');
+ if(hmsBadge){
+  hmsBadge.textContent=hmsOk?'● Conectado':'Desconectado';
+  hmsBadge.style.color=hmsOk?'var(--accent2)':'var(--muted)';
+ }
+ if($('vestaConnStatus')){
+  if(hmsOk){
+   const u=vestaSession.user||{};
+   const nombre=u.nombre_usuario||u.nombre||u.login||u.usuario||'Auditor';
+   const rol=u.rol||u.id_rol||'';
+   $('vestaConnStatus').innerHTML=`<span style="color:var(--accent2);font-weight:700">● Conectado</span> como <strong>${esc(nombre)}</strong>${rol?` (${esc(rol)})`:''}`;
+  }else{
+   $('vestaConnStatus').textContent='Desconectado. Iniciá sesión con tu usuario de Vesta HMS.';
+  }
+ }
+
+ // Tarjeta Vesta MWR
+ const mwrOk=!!(vestaMwrSession?.cookie || vestaMwrSession?.accessToken);
+ if($('vestaMwrLoginForm'))$('vestaMwrLoginForm').style.display=mwrOk?'none':'grid';
+ if($('vestaMwrConnectedActions'))$('vestaMwrConnectedActions').style.display=mwrOk?'flex':'none';
+ const mwrBadge=$('vestaMwrConnBadge');
+ if(mwrBadge){
+  mwrBadge.textContent=mwrOk?'● Conectado':'Desconectado';
+  mwrBadge.style.color=mwrOk?'var(--accent2)':'var(--muted)';
+ }
+ if($('vestaMwrConnStatus')){
+  if(mwrOk){
+   const u=vestaMwrSession.user||{};
+   const nombre=u.nombre_usuario||u.nombre||u.login||u.usuario||'Auditor';
+   const rol=u.rol||u.id_rol||'';
+   $('vestaMwrConnStatus').innerHTML=`<span style="color:var(--accent2);font-weight:700">● Conectado</span> como <strong>${esc(nombre)}</strong>${rol?` (${esc(rol)})`:''}`;
+  }else{
+   $('vestaMwrConnStatus').textContent='Desconectado. Iniciá sesión con tu usuario de Vesta MWR.';
+  }
+ }
+
+ // Estado del área activa según unidad seleccionada
+ const activeOk=isVestaUnitConnected(activeVestaUnit);
+ const hasOffline=activeVestaUnit==='HMS' && (typeof getOfflineVestaRows==='function') && getOfflineVestaRows().length>0;
+ if($('vestaRecepcionesArea'))$('vestaRecepcionesArea').hidden=!(activeOk || hasOffline);
  const notice=$('vestaDisconnectedNotice');
- if(notice)notice.style.display=connected?'none':'flex';
- const badge=$('vestaConnBadge');
- if(badge){
-  badge.textContent=connected?'● Conectado':'Desconectado';
-  badge.style.color=connected?'var(--accent2)':'var(--muted)';
- }
- if(connected){
-  const u=vestaSession.user||{};
-  const nombre=u.nombre||u.login||u.usuario||'Auditor';
-  const rol=u.rol||u.id_rol||'';
-  $('vestaConnStatus').innerHTML=`<span style="color:var(--accent2);font-weight:700">● Conectado</span> como <strong>${esc(nombre)}</strong>${rol?` (${esc(rol)})`:''}`;
- }else{
-  $('vestaConnStatus').textContent='Desconectado. Iniciá sesión con tu usuario Auditor de Vesta.';
- }
+ if(notice)notice.style.display=activeOk?'none':'flex';
+ const dTxt=$('vestaDisconnectedText');
+ if(dTxt)dTxt.innerHTML=`Desconectado de <strong>${esc(vestaUnitShortLabel(activeVestaUnit))}</strong>. Conectá tu cuenta desde Conexiones externas.`;
+ updateVestaUnitBarUI();
  updateDrawerConnSummary();
 }
 
@@ -10720,8 +10892,8 @@ async function vestaLogin(){
  const password=$('vestaLoginPass').value;
  showVestaError('');
  if(!login||!password){
-  showVestaError('Ingresá usuario y contraseña de Vesta.');
-  alert('Ingresá usuario y contraseña de Vesta.');
+  showVestaError('Ingresá usuario y contraseña de Vesta HMS.');
+  alert('Ingresá usuario y contraseña de Vesta HMS.');
   return;
  }
  const btn=$('vestaLoginBtn');
@@ -10735,15 +10907,15 @@ async function vestaLogin(){
   const json=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(json.message||json.error||`Error HTTP ${res.status}`);
   const d=json.data||json;
-  if(!d.accessToken)throw new Error('Vesta no devolvió un accessToken válido.');
+  if(!d.accessToken)throw new Error('Vesta HMS no devolvió un accessToken válido.');
   saveVestaSession({accessToken:d.accessToken,refreshToken:d.refreshToken||null,user:d.user||{login}});
   await saveExternalCreds('vesta',login,password);
   $('vestaLoginPass').value='';
   updateVestaAuthUI();
-  await loadVestaRecepciones();
+  if(activeVestaUnit==='HMS')await loadVestaRecepciones();
  }catch(e){
-  showVestaError('No se pudo conectar a Vesta: '+(e.message||e));
-  alert('No se pudo conectar a Vesta: '+(e.message||e));
+  showVestaError('No se pudo conectar a Vesta HMS: '+(e.message||e));
+  alert('No se pudo conectar a Vesta HMS: '+(e.message||e));
  }finally{
   btn.disabled=false;
  }
@@ -10751,8 +10923,48 @@ async function vestaLogin(){
 
 function vestaLogout(clearSaved=true){
  saveVestaSession(null);
- vestaRecepcionesRaw=[];
+ if(activeVestaUnit==='HMS')vestaRecepcionesRaw=[];
  if(clearSaved)deleteExternalCreds('vesta');
+ updateVestaAuthUI();
+ showVestaError('');
+}
+
+async function vestaMwrLogin(){
+ const login=$('vestaMwrLoginUser').value.trim();
+ const password=$('vestaMwrLoginPass').value;
+ showVestaError('');
+ if(!login||!password){
+  alert('Ingresá usuario y contraseña de Vesta MWR.');
+  return;
+ }
+ const btn=$('vestaMwrLoginBtn');
+ btn.disabled=true;
+ try{
+  const res=await fetch(VESTA_MWR_PROXY_URL,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({action:'login',payload:{login,password}})
+  });
+  const json=await res.json().catch(()=>({}));
+  if(!res.ok || !json.ok)throw new Error(json.error||json.message||`Error HTTP ${res.status}`);
+  if(!json.cookie && !json.accessToken)throw new Error('Vesta MWR inició sesión pero no devolvió cookie ni token.');
+  saveVestaMwrSession({cookie:json.cookie||'',accessToken:json.accessToken||'',refreshToken:json.refreshToken||'',user:json.user||{login}});
+  await saveExternalCreds('vesta_mwr',login,password);
+  $('vestaMwrLoginPass').value='';
+  updateVestaAuthUI();
+  if(activeVestaUnit==='MWR')await reloadActiveVestaSub();
+ }catch(e){
+  showVestaError('No se pudo conectar a Vesta MWR: '+(e.message||e));
+  alert('No se pudo conectar a Vesta MWR: '+(e.message||e));
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+function vestaMwrLogout(clearSaved=true){
+ saveVestaMwrSession(null);
+ if(activeVestaUnit==='MWR'){vestaRecepcionesRaw=[];vestaPreRaw=[];vestaProdRaw=[];}
+ if(clearSaved)deleteExternalCreds('vesta_mwr');
  updateVestaAuthUI();
  showVestaError('');
 }
@@ -10791,7 +11003,7 @@ async function vestaRefreshSession(){
 async function vestaFetch(path,options={},retry=true){
  if(!vestaSession?.accessToken){
   const relogged=retry?(await vestaSilentRelogin()):false;
-  if(!relogged)throw new Error('Sesión de Vesta no iniciada.');
+  if(!relogged)throw new Error('Sesión de Vesta HMS no iniciada.');
  }
  const headers={...(options.headers||{}),'Authorization':`Bearer ${vestaSession.accessToken}`};
  const res=await fetch(`${VESTA_API_URL}${path}`,{...options,headers});
@@ -10803,6 +11015,83 @@ async function vestaFetch(path,options={},retry=true){
  }
  return res;
 }
+
+async function vestaMwrFetch(path,options={},retry=true){
+ if(!vestaMwrSession?.cookie && !vestaMwrSession?.accessToken){
+  const relogged=retry?(await vestaMwrSilentRelogin()):false;
+  if(!relogged)throw new Error('Sesión de Vesta MWR no iniciada.');
+ }
+ let mappedPath=String(path||'');
+ if(mappedPath.startsWith('/planilla-recepcion/historial')){
+  mappedPath=mappedPath.replace('/planilla-recepcion/historial','/planillas-recepciones/historial');
+ }else if(mappedPath.startsWith('/planilla-recepcion/exportar-historial')){
+  mappedPath=mappedPath.replace('/planilla-recepcion/exportar-historial','/planillas-recepciones/exportar-historial');
+ }
+ const res=await fetch(VESTA_MWR_PROXY_URL,{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({
+   action:'proxy',
+   method:options.method||'GET',
+   path:mappedPath,
+   cookie:vestaMwrSession?.cookie||'',
+   accessToken:vestaMwrSession?.accessToken||'',
+   payload:options.body?JSON.parse(options.body):undefined
+  })
+ });
+ const json=await res.json().catch(()=>({}));
+ if(json.cookie && vestaMwrSession){
+  saveVestaMwrSession({...vestaMwrSession,cookie:json.cookie});
+ }
+ const status=json.status||res.status;
+ if(status===401 && retry){
+  const ok=await vestaMwrSilentRelogin();
+  if(ok)return vestaMwrFetch(path,options,false);
+  vestaMwrLogout(false);
+  throw new Error('Tu sesión en Vesta MWR expiró. Volvé a iniciar sesión desde Conexiones externas.');
+ }
+ const payload=json.data!==undefined?json.data:json;
+ return {
+  ok:!!json.ok && res.ok,
+  status,
+  json:async()=>payload,
+  text:async()=>typeof json.text==='string'?json.text:JSON.stringify(payload)
+ };
+}
+
+async function vestaFetchForUnit(unit,path,options={},retry=true){
+ return normalizeVestaUnit(unit)==='MWR'
+  ? vestaMwrFetch(path,options,retry)
+  : vestaFetch(path,options,retry);
+}
+
+async function reloadActiveVestaSub(){
+ if(activeMovSub==='recepciones' && typeof loadVestaRecepciones==='function')await loadVestaRecepciones();
+ else if(activeMovSub==='preelab' && typeof loadVestaPreelab==='function')await loadVestaPreelab();
+ else if(activeMovSub==='produccion' && typeof loadVestaProduccion==='function')await loadVestaProduccion();
+ else if(activeMovSub==='kardexvesta' && typeof initKardexVestaSub==='function')await initKardexVestaSub(true);
+}
+
+async function setActiveVestaUnit(unit,reload=true){
+ const u=normalizeVestaUnit(unit);
+ if(activeVestaUnit===u && reload){updateVestaAuthUI();return;}
+ activeVestaUnit=u;
+ try{localStorage.setItem(VESTA_ACTIVE_UNIT_KEY,u);}catch{}
+ vestaRecepcionesRaw=[];
+ if(typeof vestaPreRaw!=='undefined')vestaPreRaw=[];
+ if(typeof vestaProdRaw!=='undefined')vestaProdRaw=[];
+ if(typeof kvAllMovs!=='undefined'){kvAllMovs=[];kvArticlesIndex=[];kvSelectedKey='';if($('kvArtSearch'))$('kvArtSearch').value='';}
+ showVestaError('');
+ updateVestaAuthUI();
+ if(reload)await reloadActiveVestaSub();
+}
+
+if($('vestaMwrLoginBtn'))$('vestaMwrLoginBtn').addEventListener('click',vestaMwrLogin);
+if($('vestaMwrLogoutBtn'))$('vestaMwrLogoutBtn').addEventListener('click',()=>vestaMwrLogout(true));
+if($('vestaMwrLoginPass'))$('vestaMwrLoginPass').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();vestaMwrLogin();}});
+document.querySelectorAll('#vestaUnitBar [data-vesta-unit]').forEach(btn=>{
+ btn.addEventListener('click',()=>setActiveVestaUnit(btn.dataset.vestaUnit,true));
+});
 
 function buildVestaQueryParams(extra={}){
  const p=new URLSearchParams();
@@ -11031,23 +11320,24 @@ function openVestaCtxMenu(r,clientX,clientY){
 }
 
 async function loadVestaRecepciones(){
- if(!vestaSession?.accessToken)return;
+ if(!isVestaUnitConnected(activeVestaUnit))return;
+ const uLabel=vestaUnitShortLabel(activeVestaUnit);
  showVestaError('');
- $('vCountLabel').textContent='Consultando planillas en Vesta…';
+ $('vCountLabel').textContent=`Consultando planillas en ${uLabel}…`;
  $('vBuscarBtn').disabled=true;
  try{
   const qs=buildVestaQueryParams({page:1,limit:200});
-  const res=await vestaFetch(`/planilla-recepcion/historial?${qs}`);
+  const res=await vestaFetchForUnit(activeVestaUnit,`/planilla-recepcion/historial?${qs}`);
   const json=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(json.message||json.error||`Error HTTP ${res.status}`);
   const payload=json.data||json;
   const list=Array.isArray(payload)?payload:(payload.historial||payload.items||payload.rows||payload.registros||[]);
   vestaRecepcionesRaw=Array.isArray(list)?list:[];
-  saveVestaLastCache(vestaRecepcionesRaw);
+  if(activeVestaUnit==='HMS')saveVestaLastCache(vestaRecepcionesRaw);
   backfillVestaAuditSnapshots(vestaRecepcionesRaw);
   renderVestaRecepciones();
  }catch(e){
-  showVestaError('Error al consultar planillas: '+(e.message||e));
+  showVestaError(`Error al consultar planillas (${uLabel}): `+(e.message||e));
   $('vCountLabel').textContent='Error de consulta';
  }finally{
   $('vBuscarBtn').disabled=false;
@@ -11504,6 +11794,8 @@ function switchMovSubTab(sub){
  if($('movSubKardex'))$('movSubKardex').hidden=sub!=='kardex';
  if($('movSubKardexVesta'))$('movSubKardexVesta').hidden=sub!=='kardexvesta';
  if($('vCatBar'))$('vCatBar').hidden=(sub==='bejerman' || sub==='cruce' || sub==='kardex' || sub==='kardexvesta');
+ if($('vestaUnitBar'))$('vestaUnitBar').hidden=(sub==='bejerman' || sub==='cruce' || sub==='kardex');
+ updateVestaUnitBarUI();
  if(sub==='preelab' && typeof initVestaPreelabSub==='function')initVestaPreelabSub();
  if(sub==='produccion' && typeof initVestaProduccionSub==='function')initVestaProduccionSub();
  if(sub==='bejerman' && typeof initBejermanSub==='function')initBejermanSub();
@@ -12948,25 +13240,27 @@ function renderVestaPreelab(){
 }
 
 async function loadVestaPreelab(){
- if(!vestaSession?.accessToken){
-  vestaPreRaw=getOfflineSubRows(VESTA_PRE_CACHE_KEY,'vesta_pre:',getVpeKey,'fecha');
+ const uLabel=vestaUnitShortLabel(activeVestaUnit);
+ if(!isVestaUnitConnected(activeVestaUnit)){
+  vestaPreRaw=activeVestaUnit==='HMS'?getOfflineSubRows(VESTA_PRE_CACHE_KEY,'vesta_pre:',getVpeKey,'fecha'):[];
   renderVestaPreelab();
-  if(vestaPreRaw.length)$('vpeCountLabel').textContent=`${vestaPreRaw.length} movimiento(s) en caché local (sin conexión Vesta)`;
+  if(vestaPreRaw.length)$('vpeCountLabel').textContent=`${vestaPreRaw.length} movimiento(s) en caché local (sin conexión ${uLabel})`;
+  else $('vpeCountLabel').textContent=`Desconectado de ${uLabel}. Conectá tu cuenta en Conexiones externas.`;
   return;
  }
  $('vpeErrorBox').hidden=true;
- $('vpeCountLabel').textContent='Consultando movimientos de pre-elaborados en Vesta…';
+ $('vpeCountLabel').textContent=`Consultando movimientos de pre-elaborados en ${uLabel}…`;
  $('vpeBuscarBtn').disabled=true;
  try{
-  const res=await vestaFetch('/producciones/movimientoStock?pagina=1&tamanoPagina=200');
+  const res=await vestaFetchForUnit(activeVestaUnit,'/producciones/movimientoStock?pagina=1&tamanoPagina=200');
   const json=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(json.message||json.error||`Error HTTP ${res.status}`);
-  vestaPreRaw=Array.isArray(json.data)?json.data:[];
-  saveVestaSubCache(VESTA_PRE_CACHE_KEY,vestaPreRaw);
+  vestaPreRaw=Array.isArray(json.data)?json.data:(Array.isArray(json.data?.items)?json.data.items:[]);
+  if(activeVestaUnit==='HMS')saveVestaSubCache(VESTA_PRE_CACHE_KEY,vestaPreRaw);
   renderVestaPreelab();
  }catch(e){
   $('vpeErrorBox').hidden=false;
-  $('vpeErrorBox').textContent='Error al consultar Pre-Elaborados: '+(e.message||e);
+  $('vpeErrorBox').textContent=`Error al consultar Pre-Elaborados (${uLabel}): `+(e.message||e);
  }finally{
   $('vpeBuscarBtn').disabled=false;
  }
@@ -13110,25 +13404,27 @@ function renderVestaProduccion(){
 }
 
 async function loadVestaProduccion(){
- if(!vestaSession?.accessToken){
-  vestaProdRaw=getOfflineSubRows(VESTA_PROD_CACHE_KEY,'vesta_prod:',getVprKey,'fecha_produccion');
+ const uLabel=vestaUnitShortLabel(activeVestaUnit);
+ if(!isVestaUnitConnected(activeVestaUnit)){
+  vestaProdRaw=activeVestaUnit==='HMS'?getOfflineSubRows(VESTA_PROD_CACHE_KEY,'vesta_prod:',getVprKey,'fecha_produccion'):[];
   renderVestaProduccion();
-  if(vestaProdRaw.length)$('vprCountLabel').textContent=`${vestaProdRaw.length} producción(es) en caché local (sin conexión Vesta)`;
+  if(vestaProdRaw.length)$('vprCountLabel').textContent=`${vestaProdRaw.length} producción(es) en caché local (sin conexión ${uLabel})`;
+  else $('vprCountLabel').textContent=`Desconectado de ${uLabel}. Conectá tu cuenta en Conexiones externas.`;
   return;
  }
  $('vprErrorBox').hidden=true;
- $('vprCountLabel').textContent='Consultando movimientos de producción en Vesta…';
+ $('vprCountLabel').textContent=`Consultando movimientos de producción en ${uLabel}…`;
  $('vprBuscarBtn').disabled=true;
  try{
-  const res=await vestaFetch('/producciones?pagina=1&tamanoPagina=200');
+  const res=await vestaFetchForUnit(activeVestaUnit,'/producciones?pagina=1&tamanoPagina=200');
   const json=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(json.message||json.error||`Error HTTP ${res.status}`);
-  vestaProdRaw=Array.isArray(json.data)?json.data:[];
-  saveVestaSubCache(VESTA_PROD_CACHE_KEY,vestaProdRaw);
+  vestaProdRaw=Array.isArray(json.data)?json.data:(Array.isArray(json.data?.items)?json.data.items:[]);
+  if(activeVestaUnit==='HMS')saveVestaSubCache(VESTA_PROD_CACHE_KEY,vestaProdRaw);
   renderVestaProduccion();
  }catch(e){
   $('vprErrorBox').hidden=false;
-  $('vprErrorBox').textContent='Error al consultar Producción: '+(e.message||e);
+  $('vprErrorBox').textContent=`Error al consultar Producción (${uLabel}): `+(e.message||e);
  }finally{
   $('vprBuscarBtn').disabled=false;
  }
@@ -16599,11 +16895,13 @@ async function confirmImportRecuentoExcel(){
 
  try{
   // 1. Crear cabecera del recuento
+  const unidad_negocio=tipo==='insumos_preelaborados'?normalizeVestaUnit($('impRecUnidadNegocio')?.value):'HMS';
   const newRecObj={
    id:recId,
    nombre:storedName,
    responsable,
    tipo,
+   unidad_negocio,
    estado:'abierto',
    creado_por:currentUser.id,
    creado_en:nowIso,
@@ -16611,7 +16909,11 @@ async function confirmImportRecuentoExcel(){
    cerrado_en:null,
    consolidado_en_id:null
   };
-  const {error:recErr}=await sb.from('recuentos').insert(newRecObj);
+  let {error:recErr}=await sb.from('recuentos').insert(newRecObj);
+  if(recErr && String(recErr.message||'').includes('unidad_negocio')){
+   delete newRecObj.unidad_negocio;
+   ({error:recErr}=await sb.from('recuentos').insert(newRecObj));
+  }
   if(recErr)throw recErr;
 
   // 2. Preparar pre-altas (para códigos que no existen en catálogo), recuento_articulos y recuento_parciales
@@ -17185,12 +17487,12 @@ async function initKardexVestaSub(forceReload=false){
  if(forceReload || !vestaPreRaw.length)tasks.push(loadVestaPreelab().catch(()=>{}));
  if(forceReload || !vestaProdRaw.length)tasks.push(loadVestaProduccion().catch(()=>{}));
  if(tasks.length){
-  if($('kvCountLabel'))$('kvCountLabel').textContent='Consultando movimientos de Vesta (Recepciones, Pre-Elaborados y Producción)…';
+  if($('kvCountLabel'))$('kvCountLabel').textContent=`Consultando movimientos de ${vestaUnitShortLabel(activeVestaUnit)} (Recepciones, Pre-Elaborados y Producción)…`;
   await Promise.all(tasks);
  }
  kvBuildUnifiedData();
- if(!vestaSession?.accessToken && !kvAllMovs.length){
-  kvShowError('Desconectado de Vesta y sin movimientos en caché local. Conectá tu cuenta de Vesta desde Conexiones externas.');
+ if(!isVestaUnitConnected(activeVestaUnit) && !kvAllMovs.length){
+  kvShowError(`Desconectado de ${vestaUnitShortLabel(activeVestaUnit)} y sin movimientos en caché local. Conectá tu cuenta desde Conexiones externas.`);
  }
  renderKardexVesta();
 }
@@ -17503,6 +17805,8 @@ function openEditRecuentoModal(r){
  editingRecuentoObj=r;
  if($('editRecNombre'))$('editRecNombre').value=cleanRecuentoNombre(r.nombre||'');
  if($('editRecResponsable'))$('editRecResponsable').value=r.responsable||'';
+ if($('editRecUnidadWrap'))$('editRecUnidadWrap').hidden=!isVestaRecuento(r);
+ if($('editRecUnidadNegocio'))$('editRecUnidadNegocio').value=getRecuentoUnidad(r);
  if($('editRecError'))$('editRecError').textContent='';
  const refSel=$('editRecReferenciaSelect');
  if(refSel){
@@ -17523,6 +17827,7 @@ async function saveEditRecuento(){
  const nombreRaw=($('editRecNombre')?.value||'').trim();
  const responsable=($('editRecResponsable')?.value||'').trim();
  const chosenRefId=$('editRecReferenciaSelect')?.value||'';
+ const unidad_negocio=isVestaRecuento(r)?normalizeVestaUnit($('editRecUnidadNegocio')?.value):getRecuentoUnidad(r);
  if($('editRecError'))$('editRecError').textContent='';
 
  if(!nombreRaw){$('editRecError').textContent='Ingresá un nombre para el recuento.';$('editRecNombre').focus();return;}
@@ -17536,14 +17841,18 @@ async function saveEditRecuento(){
 
  try{
   if(navigator.onLine && !r._offlinePending){
-   const {error}=await sb
-    .from('recuentos')
-    .update({nombre:storedName,responsable})
-    .eq('id',r.id);
+   const upd={nombre:storedName,responsable};
+   if(isVestaRecuento(r))upd.unidad_negocio=unidad_negocio;
+   let {error}=await sb.from('recuentos').update(upd).eq('id',r.id);
+   if(error && String(error.message||'').includes('unidad_negocio')){
+    delete upd.unidad_negocio;
+    ({error}=await sb.from('recuentos').update(upd).eq('id',r.id));
+   }
    if(error)throw error;
   }
   r.nombre=storedName;
   r.responsable=responsable;
+  if(isVestaRecuento(r))r.unidad_negocio=unidad_negocio;
   setRecuentoRefId(r.id,chosenRefId);
 
   hide('editRecuentoModal');
@@ -17561,6 +17870,13 @@ async function saveEditRecuento(){
   btn.textContent=origTxt;
  }
 }
+
+if($('recTipo'))$('recTipo').addEventListener('change',()=>{
+ if($('recUnidadWrap'))$('recUnidadWrap').hidden=$('recTipo').value!=='insumos_preelaborados';
+});
+if($('impRecTipo'))$('impRecTipo').addEventListener('change',()=>{
+ if($('impRecUnidadWrap'))$('impRecUnidadWrap').hidden=$('impRecTipo').value!=='insumos_preelaborados';
+});
 
 if($('recRows'))$('recRows').addEventListener('click',e=>{
  const btn=e.target.closest('[data-edit-rec]');
