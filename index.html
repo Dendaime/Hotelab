@@ -718,6 +718,9 @@ input::placeholder{color:#9aa8ad}
 .cruceSubTable th{font-size:11px;text-transform:uppercase;color:var(--muted);background:var(--panel2);padding:6px 10px;text-align:left;border-bottom:1px solid var(--line)}
 .cruceSubTable td{padding:6px 10px!important;border-bottom:1px solid var(--line);background:transparent!important}
 .cruceSubTable tr:last-child td{border-bottom:0}
+.cruceSubFilterRow th{padding:4px 8px!important;background:var(--panel)!important;border-bottom:1px solid var(--line)}
+.cruceSubFilterRow input,.cruceSubFilterRow select{width:100%;padding:4px 7px;font-size:11.5px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--text);min-width:0}
+.cruceSubFootRow td{background:var(--panel2)!important;font-weight:700;font-size:11.5px;color:var(--muted)}
 .cruceMultiWrap{position:relative;display:inline-block}
 .cruceMultiBtn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font:600 13px 'DM Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .cruceMultiBtn.hasSel{border-color:var(--accent);background:#edf8f6;color:#115e59}
@@ -14212,6 +14215,63 @@ function getCruceRowsData(){
 }
 
 const cruceExpandedKeys=new Set();
+const cruceSubFiltersMap=new Map();
+
+function cruceGetSubFilter(key){
+ let f=cruceSubFiltersMap.get(key);
+ if(!f){f={fecha:'',comp:'',dep:'',sign:'',usr:''};cruceSubFiltersMap.set(key,f);}
+ return f;
+}
+
+function buildCruceSubRowsHtml(movs,sf){
+ const fFecha=(sf.fecha||'').trim().toLocaleLowerCase('es');
+ const fComp=(sf.comp||'').trim().toLocaleLowerCase('es');
+ const fDep=sf.dep||'';
+ const fSign=sf.sign||'';
+ const fUsr=sf.usr||'';
+ const hasFilter=!!(fFecha||fComp||fDep||fSign||fUsr);
+
+ const filtered=movs.filter(m=>{
+  const fStr=bejFormatDateAR(m.fecha_emision);
+  if(fFecha && !fStr.toLocaleLowerCase('es').includes(fFecha) && !String(m.fecha_emision||'').includes(fFecha))return false;
+  if(fComp && !(`${m.tipo_comprobante||''} ${m.comprobante||''}`).toLocaleLowerCase('es').includes(fComp))return false;
+  if(fDep && m.deposito!==fDep)return false;
+  const qNum=Number(m.signedQty||0);
+  if(fSign==='pos' && !(qNum>0))return false;
+  if(fSign==='neg' && !(qNum<0))return false;
+  if(fUsr && m.usuario!==fUsr)return false;
+  return true;
+ });
+
+ if(!filtered.length){
+  return '<tr><td colspan="5" style="text-align:center;color:var(--muted);font-style:italic">Sin movimientos que coincidan con los filtros de columna.</td></tr>';
+ }
+
+ let subTotal=0;
+ const html=filtered.map(m=>{
+  const qNum=Number(m.signedQty||0);
+  subTotal+=qNum;
+  const signStr=qNum>0?`+${bejFormatNum(qNum)}`:(qNum<0?`${bejFormatNum(qNum)}`:'0');
+  const qColor=qNum>0?'color:var(--teal)':(qNum<0?'color:var(--danger)':'color:var(--muted)');
+  return `<tr>
+   <td>${esc(bejFormatDateAR(m.fecha_emision))}</td>
+   <td><span class="bejBadge ${bejTipoBadgeClass(m.tipo_comprobante)}">${esc(m.tipo_comprobante||'—')}</span> ${esc(m.comprobante||'')}</td>
+   <td><strong>${esc(m.deposito)}</strong></td>
+   <td style="text-align:right;font-weight:800;${qColor}">${esc(signStr)}</td>
+   <td style="color:var(--muted)">${esc(m.usuario||'—')}${m.causa?' · '+esc(m.causa):''}</td>
+  </tr>`;
+ }).join('');
+
+ if(hasFilter){
+  const stStr=subTotal>0?`+${bejFormatNum(subTotal)}`:bejFormatNum(subTotal);
+  return html+`<tr class="cruceSubFootRow">
+   <td colspan="3">Subtotal filtrado (${filtered.length} de ${movs.length} mov.)</td>
+   <td style="text-align:right;color:var(--text)">${esc(stStr)}</td>
+   <td></td>
+  </tr>`;
+ }
+ return html;
+}
 
 async function renderCruceMovRecuentos(){
  cruceShowError('');
@@ -14290,23 +14350,46 @@ async function renderCruceMovRecuentos(){
    if(!it.movs.length){
     detailHtml=`<tr class="cruceDetailRow" data-cruce-detail="${esc(it.canonKey)}"><td colspan="${visibleColSpan}" style="color:var(--muted);font-style:italic">Sin movimientos en Bejerman en el rango de fechas y depósitos seleccionados.</td></tr>`;
    }else{
-    const subRows=it.movs.map(m=>{
-     const qNum=Number(m.signedQty||0);
-     const signStr=qNum>0?`+${bejFormatNum(qNum)}`:(qNum<0?`${bejFormatNum(qNum)}`:'0');
-     const qColor=qNum>0?'color:var(--teal)':(qNum<0?'color:var(--danger)':'color:var(--muted)');
-     return `<tr>
-      <td>${esc(bejFormatDateAR(m.fecha_emision))}</td>
-      <td><span class="bejBadge ${bejTipoBadgeClass(m.tipo_comprobante)}">${esc(m.tipo_comprobante||'—')}</span> ${esc(m.comprobante||'')}</td>
-      <td><strong>${esc(m.deposito)}</strong></td>
-      <td style="text-align:right;font-weight:800;${qColor}">${esc(signStr)}</td>
-      <td style="color:var(--muted)">${esc(m.usuario||'—')}${m.causa?' · '+esc(m.causa):''}</td>
-     </tr>`;
-    }).join('');
+    const sf=cruceGetSubFilter(it.canonKey);
+    const depOpts=[...new Set(it.movs.map(m=>m.deposito).filter(Boolean))].sort();
+    const usrOpts=[...new Set(it.movs.map(m=>m.usuario).filter(Boolean))].sort();
+    const subRows=buildCruceSubRowsHtml(it.movs,sf);
     detailHtml=`<tr class="cruceDetailRow" data-cruce-detail="${esc(it.canonKey)}">
      <td colspan="${visibleColSpan}">
-      <table class="cruceSubTable">
-       <thead><tr><th>Fecha</th><th>Comprobante</th><th>Depósito</th><th style="text-align:right">Movimiento (+ / −)</th><th>Usuario / Causa</th></tr></thead>
-       <tbody>${subRows}</tbody>
+      <table class="cruceSubTable" data-cruce-subtable="${esc(it.canonKey)}">
+       <thead>
+        <tr>
+         <th>Fecha</th>
+         <th>Comprobante</th>
+         <th>Depósito</th>
+         <th style="text-align:right">Movimiento (+ / −)</th>
+         <th>Usuario / Causa</th>
+        </tr>
+        <tr class="cruceSubFilterRow">
+         <th><input type="text" data-sf-col="fecha" value="${esc(sf.fecha)}" placeholder="Ej. 2026 o 11/2026"></th>
+         <th><input type="text" data-sf-col="comp" value="${esc(sf.comp)}" placeholder="Tipo o N°…"></th>
+         <th>
+          <select data-sf-col="dep">
+           <option value="">Todos</option>
+           ${depOpts.map(d=>`<option value="${esc(d)}"${sf.dep===d?' selected':''}>${esc(d)}</option>`).join('')}
+          </select>
+         </th>
+         <th>
+          <select data-sf-col="sign">
+           <option value="">Todos</option>
+           <option value="pos"${sf.sign==='pos'?' selected':''}>Entradas (+)</option>
+           <option value="neg"${sf.sign==='neg'?' selected':''}>Salidas (−)</option>
+          </select>
+         </th>
+         <th>
+          <select data-sf-col="usr">
+           <option value="">Todos</option>
+           ${usrOpts.map(u=>`<option value="${esc(u)}"${sf.usr===u?' selected':''}>${esc(u)}</option>`).join('')}
+          </select>
+         </th>
+        </tr>
+       </thead>
+       <tbody data-cruce-subtbody="${esc(it.canonKey)}">${subRows}</tbody>
       </table>
      </td>
     </tr>`;
@@ -14329,6 +14412,23 @@ async function renderCruceMovRecuentos(){
    <td style="text-align:right">${diffHtml}</td>
   </tr>${detailHtml}`;
  }).join('');
+
+ const rowsByKey=new Map(rows.map(r=>[r.canonKey,r]));
+ tbody.querySelectorAll('.cruceSubTable').forEach(tbl=>{
+  const k=tbl.dataset.cruceSubtable;
+  const item=rowsByKey.get(k);
+  if(!item)return;
+  const subBody=tbl.querySelector('[data-cruce-subtbody]');
+  tbl.querySelectorAll('[data-sf-col]').forEach(ctrl=>{
+   const evt=ctrl.tagName==='INPUT'?'input':'change';
+   ctrl.addEventListener(evt,e=>{
+    e.stopPropagation();
+    const sf=cruceGetSubFilter(k);
+    sf[ctrl.dataset.sfCol]=ctrl.value;
+    if(subBody)subBody.innerHTML=buildCruceSubRowsHtml(item.movs,sf);
+   });
+  });
+ });
 
  tbody.querySelectorAll('.cruceMainRow').forEach(tr=>{
   tr.addEventListener('click',e=>{
