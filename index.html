@@ -791,6 +791,10 @@ input::placeholder{color:#9aa8ad}
 .cruceLinkCard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);display:grid;gap:8px}
 .cruceLinkPopList{display:grid;gap:6px;max-height:240px;overflow-y:auto}
 .cruceLinkPopGrp{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--panel2);display:grid;gap:4px;font-size:11.5px}
+.cruceBulkBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#edf8f6;border:1px solid var(--accent);border-radius:10px;padding:8px 14px;margin-bottom:10px;font-size:12.5px}
+.cruceBulkBar[hidden]{display:none!important}
+.cruceRowChk{width:14px;height:14px;margin:0 6px 0 0;vertical-align:middle;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.cruceMainRow.selectedRow td{background:rgba(37,139,141,.08)}
 @media (max-width:780px){.cruceLinkGrid{grid-template-columns:1fr}}
 .kardexSearchWrap{position:relative;flex:1;min-width:260px}
 .kardexSuggest{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px #10202626;max-height:280px;overflow-y:auto}
@@ -1733,11 +1737,19 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
      </div>
     </div>
 
+    <div id="cruceBulkBar" class="cruceBulkBar" hidden>
+     <span id="cruceBulkCount"><strong>0</strong> artículos seleccionados</span>
+     <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="sm" id="cruceBulkObsBtn" style="background:var(--accent);color:#fff;border-color:var(--accent)">Asignar observación…</button>
+      <button type="button" class="secondary sm" id="cruceBulkClearBtn">Limpiar selección</button>
+     </div>
+    </div>
+
     <div class="tablewrap">
      <table class="cruceMainTable">
       <thead>
        <tr>
-        <th><span class="cruceThInner"><span>Bien de Uso</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="bien" title="Filtrar u ordenar Bien de Uso" aria-label="Filtrar Bien de Uso"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
+        <th><span class="cruceThInner"><input type="checkbox" id="cruceSelAllChk" class="cruceRowChk" title="Seleccionar todos los artículos visibles" aria-label="Seleccionar todos"><span>Bien de Uso</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="bien" title="Filtrar u ordenar Bien de Uso" aria-label="Filtrar Bien de Uso"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
         <th style="text-align:right"><span class="cruceThInner cruceThRight"><span>Saldo Bejerman</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="saldo" title="Filtrar u ordenar Saldo Bejerman" aria-label="Filtrar Saldo Bejerman"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
         <th id="cruceThRec1" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="cruceThRec1Label">Recuento 1</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="r1" title="Filtrar u ordenar Recuento 1" aria-label="Filtrar Recuento 1"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
         <th id="cruceThRec2" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="cruceThRec2Label">Recuento 2</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="r2" title="Filtrar u ordenar Recuento 2" aria-label="Filtrar Recuento 2"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
@@ -14902,6 +14914,131 @@ function cruceOpenObsEditor(item,anchorEl){
  if($('cobsCloseBtn'))$('cobsCloseBtn').addEventListener('click',cruceCloseColPop);
 }
 
+const cruceSelectedRows=new Set();
+let cruceLastVisibleKeys=[];
+let cruceLastCheckedKey='';
+
+async function cruceUpsertObsCloudBatch(obsCtx,keys,estado,cls){
+ if(!sb || !isEditor || !keys.length)return;
+ try{
+  const nowIso=new Date().toISOString();
+  const who=currentUser?.email||currentUser?.id||null;
+  const tone=cls||cruceObsToneOf(estado);
+  const payload=keys.map(k=>({contexto_key:obsCtx,canon_key:k,estado,cls:tone,actualizado_por:who,actualizado_en:nowIso}));
+  const {error}=await sb.from('cruce_observaciones').upsert(payload,{onConflict:'contexto_key,canon_key'});
+  if(error)console.warn('Error guardando observaciones masivas en Supabase:',error.message);
+ }catch(e){console.warn('Error guardando observaciones masivas en Supabase:',e);}
+}
+
+async function cruceDeleteObsCloudBatch(obsCtx,keys){
+ if(!sb || !isEditor || !keys.length)return;
+ try{
+  for(let i=0;i<keys.length;i+=50){
+   const chunk=keys.slice(i,i+50);
+   const {error}=await sb.from('cruce_observaciones').delete().eq('contexto_key',obsCtx).in('canon_key',chunk);
+   if(error)console.warn('Error eliminando observaciones masivas en Supabase:',error.message);
+  }
+ }catch(e){console.warn('Error eliminando observaciones masivas en Supabase:',e);}
+}
+
+function cruceUpdateBulkBar(visibleRows){
+ const visKeys=(visibleRows||[]).map(r=>r.canonKey);
+ cruceLastVisibleKeys=visKeys;
+ const bar=$('cruceBulkBar');
+ const cntEl=$('cruceBulkCount');
+ const selAll=$('cruceSelAllChk');
+ const n=cruceSelectedRows.size;
+ if(bar)bar.hidden=n===0;
+ if(cntEl)cntEl.innerHTML=`<strong>${n.toLocaleString('es-AR')}</strong> artículo${n===1?'':'s'} seleccionado${n===1?'':'s'}`;
+ if(selAll){
+  const visSel=visKeys.filter(k=>cruceSelectedRows.has(k)).length;
+  selAll.checked=visKeys.length>0 && visSel===visKeys.length;
+  selAll.indeterminate=visSel>0 && visSel<visKeys.length;
+ }
+}
+
+function cruceOpenBulkObsEditor(anchorEl){
+ const pop=$('cruceColPop');
+ if(!pop || !cruceSelectedRows.size)return;
+ const popKey='obs:bulk';
+ if(cruceOpenColPop===popKey && !pop.hidden){cruceCloseColPop();return;}
+ cruceOpenColPop=popKey;
+ const keys=[...cruceSelectedRows];
+ const customList=cruceLoadCustomObs();
+ const allOpts=[...CRUCE_BUILTIN_OBS.map(x=>x.label),...customList];
+ const recIds=[cruceSelectedRecs[0]||'',cruceSelectedRecs[1]||'',cruceSelectedRecs[2]||''];
+ const obsCtx=cruceObsCtxKey(recIds);
+ pop.innerHTML=`
+  <div class="cruceColPopTitle"><span>Observación masiva (${keys.length} art.)</span></div>
+  <label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Elegir etiqueta existente
+   <select id="cobsPreset">
+    <option value="">— Seleccionar opción —</option>
+    ${allOpts.map(lbl=>`<option value="${esc(lbl)}">${esc(lbl)}</option>`).join('')}
+   </select>
+  </label>
+  <label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">O escribir observación personalizada
+   <input type="text" id="cobsInput" value="" placeholder="Ej. Pendiente de baja…">
+  </label>
+  <label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Color de etiqueta
+   <select id="cobsTone">
+    <option value="warn" selected>Ámbar (Atención)</option>
+    <option value="ok">Verde (OK)</option>
+    <option value="info">Azul (Info / Sobrante)</option>
+    <option value="danger">Rojo (Alerta / Faltante)</option>
+    <option value="neutral">Gris (Neutro)</option>
+   </select>
+  </label>
+  <div class="cruceColPopFoot">
+   <button type="button" class="secondary sm" id="cobsSaveBtn" style="background:var(--accent);color:#fff;border-color:var(--accent)">Aplicar (${keys.length})</button>
+   <button type="button" class="secondary sm" id="cobsAutoBtn" title="Restaurar observación automática en todos los seleccionados">Automático</button>
+   <button type="button" class="secondary sm" id="cobsCloseBtn">Cerrar</button>
+  </div>`;
+ pop.hidden=false;
+ const rect=anchorEl.getBoundingClientRect();
+ const pw=pop.offsetWidth||260,ph=pop.offsetHeight||240;
+ let left=rect.left;
+ if(left+pw>window.innerWidth-8)left=Math.max(8,rect.right-pw);
+ let top=rect.bottom+6;
+ if(top+ph>window.innerHeight-8)top=Math.max(8,rect.top-ph-6);
+ pop.style.left=left+'px';
+ pop.style.top=top+'px';
+
+ const preset=$('cobsPreset'),inp=$('cobsInput'),tone=$('cobsTone');
+ if(preset)preset.addEventListener('change',()=>{
+  if(!preset.value)return;
+  if(inp)inp.value=preset.value;
+  if(tone)tone.value=cruceObsToneOf(preset.value);
+ });
+ const doSave=()=>{
+  const txt=(inp?.value||'').trim();
+  if(!txt){alert('Elegí una etiqueta o escribí una observación.');return;}
+  const cls=tone?.value||cruceObsToneOf(txt);
+  const map=cruceLoadObsOverrides();
+  keys.forEach(k=>{map[obsCtx+'::'+k]={estado:txt,cls};});
+  cruceSaveCustomObs(txt);
+  cruceSaveObsOverrides(map);
+  cruceUpsertObsCloudBatch(obsCtx,keys,txt,cls);
+  cruceSelectedRows.clear();
+  cruceCloseColPop();
+  renderCruceMovRecuentos();
+ };
+ if($('cobsSaveBtn'))$('cobsSaveBtn').addEventListener('click',doSave);
+ if(inp){
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSave();}});
+  inp.focus();
+ }
+ if($('cobsAutoBtn'))$('cobsAutoBtn').addEventListener('click',()=>{
+  const map=cruceLoadObsOverrides();
+  keys.forEach(k=>{delete map[obsCtx+'::'+k];});
+  cruceSaveObsOverrides(map);
+  cruceDeleteObsCloudBatch(obsCtx,keys);
+  cruceSelectedRows.clear();
+  cruceCloseColPop();
+  renderCruceMovRecuentos();
+ });
+ if($('cobsCloseBtn'))$('cobsCloseBtn').addEventListener('click',cruceCloseColPop);
+}
+
 function cruceParseRecMeta(recId,refHasta){
  if(!recId)return null;
  const r=bejRecuentosList.find(x=>x.id===recId);
@@ -15432,10 +15569,11 @@ async function renderCruceMovRecuentos(){
    }
   }
 
-  return `<tr class="cruceMainRow${isOpen?' expanded':''}" data-cruce-key="${esc(it.canonKey)}">
+  const isSel=cruceSelectedRows.has(it.canonKey);
+  return `<tr class="cruceMainRow${isOpen?' expanded':''}${isSel?' selectedRow':''}" data-cruce-key="${esc(it.canonKey)}">
    <td>
-    <div><span class="cruceChevron">▸</span>${codeHtml} <span class="bejBadge neutral" style="margin-left:4px;font-size:10px">${esc(it.categoria)}</span> <span style="font-size:11px;color:var(--muted);margin-left:4px">(${it.movs.length} mov.)</span></div>
-    <div style="font-size:12px;color:var(--muted);padding-left:20px">${esc(it.descripcion)}</div>
+    <div><input type="checkbox" class="cruceRowChk" data-cruce-row-chk="${esc(it.canonKey)}"${isSel?' checked':''} title="Seleccionar artículo"><span class="cruceChevron">▸</span>${codeHtml} <span class="bejBadge neutral" style="margin-left:4px;font-size:10px">${esc(it.categoria)}</span> <span style="font-size:11px;color:var(--muted);margin-left:4px">(${it.movs.length} mov.)</span></div>
+    <div style="font-size:12px;color:var(--muted);padding-left:38px">${esc(it.descripcion)}</div>
    </td>
    <td style="text-align:right">
     <div style="font-weight:800">${esc(bejFormatNum(it.saldo))}</div>
@@ -15455,6 +15593,8 @@ async function renderCruceMovRecuentos(){
   </tr>${detailHtml}`;
  }).join('');
 
+ cruceUpdateBulkBar(rows);
+
  const rowsByKey=new Map(rows.map(r=>[r.canonKey,r]));
  tbody.querySelectorAll('.cruceSubTable').forEach(tbl=>{
   const k=tbl.dataset.cruceSubtable;
@@ -15472,9 +15612,32 @@ async function renderCruceMovRecuentos(){
   });
  });
 
+ tbody.querySelectorAll('[data-cruce-row-chk]').forEach(cb=>{
+  cb.addEventListener('click',e=>{
+   e.stopPropagation();
+   const k=cb.dataset.cruceRowChk;
+   if(e.shiftKey && cruceLastCheckedKey && cruceLastVisibleKeys.includes(cruceLastCheckedKey) && cruceLastVisibleKeys.includes(k)){
+    const a=cruceLastVisibleKeys.indexOf(cruceLastCheckedKey),b=cruceLastVisibleKeys.indexOf(k);
+    const [lo,hi]=a<b?[a,b]:[b,a];
+    for(let i=lo;i<=hi;i++){
+     if(cb.checked)cruceSelectedRows.add(cruceLastVisibleKeys[i]);
+     else cruceSelectedRows.delete(cruceLastVisibleKeys[i]);
+    }
+    renderCruceMovRecuentos();
+    return;
+   }
+   if(cb.checked)cruceSelectedRows.add(k);
+   else cruceSelectedRows.delete(k);
+   cruceLastCheckedKey=k;
+   const tr=cb.closest('tr');
+   if(tr)tr.classList.toggle('selectedRow',cb.checked);
+   cruceUpdateBulkBar(rows);
+  });
+ });
+
  tbody.querySelectorAll('.cruceMainRow').forEach(tr=>{
   tr.addEventListener('click',e=>{
-   if(e.target.closest('[data-cruce-open-cat]') || e.target.closest('[data-cruce-obs-edit]'))return;
+   if(e.target.closest('[data-cruce-open-cat]') || e.target.closest('[data-cruce-obs-edit]') || e.target.closest('[data-cruce-row-chk]'))return;
    const k=tr.dataset.cruceKey;
    if(cruceExpandedKeys.has(k))cruceExpandedKeys.delete(k);
    else cruceExpandedKeys.add(k);
@@ -15646,8 +15809,12 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 .cruceObsPill.neutral{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
 .cruceLinkPopList{display:grid;gap:6px;max-height:240px;overflow-y:auto}
 .cruceLinkPopGrp{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--panel2);display:grid;gap:4px;font-size:11.5px}
+.cruceBulkBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#edf8f6;border:1px solid var(--accent);border-radius:10px;padding:8px 14px;margin-bottom:10px;font-size:12.5px}
+.cruceBulkBar[hidden]{display:none!important}
+.cruceRowChk{width:14px;height:14px;margin:0 6px 0 0;vertical-align:middle;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.cruceMainRow.selectedRow td{background:rgba(37,139,141,.08)}
 @media (max-width:760px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media print{.toolbar,.noPrint,.cruceColFltBtn,.cruceColPop{display:none!important}body{padding:0;background:#fff}}
+@media print{.toolbar,.noPrint,.cruceColFltBtn,.cruceColPop,.cruceBulkBar,.cruceRowChk{display:none!important}body{padding:0;background:#fff}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>
 </head>
@@ -15681,11 +15848,18 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
    <span>Tocá una fila para desplegar sus movimientos individuales (+ / −) y filtrar por columna</span>
   </div>
  </div>
+ <div id="bulkBar" class="cruceBulkBar noPrint" hidden>
+  <span id="bulkCount"><strong>0</strong> artículos seleccionados</span>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+   <button type="button" id="bulkObsBtn" style="background:var(--accent);color:#fff;border-color:var(--accent)">Asignar observación…</button>
+   <button type="button" id="bulkClearBtn">Limpiar selección</button>
+  </div>
+ </div>
  <div class="tablewrap">
   <table class="cruceMainTable">
    <thead>
     <tr>
-     <th><span class="cruceThInner"><span>Bien de Uso</span><button type="button" class="cruceColFltBtn" data-col-flt="bien" title="Filtrar u ordenar Bien de Uso">${fltSvg}</button></span></th>
+     <th><span class="cruceThInner"><input type="checkbox" id="selAllChk" class="cruceRowChk" title="Seleccionar todos los artículos visibles"><span>Bien de Uso</span><button type="button" class="cruceColFltBtn" data-col-flt="bien" title="Filtrar u ordenar Bien de Uso">${fltSvg}</button></span></th>
      <th style="text-align:right"><span class="cruceThInner cruceThRight"><span>Saldo Bejerman</span><button type="button" class="cruceColFltBtn" data-col-flt="saldo" title="Filtrar u ordenar Saldo Bejerman">${fltSvg}</button></span></th>
      <th id="thR1" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="thR1Lbl"></span><button type="button" class="cruceColFltBtn" data-col-flt="r1" title="Filtrar u ordenar Recuento 1">${fltSvg}</button></span></th>
      <th id="thR2" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="thR2Lbl"></span><button type="button" class="cruceColFltBtn" data-col-flt="r2" title="Filtrar u ordenar Recuento 2">${fltSvg}</button></span></th>
@@ -15935,13 +16109,33 @@ function render(){
     det='<tr class="cruceDetailRow"><td colspan="'+colSpan+'"><table class="cruceSubTable" data-st="'+esc(it.canonKey)+'"><thead><tr><th>Fecha</th><th>Comprobante</th><th>Depósito</th><th style="text-align:right">Movimiento (+ / −)</th><th>Usuario / Causa</th></tr><tr class="cruceSubFilterRow"><th><input data-sfc="fecha" value="'+esc(sf.fecha)+'" placeholder="Ej. 2026"></th><th><input data-sfc="comp" value="'+esc(sf.comp)+'" placeholder="Tipo o N°…"></th><th><select data-sfc="dep"><option value="">Todos</option>'+deps.map(d=>'<option value="'+esc(d)+'"'+(sf.dep===d?' selected':'')+'>'+esc(d)+'</option>').join('')+'</select></th><th><select data-sfc="sign"><option value="">Todos</option><option value="pos"'+(sf.sign==='pos'?' selected':'')+'>Entradas (+)</option><option value="neg"'+(sf.sign==='neg'?' selected':'')+'>Salidas (−)</option></select></th><th><select data-sfc="usr"><option value="">Todos</option>'+usrs.map(u=>'<option value="'+esc(u)+'"'+(sf.usr===u?' selected':'')+'>'+esc(u)+'</option>').join('')+'</select></th></tr></thead><tbody data-stb="'+esc(it.canonKey)+'">'+buildSubHtml(it.movs,sf)+'</tbody></table></td></tr>';
    }
   }
-  return '<tr class="cruceMainRow'+(isOpen?' expanded':'')+'" data-k="'+esc(it.canonKey)+'"><td><div><span class="cruceChevron">▸</span><strong>'+esc(it.codigo)+'</strong> <span class="badge neutral" style="margin-left:4px;font-size:10px">'+esc(it.categoria)+'</span> <span style="font-size:11px;color:var(--muted)">('+it.movs.length+' mov.)</span></div><div style="font-size:12px;color:var(--muted);padding-left:20px">'+esc(it.descripcion)+'</div></td><td style="text-align:right"><div style="font-weight:800">'+esc(fmtNum(it.saldo))+'</div>'+(depB?'<div style="font-size:11px;color:var(--muted)">'+esc(depB)+'</div>':'')+'</td><td style="text-align:right"'+(D.recNames[0]?'':' hidden')+'>'+esc(fmtNum(it.r1))+'</td><td style="text-align:right"'+(D.recNames[1]?'':' hidden')+'>'+esc(fmtNum(it.r2))+'</td><td style="text-align:right"'+(D.recNames[2]?'':' hidden')+'>'+esc(fmtNum(it.r3))+'</td><td style="text-align:right;font-weight:800">'+(D.hasAnyRec?esc(fmtNum(it.totalRec)):'<span style="color:var(--muted)">—</span>')+'</td><td style="text-align:right"><div>'+diffH+'</div>'+obsH+'</td></tr>'+det;
+  const isSel=selRows.has(it.canonKey);
+  return '<tr class="cruceMainRow'+(isOpen?' expanded':'')+(isSel?' selectedRow':'')+'" data-k="'+esc(it.canonKey)+'"><td><div><input type="checkbox" class="cruceRowChk" data-rchk="'+esc(it.canonKey)+'"'+(isSel?' checked':'')+' title="Seleccionar artículo"><span class="cruceChevron">▸</span><strong>'+esc(it.codigo)+'</strong> <span class="badge neutral" style="margin-left:4px;font-size:10px">'+esc(it.categoria)+'</span> <span style="font-size:11px;color:var(--muted)">('+it.movs.length+' mov.)</span></div><div style="font-size:12px;color:var(--muted);padding-left:38px">'+esc(it.descripcion)+'</div></td><td style="text-align:right"><div style="font-weight:800">'+esc(fmtNum(it.saldo))+'</div>'+(depB?'<div style="font-size:11px;color:var(--muted)">'+esc(depB)+'</div>':'')+'</td><td style="text-align:right"'+(D.recNames[0]?'':' hidden')+'>'+esc(fmtNum(it.r1))+'</td><td style="text-align:right"'+(D.recNames[1]?'':' hidden')+'>'+esc(fmtNum(it.r2))+'</td><td style="text-align:right"'+(D.recNames[2]?'':' hidden')+'>'+esc(fmtNum(it.r3))+'</td><td style="text-align:right;font-weight:800">'+(D.hasAnyRec?esc(fmtNum(it.totalRec)):'<span style="color:var(--muted)">—</span>')+'</td><td style="text-align:right"><div>'+diffH+'</div>'+obsH+'</td></tr>'+det;
  }).join(''):'<tr><td colspan="'+colSpan+'" style="text-align:center;color:var(--muted);padding:24px">No hay artículos que coincidan con los filtros seleccionados.</td></tr>';
  const byK=new Map(list.map(r=>[r.canonKey,r]));
+ window._lastCruceList=list;
+ updateBulkBar(list);
  tb.querySelectorAll('.cruceSubTable').forEach(t=>{
   const k=t.dataset.st,it=byK.get(k),sb=t.querySelector('[data-stb]');
   t.querySelectorAll('[data-sfc]').forEach(c=>{
    c.addEventListener(c.tagName==='INPUT'?'input':'change',e=>{e.stopPropagation();const sf=getSF(k);sf[c.dataset.sfc]=c.value;if(sb)sb.innerHTML=buildSubHtml(it.movs,sf);});
+  });
+ });
+ tb.querySelectorAll('[data-rchk]').forEach(cb=>{
+  cb.addEventListener('click',e=>{
+   e.stopPropagation();
+   const k=cb.dataset.rchk;
+   const vKeys=list.map(r=>r.canonKey);
+   if(e.shiftKey && lastChkKey && vKeys.includes(lastChkKey) && vKeys.includes(k)){
+    const a=vKeys.indexOf(lastChkKey),b=vKeys.indexOf(k);
+    const lo=Math.min(a,b),hi=Math.max(a,b);
+    for(let i=lo;i<=hi;i++){if(cb.checked)selRows.add(vKeys[i]);else selRows.delete(vKeys[i]);}
+    render();return;
+   }
+   if(cb.checked)selRows.add(k);else selRows.delete(k);
+   lastChkKey=k;
+   const tr=cb.closest('tr');if(tr)tr.classList.toggle('selectedRow',cb.checked);
+   updateBulkBar(list);
   });
  });
  tb.querySelectorAll('[data-obs-k]').forEach(el=>{
@@ -15954,10 +16148,61 @@ function render(){
   });
  });
  tb.querySelectorAll('.cruceMainRow').forEach(tr=>{
-  tr.addEventListener('click',e=>{if(e.target.closest('[data-obs-k]'))return;const k=tr.dataset.k;if(expanded.has(k))expanded.delete(k);else expanded.add(k);render();});
+  tr.addEventListener('click',e=>{if(e.target.closest('[data-obs-k]') || e.target.closest('[data-rchk]'))return;const k=tr.dataset.k;if(expanded.has(k))expanded.delete(k);else expanded.add(k);render();});
  });
- window._lastCruceList=list;
 }
+const selRows=new Set();
+let lastChkKey='';
+function updateBulkBar(vis){
+ const vKeys=(vis||[]).map(r=>r.canonKey);
+ const n=selRows.size;
+ $('bulkBar').hidden=n===0;
+ $('bulkCount').innerHTML='<strong>'+n.toLocaleString('es-AR')+'</strong> artículo'+(n===1?'':'s')+' seleccionado'+(n===1?'':'s');
+ const sa=$('selAllChk');
+ const vs=vKeys.filter(k=>selRows.has(k)).length;
+ sa.checked=vKeys.length>0 && vs===vKeys.length;
+ sa.indeterminate=vs>0 && vs<vKeys.length;
+}
+function openBulkObsEditor(el){
+ const pop=$('colPop');
+ if(!selRows.size)return;
+ const pk='obs:bulk';
+ if(openColPop===pk && !pop.hidden){closeColPop();return;}
+ openColPop=pk;
+ const keys=[...selRows];
+ const opts=[...(D.builtinObs||[]).map(x=>x.label),...customObs.slice().sort((a,b)=>a.localeCompare(b,'es'))];
+ pop.innerHTML='<div class="cruceColPopTitle"><span>Observación masiva ('+keys.length+' art.)</span></div><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Elegir etiqueta existente<select id="oPre"><option value="">— Seleccionar opción —</option>'+opts.map(l=>'<option value="'+esc(l)+'">'+esc(l)+'</option>').join('')+'</select></label><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">O escribir observación personalizada<input id="oInp" value="" placeholder="Ej. Pendiente de baja…"></label><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Color de etiqueta<select id="oTon"><option value="warn" selected>Ámbar (Atención)</option><option value="ok">Verde (OK)</option><option value="info">Azul (Info / Sobrante)</option><option value="danger">Rojo (Alerta / Faltante)</option><option value="neutral">Gris (Neutro)</option></select></label><div class="cruceColPopFoot"><button type="button" id="oSav" style="background:var(--accent);color:#fff;border-color:var(--accent)">Aplicar ('+keys.length+')</button><button type="button" id="oAut">Automático</button><button type="button" id="oCls">Cerrar</button></div>';
+ pop.hidden=false;
+ const r=el.getBoundingClientRect(),pw=pop.offsetWidth||260,ph=pop.offsetHeight||240;
+ let left=r.left;if(left+pw>window.innerWidth-8)left=Math.max(8,r.right-pw);
+ let top=r.bottom+6;if(top+ph>window.innerHeight-8)top=Math.max(8,r.top-ph-6);
+ pop.style.left=left+'px';pop.style.top=top+'px';
+ $('oPre').addEventListener('change',()=>{if(!$('oPre').value)return;$('oInp').value=$('oPre').value;$('oTon').value=obsToneOf($('oPre').value);});
+ const rowMap=new Map(D.rows.map(r=>[r.canonKey,r]));
+ const doSav=()=>{
+  const txt=$('oInp').value.trim();
+  if(!txt){alert('Elegí una etiqueta o escribí una observación.');return;}
+  const cls=$('oTon').value||obsToneOf(txt);
+  keys.forEach(k=>{const it=rowMap.get(k);if(!it)return;it.estado=txt;it.estadoCls=cls;it.estadoManual=true;it.estadoDetalle='Manual'+(it.estadoAuto?' (Auto: '+it.estadoAuto+')':'');});
+  if(!(D.builtinObs||[]).some(x=>x.label===txt) && !customObs.includes(txt))customObs.push(txt);
+  saveHtmlObs();selRows.clear();closeColPop();render();
+ };
+ $('oSav').addEventListener('click',doSav);
+ $('oInp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSav();}});
+ $('oInp').focus();
+ $('oAut').addEventListener('click',()=>{
+  keys.forEach(k=>{const it=rowMap.get(k);if(!it)return;it.estado=it.estadoAuto||'';it.estadoCls=it.estadoAutoCls||'neutral';it.estadoManual=false;it.estadoDetalle=it.estado;});
+  saveHtmlObs();selRows.clear();closeColPop();render();
+ });
+ $('oCls').addEventListener('click',closeColPop);
+}
+$('selAllChk').addEventListener('change',e=>{
+ const list=window._lastCruceList||[];
+ list.forEach(r=>{if(e.target.checked)selRows.add(r.canonKey);else selRows.delete(r.canonKey);});
+ render();
+});
+$('bulkObsBtn').addEventListener('click',e=>{e.stopPropagation();openBulkObsEditor($('bulkObsBtn'));});
+$('bulkClearBtn').addEventListener('click',()=>{selRows.clear();closeColPop();render();});
 function fmtLinksTxt(links){
  if(!links||!links.length)return '';
  return links.map(g=>{
@@ -16007,7 +16252,7 @@ function exportHtmlToExcel(){
 $('exportXlsxBtn').addEventListener('click',exportHtmlToExcel);
 document.querySelectorAll('[data-col-flt]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openColFilterPop(b.dataset.colFlt,b);}));
 $('clearColFltsBtn').addEventListener('click',()=>{Object.keys(colFilters).forEach(c=>resetCol(c));closeColPop();render();});
-document.addEventListener('click',e=>{if(!$('colPop').hidden && !e.target.closest('#colPop') && !e.target.closest('[data-col-flt]') && !e.target.closest('[data-obs-k]'))closeColPop();});
+document.addEventListener('click',e=>{if(!$('colPop').hidden && !e.target.closest('#colPop') && !e.target.closest('[data-col-flt]') && !e.target.closest('[data-obs-k]') && !e.target.closest('#bulkObsBtn'))closeColPop();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeColPop();});
 $('qSearch').addEventListener('input',render);
 $('qCat').addEventListener('change',render);
@@ -16032,6 +16277,19 @@ render();
 }
 
 // Eventos UI Cruce Mov. vs Recuentos
+if($('cruceSelAllChk'))$('cruceSelAllChk').addEventListener('change',e=>{
+ cruceLastVisibleKeys.forEach(k=>{if(e.target.checked)cruceSelectedRows.add(k);else cruceSelectedRows.delete(k);});
+ renderCruceMovRecuentos();
+});
+if($('cruceBulkObsBtn'))$('cruceBulkObsBtn').addEventListener('click',e=>{
+ e.stopPropagation();
+ cruceOpenBulkObsEditor($('cruceBulkObsBtn'));
+});
+if($('cruceBulkClearBtn'))$('cruceBulkClearBtn').addEventListener('click',()=>{
+ cruceSelectedRows.clear();
+ cruceCloseColPop();
+ renderCruceMovRecuentos();
+});
 if($('cruceVerCrucesBtn'))$('cruceVerCrucesBtn').addEventListener('click',cruceOpenLinksModal);
 if($('cruceLinksCloseBtn'))$('cruceLinksCloseBtn').addEventListener('click',cruceCloseLinksModal);
 if($('cruceLinksModal'))$('cruceLinksModal').addEventListener('click',e=>{if(e.target===$('cruceLinksModal'))cruceCloseLinksModal();});
@@ -16082,7 +16340,7 @@ if($('cruceClearColFltsBtn'))$('cruceClearColFltsBtn').addEventListener('click',
  renderCruceMovRecuentos();
 });
 document.addEventListener('click',e=>{
- if($('cruceColPop') && !$('cruceColPop').hidden && !e.target.closest('#cruceColPop') && !e.target.closest('[data-cruce-col-flt]') && !e.target.closest('[data-cruce-obs-edit]'))cruceCloseColPop();
+ if($('cruceColPop') && !$('cruceColPop').hidden && !e.target.closest('#cruceColPop') && !e.target.closest('[data-cruce-col-flt]') && !e.target.closest('[data-cruce-obs-edit]') && !e.target.closest('#cruceBulkObsBtn'))cruceCloseColPop();
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){cruceCloseColPop();cruceCloseLinksModal();}
