@@ -732,6 +732,24 @@ input::placeholder{color:#9aa8ad}
 .cruceMultiItem:hover{background:var(--panel2)}
 .cruceMultiItem.disabled{opacity:.48;cursor:not-allowed}
 .cruceMultiFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.cruceThInner{display:inline-flex;align-items:center;gap:5px;max-width:100%}
+.cruceThRight{justify-content:flex-end;width:100%}
+.cruceColFltBtn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;flex-shrink:0;transition:background .15s,border-color .15s,color .15s}
+.cruceColFltBtn:hover{background:var(--hover-bg)!important;border-color:var(--hover-border)!important;color:var(--hover-ink)!important}
+.cruceColFltBtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cruceColFltBtn.active:hover{background:var(--hover-border)!important;color:#fff!important;border-color:var(--hover-border)!important}
+.cruceColFltBtn svg{width:12px;height:12px;display:block}
+.cruceColPop{position:fixed;z-index:260;width:260px;max-width:calc(100vw - 16px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 36px #10202633;padding:10px;display:grid;gap:8px;font-size:12.5px;color:var(--text)}
+.cruceColPop[hidden]{display:none!important}
+.cruceColPopTitle{font-weight:700;font-size:11.5px;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.cruceColSortRow{display:flex;gap:6px}
+.cruceColSortBtn{flex:1;padding:6px 8px;font-size:11.5px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);color:var(--text);cursor:pointer;font-weight:600}
+.cruceColSortBtn:hover{background:var(--hover-bg)!important;border-color:var(--hover-border)!important;color:var(--hover-ink)!important}
+.cruceColSortBtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cruceColRangeRow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cruceColPop input,.cruceColPop select{width:100%;padding:6px 8px;font-size:12px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.cruceColPopFoot{display:flex;justify-content:space-between;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
+.cruceColPopFoot button{padding:5px 10px;font-size:11.5px;border-radius:7px}
 .kardexSearchWrap{position:relative;flex:1;min-width:260px}
 .kardexSuggest{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px #10202626;max-height:280px;overflow-y:auto}
 .kardexSuggestItem{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--text);font:inherit}
@@ -1668,26 +1686,30 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
 
     <div class="meta">
      <span id="cruceCountLabel">Listo para analizar</span>
-     <span id="cruceHintLabel">Tocá una fila para desplegar sus movimientos individuales (+ / −) · Diferencia Real = Total Recuentos − Saldo Bejerman</span>
+     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="secondary sm" id="cruceClearColFltsBtn" hidden>✕ Limpiar filtros de columna</button>
+      <span id="cruceHintLabel">Tocá una fila para desplegar sus movimientos individuales (+ / −) · Diferencia Real = Total Recuentos − Saldo Bejerman</span>
+     </div>
     </div>
 
     <div class="tablewrap">
      <table>
       <thead>
        <tr>
-        <th>Bien de Uso</th>
-        <th style="text-align:right">Saldo Bejerman</th>
-        <th id="cruceThRec1" style="text-align:right" hidden>Recuento 1</th>
-        <th id="cruceThRec2" style="text-align:right" hidden>Recuento 2</th>
-        <th id="cruceThRec3" style="text-align:right" hidden>Recuento 3</th>
-        <th style="text-align:right">Total Recuentos</th>
-        <th style="text-align:right">Diferencia Real</th>
+        <th><span class="cruceThInner"><span>Bien de Uso</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="bien" title="Filtrar u ordenar Bien de Uso" aria-label="Filtrar Bien de Uso"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
+        <th style="text-align:right"><span class="cruceThInner cruceThRight"><span>Saldo Bejerman</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="saldo" title="Filtrar u ordenar Saldo Bejerman" aria-label="Filtrar Saldo Bejerman"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
+        <th id="cruceThRec1" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="cruceThRec1Label">Recuento 1</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="r1" title="Filtrar u ordenar Recuento 1" aria-label="Filtrar Recuento 1"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
+        <th id="cruceThRec2" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="cruceThRec2Label">Recuento 2</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="r2" title="Filtrar u ordenar Recuento 2" aria-label="Filtrar Recuento 2"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
+        <th id="cruceThRec3" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="cruceThRec3Label">Recuento 3</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="r3" title="Filtrar u ordenar Recuento 3" aria-label="Filtrar Recuento 3"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
+        <th style="text-align:right"><span class="cruceThInner cruceThRight"><span>Total Recuentos</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="totalRec" title="Filtrar u ordenar Total Recuentos" aria-label="Filtrar Total Recuentos"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
+        <th style="text-align:right"><span class="cruceThInner cruceThRight"><span>Diferencia Real</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="diff" title="Filtrar u ordenar Diferencia Real" aria-label="Filtrar Diferencia Real"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
        </tr>
       </thead>
       <tbody id="cruceRows"></tbody>
      </table>
      <div class="empty" id="cruceEmpty" hidden>No hay artículos para los filtros seleccionados.</div>
     </div>
+    <div id="cruceColPop" class="cruceColPop" hidden></div>
    </div><!-- /movSubCruce -->
 
    <!-- SUB-VISTA F: KARDEX BEJERMAN (FICHA CRONOLÓGICA DE EXISTENCIAS BSU) -->
@@ -14205,11 +14227,12 @@ function getCruceRowsData(){
   });
   const totalRec=rVals[0]+rVals[1]+rVals[2];
   const diff=hasAnyRec?(totalRec-saldo):null;
-  return {...acc,saldo,r1:rVals[0],r2:rVals[1],r3:rVals[2],totalRec,diff,hasAnyRec};
+  const categoria=(acc.art && acc.art.categoria)?acc.art.categoria:'Sin catalogar';
+  return {...acc,categoria,saldo,r1:rVals[0],r2:rVals[1],r3:rVals[2],totalRec,diff,hasAnyRec};
  });
 
  if(q){
-  rows=rows.filter(it=>(`${it.codigo} ${it.descripcion}`).toLocaleLowerCase('es').includes(q));
+  rows=rows.filter(it=>(`${it.codigo} ${it.descripcion} ${it.categoria}`).toLocaleLowerCase('es').includes(q));
  }
  if(cruceOnlyActive){
   rows=rows.filter(it=>Math.abs(it.entradas)>0.0001 || Math.abs(it.salidas)>0.0001 || Math.abs(it.totalRec)>0.0001);
@@ -14218,18 +14241,205 @@ function getCruceRowsData(){
   rows=rows.filter(it=>Math.abs(it.diff||0)>0.0001);
  }
 
- rows.sort((a,b)=>{
-  if(hasAnyRec){
-   const da=Math.abs(a.diff||0),db=Math.abs(b.diff||0);
-   if(da!==db)return db-da;
-  }
-  return a.codigo.localeCompare(b.codigo,'es');
- });
- return {rows,recIds,selDeps,hasAnyRec};
+ const baseRows=rows.slice();
+ rows=cruceApplyColFiltersAndSort(rows,hasAnyRec);
+ return {rows,baseRows,recIds,selDeps,hasAnyRec};
 }
 
 const cruceExpandedKeys=new Set();
 const cruceSubFiltersMap=new Map();
+
+const cruceColFilters={
+ bien:{q:'',cat:''},
+ saldo:{op:'',min:'',max:''},
+ r1:{op:'',min:'',max:''},
+ r2:{op:'',min:'',max:''},
+ r3:{op:'',min:'',max:''},
+ totalRec:{op:'',min:'',max:''},
+ diff:{op:'',min:'',max:''}
+};
+let cruceColSort={col:'',dir:''};
+let cruceOpenColPop='';
+
+function cruceMatchNumFilter(val,f){
+ if(!f)return true;
+ const v=Number(val);
+ if(!Number.isFinite(v))return false;
+ if(f.op==='gt' && !(v>0.0001))return false;
+ if(f.op==='lt' && !(v<-0.0001))return false;
+ if(f.op==='eq0' && !(Math.abs(v)<=0.0001))return false;
+ if(f.op==='ne0' && !(Math.abs(v)>0.0001))return false;
+ if(f.min!=='' && f.min!==null && f.min!==undefined){const mn=Number(f.min);if(Number.isFinite(mn) && v<mn-0.0001)return false;}
+ if(f.max!=='' && f.max!==null && f.max!==undefined){const mx=Number(f.max);if(Number.isFinite(mx) && v>mx+0.0001)return false;}
+ return true;
+}
+
+function cruceIsColFilterActive(col){
+ if(cruceColSort.col===col && cruceColSort.dir)return true;
+ const f=cruceColFilters[col];
+ if(!f)return false;
+ if(col==='bien')return !!(f.q.trim()||f.cat);
+ return !!(f.op||f.min!==''||f.max!=='');
+}
+
+function cruceHasAnyColFilter(){
+ return Object.keys(cruceColFilters).some(c=>cruceIsColFilterActive(c));
+}
+
+function cruceResetColFilter(col){
+ if(col==='bien')cruceColFilters.bien={q:'',cat:''};
+ else if(cruceColFilters[col])cruceColFilters[col]={op:'',min:'',max:''};
+ if(cruceColSort.col===col)cruceColSort={col:'',dir:''};
+}
+
+function cruceResetAllColFilters(){
+ Object.keys(cruceColFilters).forEach(c=>cruceResetColFilter(c));
+ cruceColSort={col:'',dir:''};
+}
+
+function cruceApplyColFiltersAndSort(list,hasAnyRec){
+ const fb=cruceColFilters.bien;
+ const fq=(fb.q||'').trim().toLocaleLowerCase('es');
+ const out=list.filter(it=>{
+  if(fq && !(`${it.codigo} ${it.descripcion} ${it.categoria}`).toLocaleLowerCase('es').includes(fq))return false;
+  if(fb.cat && it.categoria!==fb.cat)return false;
+  if(!cruceMatchNumFilter(it.saldo,cruceColFilters.saldo))return false;
+  if(!cruceMatchNumFilter(it.r1,cruceColFilters.r1))return false;
+  if(!cruceMatchNumFilter(it.r2,cruceColFilters.r2))return false;
+  if(!cruceMatchNumFilter(it.r3,cruceColFilters.r3))return false;
+  if(hasAnyRec){
+   if(!cruceMatchNumFilter(it.totalRec,cruceColFilters.totalRec))return false;
+   if(!cruceMatchNumFilter(it.diff||0,cruceColFilters.diff))return false;
+  }
+  return true;
+ });
+ const {col,dir}=cruceColSort;
+ if(col && dir){
+  const mul=dir==='asc'?1:-1;
+  out.sort((a,b)=>{
+   if(col==='bien')return mul*(a.codigo||'').localeCompare(b.codigo||'','es');
+   const va=Number(a[col]??0),vb=Number(b[col]??0);
+   if(va!==vb)return mul*(va-vb);
+   return (a.codigo||'').localeCompare(b.codigo||'','es');
+  });
+ }else{
+  out.sort((a,b)=>{
+   if(hasAnyRec){
+    const da=Math.abs(a.diff||0),db=Math.abs(b.diff||0);
+    if(da!==db)return db-da;
+   }
+   return (a.codigo||'').localeCompare(b.codigo||'','es');
+  });
+ }
+ return out;
+}
+
+function cruceCloseColPop(){
+ const pop=$('cruceColPop');
+ if(pop)pop.hidden=true;
+ cruceOpenColPop='';
+}
+
+function cruceOpenColFilterPop(col,anchorBtn){
+ const pop=$('cruceColPop');
+ if(!pop)return;
+ if(cruceOpenColPop===col && !pop.hidden){cruceCloseColPop();return;}
+ cruceOpenColPop=col;
+ const titles={
+  bien:'Bien de Uso',
+  saldo:'Saldo Bejerman',
+  r1:$('cruceThRec1Label')?.textContent||'Recuento 1',
+  r2:$('cruceThRec2Label')?.textContent||'Recuento 2',
+  r3:$('cruceThRec3Label')?.textContent||'Recuento 3',
+  totalRec:'Total Recuentos',
+  diff:'Diferencia Real'
+ };
+ const f=cruceColFilters[col];
+ const isAsc=cruceColSort.col===col && cruceColSort.dir==='asc';
+ const isDesc=cruceColSort.col===col && cruceColSort.dir==='desc';
+ let bodyHtml='';
+ if(col==='bien'){
+  const {baseRows}=getCruceRowsData();
+  const cats=[...new Set(baseRows.map(r=>r.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  bodyHtml=`
+   <div class="cruceColSortRow">
+    <button type="button" class="cruceColSortBtn${isAsc?' active':''}" data-cpop-sort="asc">A → Z</button>
+    <button type="button" class="cruceColSortBtn${isDesc?' active':''}" data-cpop-sort="desc">Z → A</button>
+   </div>
+   <label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Buscar código / descripción
+    <input type="text" id="cpopBienQ" value="${esc(f.q)}" placeholder="Filtrar texto…">
+   </label>
+   <label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Categoría
+    <select id="cpopBienCat">
+     <option value="">Todas las categorías</option>
+     ${cats.map(c=>`<option value="${esc(c)}"${f.cat===c?' selected':''}>${esc(c)}</option>`).join('')}
+    </select>
+   </label>`;
+ }else{
+  const opLabels=col==='diff'
+   ? [['','Todos'],['eq0','OK (= 0)'],['gt','Sobrante (> 0)'],['lt','Faltante (< 0)'],['ne0','Con diferencia (≠ 0)']]
+   : [['','Todos'],['gt','Mayor a 0 (> 0)'],['eq0','Igual a 0 (= 0)'],['lt','Menor a 0 (< 0)'],['ne0','Distinto de 0 (≠ 0)']];
+  bodyHtml=`
+   <div class="cruceColSortRow">
+    <button type="button" class="cruceColSortBtn${isAsc?' active':''}" data-cpop-sort="asc">Menor → Mayor</button>
+    <button type="button" class="cruceColSortBtn${isDesc?' active':''}" data-cpop-sort="desc">Mayor → Menor</button>
+   </div>
+   <label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Condición
+    <select id="cpopNumOp">
+     ${opLabels.map(([v,lbl])=>`<option value="${v}"${f.op===v?' selected':''}>${lbl}</option>`).join('')}
+    </select>
+   </label>
+   <div class="cruceColRangeRow">
+    <label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Mínimo
+     <input type="number" step="any" id="cpopNumMin" value="${esc(f.min)}" placeholder="—">
+    </label>
+    <label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Máximo
+     <input type="number" step="any" id="cpopNumMax" value="${esc(f.max)}" placeholder="—">
+    </label>
+   </div>`;
+ }
+ pop.innerHTML=`
+  <div class="cruceColPopTitle"><span>${esc(titles[col]||col)}</span></div>
+  ${bodyHtml}
+  <div class="cruceColPopFoot">
+   <button type="button" class="secondary sm" id="cpopClearBtn">Limpiar</button>
+   <button type="button" class="secondary sm" id="cpopCloseBtn">Cerrar</button>
+  </div>`;
+ pop.hidden=false;
+ const rect=anchorBtn.getBoundingClientRect();
+ const pw=pop.offsetWidth||260,ph=pop.offsetHeight||220;
+ let left=rect.left;
+ if(left+pw>window.innerWidth-8)left=Math.max(8,rect.right-pw);
+ let top=rect.bottom+6;
+ if(top+ph>window.innerHeight-8)top=Math.max(8,rect.top-ph-6);
+ pop.style.left=left+'px';
+ pop.style.top=top+'px';
+
+ pop.querySelectorAll('[data-cpop-sort]').forEach(b=>{
+  b.addEventListener('click',()=>{
+   const d=b.dataset.cpopSort;
+   cruceColSort=(cruceColSort.col===col && cruceColSort.dir===d)?{col:'',dir:''}:{col,dir:d};
+   pop.querySelectorAll('[data-cpop-sort]').forEach(x=>x.classList.toggle('active',cruceColSort.col===col && cruceColSort.dir===x.dataset.cpopSort));
+   renderCruceMovRecuentos();
+  });
+ });
+ if(col==='bien'){
+  const qEl=$('cpopBienQ'),cEl=$('cpopBienCat');
+  if(qEl){qEl.addEventListener('input',()=>{cruceColFilters.bien.q=qEl.value;renderCruceMovRecuentos();});qEl.focus();}
+  if(cEl)cEl.addEventListener('change',()=>{cruceColFilters.bien.cat=cEl.value;renderCruceMovRecuentos();});
+ }else{
+  const opEl=$('cpopNumOp'),mnEl=$('cpopNumMin'),mxEl=$('cpopNumMax');
+  if(opEl)opEl.addEventListener('change',()=>{cruceColFilters[col].op=opEl.value;renderCruceMovRecuentos();});
+  if(mnEl)mnEl.addEventListener('input',()=>{cruceColFilters[col].min=mnEl.value;renderCruceMovRecuentos();});
+  if(mxEl)mxEl.addEventListener('input',()=>{cruceColFilters[col].max=mxEl.value;renderCruceMovRecuentos();});
+ }
+ if($('cpopClearBtn'))$('cpopClearBtn').addEventListener('click',()=>{
+  cruceResetColFilter(col);
+  cruceCloseColPop();
+  renderCruceMovRecuentos();
+ });
+ if($('cpopCloseBtn'))$('cpopCloseBtn').addEventListener('click',cruceCloseColPop);
+}
 
 function cruceGetSubFilter(key){
  let f=cruceSubFiltersMap.get(key);
@@ -14305,10 +14515,17 @@ async function renderCruceMovRecuentos(){
  // Encabezados dinámicos R1, R2, R3
  [0,1,2].forEach(i=>{
   const th=$(`cruceThRec${i+1}`);
+  const lbl=$(`cruceThRec${i+1}Label`);
   if(!th)return;
   th.hidden=!recIds[i];
-  if(recIds[i])th.textContent=cruceGetShortRecName(recIds[i],`Recuento ${i+1}`);
+  if(recIds[i] && lbl)lbl.textContent=cruceGetShortRecName(recIds[i],`Recuento ${i+1}`);
  });
+
+ // Estado visual de botones de filtro por columna
+ document.querySelectorAll('[data-cruce-col-flt]').forEach(btn=>{
+  btn.classList.toggle('active',cruceIsColFilterActive(btn.dataset.cruceColFlt));
+ });
+ if($('cruceClearColFltsBtn'))$('cruceClearColFltsBtn').hidden=!cruceHasAnyColFilter();
 
  // KPIs
  let sumSaldo=0,sumRec=0;
@@ -14412,7 +14629,7 @@ async function renderCruceMovRecuentos(){
 
   return `<tr class="cruceMainRow${isOpen?' expanded':''}" data-cruce-key="${esc(it.canonKey)}">
    <td>
-    <div><span class="cruceChevron">▸</span>${codeHtml} <span style="font-size:11px;color:var(--muted);margin-left:4px">(${it.movs.length} mov.)</span></div>
+    <div><span class="cruceChevron">▸</span>${codeHtml} <span class="bejBadge neutral" style="margin-left:4px;font-size:10px">${esc(it.categoria)}</span> <span style="font-size:11px;color:var(--muted);margin-left:4px">(${it.movs.length} mov.)</span></div>
     <div style="font-size:12px;color:var(--muted);padding-left:20px">${esc(it.descripcion)}</div>
    </td>
    <td style="text-align:right">
@@ -14474,7 +14691,7 @@ function exportCruceMovRecuentosExcel(){
   const obj={
    'Código':it.codigo,
    'Descripción':it.descripcion,
-   'Categoría':(it.art && it.art.categoria)?it.art.categoria:'Sin catalogar',
+   'Categoría':it.categoria||'Sin catalogar',
    'Depósitos':selDeps.length?selDeps.join(', '):'Todos',
    'Saldo Bejerman':it.saldo,
    'Desglose Depósitos':Object.entries(it.porDeposito).map(([d,v])=>`${d}: ${v}`).join(' | ')
@@ -14497,19 +14714,21 @@ function exportCruceMovRecuentosExcel(){
 }
 
 function exportCruceMovRecuentosHtml(){
- const {rows,recIds,selDeps,hasAnyRec}=getCruceRowsData();
- if(!rows.length){alert('No hay datos para exportar.');return;}
+ const {baseRows,recIds,selDeps,hasAnyRec}=getCruceRowsData();
+ if(!baseRows.length){alert('No hay datos para exportar.');return;}
  const desde=$('cruceDesde')?.value||'';
  const hasta=$('cruceHasta')?.value||'';
  const recNames=[0,1,2].map(i=>recIds[i]?cruceGetShortRecName(recIds[i],`Recuento ${i+1}`):'');
  const payload={
   generado:new Date().toLocaleString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),
   desde,hasta,selDeps,recNames,hasAnyRec,
-  rows:rows.map(it=>({
+  initColFilters:JSON.parse(JSON.stringify(cruceColFilters)),
+  initColSort:{...cruceColSort},
+  rows:baseRows.map(it=>({
    canonKey:it.canonKey,
    codigo:it.codigo,
    descripcion:it.descripcion,
-   categoria:(it.art && it.art.categoria)?it.art.categoria:'Sin catalogar',
+   categoria:it.categoria||'Sin catalogar',
    saldo:it.saldo,
    porDeposito:it.porDeposito,
    r1:it.r1,r2:it.r2,r3:it.r3,
@@ -14519,6 +14738,7 @@ function exportCruceMovRecuentosHtml(){
   }))
  };
  const safeJson=JSON.stringify(payload).replace(/<\/script/gi,'<\\/script');
+ const fltSvg='<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg>';
  const htmlDoc=`<!doctype html>
 <html lang="es">
 <head>
@@ -14543,11 +14763,27 @@ input:focus,select:focus{border-color:var(--hover-border);box-shadow:0 0 0 3px r
 button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:600 12.5px inherit;cursor:pointer}
 button:hover{background:var(--hover-bg);border-color:var(--hover-border);color:var(--hover-ink)}
 button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:8px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:8px}
 .tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{font-size:11px;text-transform:uppercase;color:var(--muted);background:var(--panel2);padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.cruceThInner{display:inline-flex;align-items:center;gap:5px;max-width:100%}
+.cruceThRight{justify-content:flex-end;width:100%}
+.cruceColFltBtn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;flex-shrink:0}
+.cruceColFltBtn:hover{background:var(--hover-bg);border-color:var(--hover-border);color:var(--hover-ink)}
+.cruceColFltBtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cruceColFltBtn.active:hover{background:var(--hover-border);color:#fff;border-color:var(--hover-border)}
+.cruceColFltBtn svg{width:12px;height:12px;display:block}
+.cruceColPop{position:fixed;z-index:260;width:260px;max-width:calc(100vw - 16px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 36px #10202633;padding:10px;display:grid;gap:8px;font-size:12.5px;color:var(--text)}
+.cruceColPop[hidden]{display:none!important}
+.cruceColPopTitle{font-weight:700;font-size:11.5px;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.cruceColSortRow{display:flex;gap:6px}
+.cruceColSortBtn{flex:1;padding:6px 8px;font-size:11.5px;border-radius:7px}
+.cruceColRangeRow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cruceColPop input,.cruceColPop select{width:100%;padding:6px 8px;font-size:12px;border-radius:7px}
+.cruceColPopFoot{display:flex;justify-content:space-between;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
+.cruceColPopFoot button{padding:5px 10px;font-size:11.5px;border-radius:7px}
 .cruceMainRow{cursor:pointer}
 .cruceMainRow:hover td{background:var(--hover-bg)}
 .cruceChevron{display:inline-block;width:16px;font-size:12px;color:var(--muted);transition:transform .15s;margin-right:4px}
@@ -14567,7 +14803,7 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 .badge.danger{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
 .badge.neutral{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
 @media (max-width:760px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media print{.toolbar,.noPrint{display:none!important}body{padding:0;background:#fff}}
+@media print{.toolbar,.noPrint,.cruceColFltBtn,.cruceColPop{display:none!important}body{padding:0;background:#fff}}
 </style>
 </head>
 <body>
@@ -14595,25 +14831,29 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
  </div>
  <div class="meta">
   <span id="metaCount"></span>
-  <span>Tocá una fila para desplegar sus movimientos individuales (+ / −) y filtrar por columna</span>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+   <button type="button" class="noPrint" id="clearColFltsBtn" hidden style="padding:4px 9px;font-size:11.5px">✕ Limpiar filtros de columna</button>
+   <span>Tocá una fila para desplegar sus movimientos individuales (+ / −) y filtrar por columna</span>
+  </div>
  </div>
  <div class="tablewrap">
   <table>
    <thead>
     <tr>
-     <th>Bien de Uso</th>
-     <th style="text-align:right">Saldo Bejerman</th>
-     <th id="thR1" style="text-align:right" hidden></th>
-     <th id="thR2" style="text-align:right" hidden></th>
-     <th id="thR3" style="text-align:right" hidden></th>
-     <th style="text-align:right">Total Recuentos</th>
-     <th style="text-align:right">Diferencia Real</th>
+     <th><span class="cruceThInner"><span>Bien de Uso</span><button type="button" class="cruceColFltBtn" data-col-flt="bien" title="Filtrar u ordenar Bien de Uso">${fltSvg}</button></span></th>
+     <th style="text-align:right"><span class="cruceThInner cruceThRight"><span>Saldo Bejerman</span><button type="button" class="cruceColFltBtn" data-col-flt="saldo" title="Filtrar u ordenar Saldo Bejerman">${fltSvg}</button></span></th>
+     <th id="thR1" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="thR1Lbl"></span><button type="button" class="cruceColFltBtn" data-col-flt="r1" title="Filtrar u ordenar Recuento 1">${fltSvg}</button></span></th>
+     <th id="thR2" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="thR2Lbl"></span><button type="button" class="cruceColFltBtn" data-col-flt="r2" title="Filtrar u ordenar Recuento 2">${fltSvg}</button></span></th>
+     <th id="thR3" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="thR3Lbl"></span><button type="button" class="cruceColFltBtn" data-col-flt="r3" title="Filtrar u ordenar Recuento 3">${fltSvg}</button></span></th>
+     <th style="text-align:right"><span class="cruceThInner cruceThRight"><span>Total Recuentos</span><button type="button" class="cruceColFltBtn" data-col-flt="totalRec" title="Filtrar u ordenar Total Recuentos">${fltSvg}</button></span></th>
+     <th style="text-align:right"><span class="cruceThInner cruceThRight"><span>Diferencia Real</span><button type="button" class="cruceColFltBtn" data-col-flt="diff" title="Filtrar u ordenar Diferencia Real">${fltSvg}</button></span></th>
     </tr>
    </thead>
    <tbody id="rowsBody"></tbody>
   </table>
  </div>
 </div>
+<div id="colPop" class="cruceColPop" hidden></div>
 <script>
 const D=${safeJson};
 const $=id=>document.getElementById(id);
@@ -14624,11 +14864,66 @@ const tipoCls=t=>{const x=String(t||'').toUpperCase();if(x==='ENT')return 'ok';i
 const expanded=new Set();
 const subFilters=new Map();
 let onlyDiff=false;
+const colFilters=D.initColFilters||{bien:{q:'',cat:''},saldo:{op:'',min:'',max:''},r1:{op:'',min:'',max:''},r2:{op:'',min:'',max:''},r3:{op:'',min:'',max:''},totalRec:{op:'',min:'',max:''},diff:{op:'',min:'',max:''}};
+let colSort=D.initColSort||{col:'',dir:''};
+let openColPop='';
 
 $('repSub').textContent='Generado: '+D.generado+' · Depósitos: '+(D.selDeps.length?D.selDeps.join(', '):'Todos')+(D.desde?' · Desde: '+fmtDate(D.desde):'')+(D.hasta?' · Hasta: '+fmtDate(D.hasta):'');
-[0,1,2].forEach(i=>{const th=$('thR'+(i+1));if(D.recNames[i]){th.hidden=false;th.textContent=D.recNames[i];}});
+[0,1,2].forEach(i=>{const th=$('thR'+(i+1)),lb=$('thR'+(i+1)+'Lbl');if(D.recNames[i]){th.hidden=false;if(lb)lb.textContent=D.recNames[i];}});
 const cats=[...new Set(D.rows.map(r=>r.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
 $('qCat').innerHTML='<option value="">Todas las categorías</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
+
+function matchNum(val,f){
+ if(!f)return true;
+ const v=Number(val);if(!Number.isFinite(v))return false;
+ if(f.op==='gt' && !(v>0.0001))return false;
+ if(f.op==='lt' && !(v<-0.0001))return false;
+ if(f.op==='eq0' && !(Math.abs(v)<=0.0001))return false;
+ if(f.op==='ne0' && !(Math.abs(v)>0.0001))return false;
+ if(f.min!=='' && f.min!==null && f.min!==undefined){const mn=Number(f.min);if(Number.isFinite(mn) && v<mn-0.0001)return false;}
+ if(f.max!=='' && f.max!==null && f.max!==undefined){const mx=Number(f.max);if(Number.isFinite(mx) && v>mx+0.0001)return false;}
+ return true;
+}
+function isColAct(c){if(colSort.col===c && colSort.dir)return true;const f=colFilters[c];if(!f)return false;return c==='bien'?!!(f.q.trim()||f.cat):!!(f.op||f.min!==''||f.max!=='');}
+function hasAnyColFlt(){return Object.keys(colFilters).some(c=>isColAct(c));}
+function resetCol(c){if(c==='bien')colFilters.bien={q:'',cat:''};else if(colFilters[c])colFilters[c]={op:'',min:'',max:''};if(colSort.col===c)colSort={col:'',dir:''};}
+function closeColPop(){$('colPop').hidden=true;openColPop='';}
+function openColFilterPop(col,btn){
+ const pop=$('colPop');
+ if(openColPop===col && !pop.hidden){closeColPop();return;}
+ openColPop=col;
+ const titles={bien:'Bien de Uso',saldo:'Saldo Bejerman',r1:D.recNames[0]||'Recuento 1',r2:D.recNames[1]||'Recuento 2',r3:D.recNames[2]||'Recuento 3',totalRec:'Total Recuentos',diff:'Diferencia Real'};
+ const f=colFilters[col],isA=colSort.col===col&&colSort.dir==='asc',isD=colSort.col===col&&colSort.dir==='desc';
+ let body='';
+ if(col==='bien'){
+  body='<div class="cruceColSortRow"><button type="button" class="cruceColSortBtn'+(isA?' active':'')+'" data-ps="asc">A → Z</button><button type="button" class="cruceColSortBtn'+(isD?' active':'')+'" data-ps="desc">Z → A</button></div><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Buscar código / descripción<input id="pBienQ" value="'+esc(f.q)+'" placeholder="Filtrar texto…"></label><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Categoría<select id="pBienCat"><option value="">Todas las categorías</option>'+cats.map(c=>'<option value="'+esc(c)+'"'+(f.cat===c?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select></label>';
+ }else{
+  const ops=col==='diff'?[['','Todos'],['eq0','OK (= 0)'],['gt','Sobrante (> 0)'],['lt','Faltante (< 0)'],['ne0','Con diferencia (≠ 0)']]:[['','Todos'],['gt','Mayor a 0 (> 0)'],['eq0','Igual a 0 (= 0)'],['lt','Menor a 0 (< 0)'],['ne0','Distinto de 0 (≠ 0)']];
+  body='<div class="cruceColSortRow"><button type="button" class="cruceColSortBtn'+(isA?' active':'')+'" data-ps="asc">Menor → Mayor</button><button type="button" class="cruceColSortBtn'+(isD?' active':'')+'" data-ps="desc">Mayor → Menor</button></div><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Condición<select id="pNumOp">'+ops.map(([v,l])=>'<option value="'+v+'"'+(f.op===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label><div class="cruceColRangeRow"><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Mínimo<input type="number" step="any" id="pNumMin" value="'+esc(f.min)+'" placeholder="—"></label><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Máximo<input type="number" step="any" id="pNumMax" value="'+esc(f.max)+'" placeholder="—"></label></div>';
+ }
+ pop.innerHTML='<div class="cruceColPopTitle"><span>'+esc(titles[col]||col)+'</span></div>'+body+'<div class="cruceColPopFoot"><button type="button" id="pClr">Limpiar</button><button type="button" id="pCls">Cerrar</button></div>';
+ pop.hidden=false;
+ const r=btn.getBoundingClientRect(),pw=pop.offsetWidth||260,ph=pop.offsetHeight||220;
+ let left=r.left;if(left+pw>window.innerWidth-8)left=Math.max(8,r.right-pw);
+ let top=r.bottom+6;if(top+ph>window.innerHeight-8)top=Math.max(8,r.top-ph-6);
+ pop.style.left=left+'px';pop.style.top=top+'px';
+ pop.querySelectorAll('[data-ps]').forEach(b=>b.addEventListener('click',()=>{
+  const d=b.dataset.ps;colSort=(colSort.col===col&&colSort.dir===d)?{col:'',dir:''}:{col,dir:d};
+  pop.querySelectorAll('[data-ps]').forEach(x=>x.classList.toggle('active',colSort.col===col&&colSort.dir===x.dataset.ps));
+  render();
+ }));
+ if(col==='bien'){
+  $('pBienQ').addEventListener('input',e=>{colFilters.bien.q=e.target.value;render();});
+  $('pBienCat').addEventListener('change',e=>{colFilters.bien.cat=e.target.value;render();});
+  $('pBienQ').focus();
+ }else{
+  $('pNumOp').addEventListener('change',e=>{colFilters[col].op=e.target.value;render();});
+  $('pNumMin').addEventListener('input',e=>{colFilters[col].min=e.target.value;render();});
+  $('pNumMax').addEventListener('input',e=>{colFilters[col].max=e.target.value;render();});
+ }
+ $('pClr').addEventListener('click',()=>{resetCol(col);closeColPop();render();});
+ $('pCls').addEventListener('click',closeColPop);
+}
 
 function getSF(k){let f=subFilters.get(k);if(!f){f={fecha:'',comp:'',dep:'',sign:'',usr:''};subFilters.set(k,f);}return f;}
 function buildSubHtml(movs,sf){
@@ -14660,12 +14955,38 @@ function buildSubHtml(movs,sf){
 function render(){
  const q=$('qSearch').value.trim().toLocaleLowerCase('es');
  const cat=$('qCat').value;
+ const fq=(colFilters.bien.q||'').trim().toLocaleLowerCase('es');
  const list=D.rows.filter(it=>{
   if(cat && it.categoria!==cat)return false;
   if(onlyDiff && D.hasAnyRec && Math.abs(it.diff||0)<=0.0001)return false;
   if(q && !(it.codigo+' '+it.descripcion+' '+it.categoria).toLocaleLowerCase('es').includes(q))return false;
+  if(fq && !(it.codigo+' '+it.descripcion+' '+it.categoria).toLocaleLowerCase('es').includes(fq))return false;
+  if(colFilters.bien.cat && it.categoria!==colFilters.bien.cat)return false;
+  if(!matchNum(it.saldo,colFilters.saldo))return false;
+  if(!matchNum(it.r1,colFilters.r1))return false;
+  if(!matchNum(it.r2,colFilters.r2))return false;
+  if(!matchNum(it.r3,colFilters.r3))return false;
+  if(D.hasAnyRec){
+   if(!matchNum(it.totalRec,colFilters.totalRec))return false;
+   if(!matchNum(it.diff||0,colFilters.diff))return false;
+  }
   return true;
  });
+ if(colSort.col && colSort.dir){
+  const mul=colSort.dir==='asc'?1:-1;
+  list.sort((a,b)=>{
+   if(colSort.col==='bien')return mul*(a.codigo||'').localeCompare(b.codigo||'','es');
+   const va=Number(a[colSort.col]??0),vb=Number(b[colSort.col]??0);
+   return va!==vb?mul*(va-vb):(a.codigo||'').localeCompare(b.codigo||'','es');
+  });
+ }else{
+  list.sort((a,b)=>{
+   if(D.hasAnyRec){const da=Math.abs(a.diff||0),db=Math.abs(b.diff||0);if(da!==db)return db-da;}
+   return (a.codigo||'').localeCompare(b.codigo||'','es');
+  });
+ }
+ document.querySelectorAll('[data-col-flt]').forEach(b=>b.classList.toggle('active',isColAct(b.dataset.colFlt)));
+ $('clearColFltsBtn').hidden=!hasAnyColFlt();
  let sSaldo=0,sRec=0;list.forEach(r=>{sSaldo+=r.saldo;sRec+=r.totalRec;});
  const net=D.hasAnyRec?(sRec-sSaldo):0;
  $('mArts').textContent=list.length.toLocaleString('es-AR');
@@ -14676,7 +14997,7 @@ function render(){
  $('metaCount').textContent='Mostrando '+list.length.toLocaleString('es-AR')+' de '+D.rows.length.toLocaleString('es-AR')+' artículos';
  const colSpan=4+D.recNames.filter(Boolean).length;
  const tb=$('rowsBody');
- tb.innerHTML=list.map(it=>{
+ tb.innerHTML=list.length?list.map(it=>{
   const isOpen=expanded.has(it.canonKey);
   const depB=Object.entries(it.porDeposito||{}).filter(([,v])=>Math.abs(v)>0.0001).map(([d,v])=>d+': '+fmtNum(v)).join(' · ');
   let diffH='<span style="color:var(--muted)">—</span>';
@@ -14692,7 +15013,7 @@ function render(){
    }
   }
   return '<tr class="cruceMainRow'+(isOpen?' expanded':'')+'" data-k="'+esc(it.canonKey)+'"><td><div><span class="cruceChevron">▸</span><strong>'+esc(it.codigo)+'</strong> <span class="badge neutral" style="margin-left:4px;font-size:10px">'+esc(it.categoria)+'</span> <span style="font-size:11px;color:var(--muted)">('+it.movs.length+' mov.)</span></div><div style="font-size:12px;color:var(--muted);padding-left:20px">'+esc(it.descripcion)+'</div></td><td style="text-align:right"><div style="font-weight:800">'+esc(fmtNum(it.saldo))+'</div>'+(depB?'<div style="font-size:11px;color:var(--muted)">'+esc(depB)+'</div>':'')+'</td><td style="text-align:right"'+(D.recNames[0]?'':' hidden')+'>'+esc(fmtNum(it.r1))+'</td><td style="text-align:right"'+(D.recNames[1]?'':' hidden')+'>'+esc(fmtNum(it.r2))+'</td><td style="text-align:right"'+(D.recNames[2]?'':' hidden')+'>'+esc(fmtNum(it.r3))+'</td><td style="text-align:right;font-weight:800">'+(D.hasAnyRec?esc(fmtNum(it.totalRec)):'<span style="color:var(--muted)">—</span>')+'</td><td style="text-align:right">'+diffH+'</td></tr>'+det;
- }).join('');
+ }).join(''):'<tr><td colspan="'+colSpan+'" style="text-align:center;color:var(--muted);padding:24px">No hay artículos que coincidan con los filtros seleccionados.</td></tr>';
  const byK=new Map(list.map(r=>[r.canonKey,r]));
  tb.querySelectorAll('.cruceSubTable').forEach(t=>{
   const k=t.dataset.st,it=byK.get(k),sb=t.querySelector('[data-stb]');
@@ -14704,6 +15025,10 @@ function render(){
   tr.addEventListener('click',()=>{const k=tr.dataset.k;if(expanded.has(k))expanded.delete(k);else expanded.add(k);render();});
  });
 }
+document.querySelectorAll('[data-col-flt]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openColFilterPop(b.dataset.colFlt,b);}));
+$('clearColFltsBtn').addEventListener('click',()=>{Object.keys(colFilters).forEach(c=>resetCol(c));closeColPop();render();});
+document.addEventListener('click',e=>{if(!$('colPop').hidden && !e.target.closest('#colPop') && !e.target.closest('[data-col-flt]'))closeColPop();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeColPop();});
 $('qSearch').addEventListener('input',render);
 $('qCat').addEventListener('change',render);
 $('qOnlyDiff').addEventListener('click',()=>{onlyDiff=!onlyDiff;$('qOnlyDiff').classList.toggle('active',onlyDiff);render();});
@@ -14728,6 +15053,23 @@ render();
 }
 
 // Eventos UI Cruce Mov. vs Recuentos
+document.querySelectorAll('[data-cruce-col-flt]').forEach(btn=>{
+ btn.addEventListener('click',e=>{
+  e.stopPropagation();
+  cruceOpenColFilterPop(btn.dataset.cruceColFlt,btn);
+ });
+});
+if($('cruceClearColFltsBtn'))$('cruceClearColFltsBtn').addEventListener('click',()=>{
+ cruceResetAllColFilters();
+ cruceCloseColPop();
+ renderCruceMovRecuentos();
+});
+document.addEventListener('click',e=>{
+ if($('cruceColPop') && !$('cruceColPop').hidden && !e.target.closest('#cruceColPop') && !e.target.closest('[data-cruce-col-flt]'))cruceCloseColPop();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')cruceCloseColPop();
+});
 if($('cruceRefreshBtn'))$('cruceRefreshBtn').addEventListener('click',async()=>{
  cruceRecCache.clear();
  await Promise.all([loadBejermanMovimientos(),loadBejermanRecuentosList()]);
