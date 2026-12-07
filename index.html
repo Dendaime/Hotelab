@@ -1411,14 +1411,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
      <button type="button" class="subNavTab" data-mov-sub="cruce">Cruce Mov. vs Recuentos</button>
      <button type="button" class="subNavTab" data-mov-sub="kardex">Kardex Bejerman</button>
     </div>
-    <div class="auditFilterBar" id="vCatBar" style="margin:0">
-     <button type="button" class="auditChipBtn active" id="vCatAllBtn">Todas</button>
-     <div class="acgmCatFilterWrap">
-      <button type="button" class="auditChipBtn" id="vCatFilterBtn">Categorías ▾</button>
-      <div id="vCatFilterPopover" class="acgmCatPopover" hidden></div>
-     </div>
-     <button type="button" class="auditChipBtn" id="vAddCatBtn" title="Crear o administrar categorías de auditoría" style="font-weight:900;padding:6px 12px">+</button>
-    </div>
    </div>
 
    <div id="vestaUnitBar" class="bejSyncBar" style="margin-bottom:12px">
@@ -1452,7 +1444,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
     <div class="toolbar">
      <input id="vFechaInicio" type="date" title="Fecha desde">
      <input id="vFechaFin" type="date" title="Fecha hasta">
-     <input id="vSearch" placeholder="Buscar proveedor, N° doc., tipo, estado, categoría u observación…" style="flex:1;min-width:210px">
+     <input id="vSearch" placeholder="Buscar proveedor, N° doc., tipo, estado, categoría u observación…" style="flex:1;min-width:150px">
+     <div class="auditFilterBar" id="vCatBar" style="margin:0">
+      <button type="button" class="auditChipBtn active" id="vCatAllBtn">Todas</button>
+      <div class="acgmCatFilterWrap">
+       <button type="button" class="auditChipBtn" id="vCatFilterBtn">Categorías ▾</button>
+       <div id="vCatFilterPopover" class="acgmCatPopover" hidden></div>
+      </div>
+      <button type="button" class="auditChipBtn" id="vAddCatBtn" title="Crear o administrar categorías de auditoría" style="font-weight:900;padding:6px 12px">+</button>
+     </div>
      <button type="button" id="vBuscarBtn">Consultar</button>
      <button type="button" class="secondary" id="vExportExcelBtn">↓ Exportar Excel</button>
     </div>
@@ -1494,7 +1494,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
      <div class="toolbar">
       <input id="vpeDesde" type="date" title="Fecha desde">
       <input id="vpeHasta" type="date" title="Fecha hasta">
-      <input id="vpeSearch" placeholder="Buscar pre-elaborado, código, stock, tipo, usuario, categoría u observación…" style="flex:1;min-width:210px">
+      <input id="vpeSearch" placeholder="Buscar pre-elaborado, código, stock, tipo, usuario, categoría u observación…" style="flex:1;min-width:150px">
       <button type="button" id="vpeBuscarBtn">Consultar</button>
       <button type="button" class="secondary" id="vpeExportExcelBtn">↓ Exportar Excel</button>
      </div>
@@ -1534,7 +1534,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
      <div class="toolbar">
       <input id="vprDesde" type="date" title="Fecha desde">
       <input id="vprHasta" type="date" title="Fecha hasta">
-      <input id="vprSearch" placeholder="Buscar requisición, pre-elaborado, responsable, insumo, categoría u observación…" style="flex:1;min-width:210px">
+      <input id="vprSearch" placeholder="Buscar requisición, pre-elaborado, responsable, insumo, categoría u observación…" style="flex:1;min-width:150px">
       <button type="button" id="vprBuscarBtn">Consultar</button>
       <button type="button" class="secondary" id="vprExportExcelBtn">↓ Exportar Excel</button>
      </div>
@@ -11793,7 +11793,16 @@ function switchMovSubTab(sub){
  if($('movSubCruce'))$('movSubCruce').hidden=sub!=='cruce';
  if($('movSubKardex'))$('movSubKardex').hidden=sub!=='kardex';
  if($('movSubKardexVesta'))$('movSubKardexVesta').hidden=sub!=='kardexvesta';
- if($('vCatBar'))$('vCatBar').hidden=(sub==='bejerman' || sub==='cruce' || sub==='kardex' || sub==='kardexvesta');
+ const catBar=$('vCatBar');
+ if(catBar){
+  const targetBtn=sub==='recepciones'?$('vBuscarBtn'):(sub==='preelab'?$('vpeBuscarBtn'):(sub==='produccion'?$('vprBuscarBtn'):null));
+  if(targetBtn && targetBtn.parentElement){
+   targetBtn.parentElement.insertBefore(catBar,targetBtn);
+   catBar.hidden=false;
+  }else{
+   catBar.hidden=true;
+  }
+ }
  if($('vestaUnitBar'))$('vestaUnitBar').hidden=(sub==='bejerman' || sub==='cruce' || sub==='kardex');
  updateVestaUnitBarUI();
  if(sub==='preelab' && typeof initVestaPreelabSub==='function')initVestaPreelabSub();
