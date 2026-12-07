@@ -681,7 +681,7 @@ input::placeholder{color:#9aa8ad}
 
  .vestaLoginInline{width:100%}
  .vestaLoginInline input,.vestaLoginInline button{width:100%;min-width:0}
- #vestaRecepcionesArea .metrics,#acgmComprasArea .metrics,#movSubBejerman .metrics,#movSubCruce .metrics,#movSubKardex .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #vestaRecepcionesArea .metrics,#acgmComprasArea .metrics,#movSubBejerman .metrics,#movSubCruce .metrics,#movSubKardex .metrics,#movSubKardexVesta .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .firmasGrid{grid-template-columns:1fr}
  .detail{padding:15px}
  .photo{max-height:240px}
@@ -1271,6 +1271,7 @@ input::placeholder{color:#9aa8ad}
      <button type="button" class="subNavTab active" data-mov-sub="recepciones">📥 Planillas de recepción</button>
      <button type="button" class="subNavTab" data-mov-sub="preelab">🍳 Mov. Pre-Elaborados</button>
      <button type="button" class="subNavTab" data-mov-sub="produccion">🏭 Mov. Producción</button>
+     <button type="button" class="subNavTab" data-mov-sub="kardexvesta">📒 Kardex Vesta</button>
      <button type="button" class="subNavTab" data-mov-sub="bejerman">🏢 Bienes de Uso (Bejerman)</button>
      <button type="button" class="subNavTab" data-mov-sub="cruce">⚖️ Cruce Mov. vs Recuentos</button>
      <button type="button" class="subNavTab" data-mov-sub="kardex">📒 Kardex Bejerman</button>
@@ -1656,6 +1657,69 @@ input::placeholder{color:#9aa8ad}
      <div class="empty" id="kardexEmpty">Buscá y seleccioná un artículo arriba para ver su Kardex completo.</div>
     </div>
    </div><!-- /movSubKardex -->
+
+   <!-- SUB-VISTA G: KARDEX VESTA (FICHA CRONOLÓGICA DE INSUMOS Y PRE-ELABORADOS) -->
+   <div id="movSubKardexVesta" hidden>
+    <div class="bejSyncBar">
+     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span>📒 <strong>Kardex Vesta · Ficha de Stock (Insumos y Pre-Elaborados)</strong></span>
+      <span id="kvArtTitle" style="color:var(--muted)">Seleccioná un insumo o pre-elaborado para ver su mayor cronológico con saldo acumulado</span>
+     </div>
+     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="secondary sm" id="kvRefreshBtn">↻ Actualizar Vesta</button>
+      <button type="button" class="secondary sm" id="kvExportBtn">↓ Exportar Kardex Excel</button>
+     </div>
+    </div>
+
+    <div id="kvErrorBox" class="notice warn" hidden></div>
+
+    <section class="metrics" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+     <div class="metric"><div class="k">Saldo inicial</div><div class="v" id="kvMetIni">—</div></div>
+     <div class="metric"><div class="k">Entradas período</div><div class="v teal" id="kvMetEnt">—</div></div>
+     <div class="metric"><div class="k">Salidas período</div><div class="v" id="kvMetSal" style="color:var(--danger)">—</div></div>
+     <div class="metric"><div class="k">Saldo final Kardex</div><div class="v" id="kvMetFin">—</div></div>
+     <div class="metric"><div class="k">Último stock Vesta</div><div class="v" id="kvMetStockVesta">—</div></div>
+    </section>
+
+    <div class="toolbar">
+     <div class="kardexSearchWrap" id="kvSearchWrap">
+      <input id="kvArtSearch" placeholder="Buscar y elegir insumo o pre-elaborado por nombre o código…" autocomplete="off" style="width:100%">
+      <div id="kvSuggestBox" class="kardexSuggest" hidden></div>
+     </div>
+     <select id="kvOrigen" title="Filtrar por origen del movimiento en Vesta">
+      <option value="">Todos los orígenes</option>
+      <option value="recepcion">Planillas de recepción</option>
+      <option value="preelab">Mov. Pre-Elaborados</option>
+      <option value="produccion">Consumo Producción</option>
+     </select>
+     <input id="kvDesde" type="date" title="Fecha desde (calcula saldo inicial anterior)">
+     <input id="kvHasta" type="date" title="Fecha hasta inclusive">
+    </div>
+
+    <div class="meta">
+     <span id="kvCountLabel">Elegí un insumo o pre-elaborado para generar su Kardex</span>
+     <span>Orden cronológico (más antiguo → más reciente) · Unifica Recepciones, Pre-Elaborados y Producción de Vesta</span>
+    </div>
+
+    <div class="tablewrap">
+     <table>
+      <thead>
+       <tr>
+        <th>Fecha</th>
+        <th>Origen / Comprobante</th>
+        <th>Detalle / Proveedor / Obs.</th>
+        <th>Usuario / Resp.</th>
+        <th style="text-align:right">Entrada</th>
+        <th style="text-align:right">Salida</th>
+        <th style="text-align:right">Saldo Acumulado</th>
+        <th style="text-align:right">Stock Vesta / Costo</th>
+       </tr>
+      </thead>
+      <tbody id="kvRows"></tbody>
+     </table>
+     <div class="empty" id="kvEmpty">Buscá y seleccioná un insumo o pre-elaborado arriba para ver su Kardex de Vesta.</div>
+    </div>
+   </div><!-- /movSubKardexVesta -->
   </div><!-- /viewMovimientos -->
 
   <!-- VISTA 6: COMPRAS Y GASTOS ADM. (PAGO A PROVEEDORES / ACGM) -->
@@ -3672,13 +3736,15 @@ function syncUrlAndTitle(){
   recuentos:'Hotelab · Recuentos físicos',
   prealtas:'Hotelab · Pre-altas',
   compras:'Hotelab · Compras (ACGM)',
-  movimientos:sub==='kardex'
-   ?'Hotelab · Kardex Bejerman'
-   :(sub==='cruce'
-    ?'Hotelab · Cruce Mov. vs Recuentos'
-    :(sub==='bejerman'
-     ?(mode==='balance'?'Hotelab · Stock BSU (Bejerman)':'Hotelab · Bienes de Uso (Bejerman)')
-     :(sub==='preelab'?'Hotelab · Pre-Elaborados':(sub==='produccion'?'Hotelab · Producción':'Hotelab · Planillas de recepción'))))
+  movimientos:sub==='kardexvesta'
+   ?'Hotelab · Kardex Vesta'
+   :(sub==='kardex'
+    ?'Hotelab · Kardex Bejerman'
+    :(sub==='cruce'
+     ?'Hotelab · Cruce Mov. vs Recuentos'
+     :(sub==='bejerman'
+      ?(mode==='balance'?'Hotelab · Stock BSU (Bejerman)':'Hotelab · Bienes de Uso (Bejerman)')
+      :(sub==='preelab'?'Hotelab · Pre-Elaborados':(sub==='produccion'?'Hotelab · Producción':'Hotelab · Planillas de recepción')))))
  };
  document.title=titles[activeView]||'Hotelab';
 }
@@ -11164,12 +11230,14 @@ function switchMovSubTab(sub){
  if($('movSubBejerman'))$('movSubBejerman').hidden=sub!=='bejerman';
  if($('movSubCruce'))$('movSubCruce').hidden=sub!=='cruce';
  if($('movSubKardex'))$('movSubKardex').hidden=sub!=='kardex';
- if($('vCatBar'))$('vCatBar').hidden=(sub==='bejerman' || sub==='cruce' || sub==='kardex');
+ if($('movSubKardexVesta'))$('movSubKardexVesta').hidden=sub!=='kardexvesta';
+ if($('vCatBar'))$('vCatBar').hidden=(sub==='bejerman' || sub==='cruce' || sub==='kardex' || sub==='kardexvesta');
  if(sub==='preelab' && typeof initVestaPreelabSub==='function')initVestaPreelabSub();
  if(sub==='produccion' && typeof initVestaProduccionSub==='function')initVestaProduccionSub();
  if(sub==='bejerman' && typeof initBejermanSub==='function')initBejermanSub();
  if(sub==='cruce' && typeof initCruceMovRecuentosSub==='function')initCruceMovRecuentosSub();
  if(sub==='kardex' && typeof initKardexBejermanSub==='function')initKardexBejermanSub();
+ if(sub==='kardexvesta' && typeof initKardexVestaSub==='function')initKardexVestaSub();
 }
 
 document.querySelectorAll('#viewMovimientos [data-mov-sub]').forEach(btn=>{
@@ -14746,6 +14814,386 @@ if($('kardexOpenCatBtn'))$('kardexOpenCatBtn').addEventListener('click',()=>{
  const art=bejFindInCatalog(kardexSelectedCode);
  if(art && typeof openDetail==='function')openDetail(art);
 });
+
+// ============================================================================
+// KARDEX VESTA (FICHA CRONOLÓGICA DE INSUMOS Y PRE-ELABORADOS)
+// ============================================================================
+let kvSelectedKey='';
+let kvArticlesIndex=[]; // [{ key, code, name, kind, movCount }]
+let kvAllMovs=[]; // unified Vesta movements
+
+function kvShowError(msg){
+ const box=$('kvErrorBox');
+ if(!box)return;
+ if(!msg){box.hidden=true;box.textContent='';return;}
+ box.hidden=false;
+ box.textContent=msg;
+}
+
+function kvNormKey(code,name){
+ const c=String(code||'').trim().toUpperCase();
+ const n=String(name||'').trim().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ return c?`C:${c}`:`N:${n}`;
+}
+
+function kvBuildUnifiedData(){
+ const movs=[];
+
+ // 1. Movimientos de Pre-Elaborados (/producciones/movimientoStock)
+ (vestaPreRaw||[]).forEach((r,idx)=>{
+  const f=String(r.fecha||'').slice(0,10);
+  const ts=String(r.fecha||'');
+  const code=String(r.codigo||r.codigo_stock||'').trim();
+  const name=String(r.nombre||'').trim()||code;
+  if(!name && !code)return;
+  const key=kvNormKey(code,name);
+  let entrada=0,salida=0;
+  const qty=Math.abs(Number(r.cantidad||0));
+  if(r.stock_actual!=null && r.stock_anterior!=null){
+   const delta=Number(r.stock_actual)-Number(r.stock_anterior);
+   if(delta>0)entrada=delta;
+   else if(delta<0)salida=Math.abs(delta);
+   else if(qty>0){
+    const tm=String(r.tipo_movimiento||r.tipo||'').toUpperCase();
+    if(/EGRES|SALID|DECOM|CONSUM|BAJA/.test(tm))salida=qty;
+    else entrada=qty;
+   }
+  }else{
+   const tm=String(r.tipo_movimiento||r.tipo||'').toUpperCase();
+   if(/EGRES|SALID|DECOM|CONSUM|BAJA/.test(tm))salida=qty;
+   else entrada=qty;
+  }
+  movs.push({
+   uid:`pre_${idx}`,
+   key,code,name,
+   kind:'Pre-Elaborado',
+   origen:'preelab',
+   origenLabel:r.tipo_movimiento||r.tipo||'Pre-Elaborado',
+   fecha:f,ts,
+   comprobante:r.codigo_stock||r.tipo_decomiso||'',
+   detalle:r.observacion||(r.tipo_decomiso?`Decomiso: ${r.tipo_decomiso}`:''),
+   usuario:[r.usuario,r.responsable].filter(Boolean).join(' / ')||'—',
+   entrada,salida,
+   stockVesta:r.stock_actual!=null?Number(r.stock_actual):null,
+   costo:null
+  });
+ });
+
+ // 2. Planillas de recepción (/planilla-recepcion/historial -> r.items[])
+ (vestaRecepcionesRaw||[]).forEach((r,rIdx)=>{
+  const f=String(r.fecha_recepcion||r.fecha||r.created_at||'').slice(0,10);
+  const ts=String(r.fecha_recepcion||r.fecha||r.created_at||'');
+  const prov=String(r.proveedor||r.nombre_proveedor||'').trim();
+  const doc=String(r.numero_documento||r.nro_documento||r.numero_remito||r.id||'').trim();
+  const usr=String(r.aclaracion_recepcion||r.usuario||r.responsable||'—').trim();
+  const items=Array.isArray(r.items)?r.items:[];
+  items.forEach((it,iIdx)=>{
+   const code=String(it.codigo||it.codigo_insumo||'').trim();
+   const name=String(it.nombre_insumo||it.insumo||'').trim()||code;
+   if(!name && !code)return;
+   const qty=it.cantidad_real!=null?Number(it.cantidad_real):Number(it.cantidad||0);
+   if(!Number.isFinite(qty) || qty===0)return;
+   const key=kvNormKey(code,name);
+   const costo=it.precio!=null?Number(it.precio)*Math.abs(qty):null;
+   movs.push({
+    uid:`rec_${rIdx}_${iIdx}`,
+    key,code,name,
+    kind:'Insumo',
+    origen:'recepcion',
+    origenLabel:'Recepción',
+    fecha:f,ts,
+    comprobante:doc,
+    detalle:prov?(prov+(it.unidad_medida?` (${it.unidad_medida})`:'')):(it.unidad_medida||''),
+    usuario:usr,
+    entrada:qty>0?qty:0,
+    salida:qty<0?Math.abs(qty):0,
+    stockVesta:null,
+    costo
+   });
+  });
+ });
+
+ // 3. Consumo de insumos en Producción (/producciones -> r.insumos[])
+ (vestaProdRaw||[]).forEach((r,pIdx)=>{
+  const f=String(r.fecha_produccion||'').slice(0,10);
+  const ts=String(r.fecha_produccion||'');
+  const req=String(r.num_requisicion||r.codigo||'').trim();
+  const prodName=String(r.nombre||'').trim();
+  const usr=[r.nombre_usuario,r.nombre_responsable].filter(Boolean).join(' / ')||'—';
+  const insumos=Array.isArray(r.insumos)?r.insumos:[];
+  insumos.forEach((it,iIdx)=>{
+   const code=String(it.codigo_insumo||it.codigo||'').trim();
+   const name=String(it.nombre_insumo||'').trim()||code;
+   if(!name && !code)return;
+   const qty=Number(it.cantidad_utilizada??it.cantidad_estimada??0);
+   if(!Number.isFinite(qty) || qty===0)return;
+   const key=kvNormKey(code,name);
+   movs.push({
+    uid:`prod_${pIdx}_${iIdx}`,
+    key,code,name,
+    kind:'Insumo',
+    origen:'produccion',
+    origenLabel:'Consumo Prod.',
+    fecha:f,ts,
+    comprobante:req,
+    detalle:prodName?`Usado en: ${prodName}`:'',
+    usuario:usr,
+    entrada:0,
+    salida:Math.abs(qty),
+    stockVesta:null,
+    costo:null
+   });
+  });
+ });
+
+ kvAllMovs=movs;
+ const idxMap=new Map();
+ movs.forEach(m=>{
+  let acc=idxMap.get(m.key);
+  if(!acc){
+   acc={key:m.key,code:m.code,name:m.name,kind:m.kind,movCount:0};
+   idxMap.set(m.key,acc);
+  }
+  acc.movCount++;
+  if(!acc.code && m.code)acc.code=m.code;
+  if(!acc.name && m.name)acc.name=m.name;
+ });
+ kvArticlesIndex=[...idxMap.values()].sort((a,b)=>(a.name||a.code).localeCompare(b.name||b.code,'es'));
+
+ if($('kvHasta') && !$('kvHasta').value){
+  $('kvHasta').value=new Date().toISOString().slice(0,10);
+ }
+}
+
+async function initKardexVestaSub(forceReload=false){
+ kvShowError('');
+ const tasks=[];
+ if(forceReload || !vestaRecepcionesRaw.length)tasks.push(loadVestaRecepciones().catch(()=>{}));
+ if(forceReload || !vestaPreRaw.length)tasks.push(loadVestaPreelab().catch(()=>{}));
+ if(forceReload || !vestaProdRaw.length)tasks.push(loadVestaProduccion().catch(()=>{}));
+ if(tasks.length){
+  if($('kvCountLabel'))$('kvCountLabel').textContent='Consultando movimientos de Vesta (Recepciones, Pre-Elaborados y Producción)…';
+  await Promise.all(tasks);
+ }
+ kvBuildUnifiedData();
+ if(!vestaSession?.accessToken && !kvAllMovs.length){
+  kvShowError('Desconectado de Vesta y sin movimientos en caché local. Conectá tu cuenta de Vesta desde Conexiones externas.');
+ }
+ renderKardexVesta();
+}
+
+function renderKardexVestaSuggestions(){
+ const box=$('kvSuggestBox');
+ const input=$('kvArtSearch');
+ if(!box || !input)return;
+ const q=input.value.trim().toLocaleLowerCase('es');
+ const matches=q
+  ? kvArticlesIndex.filter(it=>(`${it.code} ${it.name} ${it.kind}`).toLocaleLowerCase('es').includes(q)).slice(0,40)
+  : kvArticlesIndex.slice(0,40);
+
+ if(!matches.length){
+  box.innerHTML='<div style="padding:10px 12px;font-size:12.5px;color:var(--muted)">No se encontraron insumos ni pre-elaborados con ese texto.</div>';
+  box.hidden=false;
+  return;
+ }
+ box.innerHTML=matches.map(it=>`
+  <button type="button" class="kardexSuggestItem" data-kv-pick="${esc(it.key)}">
+   <div>
+    <div style="font-weight:700">${esc(it.name||it.code)}</div>
+    <div style="font-size:11.5px;color:var(--muted)">${it.code?esc(it.code)+' · ':''}${esc(it.kind)}</div>
+   </div>
+   <span class="bejBadge neutral">${it.movCount} mov.</span>
+  </button>
+ `).join('');
+ box.hidden=false;
+
+ box.querySelectorAll('[data-kv-pick]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+   const key=btn.dataset.kvPick;
+   const found=kvArticlesIndex.find(x=>x.key===key);
+   kvSelectedKey=key;
+   input.value=found?(found.code?`${found.code} — ${found.name}`:found.name):key;
+   box.hidden=true;
+   renderKardexVesta();
+  });
+ });
+}
+
+function getKardexVestaData(){
+ if(!kvSelectedKey)return null;
+ const origenFilter=$('kvOrigen')?.value||'';
+ const desde=$('kvDesde')?.value||'';
+ const hasta=$('kvHasta')?.value||'';
+ const artMeta=kvArticlesIndex.find(x=>x.key===kvSelectedKey)||{key:kvSelectedKey,code:'',name:kvSelectedKey,kind:'Vesta'};
+
+ const artMovs=kvAllMovs
+  .filter(m=>m.key===kvSelectedKey && (!origenFilter || m.origen===origenFilter))
+  .sort((a,b)=>(a.ts||a.fecha||'').localeCompare(b.ts||b.fecha||''));
+
+ let saldoInicial=0,totalEntradas=0,totalSalidas=0,running=0;
+ let lastStockVesta=null;
+ const ledger=[];
+
+ artMovs.forEach(m=>{
+  if(m.stockVesta!=null)lastStockVesta=m.stockVesta;
+  if(hasta && m.fecha && m.fecha>hasta)return;
+  if(desde && m.fecha && m.fecha<desde){
+   saldoInicial+=(m.entrada-m.salida);
+   return;
+  }
+  if(ledger.length===0)running=saldoInicial;
+  running+=(m.entrada-m.salida);
+  totalEntradas+=m.entrada;
+  totalSalidas+=m.salida;
+  ledger.push({...m,saldo:running});
+ });
+
+ const saldoFinal=saldoInicial+totalEntradas-totalSalidas;
+ return {artMeta,origenFilter,desde,hasta,saldoInicial,totalEntradas,totalSalidas,saldoFinal,lastStockVesta,ledger};
+}
+
+function renderKardexVesta(){
+ const data=getKardexVestaData();
+ const tbody=$('kvRows');
+ const empty=$('kvEmpty');
+
+ if(!data){
+  if($('kvArtTitle'))$('kvArtTitle').textContent='Seleccioná un insumo o pre-elaborado para ver su mayor cronológico con saldo acumulado';
+  ['kvMetIni','kvMetEnt','kvMetSal','kvMetFin','kvMetStockVesta'].forEach(id=>{if($(id))$(id).textContent='—';});
+  if($('kvCountLabel'))$('kvCountLabel').textContent=`${kvArticlesIndex.length} artículo(s) disponibles en Vesta · Elegí uno para generar su Kardex`;
+  if(tbody)tbody.innerHTML='';
+  if(empty){empty.hidden=false;empty.textContent='Buscá y seleccioná un insumo o pre-elaborado arriba para ver su Kardex de Vesta.';}
+  return;
+ }
+
+ if($('kvArtTitle')){
+  $('kvArtTitle').innerHTML=`<strong>${esc(data.artMeta.name||data.artMeta.code)}</strong> ${data.artMeta.code?`<span style="color:var(--muted)">(${esc(data.artMeta.code)})</span>`:''} <span class="bejBadge info" style="margin-left:6px">${esc(data.artMeta.kind)}</span>`;
+ }
+ if($('kvMetIni'))$('kvMetIni').textContent=bejFormatNum(data.saldoInicial);
+ if($('kvMetEnt'))$('kvMetEnt').textContent='+'+bejFormatNum(data.totalEntradas);
+ if($('kvMetSal'))$('kvMetSal').textContent='−'+bejFormatNum(data.totalSalidas);
+ if($('kvMetFin')){
+  $('kvMetFin').textContent=bejFormatNum(data.saldoFinal);
+  $('kvMetFin').style.color=data.saldoFinal<0?'var(--danger)':'var(--text)';
+ }
+ if($('kvMetStockVesta'))$('kvMetStockVesta').textContent=data.lastStockVesta!=null?bejFormatNum(data.lastStockVesta):'—';
+
+ if($('kvCountLabel')){
+  $('kvCountLabel').textContent=`${data.ledger.length} movimiento(s) en el período${data.desde?' desde '+bejFormatDateAR(data.desde):''}${data.hasta?' hasta '+bejFormatDateAR(data.hasta):''}`;
+ }
+
+ if(!data.ledger.length && !data.desde){
+  if(tbody)tbody.innerHTML='';
+  if(empty){empty.hidden=false;empty.textContent='Este artículo no registra movimientos en Vesta para los filtros seleccionados.';}
+  return;
+ }
+ if(empty)empty.hidden=true;
+
+ const htmlRows=[];
+ if(data.desde){
+  htmlRows.push(`<tr class="kardexSummaryRow">
+   <td>${esc(bejFormatDateAR(data.desde))}</td>
+   <td colspan="3">Saldo inicial acumulado anterior al ${esc(bejFormatDateAR(data.desde))}</td>
+   <td style="text-align:right">—</td>
+   <td style="text-align:right">—</td>
+   <td style="text-align:right">${esc(bejFormatNum(data.saldoInicial))}</td>
+   <td style="text-align:right">—</td>
+  </tr>`);
+ }
+
+ data.ledger.forEach(m=>{
+  const badgeCls=m.origen==='recepcion'?'ok':(m.origen==='produccion'?'warn':'info');
+  const saldoColor=m.saldo<0?'color:var(--danger)':'';
+  const extraCol=m.stockVesta!=null
+   ? `Stock: <strong>${esc(bejFormatNum(m.stockVesta))}</strong>`
+   : (m.costo!=null?formatMoneyAR(m.costo):'<span style="color:var(--muted)">—</span>');
+  htmlRows.push(`<tr>
+   <td style="font-weight:700;white-space:nowrap">${esc(bejFormatDateAR(m.fecha))}</td>
+   <td>
+    <span class="bejBadge ${badgeCls}">${esc(m.origenLabel)}</span>
+    ${m.comprobante?`<span style="font-weight:600;margin-left:4px">${esc(m.comprobante)}</span>`:''}
+   </td>
+   <td style="font-size:12px;color:var(--muted)">${esc(m.detalle||'—')}</td>
+   <td>${esc(m.usuario)}</td>
+   <td style="text-align:right;color:var(--teal);font-weight:700">${m.entrada>0?'+'+esc(bejFormatNum(m.entrada)):'<span style="color:var(--muted)">—</span>'}</td>
+   <td style="text-align:right;color:var(--danger);font-weight:700">${m.salida>0?'−'+esc(bejFormatNum(m.salida)):'<span style="color:var(--muted)">—</span>'}</td>
+   <td style="text-align:right;font-weight:800;${saldoColor}">${esc(bejFormatNum(m.saldo))}</td>
+   <td style="text-align:right;white-space:nowrap">${extraCol}</td>
+  </tr>`);
+ });
+
+ htmlRows.push(`<tr class="kardexSummaryRow">
+  <td colspan="4">Saldo final del período (${data.ledger.length} mov.)</td>
+  <td style="text-align:right;color:var(--teal)">+${esc(bejFormatNum(data.totalEntradas))}</td>
+  <td style="text-align:right;color:var(--danger)">−${esc(bejFormatNum(data.totalSalidas))}</td>
+  <td style="text-align:right;${data.saldoFinal<0?'color:var(--danger)':''}">${esc(bejFormatNum(data.saldoFinal))}</td>
+  <td style="text-align:right">—</td>
+ </tr>`);
+
+ if(tbody)tbody.innerHTML=htmlRows.join('');
+}
+
+function exportKardexVestaExcel(){
+ const data=getKardexVestaData();
+ if(!data){alert('Seleccioná primero un insumo o pre-elaborado para exportar su Kardex.');return;}
+ const rows=[];
+ if(data.desde){
+  rows.push({
+   'Fecha':data.desde,
+   'Origen':'SALDO INI.',
+   'Comprobante':'Anterior al '+bejFormatDateAR(data.desde),
+   'Detalle':'',
+   'Usuario':'',
+   'Entrada':0,
+   'Salida':0,
+   'Saldo Acumulado':data.saldoInicial,
+   'Stock Vesta':''
+  });
+ }
+ data.ledger.forEach(m=>{
+  rows.push({
+   'Fecha':m.fecha,
+   'Origen':m.origenLabel,
+   'Comprobante':m.comprobante,
+   'Detalle':m.detalle,
+   'Usuario':m.usuario,
+   'Entrada':m.entrada,
+   'Salida':m.salida,
+   'Saldo Acumulado':m.saldo,
+   'Stock Vesta':m.stockVesta!=null?m.stockVesta:''
+  });
+ });
+ rows.push({
+  'Fecha':'',
+  'Origen':'SALDO FIN.',
+  'Comprobante':'Totales período',
+  'Detalle':'',
+  'Usuario':'',
+  'Entrada':data.totalEntradas,
+  'Salida':data.totalSalidas,
+  'Saldo Acumulado':data.saldoFinal,
+  'Stock Vesta':data.lastStockVesta!=null?data.lastStockVesta:''
+ });
+ const ws=XLSX.utils.json_to_sheet(rows);
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,ws,'Kardex_Vesta');
+ const safeName=String(data.artMeta.code||data.artMeta.name||'Vesta').replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,30);
+ XLSX.writeFile(wb,`Hotelab_Kardex_Vesta_${safeName}_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+if($('kvArtSearch')){
+ $('kvArtSearch').addEventListener('focus',renderKardexVestaSuggestions);
+ $('kvArtSearch').addEventListener('input',renderKardexVestaSuggestions);
+}
+document.addEventListener('click',e=>{
+ const box=$('kvSuggestBox');
+ if(box && !box.hidden && !e.target.closest('#kvSearchWrap'))box.hidden=true;
+});
+['kvOrigen','kvDesde','kvHasta'].forEach(id=>{
+ if($(id))$(id).addEventListener('change',renderKardexVesta);
+});
+if($('kvRefreshBtn'))$('kvRefreshBtn').addEventListener('click',()=>initKardexVestaSub(true));
+if($('kvExportBtn'))$('kvExportBtn').addEventListener('click',exportKardexVestaExcel);
 
 setTimeout(()=>{if(isEditor)refreshBejermanConnCard();},2500);
 
