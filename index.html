@@ -679,7 +679,7 @@ input::placeholder{color:#9aa8ad}
 
  .vestaLoginInline{width:100%}
  .vestaLoginInline input,.vestaLoginInline button{width:100%;min-width:0}
- #vestaRecepcionesArea .metrics,#acgmComprasArea .metrics,#movSubBejerman .metrics,#movSubCruce .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #vestaRecepcionesArea .metrics,#acgmComprasArea .metrics,#movSubBejerman .metrics,#movSubCruce .metrics,#movSubKardex .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .firmasGrid{grid-template-columns:1fr}
  .detail{padding:15px}
  .photo{max-height:240px}
@@ -708,6 +708,12 @@ input::placeholder{color:#9aa8ad}
 .cruceSubTable th{font-size:11px;text-transform:uppercase;color:var(--muted);background:var(--panel2);padding:6px 10px;text-align:left;border-bottom:1px solid var(--line)}
 .cruceSubTable td{padding:6px 10px!important;border-bottom:1px solid var(--line);background:transparent!important}
 .cruceSubTable tr:last-child td{border-bottom:0}
+.kardexSearchWrap{position:relative;flex:1;min-width:260px}
+.kardexSuggest{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px #10202626;max-height:280px;overflow-y:auto}
+.kardexSuggestItem{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--text);font:inherit}
+.kardexSuggestItem:last-child{border-bottom:0}
+.kardexSuggestItem:hover{background:var(--panel2)}
+.kardexSummaryRow td{background:var(--panel2)!important;font-weight:800}
 </style>
 </head>
 <body>
@@ -1265,6 +1271,7 @@ input::placeholder{color:#9aa8ad}
      <button type="button" class="subNavTab" data-mov-sub="produccion">🏭 Mov. Producción</button>
      <button type="button" class="subNavTab" data-mov-sub="bejerman">🏢 Bienes de Uso (Bejerman)</button>
      <button type="button" class="subNavTab" data-mov-sub="cruce">⚖️ Cruce Mov. vs Recuentos</button>
+     <button type="button" class="subNavTab" data-mov-sub="kardex">📒 Kardex Bejerman</button>
     </div>
     <div class="auditFilterBar" id="vCatBar" style="margin:0">
      <button type="button" class="auditChipBtn active" id="vCatAllBtn">Todas</button>
@@ -1588,6 +1595,65 @@ input::placeholder{color:#9aa8ad}
      <div class="empty" id="cruceEmpty" hidden>No hay artículos para los filtros seleccionados.</div>
     </div>
    </div><!-- /movSubCruce -->
+
+   <!-- SUB-VISTA F: KARDEX BEJERMAN (FICHA CRONOLÓGICA DE EXISTENCIAS BSU) -->
+   <div id="movSubKardex" hidden>
+    <div class="bejSyncBar">
+     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span>📒 <strong>Kardex Bejerman · Ficha de Stock (BSU)</strong></span>
+      <span id="kardexArtTitle" style="color:var(--muted)">Seleccioná un artículo para ver su mayor cronológico con saldo acumulado</span>
+     </div>
+     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="secondary sm" id="kardexRefreshBtn">↻ Actualizar</button>
+      <button type="button" class="secondary sm" id="kardexExportBtn">↓ Exportar Kardex Excel</button>
+     </div>
+    </div>
+
+    <div id="kardexErrorBox" class="notice warn" hidden></div>
+
+    <section class="metrics" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+     <div class="metric"><div class="k">Saldo inicial</div><div class="v" id="kardexMetIni">—</div></div>
+     <div class="metric"><div class="k">Entradas período</div><div class="v teal" id="kardexMetEnt">—</div></div>
+     <div class="metric"><div class="k">Salidas período</div><div class="v" id="kardexMetSal" style="color:var(--danger)">—</div></div>
+     <div class="metric"><div class="k">Saldo final Kardex</div><div class="v" id="kardexMetFin">—</div></div>
+     <div class="metric"><div class="k">Stock actual (dbo.Stock)</div><div class="v" id="kardexMetStockOficial">—</div></div>
+    </section>
+
+    <div class="toolbar">
+     <div class="kardexSearchWrap">
+      <input id="kardexArtSearch" placeholder="Buscar y elegir artículo por código o descripción…" autocomplete="off" style="width:100%">
+      <div id="kardexSuggestBox" class="kardexSuggest" hidden></div>
+     </div>
+     <select id="kardexDeposito" title="Filtrar Kardex por depósito"><option value="">Todos los depósitos</option></select>
+     <input id="kardexDesde" type="date" title="Fecha desde (calcula saldo inicial anterior)">
+     <input id="kardexHasta" type="date" title="Fecha hasta inclusive">
+     <button type="button" class="secondary sm" id="kardexOpenCatBtn" hidden>📦 Ver ficha catálogo</button>
+    </div>
+
+    <div class="meta">
+     <span id="kardexCountLabel">Elegí un Bien de Uso para generar su Kardex</span>
+     <span>Orden cronológico (más antiguo → más reciente) · Saldo acumulado tras cada movimiento</span>
+    </div>
+
+    <div class="tablewrap">
+     <table>
+      <thead>
+       <tr>
+        <th>Fecha</th>
+        <th>Comprobante / Causa</th>
+        <th>Depósito / Sector</th>
+        <th>Usuario</th>
+        <th style="text-align:right">Entrada</th>
+        <th style="text-align:right">Salida</th>
+        <th style="text-align:right">Saldo Acumulado</th>
+        <th style="text-align:right">Costo total</th>
+       </tr>
+      </thead>
+      <tbody id="kardexRows"></tbody>
+     </table>
+     <div class="empty" id="kardexEmpty">Buscá y seleccioná un artículo arriba para ver su Kardex completo.</div>
+    </div>
+   </div><!-- /movSubKardex -->
   </div><!-- /viewMovimientos -->
 
   <!-- VISTA 6: COMPRAS Y GASTOS ADM. (PAGO A PROVEEDORES / ACGM) -->
@@ -3604,11 +3670,13 @@ function syncUrlAndTitle(){
   recuentos:'Hotelito · Recuentos físicos',
   prealtas:'Hotelito · Pre-altas',
   compras:'Hotelito · Compras (ACGM)',
-  movimientos:sub==='cruce'
-   ?'Hotelito · Cruce Mov. vs Recuentos'
-   :(sub==='bejerman'
-    ?(mode==='balance'?'Hotelito · Stock BSU (Bejerman)':'Hotelito · Bienes de Uso (Bejerman)')
-    :(sub==='preelab'?'Hotelito · Pre-Elaborados':(sub==='produccion'?'Hotelito · Producción':'Hotelito · Planillas de recepción')))
+  movimientos:sub==='kardex'
+   ?'Hotelito · Kardex Bejerman'
+   :(sub==='cruce'
+    ?'Hotelito · Cruce Mov. vs Recuentos'
+    :(sub==='bejerman'
+     ?(mode==='balance'?'Hotelito · Stock BSU (Bejerman)':'Hotelito · Bienes de Uso (Bejerman)')
+     :(sub==='preelab'?'Hotelito · Pre-Elaborados':(sub==='produccion'?'Hotelito · Producción':'Hotelito · Planillas de recepción'))))
  };
  document.title=titles[activeView]||'Hotelito';
 }
@@ -11093,11 +11161,13 @@ function switchMovSubTab(sub){
  if($('movSubProduccion'))$('movSubProduccion').hidden=sub!=='produccion';
  if($('movSubBejerman'))$('movSubBejerman').hidden=sub!=='bejerman';
  if($('movSubCruce'))$('movSubCruce').hidden=sub!=='cruce';
- if($('vCatBar'))$('vCatBar').hidden=(sub==='bejerman' || sub==='cruce');
+ if($('movSubKardex'))$('movSubKardex').hidden=sub!=='kardex';
+ if($('vCatBar'))$('vCatBar').hidden=(sub==='bejerman' || sub==='cruce' || sub==='kardex');
  if(sub==='preelab' && typeof initVestaPreelabSub==='function')initVestaPreelabSub();
  if(sub==='produccion' && typeof initVestaProduccionSub==='function')initVestaProduccionSub();
  if(sub==='bejerman' && typeof initBejermanSub==='function')initBejermanSub();
  if(sub==='cruce' && typeof initCruceMovRecuentosSub==='function')initCruceMovRecuentosSub();
+ if(sub==='kardex' && typeof initKardexBejermanSub==='function')initKardexBejermanSub();
 }
 
 document.querySelectorAll('#viewMovimientos [data-mov-sub]').forEach(btn=>{
@@ -14350,6 +14420,330 @@ if($('openImportRecuentoModalBtn'))$('openImportRecuentoModalBtn').addEventListe
 if($('impRecFileInput'))$('impRecFileInput').addEventListener('change',handleImportRecuentoFileChange);
 if($('confirmImportRecuentoBtn'))$('confirmImportRecuentoBtn').addEventListener('click',confirmImportRecuentoExcel);
 if($('importRecuentoExcelModal'))$('importRecuentoExcelModal').addEventListener('click',e=>{if(e.target===$('importRecuentoExcelModal'))hide('importRecuentoExcelModal');});
+
+// ============================================================================
+// KARDEX BEJERMAN (FICHA CRONOLÓGICA DE EXISTENCIAS BSU)
+// ============================================================================
+let kardexSelectedCode=''; // codigo tal como aparece en Bejerman (o normalizado)
+let kardexArticlesIndex=[]; // [{ code, desc, movCount }]
+
+function kardexShowError(msg){
+ const box=$('kardexErrorBox');
+ if(!box)return;
+ if(!msg){box.hidden=true;box.textContent='';return;}
+ box.hidden=false;
+ box.textContent=msg;
+}
+
+function kardexBuildIndex(){
+ const map=new Map();
+ bejMovimientosRaw.forEach(r=>{
+  const code=String(r.articulo_codigo||'').trim();
+  const key=bejNormCode(code);
+  if(!key)return;
+  let item=map.get(key);
+  if(!item){
+   item={key,code,desc:String(r.articulo_descripcion||'').trim(),movCount:0};
+   map.set(key,item);
+  }
+  item.movCount++;
+  if(!item.desc && r.articulo_descripcion)item.desc=String(r.articulo_descripcion).trim();
+ });
+ bejStockRaw.forEach(s=>{
+  const code=String(s.articulo_codigo||'').trim();
+  const key=bejNormCode(code);
+  if(!key || map.has(key))return;
+  map.set(key,{key,code,desc:String(s.articulo_descripcion||'').trim(),movCount:0});
+ });
+ kardexArticlesIndex=[...map.values()].sort((a,b)=>a.code.localeCompare(b.code,'es'));
+
+ const depos=[...new Set([
+  ...bejMovimientosRaw.map(r=>String(r.deposito||'').trim()),
+  ...bejStockRaw.map(r=>String(r.deposito||'').trim())
+ ].filter(Boolean))].sort();
+ const sel=$('kardexDeposito');
+ if(sel){
+  const prev=sel.value;
+  sel.innerHTML='<option value="">Todos los depósitos</option>'+depos.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  if(prev && depos.includes(prev))sel.value=prev;
+ }
+ if($('kardexHasta') && !$('kardexHasta').value){
+  $('kardexHasta').value=new Date().toISOString().slice(0,10);
+ }
+}
+
+async function initKardexBejermanSub(){
+ if(!isEditor){
+  kardexShowError('Solo los editores pueden consultar el Kardex de Bejerman.');
+  return;
+ }
+ kardexShowError('');
+ if(!bejLoaded && !bejLoading){
+  await Promise.all([loadBejermanMovimientos(),loadBejermanRecuentosList()]);
+ }
+ kardexBuildIndex();
+ renderKardex();
+}
+
+function renderKardexSuggestions(){
+ const box=$('kardexSuggestBox');
+ const input=$('kardexArtSearch');
+ if(!box || !input)return;
+ const q=input.value.trim().toLocaleLowerCase('es');
+ const matches=q
+  ? kardexArticlesIndex.filter(it=>(`${it.code} ${it.desc}`).toLocaleLowerCase('es').includes(q)).slice(0,40)
+  : kardexArticlesIndex.slice(0,40);
+
+ if(!matches.length){
+  box.innerHTML='<div style="padding:10px 12px;font-size:12.5px;color:var(--muted)">No se encontraron bienes de uso con ese texto.</div>';
+  box.hidden=false;
+  return;
+ }
+ box.innerHTML=matches.map(it=>`
+  <button type="button" class="kardexSuggestItem" data-kardex-pick="${esc(it.code)}">
+   <div>
+    <div style="font-weight:700">${esc(it.code)}</div>
+    <div style="font-size:11.5px;color:var(--muted)">${esc(it.desc||'Sin descripción')}</div>
+   </div>
+   <span class="bejBadge neutral">${it.movCount} mov.</span>
+  </button>
+ `).join('');
+ box.hidden=false;
+
+ box.querySelectorAll('[data-kardex-pick]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+   const code=btn.dataset.kardexPick;
+   const found=kardexArticlesIndex.find(x=>x.code===code);
+   kardexSelectedCode=code;
+   input.value=found?`${found.code} — ${found.desc}`:code;
+   box.hidden=true;
+   renderKardex();
+  });
+ });
+}
+
+function getKardexData(){
+ if(!kardexSelectedCode)return null;
+ const selKey=bejNormCode(kardexSelectedCode);
+ const depFilter=$('kardexDeposito')?.value||'';
+ const desde=$('kardexDesde')?.value||'';
+ const hasta=$('kardexHasta')?.value||'';
+
+ const artMeta=kardexArticlesIndex.find(x=>x.key===selKey)||{code:kardexSelectedCode,desc:''};
+ const catArt=bejFindInCatalog(artMeta.code);
+
+ // Todos los movimientos del artículo (y depósito si se filtró), ordenados cronológicamente (antiguo -> reciente)
+ const allArtMovs=bejMovimientosRaw
+  .filter(r=>{
+   if(bejNormCode(r.articulo_codigo)!==selKey)return false;
+   const dep=String(r.deposito||'').trim()||'SIN DEP.';
+   if(depFilter && dep!==depFilter)return false;
+   return true;
+  })
+  .sort((a,b)=>(String(a.fecha_emision||'')).localeCompare(String(b.fecha_emision||'')) || (Number(a.movimiento_id||0)-Number(b.movimiento_id||0)));
+
+ let saldoInicial=0;
+ let totalEntradas=0;
+ let totalSalidas=0;
+ let running=0;
+ const ledger=[];
+
+ allArtMovs.forEach(r=>{
+  const f=String(r.fecha_emision||'').slice(0,10);
+  if(hasta && f && f>hasta)return;
+  const {entrada,salida}=cruceClassifyMov(r);
+  if(desde && f && f<desde){
+   saldoInicial+=(entrada-salida);
+   return;
+  }
+  if(ledger.length===0)running=saldoInicial;
+  running+=(entrada-salida);
+  totalEntradas+=entrada;
+  totalSalidas+=salida;
+  ledger.push({
+   fecha:f,
+   tipo:r.tipo_comprobante||'',
+   comprobante:[r.letra,r.punto_venta,r.numero_comprobante].filter(Boolean).join('-'),
+   causa:r.causa_emision||'',
+   deposito:String(r.deposito||'').trim()||'—',
+   sector:r.sector_id,
+   usuario:r.usuario_bejerman||'—',
+   entrada,
+   salida,
+   saldo:running,
+   costo:Number(r.costo_total||0)
+  });
+ });
+
+ const saldoFinal=saldoInicial+totalEntradas-totalSalidas;
+
+ // Stock oficial actual desde dbo.Stock (bejerman_stock_bsu)
+ const stockOficial=bejStockRaw
+  .filter(s=>bejNormCode(s.articulo_codigo)===selKey && (!depFilter || String(s.deposito||'').trim()===depFilter))
+  .reduce((acc,s)=>acc+Number(s.cantidad_um1||0),0);
+
+ return {artMeta,catArt,depFilter,desde,hasta,saldoInicial,totalEntradas,totalSalidas,saldoFinal,stockOficial,ledger};
+}
+
+function renderKardex(){
+ const data=getKardexData();
+ const tbody=$('kardexRows');
+ const empty=$('kardexEmpty');
+ const openCatBtn=$('kardexOpenCatBtn');
+
+ if(!data){
+  if($('kardexArtTitle'))$('kardexArtTitle').textContent='Seleccioná un artículo para ver su mayor cronológico con saldo acumulado';
+  ['kardexMetIni','kardexMetEnt','kardexMetSal','kardexMetFin','kardexMetStockOficial'].forEach(id=>{if($(id))$(id).textContent='—';});
+  if($('kardexCountLabel'))$('kardexCountLabel').textContent='Elegí un Bien de Uso para generar su Kardex';
+  if(openCatBtn)openCatBtn.hidden=true;
+  if(tbody)tbody.innerHTML='';
+  if(empty){empty.hidden=false;empty.textContent='Buscá y seleccioná un artículo arriba para ver su Kardex completo.';}
+  return;
+ }
+
+ if($('kardexArtTitle')){
+  $('kardexArtTitle').innerHTML=`<strong>${esc(data.artMeta.code)}</strong> — ${esc(data.artMeta.desc||'')} ${data.depFilter?`<span class="bejBadge info" style="margin-left:6px">${esc(data.depFilter)}</span>`:'<span class="bejBadge neutral" style="margin-left:6px">Todos los depósitos</span>'}`;
+ }
+ if(openCatBtn)openCatBtn.hidden=!data.catArt;
+
+ if($('kardexMetIni'))$('kardexMetIni').textContent=bejFormatNum(data.saldoInicial);
+ if($('kardexMetEnt'))$('kardexMetEnt').textContent='+'+bejFormatNum(data.totalEntradas);
+ if($('kardexMetSal'))$('kardexMetSal').textContent='−'+bejFormatNum(data.totalSalidas);
+ if($('kardexMetFin')){
+  $('kardexMetFin').textContent=bejFormatNum(data.saldoFinal);
+  $('kardexMetFin').style.color=data.saldoFinal<0?'var(--danger)':'var(--text)';
+ }
+ if($('kardexMetStockOficial')){
+  $('kardexMetStockOficial').textContent=bejStockRaw.length?bejFormatNum(data.stockOficial):'—';
+ }
+
+ if($('kardexCountLabel')){
+  $('kardexCountLabel').textContent=`${data.ledger.length} movimiento(s) en el período${data.desde?' desde '+bejFormatDateAR(data.desde):''}${data.hasta?' hasta '+bejFormatDateAR(data.hasta):''}`;
+ }
+
+ if(!data.ledger.length && !data.desde){
+  if(tbody)tbody.innerHTML='';
+  if(empty){empty.hidden=false;empty.textContent='Este artículo no registra movimientos en el depósito y rango de fechas seleccionados.';}
+  return;
+ }
+ if(empty)empty.hidden=true;
+
+ const htmlRows=[];
+ if(data.desde){
+  htmlRows.push(`<tr class="kardexSummaryRow">
+   <td>${esc(bejFormatDateAR(data.desde))}</td>
+   <td colspan="3">Saldo inicial acumulado anterior al ${esc(bejFormatDateAR(data.desde))}</td>
+   <td style="text-align:right">—</td>
+   <td style="text-align:right">—</td>
+   <td style="text-align:right">${esc(bejFormatNum(data.saldoInicial))}</td>
+   <td style="text-align:right">—</td>
+  </tr>`);
+ }
+
+ data.ledger.forEach(m=>{
+  const saldoColor=m.saldo<0?'color:var(--danger)':'';
+  htmlRows.push(`<tr>
+   <td style="font-weight:700;white-space:nowrap">${esc(bejFormatDateAR(m.fecha))}</td>
+   <td>
+    <span class="bejBadge ${bejTipoBadgeClass(m.tipo)}">${esc(m.tipo||'—')}</span>
+    <span style="font-weight:600;margin-left:4px">${esc(m.comprobante||'')}</span>
+    ${m.causa?`<div style="font-size:11px;color:var(--muted)">Causa: ${esc(m.causa)}</div>`:''}
+   </td>
+   <td>
+    <strong>${esc(m.deposito)}</strong>
+    ${m.sector!=null?`<div style="font-size:11px;color:var(--muted)">Sector ${esc(m.sector)}</div>`:''}
+   </td>
+   <td>${esc(m.usuario)}</td>
+   <td style="text-align:right;color:var(--teal);font-weight:700">${m.entrada>0?'+'+esc(bejFormatNum(m.entrada)):'<span style="color:var(--muted)">—</span>'}</td>
+   <td style="text-align:right;color:var(--danger);font-weight:700">${m.salida>0?'−'+esc(bejFormatNum(m.salida)):'<span style="color:var(--muted)">—</span>'}</td>
+   <td style="text-align:right;font-weight:800;${saldoColor}">${esc(bejFormatNum(m.saldo))}</td>
+   <td style="text-align:right;white-space:nowrap">${formatMoneyAR(m.costo)}</td>
+  </tr>`);
+ });
+
+ htmlRows.push(`<tr class="kardexSummaryRow">
+  <td colspan="4">Saldo final del período (${data.ledger.length} mov.)</td>
+  <td style="text-align:right;color:var(--teal)">+${esc(bejFormatNum(data.totalEntradas))}</td>
+  <td style="text-align:right;color:var(--danger)">−${esc(bejFormatNum(data.totalSalidas))}</td>
+  <td style="text-align:right;${data.saldoFinal<0?'color:var(--danger)':''}">${esc(bejFormatNum(data.saldoFinal))}</td>
+  <td style="text-align:right">—</td>
+ </tr>`);
+
+ if(tbody)tbody.innerHTML=htmlRows.join('');
+}
+
+function exportKardexExcel(){
+ const data=getKardexData();
+ if(!data){alert('Seleccioná primero un artículo para exportar su Kardex.');return;}
+ const rows=[];
+ if(data.desde){
+  rows.push({
+   'Fecha':data.desde,
+   'Tipo':'SALDO INI.',
+   'Comprobante':'Anterior al '+bejFormatDateAR(data.desde),
+   'Causa':'',
+   'Depósito':data.depFilter||'Todos',
+   'Usuario':'',
+   'Entrada':0,
+   'Salida':0,
+   'Saldo Acumulado':data.saldoInicial,
+   'Costo Total':0
+  });
+ }
+ data.ledger.forEach(m=>{
+  rows.push({
+   'Fecha':m.fecha,
+   'Tipo':m.tipo,
+   'Comprobante':m.comprobante,
+   'Causa':m.causa,
+   'Depósito':m.deposito,
+   'Usuario':m.usuario,
+   'Entrada':m.entrada,
+   'Salida':m.salida,
+   'Saldo Acumulado':m.saldo,
+   'Costo Total':m.costo
+  });
+ });
+ rows.push({
+  'Fecha':'',
+  'Tipo':'SALDO FIN.',
+  'Comprobante':'Totales período',
+  'Causa':'',
+  'Depósito':data.depFilter||'Todos',
+  'Usuario':'',
+  'Entrada':data.totalEntradas,
+  'Salida':data.totalSalidas,
+  'Saldo Acumulado':data.saldoFinal,
+  'Costo Total':''
+ });
+ const ws=XLSX.utils.json_to_sheet(rows);
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,ws,'Kardex');
+ const safeCode=String(data.artMeta.code||'BSU').replace(/[^a-zA-Z0-9_-]/g,'_');
+ XLSX.writeFile(wb,`Hotelito_Kardex_${safeCode}_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+if($('kardexArtSearch')){
+ $('kardexArtSearch').addEventListener('focus',renderKardexSuggestions);
+ $('kardexArtSearch').addEventListener('input',renderKardexSuggestions);
+}
+document.addEventListener('click',e=>{
+ const box=$('kardexSuggestBox');
+ if(box && !box.hidden && !e.target.closest('.kardexSearchWrap'))box.hidden=true;
+});
+['kardexDeposito','kardexDesde','kardexHasta'].forEach(id=>{
+ if($(id))$(id).addEventListener('change',renderKardex);
+});
+if($('kardexRefreshBtn'))$('kardexRefreshBtn').addEventListener('click',async()=>{
+ await loadBejermanMovimientos();
+ kardexBuildIndex();
+ renderKardex();
+});
+if($('kardexExportBtn'))$('kardexExportBtn').addEventListener('click',exportKardexExcel);
+if($('kardexOpenCatBtn'))$('kardexOpenCatBtn').addEventListener('click',()=>{
+ const art=bejFindInCatalog(kardexSelectedCode);
+ if(art && typeof openDetail==='function')openDetail(art);
+});
 
 setTimeout(()=>{if(isEditor)refreshBejermanConnCard();},2500);
 
