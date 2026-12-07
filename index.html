@@ -753,6 +753,12 @@ input::placeholder{color:#9aa8ad}
 .cruceColPop input,.cruceColPop select{width:100%;padding:6px 8px;font-size:12px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
 .cruceColPopFoot{display:flex;justify-content:space-between;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
 .cruceColPopFoot button{padding:5px 10px;font-size:11.5px;border-radius:7px}
+.cruceObsPill{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:7px;font-size:10.5px;font-weight:700;line-height:1.2;max-width:175px;white-space:normal;text-align:right;vertical-align:top}
+.cruceObsPill.ok{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+.cruceObsPill.warn{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.cruceObsPill.info{background:#e0f2fe;color:#075985;border:1px solid #bae6fd}
+.cruceObsPill.danger{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.cruceObsPill.neutral{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
 .kardexSearchWrap{position:relative;flex:1;min-width:260px}
 .kardexSuggest{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px #10202626;max-height:280px;overflow-y:auto}
 .kardexSuggestItem{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--text);font:inherit}
@@ -14216,6 +14222,8 @@ function getCruceRowsData(){
   });
  });
 
+ const recMetas=recIds.map(id=>cruceParseRecMeta(id,hasta));
+
  let rows=[...byCode.values()].map(acc=>{
   acc.movs.sort((a,b)=>(b.fecha_emision||'').localeCompare(a.fecha_emision||'') || (Number(b.movimiento_id||0)-Number(a.movimiento_id||0)));
   const saldo=acc.entradas-acc.salidas;
@@ -14227,16 +14235,150 @@ function getCruceRowsData(){
   const totalRec=rVals[0]+rVals[1]+rVals[2];
   const diff=hasAnyRec?(totalRec-saldo):null;
   const categoria=(acc.art && acc.art.categoria)?acc.art.categoria:'Sin catalogar';
-  return {...acc,categoria,saldo,r1:rVals[0],r2:rVals[1],r3:rVals[2],totalRec,diff,hasAnyRec};
+  const row={...acc,categoria,saldo,r1:rVals[0],r2:rVals[1],r3:rVals[2],totalRec,diff,hasAnyRec};
+  const obs=cruceComputeEstado(row,recMetas,hasAnyRec);
+  return {...row,...obs};
  });
 
  if(q){
-  rows=rows.filter(it=>(`${it.codigo} ${it.descripcion} ${it.categoria}`).toLocaleLowerCase('es').includes(q));
+  rows=rows.filter(it=>(`${it.codigo} ${it.descripcion} ${it.categoria} ${it.estado||''}`).toLocaleLowerCase('es').includes(q));
  }
 
  const baseRows=rows.slice();
  rows=cruceApplyColFiltersAndSort(rows,hasAnyRec);
  return {rows,baseRows,recIds,selDeps,hasAnyRec};
+}
+
+function cruceParseRecMeta(recId,refHasta){
+ if(!recId)return null;
+ const r=bejRecuentosList.find(x=>x.id===recId);
+ if(!r)return {id:recId,nombre:'',dep:'',fecha:''};
+ const nombre=String(r.nombre||'').trim();
+ const upper=nombre.toUpperCase();
+ let dep='';
+ const depsSorted=[...cruceAllDeposList].filter(Boolean).sort((a,b)=>b.length-a.length);
+ for(const d of depsSorted){
+  const du=d.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  if(new RegExp(`(^|[^A-Z0-9])${du}([^A-Z0-9]|$)`).test(upper)){dep=d;break;}
+ }
+ let fecha='';
+ const m=nombre.match(/(?:^|[^\d])(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?(?:[^\d]|$)/);
+ if(m){
+  const dd=parseInt(m[1],10),mm=parseInt(m[2],10);
+  if(dd>=1 && dd<=31 && mm>=1 && mm<=12){
+   let yyyy;
+   if(m[3]){
+    yyyy=parseInt(m[3],10);
+    if(yyyy<100)yyyy+=2000;
+   }else{
+    const refIso=refHasta||String(r.creado_en||'').slice(0,10)||new Date().toISOString().slice(0,10);
+    yyyy=parseInt(refIso.slice(0,4),10)||new Date().getFullYear();
+    const cand=`${yyyy}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
+    const refMs=Date.parse(refIso);
+    const candMs=Date.parse(cand);
+    if(Number.isFinite(refMs) && Number.isFinite(candMs) && (candMs-refMs)>60*86400000){
+     yyyy-=1;
+    }
+   }
+   fecha=`${yyyy}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
+  }
+ }
+ if(!fecha && r.creado_en)fecha=String(r.creado_en).slice(0,10);
+ return {id:recId,nombre,dep,fecha};
+}
+
+function cruceComputeEstado(it,recMetas,hasAnyRec){
+ if(it.saldo<-0.0001){
+  return {
+   estado:'Saldo Bejerman negativo',
+   estadoCls:'danger',
+   estadoDetalle:`Saldo Bejerman menor a 0 (${bejFormatNum(it.saldo)})`
+  };
+ }
+ if(!hasAnyRec){
+  return {estado:'',estadoCls:'neutral',estadoDetalle:''};
+ }
+ const d=it.diff||0;
+ const rVals=[it.r1,it.r2,it.r3];
+ if(Math.abs(d)<=0.0001){
+  const activeMetas=recMetas.map((m,i)=>m?{...m,val:rVals[i]}:null).filter(Boolean);
+  const withDep=activeMetas.filter(m=>m.dep);
+  if(withDep.length && (Math.abs(it.saldo)>0.0001 || Math.abs(it.totalRec)>0.0001)){
+   const recByDep={};
+   withDep.forEach(m=>{recByDep[m.dep]=(recByDep[m.dep]||0)+m.val;});
+   const allDepKeys=new Set([
+    ...Object.keys(recByDep),
+    ...Object.entries(it.porDeposito||{}).filter(([,v])=>Math.abs(v)>0.0001).map(([k])=>k)
+   ]);
+   const mismatches=[];
+   allDepKeys.forEach(dep=>{
+    const bv=Number((it.porDeposito||{})[dep]||0);
+    const rv=Number(recByDep[dep]||0);
+    if(Math.abs(bv-rv)>0.0001){
+     mismatches.push(`${dep}: Bej ${bejFormatNum(bv)} vs Rec ${bejFormatNum(rv)}`);
+    }
+   });
+   if(mismatches.length){
+    return {
+     estado:'Sin diferencia total, ver cruce',
+     estadoCls:'warn',
+     estadoDetalle:`Descalce por depósito: ${mismatches.join(' · ')}`
+    };
+   }
+  }
+  return {estado:'Sin diferencia',estadoCls:'ok',estadoDetalle:'Coincide saldo Bejerman y recuento'};
+ }
+ if(it.saldo>0.0001 && Math.abs(it.totalRec)<=0.0001){
+  return {estado:'Sin recuento',estadoCls:'neutral',estadoDetalle:'Presenta stock en Bejerman sin registro en recuentos'};
+ }
+ if(Math.abs(it.saldo)<=0.0001 && it.totalRec>0.0001){
+  return {estado:'Solo en recuento (sin stock Bejerman)',estadoCls:'info',estadoDetalle:'Contado físicamente pero con saldo 0 en Bejerman'};
+ }
+
+ // Fechas de referencia por depósito y mínima general
+ const recDateByDep={};
+ const allRecDates=[];
+ recMetas.forEach(m=>{
+  if(!m || !m.fecha)return;
+  allRecDates.push(m.fecha);
+  if(m.dep){
+   if(!recDateByDep[m.dep] || m.fecha>recDateByDep[m.dep])recDateByDep[m.dep]=m.fecha;
+  }
+ });
+ allRecDates.sort();
+ const earliestRecDate=allRecDates[0]||'';
+
+ if(d<-0.0001){
+  const postEntradas=(it.movs||[]).filter(m=>{
+   if(!(Number(m.signedQty||0)>0.0001) || !m.fecha_emision)return false;
+   const refD=recDateByDep[m.deposito]||earliestRecDate;
+   return !!(refD && m.fecha_emision>refD);
+  });
+  if(postEntradas.length){
+   const det=postEntradas.slice(0,3).map(m=>`${bejFormatDateAR(m.fecha_emision)} ${m.deposito} (+${bejFormatNum(m.signedQty)})`).join(', ');
+   return {
+    estado:'Faltante por posibles compras posteriores',
+    estadoCls:'warn',
+    estadoDetalle:`Entradas posteriores a recuento: ${det}${postEntradas.length>3?'…':''}`
+   };
+  }
+  return {estado:'Faltante',estadoCls:'danger',estadoDetalle:`Faltante de ${bejFormatNum(Math.abs(d))}`};
+ }
+
+ const postSalidas=(it.movs||[]).filter(m=>{
+  if(!(Number(m.signedQty||0)<-0.0001) || !m.fecha_emision)return false;
+  const refD=recDateByDep[m.deposito]||earliestRecDate;
+  return !!(refD && m.fecha_emision>refD);
+ });
+ if(postSalidas.length){
+  const det=postSalidas.slice(0,3).map(m=>`${bejFormatDateAR(m.fecha_emision)} ${m.deposito} (${bejFormatNum(m.signedQty)})`).join(', ');
+  return {
+   estado:'Sobrante por posibles bajas posteriores',
+   estadoCls:'warn',
+   estadoDetalle:`Salidas posteriores a recuento: ${det}${postSalidas.length>3?'…':''}`
+  };
+ }
+ return {estado:'Sobrante',estadoCls:'info',estadoDetalle:`Sobrante de +${bejFormatNum(d)}`};
 }
 
 const cruceExpandedKeys=new Set();
@@ -14249,7 +14391,7 @@ const cruceColFilters={
  r2:{op:'',min:'',max:''},
  r3:{op:'',min:'',max:''},
  totalRec:{op:'',min:'',max:''},
- diff:{op:'',min:'',max:''}
+ diff:{op:'',min:'',max:'',estado:''}
 };
 let cruceColSort={col:'',dir:''};
 let cruceOpenColPop='';
@@ -14272,6 +14414,7 @@ function cruceIsColFilterActive(col){
  const f=cruceColFilters[col];
  if(!f)return false;
  if(col==='bien')return !!(f.q.trim()||f.cat);
+ if(col==='diff')return !!(f.op||f.min!==''||f.max!==''||f.estado);
  return !!(f.op||f.min!==''||f.max!=='');
 }
 
@@ -14281,6 +14424,7 @@ function cruceHasAnyColFilter(){
 
 function cruceResetColFilter(col){
  if(col==='bien')cruceColFilters.bien={q:'',cat:''};
+ else if(col==='diff')cruceColFilters.diff={op:'',min:'',max:'',estado:''};
  else if(cruceColFilters[col])cruceColFilters[col]={op:'',min:'',max:''};
  if(cruceColSort.col===col)cruceColSort={col:'',dir:''};
 }
@@ -14300,6 +14444,7 @@ function cruceApplyColFiltersAndSort(list,hasAnyRec){
   if(!cruceMatchNumFilter(it.r1,cruceColFilters.r1))return false;
   if(!cruceMatchNumFilter(it.r2,cruceColFilters.r2))return false;
   if(!cruceMatchNumFilter(it.r3,cruceColFilters.r3))return false;
+  if(cruceColFilters.diff.estado && it.estado!==cruceColFilters.diff.estado)return false;
   if(hasAnyRec){
    if(!cruceMatchNumFilter(it.totalRec,cruceColFilters.totalRec))return false;
    if(!cruceMatchNumFilter(it.diff||0,cruceColFilters.diff))return false;
@@ -14345,7 +14490,7 @@ function cruceOpenColFilterPop(col,anchorBtn){
   r2:$('cruceThRec2Label')?.textContent||'Recuento 2',
   r3:$('cruceThRec3Label')?.textContent||'Recuento 3',
   totalRec:'Total Recuentos',
-  diff:'Diferencia Real'
+  diff:'Diferencia Real / Estado'
  };
  const f=cruceColFilters[col];
  const isAsc=cruceColSort.col===col && cruceColSort.dir==='asc';
@@ -14372,11 +14517,24 @@ function cruceOpenColFilterPop(col,anchorBtn){
   const opLabels=col==='diff'
    ? [['','Todos'],['eq0','OK (= 0)'],['gt','Sobrante (> 0)'],['lt','Faltante (< 0)'],['ne0','Con diferencia (≠ 0)']]
    : [['','Todos'],['gt','Mayor a 0 (> 0)'],['eq0','Igual a 0 (= 0)'],['lt','Menor a 0 (< 0)'],['ne0','Distinto de 0 (≠ 0)']];
+  let estadoHtml='';
+  if(col==='diff'){
+   const {baseRows}=getCruceRowsData();
+   const estados=[...new Set(baseRows.map(r=>r.estado).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+   estadoHtml=`
+   <label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Estado / Observación
+    <select id="cpopDiffEstado">
+     <option value="">Todos los estados</option>
+     ${estados.map(s=>`<option value="${esc(s)}"${f.estado===s?' selected':''}>${esc(s)}</option>`).join('')}
+    </select>
+   </label>`;
+  }
   bodyHtml=`
    <div class="cruceColSortRow">
     <button type="button" class="cruceColSortBtn${isAsc?' active':''}" data-cpop-sort="asc">Menor → Mayor</button>
     <button type="button" class="cruceColSortBtn${isDesc?' active':''}" data-cpop-sort="desc">Mayor → Menor</button>
    </div>
+   ${estadoHtml}
    <label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Condición
     <select id="cpopNumOp">
      ${opLabels.map(([v,lbl])=>`<option value="${v}"${f.op===v?' selected':''}>${lbl}</option>`).join('')}
@@ -14421,7 +14579,8 @@ function cruceOpenColFilterPop(col,anchorBtn){
   if(qEl){qEl.addEventListener('input',()=>{cruceColFilters.bien.q=qEl.value;renderCruceMovRecuentos();});qEl.focus();}
   if(cEl)cEl.addEventListener('change',()=>{cruceColFilters.bien.cat=cEl.value;renderCruceMovRecuentos();});
  }else{
-  const opEl=$('cpopNumOp'),mnEl=$('cpopNumMin'),mxEl=$('cpopNumMax');
+  const esEl=$('cpopDiffEstado'),opEl=$('cpopNumOp'),mnEl=$('cpopNumMin'),mxEl=$('cpopNumMax');
+  if(esEl)esEl.addEventListener('change',()=>{cruceColFilters.diff.estado=esEl.value;renderCruceMovRecuentos();});
   if(opEl)opEl.addEventListener('change',()=>{cruceColFilters[col].op=opEl.value;renderCruceMovRecuentos();});
   if(mnEl)mnEl.addEventListener('input',()=>{cruceColFilters[col].min=mnEl.value;renderCruceMovRecuentos();});
   if(mxEl)mxEl.addEventListener('input',()=>{cruceColFilters[col].max=mxEl.value;renderCruceMovRecuentos();});
@@ -14633,7 +14792,10 @@ async function renderCruceMovRecuentos(){
    <td style="text-align:right"${recIds[1]?'':' hidden'}>${esc(bejFormatNum(it.r2))}</td>
    <td style="text-align:right"${recIds[2]?'':' hidden'}>${esc(bejFormatNum(it.r3))}</td>
    <td style="text-align:right;font-weight:800">${hasAnyRec?esc(bejFormatNum(it.totalRec)):'<span style="color:var(--muted)">—</span>'}</td>
-   <td style="text-align:right">${diffHtml}</td>
+   <td style="text-align:right">
+    <div>${diffHtml}</div>
+    ${it.estado?`<div><span class="cruceObsPill ${esc(it.estadoCls||'neutral')}" title="${esc(it.estadoDetalle||it.estado)}">${esc(it.estado)}</span></div>`:''}
+   </td>
   </tr>${detailHtml}`;
  }).join('');
 
@@ -14694,10 +14856,8 @@ function exportCruceMovRecuentosExcel(){
   if(recIds[2])obj[r3Name]=it.r3;
   obj['Total Recuentos']=hasAnyRec?it.totalRec:'';
   obj['Diferencia Real (Rec - Saldo)']=hasAnyRec?it.diff:'';
-  if(hasAnyRec){
-   const d=it.diff||0;
-   obj['Estado']=Math.abs(d)<0.0001?'OK':(d>0?'Sobrante':'Faltante real');
-  }
+  obj['Estado']=it.estado||'';
+  obj['Detalle Estado']=it.estadoDetalle||'';
   return obj;
  });
  const ws=XLSX.utils.json_to_sheet(data);
@@ -14727,6 +14887,9 @@ function exportCruceMovRecuentosHtml(){
    r1:it.r1,r2:it.r2,r3:it.r3,
    totalRec:it.totalRec,
    diff:it.diff,
+   estado:it.estado||'',
+   estadoCls:it.estadoCls||'neutral',
+   estadoDetalle:it.estadoDetalle||'',
    movs:it.movs
   }))
  };
@@ -14798,6 +14961,12 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 .badge.warn{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
 .badge.danger{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
 .badge.neutral{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.cruceObsPill{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:7px;font-size:10.5px;font-weight:700;line-height:1.2;max-width:175px;white-space:normal;text-align:right;vertical-align:top}
+.cruceObsPill.ok{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+.cruceObsPill.warn{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.cruceObsPill.info{background:#e0f2fe;color:#075985;border:1px solid #bae6fd}
+.cruceObsPill.danger{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.cruceObsPill.neutral{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
 @media (max-width:760px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.toolbar,.noPrint,.cruceColFltBtn,.cruceColPop{display:none!important}body{padding:0;background:#fff}}
 </style>
@@ -14858,13 +15027,15 @@ const fmtDate=s=>{if(!s)return '—';const m=String(s).match(/^(\\d{4})-(\\d{2})
 const tipoCls=t=>{const x=String(t||'').toUpperCase();if(x==='ENT')return 'ok';if(x==='TRS'||x==='TRA')return 'info';if(x==='AJS')return 'warn';if(x==='CON')return 'danger';return 'neutral';};
 const expanded=new Set();
 const subFilters=new Map();
-const colFilters=D.initColFilters||{bien:{q:'',cat:''},saldo:{op:'',min:'',max:''},r1:{op:'',min:'',max:''},r2:{op:'',min:'',max:''},r3:{op:'',min:'',max:''},totalRec:{op:'',min:'',max:''},diff:{op:'',min:'',max:''}};
+const colFilters=D.initColFilters||{bien:{q:'',cat:''},saldo:{op:'',min:'',max:''},r1:{op:'',min:'',max:''},r2:{op:'',min:'',max:''},r3:{op:'',min:'',max:''},totalRec:{op:'',min:'',max:''},diff:{op:'',min:'',max:'',estado:''}};
+if(colFilters.diff && colFilters.diff.estado===undefined)colFilters.diff.estado='';
 let colSort=D.initColSort||{col:'',dir:''};
 let openColPop='';
 
 $('repSub').textContent='Generado: '+D.generado+' · Depósitos: '+(D.selDeps.length?D.selDeps.join(', '):'Todos')+(D.desde?' · Desde: '+fmtDate(D.desde):'')+(D.hasta?' · Hasta: '+fmtDate(D.hasta):'');
 [0,1,2].forEach(i=>{const th=$('thR'+(i+1)),lb=$('thR'+(i+1)+'Lbl');if(D.recNames[i]){th.hidden=false;if(lb)lb.textContent=D.recNames[i];}});
 const cats=[...new Set(D.rows.map(r=>r.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+const estados=[...new Set(D.rows.map(r=>r.estado).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
 $('qCat').innerHTML='<option value="">Todas las categorías</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
 
 function matchNum(val,f){
@@ -14878,22 +15049,23 @@ function matchNum(val,f){
  if(f.max!=='' && f.max!==null && f.max!==undefined){const mx=Number(f.max);if(Number.isFinite(mx) && v>mx+0.0001)return false;}
  return true;
 }
-function isColAct(c){if(colSort.col===c && colSort.dir)return true;const f=colFilters[c];if(!f)return false;return c==='bien'?!!(f.q.trim()||f.cat):!!(f.op||f.min!==''||f.max!=='');}
+function isColAct(c){if(colSort.col===c && colSort.dir)return true;const f=colFilters[c];if(!f)return false;if(c==='bien')return !!(f.q.trim()||f.cat);if(c==='diff')return !!(f.op||f.min!==''||f.max!==''||f.estado);return !!(f.op||f.min!==''||f.max!=='');}
 function hasAnyColFlt(){return Object.keys(colFilters).some(c=>isColAct(c));}
-function resetCol(c){if(c==='bien')colFilters.bien={q:'',cat:''};else if(colFilters[c])colFilters[c]={op:'',min:'',max:''};if(colSort.col===c)colSort={col:'',dir:''};}
+function resetCol(c){if(c==='bien')colFilters.bien={q:'',cat:''};else if(c==='diff')colFilters.diff={op:'',min:'',max:'',estado:''};else if(colFilters[c])colFilters[c]={op:'',min:'',max:''};if(colSort.col===c)colSort={col:'',dir:''};}
 function closeColPop(){$('colPop').hidden=true;openColPop='';}
 function openColFilterPop(col,btn){
  const pop=$('colPop');
  if(openColPop===col && !pop.hidden){closeColPop();return;}
  openColPop=col;
- const titles={bien:'Bien de Uso',saldo:'Saldo Bejerman',r1:D.recNames[0]||'Recuento 1',r2:D.recNames[1]||'Recuento 2',r3:D.recNames[2]||'Recuento 3',totalRec:'Total Recuentos',diff:'Diferencia Real'};
+ const titles={bien:'Bien de Uso',saldo:'Saldo Bejerman',r1:D.recNames[0]||'Recuento 1',r2:D.recNames[1]||'Recuento 2',r3:D.recNames[2]||'Recuento 3',totalRec:'Total Recuentos',diff:'Diferencia Real / Estado'};
  const f=colFilters[col],isA=colSort.col===col&&colSort.dir==='asc',isD=colSort.col===col&&colSort.dir==='desc';
  let body='';
  if(col==='bien'){
   body='<div class="cruceColSortRow"><button type="button" class="cruceColSortBtn'+(isA?' active':'')+'" data-ps="asc">A → Z</button><button type="button" class="cruceColSortBtn'+(isD?' active':'')+'" data-ps="desc">Z → A</button></div><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Buscar código / descripción<input id="pBienQ" value="'+esc(f.q)+'" placeholder="Filtrar texto…"></label><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Categoría<select id="pBienCat"><option value="">Todas las categorías</option>'+cats.map(c=>'<option value="'+esc(c)+'"'+(f.cat===c?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select></label>';
  }else{
   const ops=col==='diff'?[['','Todos'],['eq0','OK (= 0)'],['gt','Sobrante (> 0)'],['lt','Faltante (< 0)'],['ne0','Con diferencia (≠ 0)']]:[['','Todos'],['gt','Mayor a 0 (> 0)'],['eq0','Igual a 0 (= 0)'],['lt','Menor a 0 (< 0)'],['ne0','Distinto de 0 (≠ 0)']];
-  body='<div class="cruceColSortRow"><button type="button" class="cruceColSortBtn'+(isA?' active':'')+'" data-ps="asc">Menor → Mayor</button><button type="button" class="cruceColSortBtn'+(isD?' active':'')+'" data-ps="desc">Mayor → Menor</button></div><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Condición<select id="pNumOp">'+ops.map(([v,l])=>'<option value="'+v+'"'+(f.op===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label><div class="cruceColRangeRow"><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Mínimo<input type="number" step="any" id="pNumMin" value="'+esc(f.min)+'" placeholder="—"></label><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Máximo<input type="number" step="any" id="pNumMax" value="'+esc(f.max)+'" placeholder="—"></label></div>';
+  const estH=col==='diff'?'<label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Estado / Observación<select id="pDiffEst"><option value="">Todos los estados</option>'+estados.map(s=>'<option value="'+esc(s)+'"'+(f.estado===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>':'';
+  body='<div class="cruceColSortRow"><button type="button" class="cruceColSortBtn'+(isA?' active':'')+'" data-ps="asc">Menor → Mayor</button><button type="button" class="cruceColSortBtn'+(isD?' active':'')+'" data-ps="desc">Mayor → Menor</button></div>'+estH+'<label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Condición<select id="pNumOp">'+ops.map(([v,l])=>'<option value="'+v+'"'+(f.op===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label><div class="cruceColRangeRow"><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Mínimo<input type="number" step="any" id="pNumMin" value="'+esc(f.min)+'" placeholder="—"></label><label style="display:grid;gap:4px;font-size:11.5px;color:var(--muted)">Máximo<input type="number" step="any" id="pNumMax" value="'+esc(f.max)+'" placeholder="—"></label></div>';
  }
  pop.innerHTML='<div class="cruceColPopTitle"><span>'+esc(titles[col]||col)+'</span></div>'+body+'<div class="cruceColPopFoot"><button type="button" id="pClr">Limpiar</button><button type="button" id="pCls">Cerrar</button></div>';
  pop.hidden=false;
@@ -14911,6 +15083,7 @@ function openColFilterPop(col,btn){
   $('pBienCat').addEventListener('change',e=>{colFilters.bien.cat=e.target.value;render();});
   $('pBienQ').focus();
  }else{
+  if($('pDiffEst'))$('pDiffEst').addEventListener('change',e=>{colFilters.diff.estado=e.target.value;render();});
   $('pNumOp').addEventListener('change',e=>{colFilters[col].op=e.target.value;render();});
   $('pNumMin').addEventListener('input',e=>{colFilters[col].min=e.target.value;render();});
   $('pNumMax').addEventListener('input',e=>{colFilters[col].max=e.target.value;render();});
@@ -14952,13 +15125,14 @@ function render(){
  const fq=(colFilters.bien.q||'').trim().toLocaleLowerCase('es');
  const list=D.rows.filter(it=>{
   if(cat && it.categoria!==cat)return false;
-  if(q && !(it.codigo+' '+it.descripcion+' '+it.categoria).toLocaleLowerCase('es').includes(q))return false;
+  if(q && !(it.codigo+' '+it.descripcion+' '+it.categoria+' '+(it.estado||'')).toLocaleLowerCase('es').includes(q))return false;
   if(fq && !(it.codigo+' '+it.descripcion+' '+it.categoria).toLocaleLowerCase('es').includes(fq))return false;
   if(colFilters.bien.cat && it.categoria!==colFilters.bien.cat)return false;
   if(!matchNum(it.saldo,colFilters.saldo))return false;
   if(!matchNum(it.r1,colFilters.r1))return false;
   if(!matchNum(it.r2,colFilters.r2))return false;
   if(!matchNum(it.r3,colFilters.r3))return false;
+  if(colFilters.diff.estado && it.estado!==colFilters.diff.estado)return false;
   if(D.hasAnyRec){
    if(!matchNum(it.totalRec,colFilters.totalRec))return false;
    if(!matchNum(it.diff||0,colFilters.diff))return false;
@@ -14995,6 +15169,7 @@ function render(){
   const depB=Object.entries(it.porDeposito||{}).filter(([,v])=>Math.abs(v)>0.0001).map(([d,v])=>d+': '+fmtNum(v)).join(' · ');
   let diffH='<span style="color:var(--muted)">—</span>';
   if(D.hasAnyRec){const d=it.diff||0;if(Math.abs(d)<0.0001)diffH='<span class="badge ok">0 (OK)</span>';else if(d>0)diffH='<span class="badge info">+'+esc(fmtNum(d))+'</span>';else diffH='<span class="badge danger">'+esc(fmtNum(d))+'</span>';}
+  const obsH=it.estado?'<div><span class="cruceObsPill '+esc(it.estadoCls||'neutral')+'" title="'+esc(it.estadoDetalle||it.estado)+'">'+esc(it.estado)+'</span></div>':'';
   let det='';
   if(isOpen){
    if(!it.movs.length){det='<tr class="cruceDetailRow"><td colspan="'+colSpan+'" style="color:var(--muted);font-style:italic">Sin movimientos en el rango seleccionado.</td></tr>';}
@@ -15005,7 +15180,7 @@ function render(){
     det='<tr class="cruceDetailRow"><td colspan="'+colSpan+'"><table class="cruceSubTable" data-st="'+esc(it.canonKey)+'"><thead><tr><th>Fecha</th><th>Comprobante</th><th>Depósito</th><th style="text-align:right">Movimiento (+ / −)</th><th>Usuario / Causa</th></tr><tr class="cruceSubFilterRow"><th><input data-sfc="fecha" value="'+esc(sf.fecha)+'" placeholder="Ej. 2026"></th><th><input data-sfc="comp" value="'+esc(sf.comp)+'" placeholder="Tipo o N°…"></th><th><select data-sfc="dep"><option value="">Todos</option>'+deps.map(d=>'<option value="'+esc(d)+'"'+(sf.dep===d?' selected':'')+'>'+esc(d)+'</option>').join('')+'</select></th><th><select data-sfc="sign"><option value="">Todos</option><option value="pos"'+(sf.sign==='pos'?' selected':'')+'>Entradas (+)</option><option value="neg"'+(sf.sign==='neg'?' selected':'')+'>Salidas (−)</option></select></th><th><select data-sfc="usr"><option value="">Todos</option>'+usrs.map(u=>'<option value="'+esc(u)+'"'+(sf.usr===u?' selected':'')+'>'+esc(u)+'</option>').join('')+'</select></th></tr></thead><tbody data-stb="'+esc(it.canonKey)+'">'+buildSubHtml(it.movs,sf)+'</tbody></table></td></tr>';
    }
   }
-  return '<tr class="cruceMainRow'+(isOpen?' expanded':'')+'" data-k="'+esc(it.canonKey)+'"><td><div><span class="cruceChevron">▸</span><strong>'+esc(it.codigo)+'</strong> <span class="badge neutral" style="margin-left:4px;font-size:10px">'+esc(it.categoria)+'</span> <span style="font-size:11px;color:var(--muted)">('+it.movs.length+' mov.)</span></div><div style="font-size:12px;color:var(--muted);padding-left:20px">'+esc(it.descripcion)+'</div></td><td style="text-align:right"><div style="font-weight:800">'+esc(fmtNum(it.saldo))+'</div>'+(depB?'<div style="font-size:11px;color:var(--muted)">'+esc(depB)+'</div>':'')+'</td><td style="text-align:right"'+(D.recNames[0]?'':' hidden')+'>'+esc(fmtNum(it.r1))+'</td><td style="text-align:right"'+(D.recNames[1]?'':' hidden')+'>'+esc(fmtNum(it.r2))+'</td><td style="text-align:right"'+(D.recNames[2]?'':' hidden')+'>'+esc(fmtNum(it.r3))+'</td><td style="text-align:right;font-weight:800">'+(D.hasAnyRec?esc(fmtNum(it.totalRec)):'<span style="color:var(--muted)">—</span>')+'</td><td style="text-align:right">'+diffH+'</td></tr>'+det;
+  return '<tr class="cruceMainRow'+(isOpen?' expanded':'')+'" data-k="'+esc(it.canonKey)+'"><td><div><span class="cruceChevron">▸</span><strong>'+esc(it.codigo)+'</strong> <span class="badge neutral" style="margin-left:4px;font-size:10px">'+esc(it.categoria)+'</span> <span style="font-size:11px;color:var(--muted)">('+it.movs.length+' mov.)</span></div><div style="font-size:12px;color:var(--muted);padding-left:20px">'+esc(it.descripcion)+'</div></td><td style="text-align:right"><div style="font-weight:800">'+esc(fmtNum(it.saldo))+'</div>'+(depB?'<div style="font-size:11px;color:var(--muted)">'+esc(depB)+'</div>':'')+'</td><td style="text-align:right"'+(D.recNames[0]?'':' hidden')+'>'+esc(fmtNum(it.r1))+'</td><td style="text-align:right"'+(D.recNames[1]?'':' hidden')+'>'+esc(fmtNum(it.r2))+'</td><td style="text-align:right"'+(D.recNames[2]?'':' hidden')+'>'+esc(fmtNum(it.r3))+'</td><td style="text-align:right;font-weight:800">'+(D.hasAnyRec?esc(fmtNum(it.totalRec)):'<span style="color:var(--muted)">—</span>')+'</td><td style="text-align:right"><div>'+diffH+'</div>'+obsH+'</td></tr>'+det;
  }).join(''):'<tr><td colspan="'+colSpan+'" style="text-align:center;color:var(--muted);padding:24px">No hay artículos que coincidan con los filtros seleccionados.</td></tr>';
  const byK=new Map(list.map(r=>[r.canonKey,r]));
  tb.querySelectorAll('.cruceSubTable').forEach(t=>{
