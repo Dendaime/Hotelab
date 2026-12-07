@@ -1,6 +1,6 @@
 {
-  "name": "Hotelito · Maestro de Artículos y Recuentos",
-  "short_name": "Hotelito",
+  "name": "Hotelab · Maestro de Artículos y Recuentos",
+  "short_name": "Hotelab",
   "description": "Catálogo maestro de artículos y recuentos físicos para auditorías hoteleras",
   "start_url": "./index.html",
   "display": "standalone",
