@@ -1682,8 +1682,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
        </div>
       </div>
       <input id="cruceSearch" placeholder="Buscar código o descripción…" style="flex:1;min-width:190px">
-      <button type="button" class="auditChipBtn" id="cruceOnlyDiffBtn" title="Mostrar solo artículos con diferencia entre Recuentos y Saldo Bejerman">≠ Solo con diferencias</button>
-      <button type="button" class="auditChipBtn active" id="cruceOnlyActiveBtn" title="Ocultar artículos con 0 movimientos y 0 en recuentos">≠0 Con actividad</button>
      </div>
     </div>
 
@@ -13956,8 +13954,6 @@ if($('bejConnSyncNowBtn'))$('bejConnSyncNowBtn').addEventListener('click',reques
 // ============================================================================
 // CRUCE DE MOVIMIENTOS BSU VS RECUENTOS (HASTA 3 DEPÓSITOS × HASTA 3 RECUENTOS)
 // ============================================================================
-let cruceOnlyDiff=false;
-let cruceOnlyActive=true;
 let cruceSelectedDeps=[]; // max 3
 let cruceSelectedRecs=[]; // max 3
 let cruceAllDeposList=[];
@@ -14236,12 +14232,6 @@ function getCruceRowsData(){
 
  if(q){
   rows=rows.filter(it=>(`${it.codigo} ${it.descripcion} ${it.categoria}`).toLocaleLowerCase('es').includes(q));
- }
- if(cruceOnlyActive){
-  rows=rows.filter(it=>Math.abs(it.entradas)>0.0001 || Math.abs(it.salidas)>0.0001 || Math.abs(it.totalRec)>0.0001);
- }
- if(cruceOnlyDiff && hasAnyRec){
-  rows=rows.filter(it=>Math.abs(it.diff||0)>0.0001);
  }
 
  const baseRows=rows.slice();
@@ -14833,7 +14823,6 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
  <div class="toolbar">
   <input id="qSearch" placeholder="Buscar código, descripción o categoría…" style="flex:1;min-width:220px">
   <select id="qCat"><option value="">Todas las categorías</option></select>
-  <button type="button" id="qOnlyDiff">≠ Solo con diferencias</button>
  </div>
  <div class="meta">
   <span id="metaCount"></span>
@@ -14869,7 +14858,6 @@ const fmtDate=s=>{if(!s)return '—';const m=String(s).match(/^(\\d{4})-(\\d{2})
 const tipoCls=t=>{const x=String(t||'').toUpperCase();if(x==='ENT')return 'ok';if(x==='TRS'||x==='TRA')return 'info';if(x==='AJS')return 'warn';if(x==='CON')return 'danger';return 'neutral';};
 const expanded=new Set();
 const subFilters=new Map();
-let onlyDiff=false;
 const colFilters=D.initColFilters||{bien:{q:'',cat:''},saldo:{op:'',min:'',max:''},r1:{op:'',min:'',max:''},r2:{op:'',min:'',max:''},r3:{op:'',min:'',max:''},totalRec:{op:'',min:'',max:''},diff:{op:'',min:'',max:''}};
 let colSort=D.initColSort||{col:'',dir:''};
 let openColPop='';
@@ -14964,7 +14952,6 @@ function render(){
  const fq=(colFilters.bien.q||'').trim().toLocaleLowerCase('es');
  const list=D.rows.filter(it=>{
   if(cat && it.categoria!==cat)return false;
-  if(onlyDiff && D.hasAnyRec && Math.abs(it.diff||0)<=0.0001)return false;
   if(q && !(it.codigo+' '+it.descripcion+' '+it.categoria).toLocaleLowerCase('es').includes(q))return false;
   if(fq && !(it.codigo+' '+it.descripcion+' '+it.categoria).toLocaleLowerCase('es').includes(fq))return false;
   if(colFilters.bien.cat && it.categoria!==colFilters.bien.cat)return false;
@@ -15037,7 +15024,6 @@ document.addEventListener('click',e=>{if(!$('colPop').hidden && !e.target.closes
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeColPop();});
 $('qSearch').addEventListener('input',render);
 $('qCat').addEventListener('change',render);
-$('qOnlyDiff').addEventListener('click',()=>{onlyDiff=!onlyDiff;$('qOnlyDiff').classList.toggle('active',onlyDiff);render();});
 $('toggleAllBtn').addEventListener('click',()=>{
  if(expanded.size){expanded.clear();$('toggleAllBtn').textContent='Expandir todos';}
  else{D.rows.forEach(r=>expanded.add(r.canonKey));$('toggleAllBtn').textContent='Contraer todos';}
@@ -15132,16 +15118,6 @@ document.addEventListener('click',e=>{
  if($('cruceRecMultiPop') && !$('cruceRecMultiPop').hidden && !e.target.closest('#cruceRecWrap'))$('cruceRecMultiPop').hidden=true;
 });
 if($('cruceSearch'))$('cruceSearch').addEventListener('input',renderCruceMovRecuentos);
-if($('cruceOnlyDiffBtn'))$('cruceOnlyDiffBtn').addEventListener('click',()=>{
- cruceOnlyDiff=!cruceOnlyDiff;
- $('cruceOnlyDiffBtn').classList.toggle('active',cruceOnlyDiff);
- renderCruceMovRecuentos();
-});
-if($('cruceOnlyActiveBtn'))$('cruceOnlyActiveBtn').addEventListener('click',()=>{
- cruceOnlyActive=!cruceOnlyActive;
- $('cruceOnlyActiveBtn').classList.toggle('active',cruceOnlyActive);
- renderCruceMovRecuentos();
-});
 
 // Soporte multi-pestaña: ↗ en menú lateral, Ctrl+Clic y clic medio en pestañas y sub-pestañas
 document.querySelectorAll('[data-open-new-tab]').forEach(el=>{
