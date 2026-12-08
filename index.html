@@ -2580,22 +2580,83 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
 
 
 <div id="acgmFacturaModal" class="overlay">
- <div class="dialog" style="max-width:780px">
-  <button class="secondary closeDialog" data-close="acgmFacturaModal">Cerrar</button>
-  <h2 id="aDetTitle" style="margin:0 0 4px;padding-right:70px">Detalle de factura</h2>
-  <p id="aDetMeta" style="margin:0 0 12px;font-size:12px;color:var(--muted)"></p>
-  <div id="aDetLoading" class="notice info" style="margin:0 0 10px" hidden>Cargando comprobantes e historial de estados desde ACGM…</div>
-  <div id="aDetLinks"></div>
-  <div id="aDetHistorialBox" hidden></div>
-  <div id="aDetObsBox" class="notice info" style="margin-top:12px" hidden></div>
-  <div class="acgmAuditObsBox" id="aDetAuditObsBox">
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-    <strong style="font-size:12.5px">Observación auditoría <span style="font-weight:500;color:var(--muted)">(solo Hotelab)</span></strong>
-    <span id="aDetAuditObsSaved" style="font-size:11.5px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
+ <div class="dialog wide vDetDialog">
+  <div class="vDetHead">
+   <div class="vDetHeadMain">
+    <h2 id="aDetTitle">Detalle de factura</h2>
+    <p id="aDetMeta">—</p>
    </div>
-   <textarea id="aDetAuditObsInput" placeholder="Escribí una observación de auditoría para este registro…"></textarea>
-   <div style="display:flex;justify-content:flex-end;margin-top:8px">
-    <button type="button" class="sm" id="aDetAuditObsSaveBtn">Guardar observación</button>
+   <div class="vDetHeadActs">
+    <button type="button" class="vDetCatBtn" id="aDetCatBtn" title="Asignar o cambiar categoría">
+     <span class="acgmCatDot" style="width:8px;height:8px;flex:0 0 8px;background:var(--line)"></span>
+     <span class="vDetCatBtnLabel">Categoría</span>
+     <span style="font-size:10px;opacity:.7">▾</span>
+    </button>
+    <div id="aDetNavWrap" class="vDetNavGrp" hidden>
+     <button type="button" class="vDetNavBtn" id="aDetPrevBtn" title="Registro anterior (←)" aria-label="Registro anterior">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+     </button>
+     <span id="aDetNavCount" class="vDetNavCnt">1 / 1</span>
+     <button type="button" class="vDetNavBtn" id="aDetNextBtn" title="Registro siguiente (→)" aria-label="Registro siguiente">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+     </button>
+    </div>
+    <button type="button" class="secondary sm" data-close="acgmFacturaModal">Cerrar</button>
+   </div>
+  </div>
+
+  <div class="vDetSplit">
+   <div class="vDetLeftPane">
+    <div id="aDetLoading" class="notice info" style="margin:0" hidden>Cargando comprobantes e historial de estados desde ACGM…</div>
+    <div id="aDetSummaryBox" class="card" style="padding:10px 12px;margin:0;box-shadow:none"></div>
+    <div id="aDetHistorialBox" hidden></div>
+    <div id="aDetObsBox" class="notice info" style="margin:0" hidden></div>
+    <div class="acgmAuditObsBox" id="aDetAuditObsBox" style="margin:0">
+     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <strong style="font-size:12.5px">Observación auditoría <span style="font-weight:500;color:var(--muted)">(solo Hotelab)</span></strong>
+      <span id="aDetAuditObsSaved" style="font-size:11.5px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
+     </div>
+     <textarea id="aDetAuditObsInput" placeholder="Escribí una observación de auditoría para este registro…"></textarea>
+     <div style="display:flex;justify-content:flex-end;margin-top:8px">
+      <button type="button" class="sm" id="aDetAuditObsSaveBtn">Guardar observación</button>
+     </div>
+    </div>
+   </div>
+
+   <div class="vDetViewerPane">
+    <div id="aDetDocTabs" class="vDetDocTabs" hidden></div>
+    <div class="vDetViewerBar">
+     <span id="aDetDocName" class="vDetDocName">Sin comprobante adjunto</span>
+     <div class="vDetViewerCtrls">
+      <div id="aDetImgControls" style="display:inline-flex;align-items:center;gap:4px" hidden>
+       <span id="aDetZoomPct" class="vDetZoomPct">100%</span>
+       <button type="button" class="vDetToolBtn active" id="aDetPanBtn" title="Herramienta de mano (arrastrá para mover)" aria-label="Herramienta de mano">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+       </button>
+       <button type="button" class="vDetToolBtn" id="aDetRotBtn" title="Rotar 90° (R)" aria-label="Rotar 90 grados">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+       </button>
+       <button type="button" class="vDetToolBtn" id="aDetZoomInBtn" title="Acercar (+)" aria-label="Acercar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+       </button>
+       <button type="button" class="vDetToolBtn" id="aDetZoomOutBtn" title="Alejar (-)" aria-label="Alejar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+       </button>
+       <button type="button" class="vDetToolBtn" id="aDetResetBtn" title="Restablecer vista (0)" aria-label="Restablecer vista">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+       </button>
+      </div>
+      <a id="aDetOpenTabBtn" class="vDetToolBtn" href="#" target="_blank" rel="noopener" title="Abrir archivo en pestaña nueva" hidden>Abrir ↗</a>
+     </div>
+    </div>
+    <div id="aDetCanvas" class="vDetCanvas">
+     <img id="aDetImg" alt="Comprobante adjunto" draggable="false" hidden>
+     <iframe id="aDetPdfFrame" title="Visor de documento PDF" hidden></iframe>
+     <div id="aDetNoDoc" class="vDetEmpty">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:.55"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span>Sin comprobante adjunto en este registro.</span>
+     </div>
+    </div>
    </div>
   </div>
  </div>
@@ -12945,6 +13006,7 @@ function assignAcgmCategory(f,catId){
  saveAcgmAuditMetaLocal();
  syncAcgmRecordMetaToServer(key);
  renderAcgmFacturas();
+ if(typeof updateADetCatButton==='function')updateADetCatButton();
 }
 
 function renderAcgmCatFilterUI(){
@@ -13362,12 +13424,315 @@ function renderAcgmFacturas(){
   tr.addEventListener('click',e=>{
    if(lpTriggered){e.stopPropagation();lpTriggered=false;return;}
    closeAcgmCtxMenu();
-   openAcgmFacturaDetail(item);
+   openAcgmFacturaDetail(item,list,Number(tr.dataset.acgmIdx));
   });
  });
 }
 
-function renderAcgmFacturaDetailContent(base,det){
+const aDetViewer={
+ currentRec:null,
+ list:[],
+ listIdx:-1,
+ docs:[],
+ activeIdx:0,
+ activeUrl:'',
+ isPdf:false,
+ zoom:VDET_DEFAULT_ZOOM,
+ rotation:0,
+ panMode:true,
+ panX:0,
+ panY:0,
+ dragging:false,
+ startX:0,
+ startY:0,
+ startPanX:0,
+ startPanY:0,
+ inited:false
+};
+
+function updateADetCatButton(){
+ const btn=$('aDetCatBtn');
+ if(!btn)return;
+ const f=aDetViewer.currentRec;
+ const key=f?getAcgmRecordKey(f):'';
+ const catId=(key && typeof acgmAuditMeta==='object' && acgmAuditMeta[key]?.catId)||'';
+ const cat=catId?getAcgmCatById(catId):null;
+ if(cat){
+  btn.style.setProperty('background',`${cat.color}1a`,'important');
+  btn.style.setProperty('color',cat.color,'important');
+  btn.style.setProperty('border-color',`${cat.color}66`,'important');
+  btn.title=`Categoría: ${cat.name} (clic para cambiar)`;
+  btn.innerHTML=`<span class="acgmCatDot" style="width:8px;height:8px;flex:0 0 8px;background:${esc(cat.color)}"></span><span class="vDetCatBtnLabel">${esc(cat.name)}</span><span style="font-size:10px;opacity:.75">▾</span>`;
+ }else{
+  btn.style.removeProperty('background');
+  btn.style.removeProperty('color');
+  btn.style.removeProperty('border-color');
+  btn.title='Asignar categoría a este registro';
+  btn.innerHTML='<span class="acgmCatDot" style="width:8px;height:8px;flex:0 0 8px;background:var(--line)"></span><span class="vDetCatBtnLabel">Categoría</span><span style="font-size:10px;opacity:.7">▾</span>';
+ }
+}
+
+function aDetApplyTransform(){
+ const img=$('aDetImg');
+ const pct=$('aDetZoomPct');
+ const panBtn=$('aDetPanBtn');
+ const canvas=$('aDetCanvas');
+ if(img && !img.hidden){
+  img.style.transform=`translate(${aDetViewer.panX}px, ${aDetViewer.panY}px) scale(${aDetViewer.zoom}) rotate(${aDetViewer.rotation}deg)`;
+ }
+ if(pct)pct.textContent=`${Math.round(aDetViewer.zoom*100)}%`;
+ if(panBtn){
+  panBtn.classList.toggle('active',aDetViewer.panMode);
+  panBtn.title=aDetViewer.panMode?'Herramienta de mano activa (arrastrá para mover)':'Activar herramienta de mano';
+ }
+ if(canvas){
+  const hasImg=!aDetViewer.isPdf && aDetViewer.docs.length>0;
+  canvas.classList.toggle('pan-ready',hasImg && aDetViewer.panMode && !aDetViewer.dragging);
+  canvas.classList.toggle('pan-dragging',hasImg && aDetViewer.panMode && aDetViewer.dragging);
+  canvas.classList.toggle('scroll-mode',hasImg && !aDetViewer.panMode);
+ }
+}
+
+function aDetResetView(){
+ aDetViewer.zoom=VDET_DEFAULT_ZOOM;
+ aDetViewer.rotation=0;
+ aDetViewer.panX=0;
+ aDetViewer.panY=0;
+ aDetViewer.dragging=false;
+ aDetApplyTransform();
+}
+
+function aDetShowActiveDoc(idx,preserveIfSameUrl=false){
+ const docs=aDetViewer.docs;
+ const tabsEl=$('aDetDocTabs');
+ const nameEl=$('aDetDocName');
+ const ctrlsEl=$('aDetImgControls');
+ const openBtn=$('aDetOpenTabBtn');
+ const img=$('aDetImg');
+ const pdf=$('aDetPdfFrame');
+ const noDoc=$('aDetNoDoc');
+
+ if(!docs.length){
+  aDetViewer.activeIdx=0;
+  aDetViewer.activeUrl='';
+  aDetViewer.isPdf=false;
+  if(tabsEl){tabsEl.hidden=true;tabsEl.innerHTML='';}
+  if(nameEl)nameEl.textContent='Sin comprobante adjunto';
+  if(ctrlsEl)ctrlsEl.hidden=true;
+  if(openBtn){openBtn.hidden=true;openBtn.removeAttribute('href');}
+  if(img){img.hidden=true;img.removeAttribute('src');}
+  if(pdf){pdf.hidden=true;pdf.removeAttribute('src');}
+  if(noDoc)noDoc.hidden=false;
+  aDetResetView();
+  return;
+ }
+
+ const safeIdx=Math.max(0,Math.min(idx,docs.length-1));
+ aDetViewer.activeIdx=safeIdx;
+ const doc=docs[safeIdx];
+
+ if(tabsEl){
+  tabsEl.hidden=false;
+  tabsEl.innerHTML=docs.map((d,i)=>{
+   const num=i<9?`<span style="opacity:.65;margin-right:4px;font-variant-numeric:tabular-nums">${i+1}</span>`:'';
+   return `<button type="button" class="vDetDocTab${i===safeIdx?' active':''}" data-adet-doc-idx="${i}" title="${esc(d.label)}${i<9?` (tecla ${i+1})`:''}">${num}${esc(d.label)}</button>`;
+  }).join('');
+ }
+ if(nameEl)nameEl.textContent=`${doc.label}${docs.length>1?` (${safeIdx+1}/${docs.length})`:''}`;
+ if(openBtn){openBtn.href=doc.url;openBtn.hidden=false;}
+ if(noDoc)noDoc.hidden=true;
+
+ if(preserveIfSameUrl && aDetViewer.activeUrl===doc.url)return;
+ aDetViewer.activeUrl=doc.url;
+
+ const isPdf=vDetIsPdfUrl(doc.url);
+ aDetViewer.isPdf=isPdf;
+ aDetResetView();
+
+ if(isPdf){
+  if(ctrlsEl)ctrlsEl.hidden=true;
+  if(img){img.hidden=true;img.removeAttribute('src');}
+  if(pdf){pdf.src=doc.url;pdf.hidden=false;}
+ }else{
+  if(pdf){pdf.hidden=true;pdf.removeAttribute('src');}
+  if(ctrlsEl)ctrlsEl.hidden=false;
+  if(img){
+   img.dataset.docUrl=doc.url;
+   img.src=doc.url;
+   img.alt=doc.label;
+   img.hidden=false;
+  }
+ }
+ aDetApplyTransform();
+}
+
+function initADetViewer(){
+ if(aDetViewer.inited)return;
+ aDetViewer.inited=true;
+
+ const tabsEl=$('aDetDocTabs');
+ if(tabsEl){
+  tabsEl.addEventListener('click',e=>{
+   const btn=e.target.closest('[data-adet-doc-idx]');
+   if(!btn)return;
+   aDetShowActiveDoc(Number(btn.dataset.adetDocIdx));
+  });
+ }
+
+ const img=$('aDetImg');
+ if(img){
+  img.addEventListener('error',()=>{
+   const doc=aDetViewer.docs[aDetViewer.activeIdx];
+   if(!doc || aDetViewer.isPdf || img.dataset.docUrl!==doc.url)return;
+   aDetViewer.isPdf=true;
+   img.hidden=true;
+   if($('aDetImgControls'))$('aDetImgControls').hidden=true;
+   const pdf=$('aDetPdfFrame');
+   if(pdf){pdf.src=doc.url;pdf.hidden=false;}
+   aDetApplyTransform();
+  });
+ }
+
+ if($('aDetPanBtn'))$('aDetPanBtn').addEventListener('click',()=>{
+  aDetViewer.panMode=!aDetViewer.panMode;
+  aDetApplyTransform();
+ });
+ if($('aDetRotBtn'))$('aDetRotBtn').addEventListener('click',()=>{
+  aDetViewer.rotation=(aDetViewer.rotation+90)%360;
+  aDetApplyTransform();
+ });
+ if($('aDetZoomInBtn'))$('aDetZoomInBtn').addEventListener('click',()=>{
+  aDetViewer.zoom=Math.min(VDET_MAX_ZOOM,+(aDetViewer.zoom+0.35).toFixed(2));
+  aDetApplyTransform();
+ });
+ if($('aDetZoomOutBtn'))$('aDetZoomOutBtn').addEventListener('click',()=>{
+  aDetViewer.zoom=Math.max(VDET_MIN_ZOOM,+(aDetViewer.zoom-0.35).toFixed(2));
+  aDetApplyTransform();
+ });
+ if($('aDetResetBtn'))$('aDetResetBtn').addEventListener('click',aDetResetView);
+
+ if($('aDetCatBtn'))$('aDetCatBtn').addEventListener('click',e=>{
+  e.stopPropagation();
+  if(!aDetViewer.currentRec)return;
+  const m=$('acgmCtxMenu');
+  if(m && !m.hidden){
+   closeAcgmCtxMenu();
+   return;
+  }
+  const rect=$('aDetCatBtn').getBoundingClientRect();
+  openAcgmCtxMenu(aDetViewer.currentRec,rect.left,rect.bottom+6);
+ });
+
+ if($('aDetPrevBtn'))$('aDetPrevBtn').addEventListener('click',()=>{
+  if(aDetViewer.listIdx>0){
+   openAcgmFacturaDetail(aDetViewer.list[aDetViewer.listIdx-1],aDetViewer.list,aDetViewer.listIdx-1);
+  }
+ });
+ if($('aDetNextBtn'))$('aDetNextBtn').addEventListener('click',()=>{
+  if(aDetViewer.listIdx>=0 && aDetViewer.listIdx<aDetViewer.list.length-1){
+   openAcgmFacturaDetail(aDetViewer.list[aDetViewer.listIdx+1],aDetViewer.list,aDetViewer.listIdx+1);
+  }
+ });
+
+ const canvas=$('aDetCanvas');
+ if(canvas){
+  canvas.addEventListener('wheel',e=>{
+   if(aDetViewer.isPdf || !aDetViewer.docs.length)return;
+   e.preventDefault();
+   e.stopPropagation();
+   const delta=e.deltaY<0?0.25:-0.25;
+   aDetViewer.zoom=Math.min(VDET_MAX_ZOOM,Math.max(VDET_MIN_ZOOM,+(aDetViewer.zoom+delta).toFixed(2)));
+   aDetApplyTransform();
+  },{passive:false});
+
+  canvas.addEventListener('dblclick',()=>{
+   if(aDetViewer.isPdf || !aDetViewer.docs.length)return;
+   if(aDetViewer.zoom>1.15){
+    aDetResetView();
+   }else{
+    aDetViewer.zoom=2.2;
+    aDetApplyTransform();
+   }
+  });
+
+  canvas.addEventListener('pointerdown',e=>{
+   if(aDetViewer.isPdf || !aDetViewer.docs.length || !aDetViewer.panMode || e.button!==0)return;
+   canvas.setPointerCapture(e.pointerId);
+   aDetViewer.dragging=true;
+   aDetViewer.startX=e.clientX;
+   aDetViewer.startY=e.clientY;
+   aDetViewer.startPanX=aDetViewer.panX;
+   aDetViewer.startPanY=aDetViewer.panY;
+   aDetApplyTransform();
+  });
+  canvas.addEventListener('pointermove',e=>{
+   if(!aDetViewer.dragging)return;
+   aDetViewer.panX=aDetViewer.startPanX+(e.clientX-aDetViewer.startX);
+   aDetViewer.panY=aDetViewer.startPanY+(e.clientY-aDetViewer.startY);
+   aDetApplyTransform();
+  });
+  const endDrag=()=>{
+   if(!aDetViewer.dragging)return;
+   aDetViewer.dragging=false;
+   aDetApplyTransform();
+  };
+  canvas.addEventListener('pointerup',endDrag);
+  canvas.addEventListener('pointercancel',endDrag);
+ }
+
+ document.addEventListener('keydown',e=>{
+  const modal=$('acgmFacturaModal');
+  if(!modal || !modal.classList.contains('show'))return;
+  if($('acgmCatModal')?.classList.contains('show'))return;
+  const tag=document.activeElement?.tagName;
+  if(tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT')return;
+  if(e.key==='Escape'){
+   e.preventDefault();
+   const m=$('acgmCtxMenu');
+   if(m && !m.hidden){closeAcgmCtxMenu();return;}
+   hide('acgmFacturaModal');
+   return;
+  }
+  if(e.key==='ArrowLeft' && aDetViewer.listIdx>0){
+   e.preventDefault();
+   openAcgmFacturaDetail(aDetViewer.list[aDetViewer.listIdx-1],aDetViewer.list,aDetViewer.listIdx-1);
+   return;
+  }
+  if(e.key==='ArrowRight' && aDetViewer.listIdx>=0 && aDetViewer.listIdx<aDetViewer.list.length-1){
+   e.preventDefault();
+   openAcgmFacturaDetail(aDetViewer.list[aDetViewer.listIdx+1],aDetViewer.list,aDetViewer.listIdx+1);
+   return;
+  }
+  if(e.key>='1' && e.key<='9'){
+   const idx=Number(e.key)-1;
+   if(idx<aDetViewer.docs.length){
+    e.preventDefault();
+    aDetShowActiveDoc(idx);
+    return;
+   }
+  }
+  if(!aDetViewer.isPdf && aDetViewer.docs.length){
+   if(e.key==='+' || e.key==='='){
+    e.preventDefault();
+    aDetViewer.zoom=Math.min(VDET_MAX_ZOOM,+(aDetViewer.zoom+0.35).toFixed(2));
+    aDetApplyTransform();
+   }else if(e.key==='-'){
+    e.preventDefault();
+    aDetViewer.zoom=Math.max(VDET_MIN_ZOOM,+(aDetViewer.zoom-0.35).toFixed(2));
+    aDetApplyTransform();
+   }else if(e.key==='r' || e.key==='R'){
+    e.preventDefault();
+    aDetViewer.rotation=(aDetViewer.rotation+90)%360;
+    aDetApplyTransform();
+   }else if(e.key==='0'){
+    e.preventDefault();
+    aDetResetView();
+   }
+  }
+ });
+}
+
+function renderAcgmFacturaDetailContent(base,det,preserveDoc=false){
  const f={...base,...(det||{})};
  const prov=det?.proveedor||{};
  const isSol=(f._tipoOrigen==='solicitud' || f.nro_acgm==null);
@@ -13377,13 +13742,25 @@ function renderAcgmFacturaDetailContent(base,det){
  $('aDetTitle').textContent=`Factura ${f.nro_factura||'S/N'} · ${provNombre}`;
  $('aDetMeta').textContent=`${isSol?'Solicitud de pago':'ACGM #'+(f.nro_acgm??'—')} (ID ${f.id_factura??'—'}) · Creada: ${f.fecha_creacion||'—'}${f.fecha_modificacion?` · Modificada: ${f.fecha_modificacion}`:''}`;
 
+ const sumBox=$('aDetSummaryBox');
+ if(sumBox){
+  const fmtAmt=v=>v!=null && v!==''?`$ ${Number(v).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})}`:'—';
+  sumBox.innerHTML=`
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:12px">
+    <div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:700">Empresa / Rubro</div><div style="font-weight:600">${esc(f.nombre_empresa||'—')}${f.nombre_rubro?` · ${esc(f.nombre_rubro)}`:''}</div></div>
+    <div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:700">Estado</div><div style="font-weight:600">${esc(f.estado_nombre||f.estado||'—')}</div></div>
+    <div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:700">Facturado</div><div style="font-weight:700;font-variant-numeric:tabular-nums">${fmtAmt(f.monto_facturado)}</div></div>
+    <div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:700">A pagar</div><div style="font-weight:700;color:var(--accent2);font-variant-numeric:tabular-nums">${fmtAmt(f.monto_pagar)}</div></div>
+    ${Number(f.monto_retencion||0)>0?`<div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:700">Retención</div><div style="font-weight:700;font-variant-numeric:tabular-nums">${fmtAmt(f.monto_retencion)}</div></div>`:''}
+    ${f.cuit?`<div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:700">CUIT</div><div style="font-weight:600">${esc(f.cuit)}</div></div>`:''}
+   </div>
+  `;
+ }
+
  const docs=extractAcgmDocLinks(f);
- $('aDetLinks').innerHTML=docs.length
-  ? `<details class="acgmDetails">
-      <summary><span>Comprobantes y archivos disponibles <span style="font-weight:600;color:var(--muted)">(${docs.length})</span></span></summary>
-      <div class="acgmDetailsBody"><div class="evidLinksRow" style="margin:0">${docs.map(d=>`<a class="evidLinkBtn" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)}</a>`).join('')}</div></div>
-     </details>`
-  : '<div class="acgmDetails"><div class="acgmDetailsBody"><span class="pill no">Sin comprobantes adjuntos</span></div></div>';
+ aDetViewer.docs=docs;
+ const keepIdx=preserveDoc?Math.min(aDetViewer.activeIdx,Math.max(0,docs.length-1)):0;
+ aDetShowActiveDoc(keepIdx,preserveDoc);
 
  const histBox=$('aDetHistorialBox');
  const histHtml=renderAcgmHistorialHtml(f);
@@ -13408,22 +13785,46 @@ function renderAcgmFacturaDetailContent(base,det){
  $('aDetAuditObsSaved').hidden=true;
 }
 
-async function openAcgmFacturaDetail(f){
+async function openAcgmFacturaDetail(f,navList=null,navIdx=-1){
  if(!f)return;
+ initADetViewer();
+ closeAcgmCtxMenu();
+ aDetViewer.currentRec=f;
+ updateADetCatButton();
+
+ if(Array.isArray(navList)){
+  aDetViewer.list=navList;
+  aDetViewer.listIdx=navIdx>=0?navIdx:navList.indexOf(f);
+ }else if(aDetViewer.list.length){
+  aDetViewer.listIdx=aDetViewer.list.indexOf(f);
+ }
+ const navWrap=$('aDetNavWrap');
+ if(navWrap){
+  const showNav=aDetViewer.list.length>1 && aDetViewer.listIdx>=0;
+  navWrap.hidden=!showNav;
+  if(showNav){
+   $('aDetNavCount').textContent=`${aDetViewer.listIdx+1} / ${aDetViewer.list.length}`;
+   $('aDetPrevBtn').disabled=aDetViewer.listIdx<=0;
+   $('aDetNextBtn').disabled=aDetViewer.listIdx>=aDetViewer.list.length-1;
+  }
+ }
+
  const connected=!!(acgmSession?.cookie || acgmSession?.token);
  const cached=f.id_factura?acgmDetailCache[f.id_factura]:null;
- renderAcgmFacturaDetailContent(f,cached);
+ renderAcgmFacturaDetailContent(f,cached,false);
  $('aDetLoading').hidden=!connected || !!cached || !f.id_factura;
  show('acgmFacturaModal');
  if(connected && !cached && f.id_factura){
   try{
    const det=await fetchAcgmFacturaDetail(f.id_factura);
+   if(aDetViewer.currentRec!==f)return;
    $('aDetLoading').hidden=true;
    if(det){
-    renderAcgmFacturaDetailContent(f,det);
+    renderAcgmFacturaDetailContent(f,det,true);
     renderAcgmFacturas();
    }
   }catch(e){
+   if(aDetViewer.currentRec!==f)return;
    $('aDetLoading').hidden=true;
    showAcgmError('No se pudo cargar el detalle completo de la factura: '+(e.message||e));
   }
