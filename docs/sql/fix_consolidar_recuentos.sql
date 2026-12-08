@@ -277,6 +277,8 @@ BEGIN
   END LOOP;
 
   -- 6. Pasar los recuentos individuales a estado 'consolidado' (solo lectura)
+  PERFORM set_config('app.recuentos_consolidate_rpc', 'true', true);
+
   UPDATE public.recuentos
   SET
     estado = 'consolidado',
