@@ -457,9 +457,15 @@ input::placeholder{color:#9aa8ad}
 .vDetCanvas.scroll-mode{overflow:auto;touch-action:auto;cursor:default}
 .vDetCanvas.pdf-mode{padding:0;background:#fff}
 .vDetCanvas.pdf-mode iframe{border-radius:0}
-.vDetCanvas img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line);box-shadow:0 3px 14px #10202618;transform-origin:center center;transition:transform .12s ease-out}
-.vDetCanvas.pan-dragging img{transition:none}
+.vDetCanvas img,.vDetCanvas canvas{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line);box-shadow:0 3px 14px #10202618;transform-origin:center center;transition:transform .12s ease-out}
+.vDetCanvas.pan-dragging img,.vDetCanvas.pan-dragging canvas{transition:none}
 .vDetCanvas iframe{width:100%;height:100%;border:0;border-radius:8px;background:#fff}
+.vDetPdfNav{display:inline-flex;align-items:center;gap:2px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:1px 3px;margin-right:4px}
+.vDetPdfNav[hidden]{display:none!important}
+.vDetPdfNav button{padding:3px 6px!important;border:0!important;background:transparent!important;color:var(--text)!important;border-radius:6px!important;font-size:12px;line-height:1;cursor:pointer}
+.vDetPdfNav button:hover:not(:disabled){background:var(--hover-bg)!important;color:var(--hover-ink)!important}
+.vDetPdfNav button:disabled{opacity:.35;cursor:not-allowed}
+.vDetPdfNav span{font-size:11px;font-weight:700;color:var(--muted);padding:0 4px;font-variant-numeric:tabular-nums}
 .vDetEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:24px;font-size:12.5px}
 @media(max-width:960px){
  .vDetDialog{height:auto;max-height:94vh!important;overflow-y:auto!important}
@@ -2513,6 +2519,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
     <div class="vDetViewerBar">
      <span id="vDetDocName" class="vDetDocName">Sin comprobante adjunto</span>
      <div class="vDetViewerCtrls">
+      <div id="vDetPdfNav" class="vDetPdfNav" hidden>
+       <button type="button" id="vDetPdfPrevBtn" title="Página anterior (Re Pág)" aria-label="Página anterior">‹</button>
+       <span id="vDetPdfPageLbl">1 / 1</span>
+       <button type="button" id="vDetPdfNextBtn" title="Página siguiente (Av Pág)" aria-label="Página siguiente">›</button>
+      </div>
       <div id="vDetImgControls" style="display:inline-flex;align-items:center;gap:4px" hidden>
        <span id="vDetZoomPct" class="vDetZoomPct">100%</span>
        <button type="button" class="vDetToolBtn active" id="vDetPanBtn" title="Herramienta de mano (arrastrá para mover)" aria-label="Herramienta de mano">
@@ -2536,6 +2547,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
     </div>
     <div id="vDetCanvas" class="vDetCanvas">
      <img id="vDetImg" alt="Comprobante adjunto" draggable="false" hidden>
+     <canvas id="vDetPdfCanvas" hidden></canvas>
      <iframe id="vDetPdfFrame" title="Visor de documento PDF" hidden></iframe>
      <div id="vDetNoDoc" class="vDetEmpty">
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:.55"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -2630,6 +2642,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
     <div class="vDetViewerBar">
      <span id="aDetDocName" class="vDetDocName">Sin comprobante adjunto</span>
      <div class="vDetViewerCtrls">
+      <div id="aDetPdfNav" class="vDetPdfNav" hidden>
+       <button type="button" id="aDetPdfPrevBtn" title="Página anterior (Re Pág)" aria-label="Página anterior">‹</button>
+       <span id="aDetPdfPageLbl">1 / 1</span>
+       <button type="button" id="aDetPdfNextBtn" title="Página siguiente (Av Pág)" aria-label="Página siguiente">›</button>
+      </div>
       <div id="aDetImgControls" style="display:inline-flex;align-items:center;gap:4px" hidden>
        <span id="aDetZoomPct" class="vDetZoomPct">100%</span>
        <button type="button" class="vDetToolBtn active" id="aDetPanBtn" title="Herramienta de mano (arrastrá para mover)" aria-label="Herramienta de mano">
@@ -2653,6 +2670,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
     </div>
     <div id="aDetCanvas" class="vDetCanvas">
      <img id="aDetImg" alt="Comprobante adjunto" draggable="false" hidden>
+     <canvas id="aDetPdfCanvas" hidden></canvas>
      <iframe id="aDetPdfFrame" title="Visor de documento PDF" hidden></iframe>
      <div id="aDetNoDoc" class="vDetEmpty">
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:.55"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -12058,6 +12076,125 @@ function renderVestaRecepciones(){
 const VDET_MAX_ZOOM=5;
 const VDET_MIN_ZOOM=0.5;
 const VDET_DEFAULT_ZOOM=1;
+const VDET_PDF_DEFAULT_ZOOM=1.5;
+
+let _pdfJsLoadPromise=null;
+function ensurePdfJsLoaded(){
+ if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+ if(_pdfJsLoadPromise)return _pdfJsLoadPromise;
+ _pdfJsLoadPromise=new Promise((resolve,reject)=>{
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+  s.onload=()=>{
+   if(window.pdfjsLib){
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    resolve(window.pdfjsLib);
+   }else{
+    _pdfJsLoadPromise=null;
+    reject(new Error('pdfjsLib no disponible'));
+   }
+  };
+  s.onerror=()=>{
+   _pdfJsLoadPromise=null;
+   reject(new Error('Error cargando PDF.js'));
+  };
+  document.head.appendChild(s);
+ });
+ return _pdfJsLoadPromise;
+}
+
+async function detRenderPdfPage(state,prefix,pageNum,applyFn){
+ if(!state.pdfDoc)return;
+ const seq=state.pdfSeq;
+ const safePage=Math.max(1,Math.min(pageNum,state.pdfNumPages||1));
+ state.pdfPage=safePage;
+ const nav=$(prefix+'PdfNav');
+ const lbl=$(prefix+'PdfPageLbl');
+ const prevBtn=$(prefix+'PdfPrevBtn');
+ const nextBtn=$(prefix+'PdfNextBtn');
+ if(nav)nav.hidden=(state.pdfNumPages||1)<=1;
+ if(lbl)lbl.textContent=`${safePage} / ${state.pdfNumPages||1}`;
+ if(prevBtn)prevBtn.disabled=safePage<=1;
+ if(nextBtn)nextBtn.disabled=safePage>=(state.pdfNumPages||1);
+ try{
+  const page=await state.pdfDoc.getPage(safePage);
+  if(state.pdfSeq!==seq)return;
+  const baseVp=page.getViewport({scale:1});
+  const maxDim=Math.max(baseVp.width,baseVp.height)||1;
+  const renderScale=Math.min(2.4,2600/maxDim);
+  const vp=page.getViewport({scale:renderScale});
+  const c=$(prefix+'PdfCanvas');
+  if(!c)return;
+  c.width=Math.round(vp.width);
+  c.height=Math.round(vp.height);
+  const ctx=c.getContext('2d',{alpha:false});
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(0,0,c.width,c.height);
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  if(state.pdfSeq!==seq)return;
+  c.hidden=false;
+  state.panX=0;
+  state.panY=0;
+  applyFn();
+ }catch(err){
+  console.warn('No se pudo renderizar página PDF:',err);
+ }
+}
+
+async function detLoadPdfToViewer(state,prefix,url,applyFn){
+ state.pdfSeq=(state.pdfSeq||0)+1;
+ const seq=state.pdfSeq;
+ state.pdfDoc=null;
+ state.pdfNumPages=0;
+ state.pdfPage=1;
+ state.pdfCanvasActive=false;
+ state.isPdf=false;
+ state.defaultZoom=VDET_PDF_DEFAULT_ZOOM;
+ state.zoom=VDET_PDF_DEFAULT_ZOOM;
+ state.rotation=0;
+ state.panX=0;
+ state.panY=0;
+ state.dragging=false;
+ state.panMode=true;
+
+ const img=$(prefix+'Img');
+ const pdfCanvas=$(prefix+'PdfCanvas');
+ const pdfFrame=$(prefix+'PdfFrame');
+ const ctrls=$(prefix+'ImgControls');
+ const nav=$(prefix+'PdfNav');
+ if(img){img.hidden=true;img.removeAttribute('src');}
+ if(pdfCanvas)pdfCanvas.hidden=true;
+ if(pdfFrame){pdfFrame.hidden=true;pdfFrame.removeAttribute('src');}
+ if(nav)nav.hidden=true;
+ if(ctrls)ctrls.hidden=true;
+ applyFn();
+
+ try{
+  const pdfjs=await ensurePdfJsLoaded();
+  if(state.pdfSeq!==seq)return;
+  const loadingTask=pdfjs.getDocument({url,withCredentials:false});
+  const pdfDoc=await loadingTask.promise;
+  if(state.pdfSeq!==seq)return;
+  state.pdfDoc=pdfDoc;
+  state.pdfNumPages=pdfDoc.numPages||1;
+  state.pdfCanvasActive=true;
+  state.isPdf=false;
+  if(ctrls)ctrls.hidden=false;
+  await detRenderPdfPage(state,prefix,1,applyFn);
+ }catch(err){
+  if(state.pdfSeq!==seq)return;
+  console.warn('PDF.js fallback a iframe (posible CORS):',err);
+  state.pdfDoc=null;
+  state.pdfCanvasActive=false;
+  state.isPdf=true;
+  if(pdfCanvas)pdfCanvas.hidden=true;
+  if(ctrls)ctrls.hidden=true;
+  if(nav)nav.hidden=true;
+  if(pdfFrame){pdfFrame.src=vDetBuildPdfUrl(url);pdfFrame.hidden=false;}
+  applyFn();
+ }
+}
+
 const vDetViewer={
  currentRec:null,
  list:[],
@@ -12065,6 +12202,12 @@ const vDetViewer={
  docs:[],
  activeIdx:0,
  isPdf:false,
+ pdfCanvasActive:false,
+ pdfDoc:null,
+ pdfPage:1,
+ pdfNumPages:0,
+ pdfSeq:0,
+ defaultZoom:VDET_DEFAULT_ZOOM,
  zoom:VDET_DEFAULT_ZOOM,
  rotation:0,
  panMode:true,
@@ -12110,28 +12253,29 @@ function vDetBuildPdfUrl(url){
 
 function vDetApplyTransform(){
  const img=$('vDetImg');
+ const pdfCanvas=$('vDetPdfCanvas');
  const pct=$('vDetZoomPct');
  const panBtn=$('vDetPanBtn');
  const canvas=$('vDetCanvas');
- if(img && !img.hidden){
-  img.style.transform=`translate(${vDetViewer.panX}px, ${vDetViewer.panY}px) scale(${vDetViewer.zoom}) rotate(${vDetViewer.rotation}deg)`;
- }
+ const tf=`translate(${vDetViewer.panX}px, ${vDetViewer.panY}px) scale(${vDetViewer.zoom}) rotate(${vDetViewer.rotation}deg)`;
+ if(img && !img.hidden)img.style.transform=tf;
+ if(pdfCanvas && !pdfCanvas.hidden)pdfCanvas.style.transform=tf;
  if(pct)pct.textContent=`${Math.round(vDetViewer.zoom*100)}%`;
  if(panBtn){
   panBtn.classList.toggle('active',vDetViewer.panMode);
   panBtn.title=vDetViewer.panMode?'Herramienta de mano activa (arrastrá para mover)':'Activar herramienta de mano';
  }
  if(canvas){
-  const hasImg=!vDetViewer.isPdf && vDetViewer.docs.length>0;
+  const hasInteractive=!vDetViewer.isPdf && vDetViewer.docs.length>0;
   canvas.classList.toggle('pdf-mode',vDetViewer.isPdf && vDetViewer.docs.length>0);
-  canvas.classList.toggle('pan-ready',hasImg && vDetViewer.panMode && !vDetViewer.dragging);
-  canvas.classList.toggle('pan-dragging',hasImg && vDetViewer.panMode && vDetViewer.dragging);
-  canvas.classList.toggle('scroll-mode',hasImg && !vDetViewer.panMode);
+  canvas.classList.toggle('pan-ready',hasInteractive && vDetViewer.panMode && !vDetViewer.dragging);
+  canvas.classList.toggle('pan-dragging',hasInteractive && vDetViewer.panMode && vDetViewer.dragging);
+  canvas.classList.toggle('scroll-mode',hasInteractive && !vDetViewer.panMode);
  }
 }
 
 function vDetResetView(){
- vDetViewer.zoom=VDET_DEFAULT_ZOOM;
+ vDetViewer.zoom=vDetViewer.defaultZoom||VDET_DEFAULT_ZOOM;
  vDetViewer.rotation=0;
  vDetViewer.panX=0;
  vDetViewer.panY=0;
@@ -12144,14 +12288,23 @@ function vDetShowActiveDoc(idx){
  const tabsEl=$('vDetDocTabs');
  const nameEl=$('vDetDocName');
  const ctrlsEl=$('vDetImgControls');
+ const navEl=$('vDetPdfNav');
  const openBtn=$('vDetOpenTabBtn');
  const img=$('vDetImg');
+ const pdfCanvas=$('vDetPdfCanvas');
  const pdf=$('vDetPdfFrame');
  const noDoc=$('vDetNoDoc');
+
+ vDetViewer.pdfSeq=(vDetViewer.pdfSeq||0)+1;
+ vDetViewer.pdfDoc=null;
+ vDetViewer.pdfCanvasActive=false;
+ if(navEl)navEl.hidden=true;
+ if(pdfCanvas)pdfCanvas.hidden=true;
 
  if(!docs.length){
   vDetViewer.activeIdx=0;
   vDetViewer.isPdf=false;
+  vDetViewer.defaultZoom=VDET_DEFAULT_ZOOM;
   if(tabsEl){tabsEl.hidden=true;tabsEl.innerHTML='';}
   if(nameEl)nameEl.textContent='Sin comprobante adjunto';
   if(ctrlsEl)ctrlsEl.hidden=true;
@@ -12176,14 +12329,12 @@ function vDetShowActiveDoc(idx){
  if(noDoc)noDoc.hidden=true;
 
  const isPdf=vDetIsPdfUrl(doc.url);
- vDetViewer.isPdf=isPdf;
- vDetResetView();
-
  if(isPdf){
-  if(ctrlsEl)ctrlsEl.hidden=true;
-  if(img){img.hidden=true;img.removeAttribute('src');}
-  if(pdf){pdf.src=vDetBuildPdfUrl(doc.url);pdf.hidden=false;}
+  detLoadPdfToViewer(vDetViewer,'vDet',doc.url,vDetApplyTransform);
  }else{
+  vDetViewer.isPdf=false;
+  vDetViewer.defaultZoom=VDET_DEFAULT_ZOOM;
+  vDetResetView();
   if(pdf){pdf.hidden=true;pdf.removeAttribute('src');}
   if(ctrlsEl)ctrlsEl.hidden=false;
   if(img){
@@ -12192,8 +12343,8 @@ function vDetShowActiveDoc(idx){
    img.alt=doc.label;
    img.hidden=false;
   }
+  vDetApplyTransform();
  }
- vDetApplyTransform();
 }
 
 function initVDetViewer(){
@@ -12213,16 +12364,18 @@ function initVDetViewer(){
  if(img){
   img.addEventListener('error',()=>{
    const doc=vDetViewer.docs[vDetViewer.activeIdx];
-   if(!doc || vDetViewer.isPdf || img.dataset.docUrl!==doc.url)return;
-   // Fallback automático a iframe si la URL firmada devuelve PDF u otro documento embebible
-   vDetViewer.isPdf=true;
-   img.hidden=true;
-   if($('vDetImgControls'))$('vDetImgControls').hidden=true;
-   const pdf=$('vDetPdfFrame');
-   if(pdf){pdf.src=vDetBuildPdfUrl(doc.url);pdf.hidden=false;}
-   vDetApplyTransform();
+   if(!doc || vDetViewer.isPdf || vDetViewer.pdfCanvasActive || img.dataset.docUrl!==doc.url)return;
+   // Fallback automático a PDF.js (y luego iframe si hay CORS) si la URL firmada devuelve PDF
+   detLoadPdfToViewer(vDetViewer,'vDet',doc.url,vDetApplyTransform);
   });
  }
+
+ if($('vDetPdfPrevBtn'))$('vDetPdfPrevBtn').addEventListener('click',()=>{
+  if(vDetViewer.pdfDoc && vDetViewer.pdfPage>1)detRenderPdfPage(vDetViewer,'vDet',vDetViewer.pdfPage-1,vDetApplyTransform);
+ });
+ if($('vDetPdfNextBtn'))$('vDetPdfNextBtn').addEventListener('click',()=>{
+  if(vDetViewer.pdfDoc && vDetViewer.pdfPage<vDetViewer.pdfNumPages)detRenderPdfPage(vDetViewer,'vDet',vDetViewer.pdfPage+1,vDetApplyTransform);
+ });
 
  if($('vDetPanBtn'))$('vDetPanBtn').addEventListener('click',()=>{
   vDetViewer.panMode=!vDetViewer.panMode;
@@ -12278,10 +12431,10 @@ function initVDetViewer(){
 
   canvas.addEventListener('dblclick',()=>{
    if(vDetViewer.isPdf || !vDetViewer.docs.length)return;
-   if(vDetViewer.zoom>1.15){
+   if(vDetViewer.zoom>(vDetViewer.defaultZoom||1)+0.2){
     vDetResetView();
    }else{
-    vDetViewer.zoom=2.2;
+    vDetViewer.zoom=Math.min(VDET_MAX_ZOOM,+((vDetViewer.defaultZoom||1)+1).toFixed(2));
     vDetApplyTransform();
    }
   });
@@ -12333,6 +12486,18 @@ function initVDetViewer(){
    e.preventDefault();
    openVestaRecepcionDetail(vDetViewer.list[vDetViewer.listIdx+1],vDetViewer.list,vDetViewer.listIdx+1);
    return;
+  }
+  if(vDetViewer.pdfDoc){
+   if(e.key==='PageUp' && vDetViewer.pdfPage>1){
+    e.preventDefault();
+    detRenderPdfPage(vDetViewer,'vDet',vDetViewer.pdfPage-1,vDetApplyTransform);
+    return;
+   }
+   if(e.key==='PageDown' && vDetViewer.pdfPage<vDetViewer.pdfNumPages){
+    e.preventDefault();
+    detRenderPdfPage(vDetViewer,'vDet',vDetViewer.pdfPage+1,vDetApplyTransform);
+    return;
+   }
   }
   if(!vDetViewer.isPdf && vDetViewer.docs.length){
    if(e.key==='+' || e.key==='='){
@@ -13444,6 +13609,12 @@ const aDetViewer={
  activeIdx:0,
  activeUrl:'',
  isPdf:false,
+ pdfCanvasActive:false,
+ pdfDoc:null,
+ pdfPage:1,
+ pdfNumPages:0,
+ pdfSeq:0,
+ defaultZoom:VDET_DEFAULT_ZOOM,
  zoom:VDET_DEFAULT_ZOOM,
  rotation:0,
  panMode:true,
@@ -13481,28 +13652,29 @@ function updateADetCatButton(){
 
 function aDetApplyTransform(){
  const img=$('aDetImg');
+ const pdfCanvas=$('aDetPdfCanvas');
  const pct=$('aDetZoomPct');
  const panBtn=$('aDetPanBtn');
  const canvas=$('aDetCanvas');
- if(img && !img.hidden){
-  img.style.transform=`translate(${aDetViewer.panX}px, ${aDetViewer.panY}px) scale(${aDetViewer.zoom}) rotate(${aDetViewer.rotation}deg)`;
- }
+ const tf=`translate(${aDetViewer.panX}px, ${aDetViewer.panY}px) scale(${aDetViewer.zoom}) rotate(${aDetViewer.rotation}deg)`;
+ if(img && !img.hidden)img.style.transform=tf;
+ if(pdfCanvas && !pdfCanvas.hidden)pdfCanvas.style.transform=tf;
  if(pct)pct.textContent=`${Math.round(aDetViewer.zoom*100)}%`;
  if(panBtn){
   panBtn.classList.toggle('active',aDetViewer.panMode);
   panBtn.title=aDetViewer.panMode?'Herramienta de mano activa (arrastrá para mover)':'Activar herramienta de mano';
  }
  if(canvas){
-  const hasImg=!aDetViewer.isPdf && aDetViewer.docs.length>0;
+  const hasInteractive=!aDetViewer.isPdf && aDetViewer.docs.length>0;
   canvas.classList.toggle('pdf-mode',aDetViewer.isPdf && aDetViewer.docs.length>0);
-  canvas.classList.toggle('pan-ready',hasImg && aDetViewer.panMode && !aDetViewer.dragging);
-  canvas.classList.toggle('pan-dragging',hasImg && aDetViewer.panMode && aDetViewer.dragging);
-  canvas.classList.toggle('scroll-mode',hasImg && !aDetViewer.panMode);
+  canvas.classList.toggle('pan-ready',hasInteractive && aDetViewer.panMode && !aDetViewer.dragging);
+  canvas.classList.toggle('pan-dragging',hasInteractive && aDetViewer.panMode && aDetViewer.dragging);
+  canvas.classList.toggle('scroll-mode',hasInteractive && !aDetViewer.panMode);
  }
 }
 
 function aDetResetView(){
- aDetViewer.zoom=VDET_DEFAULT_ZOOM;
+ aDetViewer.zoom=aDetViewer.defaultZoom||VDET_DEFAULT_ZOOM;
  aDetViewer.rotation=0;
  aDetViewer.panX=0;
  aDetViewer.panY=0;
@@ -13515,18 +13687,26 @@ function aDetShowActiveDoc(idx,preserveIfSameUrl=false){
  const tabsEl=$('aDetDocTabs');
  const nameEl=$('aDetDocName');
  const ctrlsEl=$('aDetImgControls');
+ const navEl=$('aDetPdfNav');
  const openBtn=$('aDetOpenTabBtn');
  const img=$('aDetImg');
+ const pdfCanvas=$('aDetPdfCanvas');
  const pdf=$('aDetPdfFrame');
  const noDoc=$('aDetNoDoc');
 
  if(!docs.length){
+  aDetViewer.pdfSeq=(aDetViewer.pdfSeq||0)+1;
+  aDetViewer.pdfDoc=null;
+  aDetViewer.pdfCanvasActive=false;
   aDetViewer.activeIdx=0;
   aDetViewer.activeUrl='';
   aDetViewer.isPdf=false;
+  aDetViewer.defaultZoom=VDET_DEFAULT_ZOOM;
   if(tabsEl){tabsEl.hidden=true;tabsEl.innerHTML='';}
   if(nameEl)nameEl.textContent='Sin comprobante adjunto';
   if(ctrlsEl)ctrlsEl.hidden=true;
+  if(navEl)navEl.hidden=true;
+  if(pdfCanvas)pdfCanvas.hidden=true;
   if(openBtn){openBtn.hidden=true;openBtn.removeAttribute('href');}
   if(img){img.hidden=true;img.removeAttribute('src');}
   if(pdf){pdf.hidden=true;pdf.removeAttribute('src');}
@@ -13553,15 +13733,19 @@ function aDetShowActiveDoc(idx,preserveIfSameUrl=false){
  if(preserveIfSameUrl && aDetViewer.activeUrl===doc.url)return;
  aDetViewer.activeUrl=doc.url;
 
- const isPdf=vDetIsPdfUrl(doc.url);
- aDetViewer.isPdf=isPdf;
- aDetResetView();
+ aDetViewer.pdfSeq=(aDetViewer.pdfSeq||0)+1;
+ aDetViewer.pdfDoc=null;
+ aDetViewer.pdfCanvasActive=false;
+ if(navEl)navEl.hidden=true;
+ if(pdfCanvas)pdfCanvas.hidden=true;
 
+ const isPdf=vDetIsPdfUrl(doc.url);
  if(isPdf){
-  if(ctrlsEl)ctrlsEl.hidden=true;
-  if(img){img.hidden=true;img.removeAttribute('src');}
-  if(pdf){pdf.src=vDetBuildPdfUrl(doc.url);pdf.hidden=false;}
+  detLoadPdfToViewer(aDetViewer,'aDet',doc.url,aDetApplyTransform);
  }else{
+  aDetViewer.isPdf=false;
+  aDetViewer.defaultZoom=VDET_DEFAULT_ZOOM;
+  aDetResetView();
   if(pdf){pdf.hidden=true;pdf.removeAttribute('src');}
   if(ctrlsEl)ctrlsEl.hidden=false;
   if(img){
@@ -13570,8 +13754,8 @@ function aDetShowActiveDoc(idx,preserveIfSameUrl=false){
    img.alt=doc.label;
    img.hidden=false;
   }
+  aDetApplyTransform();
  }
- aDetApplyTransform();
 }
 
 function initADetViewer(){
@@ -13591,15 +13775,17 @@ function initADetViewer(){
  if(img){
   img.addEventListener('error',()=>{
    const doc=aDetViewer.docs[aDetViewer.activeIdx];
-   if(!doc || aDetViewer.isPdf || img.dataset.docUrl!==doc.url)return;
-   aDetViewer.isPdf=true;
-   img.hidden=true;
-   if($('aDetImgControls'))$('aDetImgControls').hidden=true;
-   const pdf=$('aDetPdfFrame');
-   if(pdf){pdf.src=vDetBuildPdfUrl(doc.url);pdf.hidden=false;}
-   aDetApplyTransform();
+   if(!doc || aDetViewer.isPdf || aDetViewer.pdfCanvasActive || img.dataset.docUrl!==doc.url)return;
+   detLoadPdfToViewer(aDetViewer,'aDet',doc.url,aDetApplyTransform);
   });
  }
+
+ if($('aDetPdfPrevBtn'))$('aDetPdfPrevBtn').addEventListener('click',()=>{
+  if(aDetViewer.pdfDoc && aDetViewer.pdfPage>1)detRenderPdfPage(aDetViewer,'aDet',aDetViewer.pdfPage-1,aDetApplyTransform);
+ });
+ if($('aDetPdfNextBtn'))$('aDetPdfNextBtn').addEventListener('click',()=>{
+  if(aDetViewer.pdfDoc && aDetViewer.pdfPage<aDetViewer.pdfNumPages)detRenderPdfPage(aDetViewer,'aDet',aDetViewer.pdfPage+1,aDetApplyTransform);
+ });
 
  if($('aDetPanBtn'))$('aDetPanBtn').addEventListener('click',()=>{
   aDetViewer.panMode=!aDetViewer.panMode;
@@ -13655,10 +13841,10 @@ function initADetViewer(){
 
   canvas.addEventListener('dblclick',()=>{
    if(aDetViewer.isPdf || !aDetViewer.docs.length)return;
-   if(aDetViewer.zoom>1.15){
+   if(aDetViewer.zoom>(aDetViewer.defaultZoom||1)+0.2){
     aDetResetView();
    }else{
-    aDetViewer.zoom=2.2;
+    aDetViewer.zoom=Math.min(VDET_MAX_ZOOM,+((aDetViewer.defaultZoom||1)+1).toFixed(2));
     aDetApplyTransform();
    }
   });
@@ -13710,6 +13896,18 @@ function initADetViewer(){
    e.preventDefault();
    openAcgmFacturaDetail(aDetViewer.list[aDetViewer.listIdx+1],aDetViewer.list,aDetViewer.listIdx+1);
    return;
+  }
+  if(aDetViewer.pdfDoc){
+   if(e.key==='PageUp' && aDetViewer.pdfPage>1){
+    e.preventDefault();
+    detRenderPdfPage(aDetViewer,'aDet',aDetViewer.pdfPage-1,aDetApplyTransform);
+    return;
+   }
+   if(e.key==='PageDown' && aDetViewer.pdfPage<aDetViewer.pdfNumPages){
+    e.preventDefault();
+    detRenderPdfPage(aDetViewer,'aDet',aDetViewer.pdfPage+1,aDetApplyTransform);
+    return;
+   }
   }
   if(e.key>='1' && e.key<='9'){
    const idx=Number(e.key)-1;
