@@ -743,6 +743,13 @@ input::placeholder{color:#9aa8ad}
 .cruceColFltBtn.active:hover{opacity:1;background:var(--hover-border)!important;color:#fff!important;border-color:var(--hover-border)!important}
 .cruceColFltBtn svg{width:10px;height:10px;display:block}
 .cruceColPop{position:fixed;z-index:260;width:260px;max-width:calc(100vw - 16px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 36px #10202633;padding:10px;display:grid;gap:8px;font-size:12.5px;color:var(--text)}
+.recDlBtn{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:6px 8px!important;line-height:1;flex-shrink:0}
+.recDlPop{position:fixed;z-index:260;min-width:152px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 32px #1020262b;padding:5px;display:grid;gap:3px}
+.recDlPop[hidden]{display:none!important}
+.recDlOpt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:7px 10px;border:0;border-radius:7px;background:transparent;color:var(--text);font:600 12.5px 'DM Sans',sans-serif;text-align:left;cursor:pointer}
+.recDlOpt:hover{background:var(--hover-bg)!important;color:var(--hover-ink)!important}
+.recDlOpt .recDlExt{font-size:11px;font-weight:500;color:var(--muted)}
+.recDlOpt:hover .recDlExt{color:var(--hover-ink)}
 .cruceColPop[hidden]{display:none!important}
 .cruceColPopTitle{font-weight:700;font-size:11.5px;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
 .cruceColSortRow{display:flex;gap:6px}
@@ -1089,6 +1096,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
       <tbody id="recRows"></tbody>
      </table>
      <div class="empty" id="recEmpty" hidden>No hay recuentos registrados todavía.</div>
+    </div>
+    <div id="recDlPop" class="recDlPop" hidden role="menu" aria-label="Formato de descarga">
+     <button type="button" class="recDlOpt" data-rec-dl-fmt="excel" role="menuitem"><span>Excel</span><span class="recDlExt">.xlsx</span></button>
+     <button type="button" class="recDlOpt" data-rec-dl-fmt="pdf" role="menuitem"><span>PDF</span><span class="recDlExt">.pdf</span></button>
     </div>
    </div>
 
@@ -2941,9 +2952,10 @@ function isVestaRecuento(rec=activeRecuento){
 function recTipoPill(tipo,unidad){
  const u=normalizeUnidadNegocio(unidad);
  if(normalizeRecTipo(tipo)==='insumos_preelaborados'){
-  return `<span class="pill consolidado">Insumos / Pre-elab. · ${normalizeVestaUnit(u)}</span>`;
+  const uv=normalizeVestaUnit(u);
+  return `<span class="pill consolidado" style="white-space:nowrap" title="Insumos / Pre-elaborados · ${uv}">I/P · ${uv}</span>`;
  }
- return `<span class="pill">Bienes de uso · ${u}</span>`;
+ return `<span class="pill" style="white-space:nowrap" title="Bienes de uso · ${u}">BSU · ${u}</span>`;
 }
 function getRecuentoCatalog(rec=activeRecuento){
  if(!isVestaRecuento(rec))return all;
@@ -5772,9 +5784,11 @@ function renderRecuentos(){
     <td>${formatDate(r.creado_en)}</td>
     <td>${recEstadoPill(r.estado)}</td>
     <td data-act-cell="1">
-     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-      <button type="button" class="secondary sm" data-dl-excel="${esc(r.id)}">Excel</button>
-      <button type="button" class="secondary sm" data-dl-pdf="${esc(r.id)}">PDF</button>
+     <div style="display:flex;gap:5px;flex-wrap:nowrap;align-items:center">
+      <button type="button" class="secondary sm recDlBtn" data-dl-menu="${esc(r.id)}" title="Descargar reporte (Excel / PDF)" aria-label="Descargar reporte" aria-haspopup="menu">
+       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity:.75"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
       ${isOpenRec?`<button type="button" class="secondary sm" data-edit-rec="${esc(r.id)}" title="Editar nombre, responsable o referencia">Editar</button>`:''}
       ${isOpenRec && !r._offlinePending?`<button type="button" class="danger sm" data-close-rec="${esc(r.id)}" title="Cerrar recuento">Cerrar</button>`:''}
       ${isOpenRec?`<button type="button" class="iconDelBtn" data-del-rec="${esc(r.id)}" title="Eliminar recuento abierto">✕</button>`:''}
@@ -5804,25 +5818,11 @@ function renderRecuentos(){
   });
  });
 
- document.querySelectorAll('[data-dl-excel]').forEach(btn=>{
-  btn.addEventListener('click',async e=>{
+ initRecDlPop();
+ document.querySelectorAll('[data-dl-menu]').forEach(btn=>{
+  btn.addEventListener('click',e=>{
    e.stopPropagation();
-   const rec=recuentos.find(x=>x.id===btn.dataset.dlExcel);
-   if(!rec)return;
-   btn.disabled=true;
-   try{await exportRecuentoById(rec,'excel');}
-   finally{btn.disabled=false;}
-  });
- });
-
- document.querySelectorAll('[data-dl-pdf]').forEach(btn=>{
-  btn.addEventListener('click',async e=>{
-   e.stopPropagation();
-   const rec=recuentos.find(x=>x.id===btn.dataset.dlPdf);
-   if(!rec)return;
-   btn.disabled=true;
-   try{await exportRecuentoById(rec,'pdf');}
-   finally{btn.disabled=false;}
+   openRecDlPop(btn.dataset.dlMenu,btn);
   });
  });
 
@@ -5862,6 +5862,70 @@ function renderRecuentos(){
  });
 
  populateRecuentoRefSelectors();
+}
+
+let recDlPopInited=false;
+let recDlPopRecId=null;
+let recDlPopBtn=null;
+
+function closeRecDlPop(){
+ const pop=$('recDlPop');
+ if(pop)pop.hidden=true;
+ if(recDlPopBtn)recDlPopBtn.setAttribute('aria-expanded','false');
+ recDlPopRecId=null;
+ recDlPopBtn=null;
+}
+
+function openRecDlPop(recId,btn){
+ const pop=$('recDlPop');
+ if(!pop || !btn)return;
+ if(!pop.hidden && recDlPopRecId===recId && recDlPopBtn===btn){
+  closeRecDlPop();
+  return;
+ }
+ closeRecDlPop();
+ recDlPopRecId=recId;
+ recDlPopBtn=btn;
+ btn.setAttribute('aria-expanded','true');
+ pop.hidden=false;
+ const r=btn.getBoundingClientRect();
+ const pw=pop.offsetWidth||152;
+ const ph=pop.offsetHeight||80;
+ let left=r.left;
+ if(left+pw>window.innerWidth-8)left=Math.max(8,r.right-pw);
+ let top=r.bottom+5;
+ if(top+ph>window.innerHeight-8)top=Math.max(8,r.top-ph-5);
+ pop.style.left=Math.round(left)+'px';
+ pop.style.top=Math.round(top)+'px';
+}
+
+function initRecDlPop(){
+ if(recDlPopInited)return;
+ const pop=$('recDlPop');
+ if(!pop)return;
+ recDlPopInited=true;
+ pop.addEventListener('click',async e=>{
+  const opt=e.target.closest('[data-rec-dl-fmt]');
+  if(!opt)return;
+  e.stopPropagation();
+  const fmt=opt.dataset.recDlFmt;
+  const recId=recDlPopRecId;
+  const triggerBtn=recDlPopBtn;
+  closeRecDlPop();
+  const rec=recuentos.find(x=>x.id===recId);
+  if(!rec)return;
+  if(triggerBtn)triggerBtn.disabled=true;
+  try{await exportRecuentoById(rec,fmt);}
+  finally{if(triggerBtn)triggerBtn.disabled=false;}
+ });
+ document.addEventListener('click',e=>{
+  if(!pop.hidden && !e.target.closest('#recDlPop') && !e.target.closest('[data-dl-menu]'))closeRecDlPop();
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && !pop.hidden)closeRecDlPop();
+ });
+ window.addEventListener('scroll',()=>{if(!pop.hidden)closeRecDlPop();},true);
+ window.addEventListener('resize',()=>{if(!pop.hidden)closeRecDlPop();});
 }
 
 async function deleteOpenRecuento(rec,btnEl=null){
