@@ -5528,10 +5528,16 @@ async function loadRecuentos(){
   let serverList=null;
   if(navigator.onLine){
    try{
-    const {data,error}=await sb
+    let {data,error}=await sb
      .from('recuentos')
-     .select('id,nombre,responsable,tipo,estado,creado_por,creado_en,cerrado_por,cerrado_en,consolidado_en_id')
+     .select('id,nombre,responsable,tipo,unidad_negocio,estado,creado_por,creado_en,cerrado_por,cerrado_en,consolidado_en_id')
      .order('creado_en',{ascending:false});
+    if(error && String(error.message||'').includes('unidad_negocio')){
+     ({data,error}=await sb
+      .from('recuentos')
+      .select('id,nombre,responsable,tipo,estado,creado_por,creado_en,cerrado_por,cerrado_en,consolidado_en_id')
+      .order('creado_en',{ascending:false}));
+    }
     if(error)throw error;
     serverList=data||[];
     await idbPut('kv',serverList,'recuentos_list');
@@ -5859,6 +5865,18 @@ function openConsolidateModal(){
   alert('Seleccioná al menos 2 recuentos abiertos sincronizados para consolidar.');
   return;
  }
+ const tiposSel=[...new Set(selectedOpen.map(r=>normalizeRecTipo(r.tipo)))];
+ if(tiposSel.length>1){
+  alert('No se pueden consolidar recuentos de distinto tipo (Bienes de uso vs Insumos / Pre-elaborados).');
+  return;
+ }
+ if(tiposSel[0]==='insumos_preelaborados'){
+  const unidadesSel=[...new Set(selectedOpen.map(r=>getRecuentoUnidad(r)))];
+  if(unidadesSel.length>1){
+   alert('No se pueden consolidar recuentos de insumos de distinta unidad de negocio (HMS vs MWR).');
+   return;
+  }
+ }
 
  $('consolidateChipsList').innerHTML=selectedOpen
   .map(r=>`<span class="chip">${esc(r.nombre)} (${esc(r.responsable)})</span>`)
@@ -5908,7 +5926,8 @@ async function confirmConsolidateRecuentos(){
   if(error)throw error;
 
   if(newId && selectedOpen.every(r=>isVestaRecuento(r))){
-   await sb.from('recuentos').update({tipo:'insumos_preelaborados'}).eq('id',newId);
+   const u=getRecuentoUnidad(selectedOpen[0]);
+   await sb.from('recuentos').update({tipo:'insumos_preelaborados',unidad_negocio:u}).eq('id',newId);
   }
 
   selectedRecuentoIds.clear();
