@@ -422,6 +422,46 @@ input::placeholder{color:#9aa8ad}
 .firmasGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .firmaBox{border:1px solid var(--line);border-radius:11px;padding:10px;background:#fafcfc;text-align:center}
 .firmaBox img{max-height:90px;max-width:100%;object-fit:contain;display:block;margin:6px auto}
+.vDetDialog{width:min(1320px,96vw)!important;max-width:96vw!important;height:min(92vh,880px);max-height:94vh!important;display:flex;flex-direction:column;overflow:hidden!important;padding:0!important}
+.vDetHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel2);flex-shrink:0}
+.vDetHeadMain{min-width:0;flex:1}
+.vDetHeadMain h2{margin:0;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vDetHeadMain p{margin:3px 0 0;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vDetHeadActs{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.vDetNavGrp{display:inline-flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:2px}
+.vDetNavBtn{background:transparent!important;color:var(--text)!important;border:0!important;border-radius:7px!important;padding:4px 7px!important;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.vDetNavBtn:hover:not(:disabled){background:var(--hover-bg)!important;color:var(--hover-ink)!important}
+.vDetNavBtn:disabled{opacity:.35;cursor:not-allowed}
+.vDetNavCnt{font-size:11.5px;font-weight:700;color:var(--muted);padding:0 5px;font-variant-numeric:tabular-nums}
+.vDetSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:14px;padding:14px 16px;flex:1;min-height:0;overflow:hidden}
+.vDetLeftPane{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding-right:2px}
+.vDetViewerPane{display:flex;flex-direction:column;min-height:0;border:1px solid var(--line);border-radius:12px;background:#eef2f4;overflow:hidden}
+.vDetDocTabs{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px 10px;background:var(--panel2);border-bottom:1px solid var(--line);flex-shrink:0}
+.vDetDocTabs[hidden]{display:none!important}
+.vDetDocTab{padding:4px 10px!important;font-size:11.5px!important;border-radius:8px!important;background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line)!important;font-weight:600}
+.vDetDocTab:hover{background:var(--hover-bg)!important;border-color:var(--hover-border)!important;color:var(--hover-ink)!important}
+.vDetDocTab.active{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+.vDetViewerBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0}
+.vDetDocName{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.vDetViewerCtrls{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.vDetZoomPct{font-size:11.5px;font-weight:700;color:var(--muted);margin-right:4px;font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+.vDetToolBtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 7px!important;border-radius:8px!important;border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--text)!important;font-size:11.5px;font-weight:600;line-height:1;text-decoration:none;cursor:pointer}
+.vDetToolBtn:hover{background:var(--hover-bg)!important;border-color:var(--hover-border)!important;color:var(--hover-ink)!important}
+.vDetToolBtn.active{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+.vDetCanvas{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px;user-select:none;touch-action:none;background:#e8eef0}
+.vDetCanvas.pan-ready{cursor:grab}
+.vDetCanvas.pan-dragging{cursor:grabbing}
+.vDetCanvas.scroll-mode{overflow:auto;touch-action:auto;cursor:default}
+.vDetCanvas img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line);box-shadow:0 3px 14px #10202618;transform-origin:center center;transition:transform .12s ease-out}
+.vDetCanvas.pan-dragging img{transition:none}
+.vDetCanvas iframe{width:100%;height:100%;border:0;border-radius:8px;background:#fff}
+.vDetEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:24px;font-size:12.5px}
+@media(max-width:960px){
+ .vDetDialog{height:auto;max-height:94vh!important;overflow-y:auto!important}
+ .vDetSplit{grid-template-columns:1fr;overflow:visible;flex:none}
+ .vDetLeftPane{overflow:visible;padding-right:0}
+ .vDetViewerPane{height:56vh;min-height:400px}
+}
 
 @media (max-width: 1180px), (hover: none) and (pointer: coarse){
  .parcialForm{grid-template-columns:1fr 1fr}
@@ -2407,36 +2447,91 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
 
 <!-- MODAL: DETALLE DE PLANILLA DE RECEPCIÓN (VESTA) -->
 <div id="vestaRecepcionModal" class="overlay">
- <div class="dialog wide" style="width:min(980px,100%)">
-  <button class="secondary closeDialog" data-close="vestaRecepcionModal">Cerrar</button>
-  <h2 id="vDetTitle">Planilla de recepción</h2>
-  <p id="vDetMeta" style="margin-bottom:8px">—</p>
-  <div id="vDetEvidLinks" class="evidLinksRow"></div>
-
-  <div class="tablewrap" style="max-height:42vh;margin-top:10px">
-   <table style="min-width:600px">
-    <thead>
-     <tr>
-      <th>Insumo</th>
-      <th>Unidad</th>
-      <th>Cant. Facturada</th>
-      <th>Cant. Real</th>
-      <th>Precio</th>
-     </tr>
-    </thead>
-    <tbody id="vDetItemsRows"></tbody>
-   </table>
+ <div class="dialog wide vDetDialog">
+  <div class="vDetHead">
+   <div class="vDetHeadMain">
+    <h2 id="vDetTitle">Planilla de recepción</h2>
+    <p id="vDetMeta">—</p>
+   </div>
+   <div class="vDetHeadActs">
+    <div id="vDetNavWrap" class="vDetNavGrp" hidden>
+     <button type="button" class="vDetNavBtn" id="vDetPrevBtn" title="Planilla anterior (←)" aria-label="Planilla anterior">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+     </button>
+     <span id="vDetNavCount" class="vDetNavCnt">1 / 1</span>
+     <button type="button" class="vDetNavBtn" id="vDetNextBtn" title="Planilla siguiente (→)" aria-label="Planilla siguiente">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+     </button>
+    </div>
+    <button type="button" class="secondary sm" data-close="vestaRecepcionModal">Cerrar</button>
+   </div>
   </div>
 
-  <div id="vDetFirmas" class="firmasGrid"></div>
-  <div class="acgmAuditObsBox" id="vDetAuditObsBox">
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-    <strong style="font-size:12.5px">Observación auditoría <span style="font-weight:500;color:var(--muted)">(solo Hotelab)</span></strong>
-    <span id="vDetAuditObsSaved" style="font-size:11.5px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
+  <div class="vDetSplit">
+   <div class="vDetLeftPane">
+    <div class="tablewrap" style="max-height:46vh;margin-top:0">
+     <table style="min-width:500px">
+      <thead>
+       <tr>
+        <th>Insumo</th>
+        <th>Unidad</th>
+        <th>Cant. Facturada</th>
+        <th>Cant. Real</th>
+        <th>Precio</th>
+       </tr>
+      </thead>
+      <tbody id="vDetItemsRows"></tbody>
+     </table>
+    </div>
+
+    <div id="vDetFirmas" class="firmasGrid" style="margin-top:0"></div>
+
+    <div class="acgmAuditObsBox" id="vDetAuditObsBox" style="margin-top:0">
+     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <strong style="font-size:12.5px">Observación auditoría <span style="font-weight:500;color:var(--muted)">(solo Hotelab)</span></strong>
+      <span id="vDetAuditObsSaved" style="font-size:11.5px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
+     </div>
+     <textarea id="vDetAuditObsInput" placeholder="Escribí una observación de auditoría para esta planilla…"></textarea>
+     <div style="display:flex;justify-content:flex-end;margin-top:8px">
+      <button type="button" class="sm" id="vDetAuditObsSaveBtn">Guardar observación</button>
+     </div>
+    </div>
    </div>
-   <textarea id="vDetAuditObsInput" placeholder="Escribí una observación de auditoría para esta planilla…"></textarea>
-   <div style="display:flex;justify-content:flex-end;margin-top:8px">
-    <button type="button" class="sm" id="vDetAuditObsSaveBtn">Guardar observación</button>
+
+   <div class="vDetViewerPane">
+    <div id="vDetDocTabs" class="vDetDocTabs" hidden></div>
+    <div class="vDetViewerBar">
+     <span id="vDetDocName" class="vDetDocName">Sin comprobante adjunto</span>
+     <div class="vDetViewerCtrls">
+      <div id="vDetImgControls" style="display:inline-flex;align-items:center;gap:4px" hidden>
+       <span id="vDetZoomPct" class="vDetZoomPct">100%</span>
+       <button type="button" class="vDetToolBtn active" id="vDetPanBtn" title="Herramienta de mano (arrastrá para mover)" aria-label="Herramienta de mano">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+       </button>
+       <button type="button" class="vDetToolBtn" id="vDetRotBtn" title="Rotar 90° (R)" aria-label="Rotar 90 grados">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+       </button>
+       <button type="button" class="vDetToolBtn" id="vDetZoomInBtn" title="Acercar (+)" aria-label="Acercar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+       </button>
+       <button type="button" class="vDetToolBtn" id="vDetZoomOutBtn" title="Alejar (-)" aria-label="Alejar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+       </button>
+       <button type="button" class="vDetToolBtn" id="vDetResetBtn" title="Restablecer vista (0)" aria-label="Restablecer vista">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+       </button>
+      </div>
+      <a id="vDetOpenTabBtn" class="vDetToolBtn" href="#" target="_blank" rel="noopener" title="Abrir archivo en pestaña nueva" hidden>Abrir ↗</a>
+     </div>
+    </div>
+    <div id="vDetCanvas" class="vDetCanvas">
+     <img id="vDetImg" alt="Comprobante adjunto" draggable="false" hidden>
+     <iframe id="vDetPdfFrame" title="Visor de documento PDF" hidden></iframe>
+     <div id="vDetNoDoc" class="vDetEmpty">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:.55"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span>Sin comprobante adjunto en esta planilla.</span>
+     </div>
+    </div>
    </div>
   </div>
  </div>
@@ -11883,27 +11978,301 @@ function renderVestaRecepciones(){
   tr.addEventListener('click',e=>{
    if(lpTriggered){e.stopPropagation();lpTriggered=false;return;}
    closeAcgmCtxMenu();
-   openVestaRecepcionDetail(item);
+   openVestaRecepcionDetail(item,list,Number(tr.dataset.vrecIdx));
   });
  });
 }
 
-function openVestaRecepcionDetail(r){
+const VDET_MAX_ZOOM=5;
+const VDET_MIN_ZOOM=0.5;
+const VDET_DEFAULT_ZOOM=1;
+const vDetViewer={
+ list:[],
+ listIdx:-1,
+ docs:[],
+ activeIdx:0,
+ isPdf:false,
+ zoom:VDET_DEFAULT_ZOOM,
+ rotation:0,
+ panMode:true,
+ panX:0,
+ panY:0,
+ dragging:false,
+ startX:0,
+ startY:0,
+ startPanX:0,
+ startPanY:0,
+ inited:false
+};
+
+function vDetIsPdfUrl(url){
+ return /\.pdf($|\?|#)/i.test(String(url||''));
+}
+
+function vDetApplyTransform(){
+ const img=$('vDetImg');
+ const pct=$('vDetZoomPct');
+ const panBtn=$('vDetPanBtn');
+ const canvas=$('vDetCanvas');
+ if(img && !img.hidden){
+  img.style.transform=`translate(${vDetViewer.panX}px, ${vDetViewer.panY}px) scale(${vDetViewer.zoom}) rotate(${vDetViewer.rotation}deg)`;
+ }
+ if(pct)pct.textContent=`${Math.round(vDetViewer.zoom*100)}%`;
+ if(panBtn){
+  panBtn.classList.toggle('active',vDetViewer.panMode);
+  panBtn.title=vDetViewer.panMode?'Herramienta de mano activa (arrastrá para mover)':'Activar herramienta de mano';
+ }
+ if(canvas){
+  const hasImg=!vDetViewer.isPdf && vDetViewer.docs.length>0;
+  canvas.classList.toggle('pan-ready',hasImg && vDetViewer.panMode && !vDetViewer.dragging);
+  canvas.classList.toggle('pan-dragging',hasImg && vDetViewer.panMode && vDetViewer.dragging);
+  canvas.classList.toggle('scroll-mode',hasImg && !vDetViewer.panMode);
+ }
+}
+
+function vDetResetView(){
+ vDetViewer.zoom=VDET_DEFAULT_ZOOM;
+ vDetViewer.rotation=0;
+ vDetViewer.panX=0;
+ vDetViewer.panY=0;
+ vDetViewer.dragging=false;
+ vDetApplyTransform();
+}
+
+function vDetShowActiveDoc(idx){
+ const docs=vDetViewer.docs;
+ const tabsEl=$('vDetDocTabs');
+ const nameEl=$('vDetDocName');
+ const ctrlsEl=$('vDetImgControls');
+ const openBtn=$('vDetOpenTabBtn');
+ const img=$('vDetImg');
+ const pdf=$('vDetPdfFrame');
+ const noDoc=$('vDetNoDoc');
+
+ if(!docs.length){
+  vDetViewer.activeIdx=0;
+  vDetViewer.isPdf=false;
+  if(tabsEl){tabsEl.hidden=true;tabsEl.innerHTML='';}
+  if(nameEl)nameEl.textContent='Sin comprobante adjunto';
+  if(ctrlsEl)ctrlsEl.hidden=true;
+  if(openBtn){openBtn.hidden=true;openBtn.removeAttribute('href');}
+  if(img){img.hidden=true;img.removeAttribute('src');}
+  if(pdf){pdf.hidden=true;pdf.removeAttribute('src');}
+  if(noDoc)noDoc.hidden=false;
+  vDetResetView();
+  return;
+ }
+
+ const safeIdx=Math.max(0,Math.min(idx,docs.length-1));
+ vDetViewer.activeIdx=safeIdx;
+ const doc=docs[safeIdx];
+
+ if(tabsEl){
+  tabsEl.hidden=docs.length<=1;
+  tabsEl.innerHTML=docs.map((d,i)=>`<button type="button" class="vDetDocTab${i===safeIdx?' active':''}" data-vdet-doc-idx="${i}">${esc(d.label)}</button>`).join('');
+ }
+ if(nameEl)nameEl.textContent=doc.label;
+ if(openBtn){openBtn.href=doc.url;openBtn.hidden=false;}
+ if(noDoc)noDoc.hidden=true;
+
+ const isPdf=vDetIsPdfUrl(doc.url);
+ vDetViewer.isPdf=isPdf;
+ vDetResetView();
+
+ if(isPdf){
+  if(ctrlsEl)ctrlsEl.hidden=true;
+  if(img){img.hidden=true;img.removeAttribute('src');}
+  if(pdf){pdf.src=doc.url;pdf.hidden=false;}
+ }else{
+  if(pdf){pdf.hidden=true;pdf.removeAttribute('src');}
+  if(ctrlsEl)ctrlsEl.hidden=false;
+  if(img){
+   img.dataset.docUrl=doc.url;
+   img.src=doc.url;
+   img.alt=doc.label;
+   img.hidden=false;
+  }
+ }
+ vDetApplyTransform();
+}
+
+function initVDetViewer(){
+ if(vDetViewer.inited)return;
+ vDetViewer.inited=true;
+
+ const tabsEl=$('vDetDocTabs');
+ if(tabsEl){
+  tabsEl.addEventListener('click',e=>{
+   const btn=e.target.closest('[data-vdet-doc-idx]');
+   if(!btn)return;
+   vDetShowActiveDoc(Number(btn.dataset.vdetDocIdx));
+  });
+ }
+
+ const img=$('vDetImg');
+ if(img){
+  img.addEventListener('error',()=>{
+   const doc=vDetViewer.docs[vDetViewer.activeIdx];
+   if(!doc || vDetViewer.isPdf || img.dataset.docUrl!==doc.url)return;
+   // Fallback automático a iframe si la URL firmada devuelve PDF u otro documento embebible
+   vDetViewer.isPdf=true;
+   img.hidden=true;
+   if($('vDetImgControls'))$('vDetImgControls').hidden=true;
+   const pdf=$('vDetPdfFrame');
+   if(pdf){pdf.src=doc.url;pdf.hidden=false;}
+   vDetApplyTransform();
+  });
+ }
+
+ if($('vDetPanBtn'))$('vDetPanBtn').addEventListener('click',()=>{
+  vDetViewer.panMode=!vDetViewer.panMode;
+  vDetApplyTransform();
+ });
+ if($('vDetRotBtn'))$('vDetRotBtn').addEventListener('click',()=>{
+  vDetViewer.rotation=(vDetViewer.rotation+90)%360;
+  vDetApplyTransform();
+ });
+ if($('vDetZoomInBtn'))$('vDetZoomInBtn').addEventListener('click',()=>{
+  vDetViewer.zoom=Math.min(VDET_MAX_ZOOM,+(vDetViewer.zoom+0.35).toFixed(2));
+  vDetApplyTransform();
+ });
+ if($('vDetZoomOutBtn'))$('vDetZoomOutBtn').addEventListener('click',()=>{
+  vDetViewer.zoom=Math.max(VDET_MIN_ZOOM,+(vDetViewer.zoom-0.35).toFixed(2));
+  vDetApplyTransform();
+ });
+ if($('vDetResetBtn'))$('vDetResetBtn').addEventListener('click',vDetResetView);
+
+ if($('vDetPrevBtn'))$('vDetPrevBtn').addEventListener('click',()=>{
+  if(vDetViewer.listIdx>0){
+   openVestaRecepcionDetail(vDetViewer.list[vDetViewer.listIdx-1],vDetViewer.list,vDetViewer.listIdx-1);
+  }
+ });
+ if($('vDetNextBtn'))$('vDetNextBtn').addEventListener('click',()=>{
+  if(vDetViewer.listIdx>=0 && vDetViewer.listIdx<vDetViewer.list.length-1){
+   openVestaRecepcionDetail(vDetViewer.list[vDetViewer.listIdx+1],vDetViewer.list,vDetViewer.listIdx+1);
+  }
+ });
+
+ const canvas=$('vDetCanvas');
+ if(canvas){
+  canvas.addEventListener('wheel',e=>{
+   if(vDetViewer.isPdf || !vDetViewer.docs.length)return;
+   e.preventDefault();
+   e.stopPropagation();
+   const delta=e.deltaY<0?0.25:-0.25;
+   vDetViewer.zoom=Math.min(VDET_MAX_ZOOM,Math.max(VDET_MIN_ZOOM,+(vDetViewer.zoom+delta).toFixed(2)));
+   vDetApplyTransform();
+  },{passive:false});
+
+  canvas.addEventListener('dblclick',()=>{
+   if(vDetViewer.isPdf || !vDetViewer.docs.length)return;
+   if(vDetViewer.zoom>1.15){
+    vDetResetView();
+   }else{
+    vDetViewer.zoom=2.2;
+    vDetApplyTransform();
+   }
+  });
+
+  canvas.addEventListener('pointerdown',e=>{
+   if(vDetViewer.isPdf || !vDetViewer.docs.length || !vDetViewer.panMode || e.button!==0)return;
+   canvas.setPointerCapture(e.pointerId);
+   vDetViewer.dragging=true;
+   vDetViewer.startX=e.clientX;
+   vDetViewer.startY=e.clientY;
+   vDetViewer.startPanX=vDetViewer.panX;
+   vDetViewer.startPanY=vDetViewer.panY;
+   vDetApplyTransform();
+  });
+  canvas.addEventListener('pointermove',e=>{
+   if(!vDetViewer.dragging)return;
+   vDetViewer.panX=vDetViewer.startPanX+(e.clientX-vDetViewer.startX);
+   vDetViewer.panY=vDetViewer.startPanY+(e.clientY-vDetViewer.startY);
+   vDetApplyTransform();
+  });
+  const endDrag=()=>{
+   if(!vDetViewer.dragging)return;
+   vDetViewer.dragging=false;
+   vDetApplyTransform();
+  };
+  canvas.addEventListener('pointerup',endDrag);
+  canvas.addEventListener('pointercancel',endDrag);
+ }
+
+ document.addEventListener('keydown',e=>{
+  const modal=$('vestaRecepcionModal');
+  if(!modal || !modal.classList.contains('show'))return;
+  const tag=document.activeElement?.tagName;
+  if(tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT')return;
+  if(e.key==='Escape'){
+   e.preventDefault();
+   hide('vestaRecepcionModal');
+   return;
+  }
+  if(e.key==='ArrowLeft' && vDetViewer.listIdx>0){
+   e.preventDefault();
+   openVestaRecepcionDetail(vDetViewer.list[vDetViewer.listIdx-1],vDetViewer.list,vDetViewer.listIdx-1);
+   return;
+  }
+  if(e.key==='ArrowRight' && vDetViewer.listIdx>=0 && vDetViewer.listIdx<vDetViewer.list.length-1){
+   e.preventDefault();
+   openVestaRecepcionDetail(vDetViewer.list[vDetViewer.listIdx+1],vDetViewer.list,vDetViewer.listIdx+1);
+   return;
+  }
+  if(!vDetViewer.isPdf && vDetViewer.docs.length){
+   if(e.key==='+' || e.key==='='){
+    e.preventDefault();
+    vDetViewer.zoom=Math.min(VDET_MAX_ZOOM,+(vDetViewer.zoom+0.35).toFixed(2));
+    vDetApplyTransform();
+   }else if(e.key==='-'){
+    e.preventDefault();
+    vDetViewer.zoom=Math.max(VDET_MIN_ZOOM,+(vDetViewer.zoom-0.35).toFixed(2));
+    vDetApplyTransform();
+   }else if(e.key==='r' || e.key==='R'){
+    e.preventDefault();
+    vDetViewer.rotation=(vDetViewer.rotation+90)%360;
+    vDetApplyTransform();
+   }else if(e.key==='0'){
+    e.preventDefault();
+    vDetResetView();
+   }
+  }
+ });
+}
+
+function openVestaRecepcionDetail(r,navList=null,navIdx=-1){
  if(!r)return;
+ initVDetViewer();
  vestaCurrentDetailKey=getVestaRecordKey(r);
+
+ if(Array.isArray(navList)){
+  vDetViewer.list=navList;
+  vDetViewer.listIdx=navIdx>=0?navIdx:navList.indexOf(r);
+ }else if(vDetViewer.list.length){
+  const foundIdx=vDetViewer.list.indexOf(r);
+  vDetViewer.listIdx=foundIdx;
+ }
+ const navWrap=$('vDetNavWrap');
+ if(navWrap){
+  const showNav=vDetViewer.list.length>1 && vDetViewer.listIdx>=0;
+  navWrap.hidden=!showNav;
+  if(showNav){
+   $('vDetNavCount').textContent=`${vDetViewer.listIdx+1} / ${vDetViewer.list.length}`;
+   $('vDetPrevBtn').disabled=vDetViewer.listIdx<=0;
+   $('vDetNextBtn').disabled=vDetViewer.listIdx>=vDetViewer.list.length-1;
+  }
+ }
+
  $('vDetTitle').textContent=`${(r.tipo_ingreso||'Planilla').toUpperCase()} ${r.numero_documento||'S/N'} · ${r.proveedor_nombre||r.nombre_proveedor||'Proveedor'}`;
  $('vDetMeta').textContent=`Fecha doc.: ${(r.fecha_documento||'—').slice(0,10)} · Fecha recepción: ${(r.fecha_recepcion||'—').slice(0,10)} · Estado: ${r.estado||'—'}`;
 
- const links=[
-  {url:r.url_comprobante,label:'Ver comprobante recepción'},
-  {url:r.url_factura_pago,label:'Ver factura de pago'},
-  {url:r.url_autorizacion_dm,label:'Ver autorización DM'},
-  {url:r.url_comprobante_pago,label:'Ver comprobante de pago'}
+ vDetViewer.docs=[
+  {url:r.url_comprobante,label:'Comprobante recepción'},
+  {url:r.url_factura_pago,label:'Factura de pago'},
+  {url:r.url_autorizacion_dm,label:'Autorización DM'},
+  {url:r.url_comprobante_pago,label:'Comprobante de pago'}
  ].filter(x=>x.url);
-
- $('vDetEvidLinks').innerHTML=links.length
-  ? links.map(l=>`<a class="evidLinkBtn" href="${esc(l.url)}" target="_blank" rel="noopener">${l.label}</a>`).join('')
-  : '<span class="pill no">Sin archivos adjuntos en esta planilla</span>';
+ vDetShowActiveDoc(0);
 
  const items=Array.isArray(r.items)?r.items:[];
  $('vDetItemsRows').innerHTML=items.length
