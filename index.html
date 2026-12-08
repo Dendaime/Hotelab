@@ -433,6 +433,9 @@ input::placeholder{color:#9aa8ad}
 .vDetNavBtn:hover:not(:disabled){background:var(--hover-bg)!important;color:var(--hover-ink)!important}
 .vDetNavBtn:disabled{opacity:.35;cursor:not-allowed}
 .vDetNavCnt{font-size:11.5px;font-weight:700;color:var(--muted);padding:0 5px;font-variant-numeric:tabular-nums}
+.vDetCatBtn{display:inline-flex;align-items:center;gap:6px;padding:5px 10px!important;border-radius:9px!important;border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--text)!important;font-size:12px!important;font-weight:700;line-height:1.2;max-width:210px;white-space:nowrap;cursor:pointer}
+.vDetCatBtn:hover{background:var(--hover-bg)!important;border-color:var(--hover-border)!important;color:var(--hover-ink)!important}
+.vDetCatBtnLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vDetSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:14px;padding:14px 16px;flex:1;min-height:0;overflow:hidden}
 .vDetLeftPane{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding-right:2px}
 .vDetViewerPane{display:flex;flex-direction:column;min-height:0;border:1px solid var(--line);border-radius:12px;background:#eef2f4;overflow:hidden}
@@ -2454,6 +2457,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
     <p id="vDetMeta">—</p>
    </div>
    <div class="vDetHeadActs">
+    <button type="button" class="vDetCatBtn" id="vDetCatBtn" title="Asignar o cambiar categoría">
+     <span class="acgmCatDot" style="width:8px;height:8px;flex:0 0 8px;background:var(--line)"></span>
+     <span class="vDetCatBtnLabel">Categoría</span>
+     <span style="font-size:10px;opacity:.7">▾</span>
+    </button>
     <div id="vDetNavWrap" class="vDetNavGrp" hidden>
      <button type="button" class="vDetNavBtn" id="vDetPrevBtn" title="Planilla anterior (←)" aria-label="Planilla anterior">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -11554,6 +11562,7 @@ function assignVestaCategory(r,catId){
  saveAcgmAuditMetaLocal();
  syncAcgmRecordMetaToServer(key);
  renderVestaRecepciones();
+ if(typeof updateVDetCatButton==='function')updateVDetCatButton();
 }
 
 const VESTA_AUDIT_CATS_KEY='hotelito_vesta_audit_cats';
@@ -11987,6 +11996,7 @@ const VDET_MAX_ZOOM=5;
 const VDET_MIN_ZOOM=0.5;
 const VDET_DEFAULT_ZOOM=1;
 const vDetViewer={
+ currentRec:null,
  list:[],
  listIdx:-1,
  docs:[],
@@ -12004,6 +12014,28 @@ const vDetViewer={
  startPanY:0,
  inited:false
 };
+
+function updateVDetCatButton(){
+ const btn=$('vDetCatBtn');
+ if(!btn)return;
+ const r=vDetViewer.currentRec;
+ const key=r?getVestaRecordKey(r):'';
+ const catId=(key && typeof acgmAuditMeta==='object' && acgmAuditMeta[key]?.catId)||'';
+ const cat=catId?getVestaCatById(catId):null;
+ if(cat){
+  btn.style.setProperty('background',`${cat.color}1a`,'important');
+  btn.style.setProperty('color',cat.color,'important');
+  btn.style.setProperty('border-color',`${cat.color}66`,'important');
+  btn.title=`Categoría: ${cat.name} (clic para cambiar)`;
+  btn.innerHTML=`<span class="acgmCatDot" style="width:8px;height:8px;flex:0 0 8px;background:${esc(cat.color)}"></span><span class="vDetCatBtnLabel">${esc(cat.name)}</span><span style="font-size:10px;opacity:.75">▾</span>`;
+ }else{
+  btn.style.removeProperty('background');
+  btn.style.removeProperty('color');
+  btn.style.removeProperty('border-color');
+  btn.title='Asignar categoría a esta planilla';
+  btn.innerHTML='<span class="acgmCatDot" style="width:8px;height:8px;flex:0 0 8px;background:var(--line)"></span><span class="vDetCatBtnLabel">Categoría</span><span style="font-size:10px;opacity:.7">▾</span>';
+ }
+}
 
 function vDetIsPdfUrl(url){
  return /\.pdf($|\?|#)/i.test(String(url||''));
@@ -12142,6 +12174,18 @@ function initVDetViewer(){
  });
  if($('vDetResetBtn'))$('vDetResetBtn').addEventListener('click',vDetResetView);
 
+ if($('vDetCatBtn'))$('vDetCatBtn').addEventListener('click',e=>{
+  e.stopPropagation();
+  if(!vDetViewer.currentRec)return;
+  const m=$('acgmCtxMenu');
+  if(m && !m.hidden){
+   closeAcgmCtxMenu();
+   return;
+  }
+  const rect=$('vDetCatBtn').getBoundingClientRect();
+  openVestaCtxMenu(vDetViewer.currentRec,rect.left,rect.bottom+6);
+ });
+
  if($('vDetPrevBtn'))$('vDetPrevBtn').addEventListener('click',()=>{
   if(vDetViewer.listIdx>0){
    openVestaRecepcionDetail(vDetViewer.list[vDetViewer.listIdx-1],vDetViewer.list,vDetViewer.listIdx-1);
@@ -12202,10 +12246,13 @@ function initVDetViewer(){
  document.addEventListener('keydown',e=>{
   const modal=$('vestaRecepcionModal');
   if(!modal || !modal.classList.contains('show'))return;
+  if($('acgmCatModal')?.classList.contains('show'))return;
   const tag=document.activeElement?.tagName;
   if(tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT')return;
   if(e.key==='Escape'){
    e.preventDefault();
+   const m=$('acgmCtxMenu');
+   if(m && !m.hidden){closeAcgmCtxMenu();return;}
    hide('vestaRecepcionModal');
    return;
   }
@@ -12243,7 +12290,10 @@ function initVDetViewer(){
 function openVestaRecepcionDetail(r,navList=null,navIdx=-1){
  if(!r)return;
  initVDetViewer();
+ closeAcgmCtxMenu();
+ vDetViewer.currentRec=r;
  vestaCurrentDetailKey=getVestaRecordKey(r);
+ updateVDetCatButton();
 
  if(Array.isArray(navList)){
   vDetViewer.list=navList;
