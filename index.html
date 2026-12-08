@@ -2640,17 +2640,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
      <option value="insumos_preelaborados">Insumos / Pre-elaborados</option>
     </select>
    </div>
-   <div id="recUnidadWrap" hidden>
-    <label for="recUnidadNegocio">Unidad de negocio (Base Vesta) *</label>
+   <div id="recUnidadWrap">
+    <label for="recUnidadNegocio" id="recUnidadLabel">Unidad de negocio *</label>
     <select id="recUnidadNegocio">
-     <option value="HMS">Hotel Manantial del Silencio (Vesta HMS)</option>
-     <option value="MWR">Maimará Wine Resort (Vesta MWR)</option>
+     <option value="HMS">Hotel Manantial del Silencio (HMS · Dep. HPB)</option>
+     <option value="MWR">Maimará Wine Resort (MWR · Dep. HMB)</option>
+     <option value="CM">CM (Dep. CMB)</option>
     </select>
    </div>
    <div>
     <label for="recReferenciaSelect">Recuento de referencia (opcional)</label>
     <select id="recReferenciaSelect">
-     <option value="">Sin referencia</option>
+     <option value="">Sin referencia (automático Bejerman en Bienes de uso)</option>
     </select>
    </div>
   </div>
@@ -2683,17 +2684,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
      <option value="insumos_preelaborados">Insumos / Pre-elaborados</option>
     </select>
    </div>
-   <div id="impRecUnidadWrap" hidden>
-    <label for="impRecUnidadNegocio">Unidad de negocio (Base Vesta) *</label>
+   <div id="impRecUnidadWrap">
+    <label for="impRecUnidadNegocio" id="impRecUnidadLabel">Unidad de negocio *</label>
     <select id="impRecUnidadNegocio">
-     <option value="HMS">Hotel Manantial del Silencio (Vesta HMS)</option>
-     <option value="MWR">Maimará Wine Resort (Vesta MWR)</option>
+     <option value="HMS">Hotel Manantial del Silencio (HMS · Dep. HPB)</option>
+     <option value="MWR">Maimará Wine Resort (MWR · Dep. HMB)</option>
+     <option value="CM">CM (Dep. CMB)</option>
     </select>
    </div>
    <div>
     <label for="impRecReferenciaSelect">Recuento de referencia (opcional)</label>
     <select id="impRecReferenciaSelect">
-     <option value="">Sin referencia</option>
+     <option value="">Sin referencia (automático Bejerman en Bienes de uso)</option>
     </select>
    </div>
    <div>
@@ -2714,7 +2716,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
  <div class="dialog" style="max-width:520px">
   <button class="secondary closeDialog" data-close="editRecuentoModal">Cerrar</button>
   <h2>Editar recuento abierto</h2>
-  <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Modificá el nombre, el auditor responsable o el recuento de referencia de este recuento abierto.</p>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Modificá el nombre, el auditor responsable, la unidad de negocio o el recuento de referencia de este recuento abierto.</p>
   <div style="display:grid;gap:10px">
    <div>
     <label for="editRecNombre">Nombre del recuento *</label>
@@ -2724,11 +2726,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
     <label for="editRecResponsable">Auditor / Responsable *</label>
     <input id="editRecResponsable" maxlength="120" placeholder="Nombre y apellido del auditor">
    </div>
-   <div id="editRecUnidadWrap" hidden>
-    <label for="editRecUnidadNegocio">Unidad de negocio (Base Vesta)</label>
+   <div id="editRecUnidadWrap">
+    <label for="editRecUnidadNegocio" id="editRecUnidadLabel">Unidad de negocio *</label>
     <select id="editRecUnidadNegocio">
-     <option value="HMS">Hotel Manantial del Silencio (Vesta HMS)</option>
-     <option value="MWR">Maimará Wine Resort (Vesta MWR)</option>
+     <option value="HMS">Hotel Manantial del Silencio (HMS · Dep. HPB)</option>
+     <option value="MWR">Maimará Wine Resort (MWR · Dep. HMB)</option>
+     <option value="CM">CM (Dep. CMB)</option>
     </select>
    </div>
    <div>
@@ -2894,11 +2897,37 @@ let vestaCatalogAll=[];
 const vestaCatalogByUnit={HMS:[],MWR:[]};
 const vestaCatalogLoadingByUnit={HMS:false,MWR:false};
 
+function normalizeUnidadNegocio(u){
+ const s=String(u||'').trim().toUpperCase();
+ if(s==='MWR')return 'MWR';
+ if(s==='CM')return 'CM';
+ return 'HMS';
+}
 function normalizeVestaUnit(u){
  return String(u||'').trim().toUpperCase()==='MWR'?'MWR':'HMS';
 }
+function getBejermanDepForUnit(u){
+ const n=normalizeUnidadNegocio(u);
+ if(n==='MWR')return 'HMB';
+ if(n==='CM')return 'CMB';
+ return 'HPB';
+}
 function getRecuentoUnidad(rec=activeRecuento){
- return normalizeVestaUnit(rec?.unidad_negocio);
+ return normalizeUnidadNegocio(rec?.unidad_negocio);
+}
+function syncRecUnidadSelect(selId,lblId,tipo,curVal){
+ const sel=$(selId),lbl=$(lblId);
+ if(!sel)return;
+ const isV=normalizeRecTipo(tipo)==='insumos_preelaborados';
+ if(lbl)lbl.textContent=isV?'Unidad de negocio (Base Vesta) *':'Unidad de negocio (Depósito Bejerman) *';
+ const val=curVal!==undefined?curVal:sel.value;
+ if(isV){
+  sel.innerHTML='<option value="HMS">Hotel Manantial del Silencio (Vesta HMS)</option><option value="MWR">Maimará Wine Resort (Vesta MWR)</option>';
+  sel.value=normalizeVestaUnit(val);
+ }else{
+  sel.innerHTML='<option value="HMS">Hotel Manantial del Silencio (HMS · Dep. HPB)</option><option value="MWR">Maimará Wine Resort (MWR · Dep. HMB)</option><option value="CM">CM (Dep. CMB)</option>';
+  sel.value=normalizeUnidadNegocio(val);
+ }
 }
 function vestaUnitShortLabel(u){
  return normalizeVestaUnit(u)==='MWR'?'Vesta MWR':'Vesta HMS';
@@ -2910,15 +2939,15 @@ function isVestaRecuento(rec=activeRecuento){
  return normalizeRecTipo(rec?.tipo)==='insumos_preelaborados';
 }
 function recTipoPill(tipo,unidad){
+ const u=normalizeUnidadNegocio(unidad);
  if(normalizeRecTipo(tipo)==='insumos_preelaborados'){
-  const u=normalizeVestaUnit(unidad);
-  return `<span class="pill consolidado">Insumos / Pre-elab. · ${u}</span>`;
+  return `<span class="pill consolidado">Insumos / Pre-elab. · ${normalizeVestaUnit(u)}</span>`;
  }
- return '<span class="pill">Bienes de uso</span>';
+ return `<span class="pill">Bienes de uso · ${u}</span>`;
 }
 function getRecuentoCatalog(rec=activeRecuento){
  if(!isVestaRecuento(rec))return all;
- const u=getRecuentoUnidad(rec);
+ const u=normalizeVestaUnit(getRecuentoUnidad(rec));
  return vestaCatalogByUnit[u]||[];
 }
 function findRecuentoArticle(codigo,rec=activeRecuento){
@@ -3434,7 +3463,7 @@ async function processSyncQueues(manual=false){
       nombre:op.payload.nombre,
       responsable:op.payload.responsable,
       tipo:normalizeRecTipo(op.payload.tipo),
-      unidad_negocio:normalizeVestaUnit(op.payload.unidad_negocio),
+      unidad_negocio:normalizeUnidadNegocio(op.payload.unidad_negocio),
       estado:'abierto',
       creado_por:currentUser.id,
       creado_en:op.payload.creado_en
@@ -5459,11 +5488,107 @@ function setRecuentoRefId(recId,refId){
  try{localStorage.setItem(REC_REF_STORAGE_KEY,JSON.stringify(map));}catch{}
 }
 
+function getPrevDayIsoForRecuento(rec){
+ const d=rec?.creado_en?new Date(rec.creado_en):new Date();
+ const base=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+ base.setDate(base.getDate()-1);
+ const y=base.getFullYear(),m=String(base.getMonth()+1).padStart(2,'0'),day=String(base.getDate()).padStart(2,'0');
+ return `${y}-${m}-${day}`;
+}
+
+async function buildBejermanReferenceForRecuento(rec){
+ if(!rec || isVestaRecuento(rec))return null;
+ const unit=getRecuentoUnidad(rec);
+ const dep=getBejermanDepForUnit(unit);
+ const cutoffIso=getPrevDayIsoForRecuento(rec);
+ if(!bejLoaded && typeof loadBejermanMovimientos==='function'){
+  if(!bejLoading){
+   try{await loadBejermanMovimientos();}catch(e){console.warn('No se pudo cargar Bejerman para referencia automática:',e);}
+  }else{
+   const t0=Date.now();
+   while(bejLoading && (Date.now()-t0)<10000){
+    await new Promise(r=>setTimeout(r,120));
+   }
+  }
+ }
+ if(!bejStockRaw.length && !bejMovimientosRaw.length)return null;
+
+ const canonOf=code=>{
+  const art=bejFindInCatalog(code);
+  if(art)return art.codigo;
+  const k=bejNormCode(code);
+  return (k.startsWith('B') && k.length>1)?k.slice(1):k;
+ };
+
+ const map=new Map(); // canonCode -> { kind, codigo, descripcion, categoria, total, sortKey }
+ const ensureEntry=(rawCode,rawDesc)=>{
+  const art=bejFindInCatalog(rawCode);
+  const key=canonOf(rawCode);
+  if(!key)return null;
+  let e=map.get(key);
+  if(!e){
+   const codeVal=art?art.codigo:String(rawCode||'').trim();
+   e={
+    kind:'catalogo',
+    codigo:codeVal,
+    descripcion:(art?art.descripcion:(rawDesc||'')).trim()||key,
+    categoria:art?.categoria||'Sin catalogar',
+    total:0,
+    sortKey:codeVal
+   };
+   map.set(key,e);
+  }
+  return e;
+ };
+
+ const hasOfficial=bejStockRaw.length>0;
+ if(hasOfficial){
+  bejStockRaw.forEach(s=>{
+   if(String(s.deposito||'').trim()!==dep)return;
+   const e=ensureEntry(s.articulo_codigo,s.articulo_descripcion);
+   if(e)e.total+=Number(s.cantidad_um1||0);
+  });
+  bejMovimientosRaw.forEach(r=>{
+   if(String(r.deposito||'').trim()!==dep)return;
+   const f=String(r.fecha_emision||'').slice(0,10);
+   if(!f || f<=cutoffIso)return;
+   const e=ensureEntry(r.articulo_codigo,r.articulo_descripcion);
+   if(!e)return;
+   const {entrada,salida}=cruceClassifyMov(r);
+   e.total-=(entrada-salida);
+  });
+ }else{
+  bejMovimientosRaw.forEach(r=>{
+   if(String(r.deposito||'').trim()!==dep)return;
+   const f=String(r.fecha_emision||'').slice(0,10);
+   if(f && f>cutoffIso)return;
+   const e=ensureEntry(r.articulo_codigo,r.articulo_descripcion);
+   if(!e)return;
+   const {entrada,salida}=cruceClassifyMov(r);
+   e.total+=(entrada-salida);
+  });
+ }
+
+ const items=[...map.values()]
+  .map(x=>({...x,total:Math.round(x.total*1000)/1000}))
+  .filter(x=>Math.abs(x.total)>0.0001);
+ const fechaAR=(typeof bejFormatDateAR==='function')?bejFormatDateAR(cutoffIso):cutoffIso;
+ return {
+  refRec:{
+   id:'__bejerman_ref__',
+   nombre:`Bejerman ${dep} (cierre ${fechaAR})`,
+   estado:'sistema',
+   _isBejermanRef:true
+  },
+  items
+ };
+}
+
 function populateRecuentoRefSelectors(){
  const newSel=$('recReferenciaSelect');
  if(newSel){
   const prev=newSel.value;
-  newSel.innerHTML='<option value="">Sin referencia</option>'+recuentos
+  newSel.innerHTML='<option value="">Sin referencia (automático Bejerman en Bienes de uso)</option>'+recuentos
    .filter(r=>!r._offlinePending)
    .map(r=>`<option value="${esc(r.id)}">${esc(r.nombre)} (${esc(r.estado)})</option>`)
    .join('');
@@ -5472,7 +5597,10 @@ function populateRecuentoRefSelectors(){
  const workSel=$('workRefSelect');
  if(workSel && activeRecuento){
   const currentRef=getRecuentoRefId(activeRecuento.id);
-  workSel.innerHTML='<option value="">Sin referencia</option>'+recuentos
+  const autoLbl=!isVestaRecuento(activeRecuento)
+   ? `Automático: Bejerman ${getBejermanDepForUnit(getRecuentoUnidad(activeRecuento))} (${bejFormatDateAR(getPrevDayIsoForRecuento(activeRecuento))})`
+   : 'Sin referencia';
+  workSel.innerHTML=`<option value="">${esc(autoLbl)}</option>`+recuentos
    .filter(r=>r.id!==activeRecuento.id && !r._offlinePending)
    .map(r=>`<option value="${esc(r.id)}">${esc(r.nombre)} (${esc(r.estado)})</option>`)
    .join('');
@@ -5482,8 +5610,13 @@ function populateRecuentoRefSelectors(){
 
 function getRefQtyForArticle(codigo,desc=''){
  if(!workRefRecuento)return null;
- if(codigo && codigo!=='PRE-ALTA' && workRefByCode.has(codigo)){
-  return workRefByCode.get(codigo);
+ if(codigo && codigo!=='PRE-ALTA'){
+  if(workRefByCode.has(codigo))return workRefByCode.get(codigo);
+  if(typeof bejCodeVariants==='function'){
+   for(const v of bejCodeVariants(codigo)){
+    if(workRefByCode.has(v))return workRefByCode.get(v);
+   }
+  }
  }
  const nd=(desc||'').trim().toLocaleLowerCase('es');
  if(nd && workRefByDesc.has(nd)){
@@ -5499,25 +5632,37 @@ async function loadWorkReferenceData(){
  workRefByDesc=new Map();
  if(!activeRecuento)return;
  const refId=getRecuentoRefId(activeRecuento.id);
- if(!refId || refId===activeRecuento.id)return;
- const refRec=recuentos.find(r=>r.id===refId);
- if(!refRec)return;
- try{
-  const det=await fetchFullRecuentoDetails(refId);
-  workRefRecuento=refRec;
-  workRefItems=det.items||[];
-  workRefItems.forEach(it=>{
-   if(it.codigo && it.codigo!=='PRE-ALTA'){
-    workRefByCode.set(it.codigo,(workRefByCode.get(it.codigo)||0)+it.total);
+ if(refId && refId!==activeRecuento.id){
+  const refRec=recuentos.find(r=>r.id===refId);
+  if(refRec){
+   try{
+    const det=await fetchFullRecuentoDetails(refId);
+    workRefRecuento=refRec;
+    workRefItems=det.items||[];
+   }catch(e){
+    console.warn('No se pudo cargar el recuento de referencia:',e);
    }
-   const nd=(it.descripcion||'').trim().toLocaleLowerCase('es');
-   if(nd){
-    workRefByDesc.set(nd,(workRefByDesc.get(nd)||0)+it.total);
+  }
+ }else if(!isVestaRecuento(activeRecuento)){
+  try{
+   const bejRef=await buildBejermanReferenceForRecuento(activeRecuento);
+   if(bejRef){
+    workRefRecuento=bejRef.refRec;
+    workRefItems=bejRef.items||[];
    }
-  });
- }catch(e){
-  console.warn('No se pudo cargar el recuento de referencia:',e);
+  }catch(e){
+   console.warn('No se pudo calcular la referencia automática de Bejerman:',e);
+  }
  }
+ workRefItems.forEach(it=>{
+  if(it.codigo && it.codigo!=='PRE-ALTA'){
+   workRefByCode.set(it.codigo,(workRefByCode.get(it.codigo)||0)+it.total);
+  }
+  const nd=(it.descripcion||'').trim().toLocaleLowerCase('es');
+  if(nd){
+   workRefByDesc.set(nd,(workRefByDesc.get(nd)||0)+it.total);
+  }
+ });
 }
 
 async function loadRecuentos(){
@@ -5808,7 +5953,7 @@ async function createRecuento(){
  const btn=$('createRecuentoBtn');
  btn.disabled=true;
 
- const unidad_negocio=tipo==='insumos_preelaborados'?normalizeVestaUnit($('recUnidadNegocio')?.value):'HMS';
+ const unidad_negocio=normalizeUnidadNegocio($('recUnidadNegocio')?.value);
  const newRecObj={
   id:newUuid(),
   nombre,
@@ -5870,12 +6015,10 @@ function openConsolidateModal(){
   alert('No se pueden consolidar recuentos de distinto tipo (Bienes de uso vs Insumos / Pre-elaborados).');
   return;
  }
- if(tiposSel[0]==='insumos_preelaborados'){
-  const unidadesSel=[...new Set(selectedOpen.map(r=>getRecuentoUnidad(r)))];
-  if(unidadesSel.length>1){
-   alert('No se pueden consolidar recuentos de insumos de distinta unidad de negocio (HMS vs MWR).');
-   return;
-  }
+ const unidadesSel=[...new Set(selectedOpen.map(r=>getRecuentoUnidad(r)))];
+ if(unidadesSel.length>1){
+  alert(`No se pueden consolidar recuentos de distinta unidad de negocio (${unidadesSel.join(' vs ')}).`);
+  return;
  }
 
  $('consolidateChipsList').innerHTML=selectedOpen
@@ -5925,9 +6068,10 @@ async function confirmConsolidateRecuentos(){
 
   if(error)throw error;
 
-  if(newId && selectedOpen.every(r=>isVestaRecuento(r))){
+  if(newId){
    const u=getRecuentoUnidad(selectedOpen[0]);
-   await sb.from('recuentos').update({tipo:'insumos_preelaborados',unidad_negocio:u}).eq('id',newId);
+   const tipoFinal=selectedOpen.every(r=>isVestaRecuento(r))?'insumos_preelaborados':'bienes_uso';
+   await sb.from('recuentos').update({tipo:tipoFinal,unidad_negocio:u}).eq('id',newId);
   }
 
   selectedRecuentoIds.clear();
@@ -6642,6 +6786,14 @@ async function exportRecuentoById(rec,format){
     }else{
      refItems=(await fetchFullRecuentoDetails(refId)).items;
     }
+   }
+  }else if(!isVestaRecuento(rec)){
+   if(activeRecuento && activeRecuento.id===rec.id && workRefRecuento?._isBejermanRef){
+    refRec=workRefRecuento;
+    refItems=workRefItems;
+   }else{
+    const bejRef=await buildBejermanReferenceForRecuento(rec);
+    if(bejRef){refRec=bejRef.refRec;refItems=bejRef.items;}
    }
   }
 
@@ -9779,6 +9931,7 @@ $('mobileStateFilterBtn').addEventListener('click',()=>openColumnFilterModal('es
 
 if($('openNewRecuentoModalBtn'))$('openNewRecuentoModalBtn').addEventListener('click',()=>{
  $('recCreateMsg').textContent='';
+ syncRecUnidadSelect('recUnidadNegocio','recUnidadLabel',$('recTipo')?.value||'bienes_uso');
  show('newRecuentoModal');
  setTimeout(()=>$('recNombre')?.focus(),50);
 });
@@ -16800,6 +16953,7 @@ function openImportRecuentoModal(){
   $('impRecResponsable').value=$('recResponsable')?.value||'';
  }
  if($('impRecTipo'))$('impRecTipo').value='bienes_uso';
+ syncRecUnidadSelect('impRecUnidadNegocio','impRecUnidadLabel',$('impRecTipo')?.value||'bienes_uso');
  if($('impRecFileInput'))$('impRecFileInput').value='';
  if($('impRecPreviewBox')){$('impRecPreviewBox').hidden=true;$('impRecPreviewBox').textContent='';}
  if($('impRecError'))$('impRecError').textContent='';
@@ -16807,7 +16961,7 @@ function openImportRecuentoModal(){
 
  const refSel=$('impRecReferenciaSelect');
  if(refSel){
-  refSel.innerHTML='<option value="">Sin referencia</option>'+recuentos.map(r=>{
+  refSel.innerHTML='<option value="">Sin referencia (automático Bejerman en Bienes de uso)</option>'+recuentos.map(r=>{
    return `<option value="${esc(r.id)}">${esc(cleanRecuentoNombre(r.nombre))} (${esc(formatDate(r.creado_en))})</option>`;
   }).join('');
  }
@@ -16923,7 +17077,7 @@ async function confirmImportRecuentoExcel(){
 
  try{
   // 1. Crear cabecera del recuento
-  const unidad_negocio=tipo==='insumos_preelaborados'?normalizeVestaUnit($('impRecUnidadNegocio')?.value):'HMS';
+  const unidad_negocio=normalizeUnidadNegocio($('impRecUnidadNegocio')?.value);
   const newRecObj={
    id:recId,
    nombre:storedName,
@@ -17833,13 +17987,13 @@ function openEditRecuentoModal(r){
  editingRecuentoObj=r;
  if($('editRecNombre'))$('editRecNombre').value=cleanRecuentoNombre(r.nombre||'');
  if($('editRecResponsable'))$('editRecResponsable').value=r.responsable||'';
- if($('editRecUnidadWrap'))$('editRecUnidadWrap').hidden=!isVestaRecuento(r);
- if($('editRecUnidadNegocio'))$('editRecUnidadNegocio').value=getRecuentoUnidad(r);
+ syncRecUnidadSelect('editRecUnidadNegocio','editRecUnidadLabel',r.tipo,getRecuentoUnidad(r));
  if($('editRecError'))$('editRecError').textContent='';
  const refSel=$('editRecReferenciaSelect');
  if(refSel){
   const curRef=getRecuentoRefId(r.id);
-  refSel.innerHTML='<option value="">Sin referencia</option>'+recuentos
+  const autoLbl=!isVestaRecuento(r)?'Sin referencia (automático Bejerman)':'Sin referencia';
+  refSel.innerHTML=`<option value="">${esc(autoLbl)}</option>`+recuentos
    .filter(x=>x.id!==r.id && !x._offlinePending)
    .map(x=>`<option value="${esc(x.id)}">${esc(cleanRecuentoNombre(x.nombre||'Recuento'))} (${esc(x.estado||'')})</option>`)
    .join('');
@@ -17855,7 +18009,7 @@ async function saveEditRecuento(){
  const nombreRaw=($('editRecNombre')?.value||'').trim();
  const responsable=($('editRecResponsable')?.value||'').trim();
  const chosenRefId=$('editRecReferenciaSelect')?.value||'';
- const unidad_negocio=isVestaRecuento(r)?normalizeVestaUnit($('editRecUnidadNegocio')?.value):getRecuentoUnidad(r);
+ const unidad_negocio=normalizeUnidadNegocio($('editRecUnidadNegocio')?.value);
  if($('editRecError'))$('editRecError').textContent='';
 
  if(!nombreRaw){$('editRecError').textContent='Ingresá un nombre para el recuento.';$('editRecNombre').focus();return;}
@@ -17869,8 +18023,7 @@ async function saveEditRecuento(){
 
  try{
   if(navigator.onLine && !r._offlinePending){
-   const upd={nombre:storedName,responsable};
-   if(isVestaRecuento(r))upd.unidad_negocio=unidad_negocio;
+   const upd={nombre:storedName,responsable,unidad_negocio};
    let {error}=await sb.from('recuentos').update(upd).eq('id',r.id);
    if(error && String(error.message||'').includes('unidad_negocio')){
     delete upd.unidad_negocio;
@@ -17880,7 +18033,7 @@ async function saveEditRecuento(){
   }
   r.nombre=storedName;
   r.responsable=responsable;
-  if(isVestaRecuento(r))r.unidad_negocio=unidad_negocio;
+  r.unidad_negocio=unidad_negocio;
   setRecuentoRefId(r.id,chosenRefId);
 
   hide('editRecuentoModal');
@@ -17900,10 +18053,10 @@ async function saveEditRecuento(){
 }
 
 if($('recTipo'))$('recTipo').addEventListener('change',()=>{
- if($('recUnidadWrap'))$('recUnidadWrap').hidden=$('recTipo').value!=='insumos_preelaborados';
+ syncRecUnidadSelect('recUnidadNegocio','recUnidadLabel',$('recTipo').value);
 });
 if($('impRecTipo'))$('impRecTipo').addEventListener('change',()=>{
- if($('impRecUnidadWrap'))$('impRecUnidadWrap').hidden=$('impRecTipo').value!=='insumos_preelaborados';
+ syncRecUnidadSelect('impRecUnidadNegocio','impRecUnidadLabel',$('impRecTipo').value);
 });
 
 if($('recRows'))$('recRows').addEventListener('click',e=>{

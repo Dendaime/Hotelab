@@ -71,12 +71,12 @@ BEGIN
   WHERE r.id = ANY(p_recuento_ids)
   LIMIT 1;
 
-  IF v_tipo = 'insumos_preelaborados' AND (
+  IF (
     SELECT count(DISTINCT coalesce(unidad_negocio, 'HMS'))
     FROM public.recuentos
     WHERE id = ANY(p_recuento_ids)
   ) > 1 THEN
-    RAISE EXCEPTION 'No se pueden consolidar recuentos de insumos de distinta unidad de negocio (HMS vs MWR)';
+    RAISE EXCEPTION 'No se pueden consolidar recuentos de distinta unidad de negocio (HMS / MWR / CM)';
   END IF;
 
   -- 3. Crear el nuevo recuento consolidado (abierto)
