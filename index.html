@@ -7858,7 +7858,9 @@ function renderSelectedRecItem(){
    const diffTxt=(diff>0?'+':'')+formatQty(diff);
    const refShort=getWorkRefShortLabel();
    refInfoEl.title=`Referencia: ${workRefRecuento.nombre||refShort}`;
-   refInfoEl.innerHTML=`<span class="refSrcName">${esc(refShort)}</span>: <b>${formatQty(refQty)}</b> · Dif: <span class="${diffCls}">${diffTxt}</span>`;
+   refInfoEl.innerHTML=isDecomisoRecuento(activeRecuento)
+    ? `<span class="refSrcName">${esc(refShort)}</span>: <b>${formatQty(refQty)}</b>`
+    : `<span class="refSrcName">${esc(refShort)}</span>: <b>${formatQty(refQty)}</b> · Dif: <span class="${diffCls}">${diffTxt}</span>`;
    refInfoEl.hidden=false;
   }else{
    refInfoEl.hidden=true;
@@ -8945,7 +8947,9 @@ function renderWorkSummary(){
       const dCls=df>0?'diffPos':(df<0?'diffNeg':'');
       const dTxt=(df>0?'+':'')+formatQty(df);
       const refShort=getWorkRefShortLabel();
-      return `<div class="refInlineBadge" title="Referencia: ${esc(workRefRecuento.nombre||refShort)}"><span class="refSrcName">${esc(refShort)}</span>: ${formatQty(rq)} (<span class="${dCls}">${dTxt}</span>)</div>`;
+      return isDecomisoRecuento(activeRecuento)
+       ? `<div class="refInlineBadge" title="Referencia: ${esc(workRefRecuento.nombre||refShort)}"><span class="refSrcName">${esc(refShort)}</span>: ${formatQty(rq)}</div>`
+       : `<div class="refInlineBadge" title="Referencia: ${esc(workRefRecuento.nombre||refShort)}"><span class="refSrcName">${esc(refShort)}</span>: ${formatQty(rq)} (<span class="${dCls}">${dTxt}</span>)</div>`;
      })():''}
     </td>
     <td><button class="secondary sm">Ver parciales</button></td>
