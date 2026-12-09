@@ -5768,6 +5768,34 @@ async function importFiles(files){
    MÓDULO RECUENTOS, CONSOLIDACIÓN Y REPORTES (ONLINE + OFFLINE)
    ========================================================= */
 
+const PREALTAS_VISTAS_KEY='hotelab_prealtas_vistas_v1';
+const prealtasVistasSet=new Set((()=>{
+ try{return JSON.parse(localStorage.getItem(PREALTAS_VISTAS_KEY)||'[]')||[];}
+ catch{return [];}
+})());
+
+function savePrealtasVistasLocal(){
+ try{localStorage.setItem(PREALTAS_VISTAS_KEY,JSON.stringify([...prealtasVistasSet]));}catch{}
+}
+
+async function loadPrealtasVistasFromServer(){
+ if(!navigator.onLine || typeof sb==='undefined' || !sb)return;
+ try{
+  const {data,error}=await sb
+   .from('acgm_auditoria_registros')
+   .select('registro_key')
+   .like('registro_key','prealta_vista:%')
+   .limit(5000);
+  if(error || !Array.isArray(data))return;
+  prealtasVistasSet.clear();
+  data.forEach(r=>{
+   const id=String(r.registro_key||'').slice('prealta_vista:'.length);
+   if(id)prealtasVistasSet.add(id);
+  });
+  savePrealtasVistasLocal();
+ }catch{}
+}
+
 async function refreshPendingPrealtasBadge(){
  if(!isEditor||!navigator.onLine)return;
  try{
@@ -5777,13 +5805,15 @@ async function refreshPendingPrealtasBadge(){
      .eq('estado','pendiente'),
    sb.from('recuentos')
      .select('id')
-     .eq('estado','consolidado')
+     .eq('estado','consolidado'),
+   loadPrealtasVistasFromServer()
   ]);
   if(error)return;
   const consIds=new Set((consRecs||[]).map(r=>r.id));
   const n=(data||[]).filter(r=>
    !String(r.categoria||'').startsWith('[DESCARTADA]') &&
    !String(r.categoria||'').startsWith('[VISTA]') &&
+   !prealtasVistasSet.has(r.id) &&
    !consIds.has(r.recuento_id)
   ).length;
   $('prealtasBadge').textContent=n;
@@ -8356,7 +8386,7 @@ async function loadPrealtasInbox(){
 const selectedPrealtaIds=new Set();
 
 function isPrealtaVista(pa){
- return String(pa?.categoria||'').startsWith('[VISTA]');
+ return !!(pa && (prealtasVistasSet.has(pa.id) || String(pa.categoria||'').startsWith('[VISTA]')));
 }
 function cleanPrealtaCategoria(cat){
  return String(cat||'').replace(/^\[(?:DESCARTADA|VISTA)\]\s*/,'').trim();
@@ -8411,13 +8441,35 @@ async function markSelectedPrealtasVista(markAsVista=true){
  const btn=markAsVista?$('markPrealtasVistaBtn'):$('unmarkPrealtasVistaBtn');
  if(btn)btn.disabled=true;
  try{
-  for(const pa of targets){
-   const baseCat=cleanPrealtaCategoria(pa.categoria);
-   const nextCat=markAsVista?(baseCat?`[VISTA] ${baseCat}`:'[VISTA]'):(baseCat||null);
-   const {error}=await sb.from('recuento_prealtas').update({categoria:nextCat}).eq('id',pa.id);
-   if(error)throw error;
-   pa.categoria=nextCat;
+  if(markAsVista){
+   const nowIso=new Date().toISOString();
+   const rows=targets.map(pa=>({
+    registro_key:`prealta_vista:${pa.id}`,
+    categoria_id:null,
+    observacion:'vista',
+    updated_at:nowIso
+   }));
+   for(let i=0;i<rows.length;i+=200){
+    const {error}=await sb.from('acgm_auditoria_registros').upsert(rows.slice(i,i+200),{onConflict:'registro_key'});
+    if(error)throw error;
+   }
+   targets.forEach(pa=>prealtasVistasSet.add(pa.id));
+  }else{
+   const keys=targets.map(pa=>`prealta_vista:${pa.id}`);
+   for(let i=0;i<keys.length;i+=200){
+    const {error}=await sb.from('acgm_auditoria_registros').delete().in('registro_key',keys.slice(i,i+200));
+    if(error)throw error;
+   }
+   // Limpiar también cualquier prefijo legado [VISTA] en recuento_prealtas si existiera
+   const legacyVista=targets.filter(pa=>String(pa.categoria||'').startsWith('[VISTA]'));
+   for(const pa of legacyVista){
+    const baseCat=cleanPrealtaCategoria(pa.categoria)||null;
+    await sb.from('recuento_prealtas').update({categoria:baseCat}).eq('id',pa.id);
+    pa.categoria=baseCat;
+   }
+   targets.forEach(pa=>prealtasVistasSet.delete(pa.id));
   }
+  savePrealtasVistasLocal();
   selectedPrealtaIds.clear();
   renderPrealtasInbox();
   await refreshPendingPrealtasBadge();
@@ -13451,6 +13503,7 @@ async function loadAcgmAuditState(){
   if(Array.isArray(metaRows)){
    const map={};
    metaRows.forEach(r=>{
+    if(String(r.registro_key||'').startsWith('prealta_vista:'))return;
     if(r.categoria_id || (r.observacion && r.observacion.trim())){
      const localSnap=acgmAuditMeta[r.registro_key]?.snapshot||null;
      map[r.registro_key]={
