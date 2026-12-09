@@ -698,15 +698,16 @@ input::placeholder{color:#9aa8ad}
  #workSummaryRows tr.item td:nth-child(6){display:none}
 
  /* 4. Tarjetas de Bandeja de Pre-altas */
- #prealtasRows tr{display:grid;grid-template-columns:52px 1fr auto;grid-template-areas:"foto desc total" "foto cat status" "foto rec action";column-gap:11px;row-gap:4px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px}
+ #prealtasRows tr{display:grid;grid-template-columns:auto 50px 1fr auto;grid-template-areas:"chk foto desc total" "chk foto cat status" "chk foto rec action";column-gap:9px;row-gap:4px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 12px}
  #prealtasRows tr td{border:0;padding:0}
- #prealtasRows tr td:nth-child(1){grid-area:foto}
- #prealtasRows tr td:nth-child(2){grid-area:desc;font-size:13.5px}
- #prealtasRows tr td:nth-child(3){grid-area:cat;font-size:11.5px;color:var(--muted)}
- #prealtasRows tr td:nth-child(4){grid-area:rec;font-size:11.5px;color:var(--muted)}
- #prealtasRows tr td:nth-child(5){grid-area:total;justify-self:end;font-size:14px}
- #prealtasRows tr td:nth-child(6){grid-area:status;justify-self:end}
- #prealtasRows tr td:nth-child(7){grid-area:action;justify-self:end;padding-top:4px}
+ #prealtasRows tr td:nth-child(1){grid-area:chk;align-self:start;padding-top:3px}
+ #prealtasRows tr td:nth-child(2){grid-area:foto}
+ #prealtasRows tr td:nth-child(3){grid-area:desc;font-size:13.5px;min-width:0}
+ #prealtasRows tr td:nth-child(4){grid-area:cat;font-size:11.5px;color:var(--muted)}
+ #prealtasRows tr td:nth-child(5){grid-area:rec;font-size:11.5px;color:var(--muted)}
+ #prealtasRows tr td:nth-child(6){grid-area:total;justify-self:end;font-size:14px}
+ #prealtasRows tr td:nth-child(7){grid-area:status;justify-self:end}
+ #prealtasRows tr td:nth-child(8){grid-area:action;justify-self:end;padding-top:4px}
 
  /* 5. Módulo Planificación en celulares */
  .plannerUnifiedToolbar{padding:11px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px}
@@ -812,6 +813,65 @@ input::placeholder{color:#9aa8ad}
 .recActItem{display:flex;align-items:center;gap:8px;width:100%;padding:8px 11px;border:0;border-radius:8px;background:transparent;color:var(--text);font:600 13px 'DM Sans',sans-serif;text-align:left;cursor:pointer;white-space:nowrap}
 .recActItem:hover:not(:disabled){background:var(--hover-bg)!important;color:var(--hover-ink)!important}
 .recActItem:disabled{opacity:.48;cursor:not-allowed;background:transparent!important}
+.movMobileNavBar{display:none;align-items:center;gap:10px;flex-wrap:nowrap;margin-bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 9px;box-shadow:0 2px 8px #26363d08}
+.movSubSelect{flex:1 1 auto;min-width:0;width:100%;font:700 14.5px 'DM Sans',sans-serif;color:var(--text);background:var(--panel2);border:1.5px solid var(--accent);border-radius:9px;padding:9px 12px;line-height:1.2}
+.movUnitSeg{display:inline-flex;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px;flex:0 0 auto;white-space:nowrap}
+.movUnitSeg[hidden]{display:none!important}
+.movUnitSegBtn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px!important;border:0!important;border-radius:7px!important;background:transparent!important;color:var(--muted)!important;font:700 12.5px 'DM Sans',sans-serif;line-height:1;cursor:pointer;white-space:nowrap}
+.movUnitSegBtn.active{background:var(--accent)!important;color:#fff!important;box-shadow:0 1px 4px #1020261f}
+.movUnitDot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.45;flex:0 0 7px;display:none}
+.movUnitSegBtn.active .movUnitDot{display:inline-block;opacity:1;background:#8ef0b2}
+.movUnitSegBtn.active.disconnected .movUnitDot{background:#ffd27d}
+.movInlineEvid{display:none}
+@media (max-width:1180px){
+ #viewMovimientos .movDesktopSubNav{display:none!important}
+ #viewMovimientos #vestaUnitBar{display:none!important}
+ #viewMovimientos #movMobileNavBar{display:flex}
+ #viewMovimientos .metrics{gap:8px;margin-bottom:10px}
+ #viewMovimientos .metric{padding:9px 12px;border-radius:11px}
+ #viewMovimientos .metric .k{font-size:11px;line-height:1.2}
+ #viewMovimientos .metric .v{font-size:21px;margin-top:3px;line-height:1.1}
+ #viewMovimientos .toolbar{padding:10px 11px;gap:8px;margin-bottom:10px}
+ #viewMovimientos #vCatAllBtn.active{background:#e6f4f4!important;color:#176567!important;border-color:#258b8d!important}
+ #movSubRecepciones .toolbar #vSearch{order:1;flex:1 1 52%!important;min-width:180px!important}
+ #movSubRecepciones .toolbar #vBuscarBtn{order:2;flex:0 0 auto;padding:9px 14px}
+ #movSubRecepciones .toolbar #vExportExcelBtn{order:3;flex:0 0 auto;padding:9px 11px}
+ #movSubRecepciones .toolbar #vFechaInicio{order:4;flex:1 1 130px;min-width:120px}
+ #movSubRecepciones .toolbar #vFechaFin{order:5;flex:1 1 130px;min-width:120px}
+ #movSubRecepciones .toolbar #vCatBar{order:6;flex:0 0 auto}
+ #movSubRecepciones table th{white-space:nowrap;font-size:11px;padding:9px 10px}
+ #movSubRecepciones table td{padding:9px 10px;font-size:12.5px}
+ #movSubRecepciones table th:nth-child(6),#movSubRecepciones table td:nth-child(6){display:none}
+ #vRecepcionesRows td:nth-child(1){white-space:nowrap}
+ #vRecepcionesRows td:nth-child(2) .code{white-space:nowrap;font-size:12.5px}
+ #vRecepcionesRows .pill{white-space:nowrap}
+ .movInlineEvid{display:inline-block}
+}
+@media (max-width:680px){
+ #viewMovimientos .movMobileNavBar{gap:7px;padding:6px 8px}
+ #viewMovimientos .movSubSelect{font-size:13.5px;padding:8px 10px}
+ #viewMovimientos .movUnitSegBtn{padding:7px 9px!important;font-size:12px}
+ #viewMovimientos .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px}
+ #viewMovimientos .metric{padding:8px 10px}
+ #viewMovimientos .metric .v{font-size:19px}
+ #movSubRecepciones .toolbar #vSearch{flex:1 1 100%!important;min-width:0!important}
+ #movSubRecepciones .toolbar #vFechaInicio,#movSubRecepciones .toolbar #vFechaFin{flex:1 1 46%;min-width:0}
+ #movSubRecepciones .toolbar #vCatBar{flex:1 1 100%;justify-content:flex-start}
+ #movSubRecepciones .toolbar #vBuscarBtn{flex:1 1 auto}
+ #movSubRecepciones .meta{flex-direction:column;align-items:flex-start;gap:3px;font-size:11.5px}
+ #movSubRecepciones .tablewrap{background:transparent;border:0;box-shadow:none;overflow:visible}
+ #movSubRecepciones table,#movSubRecepciones tbody{display:block;width:100%;min-width:0!important}
+ #movSubRecepciones thead{display:none}
+ #vRecepcionesRows{display:flex;flex-direction:column;gap:9px}
+ #vRecepcionesRows tr.item{display:grid;grid-template-columns:1fr auto;grid-template-areas:"prov est" "doc fecha" "alerts alerts";column-gap:10px;row-gap:5px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 2px 8px #26363d0a}
+ #vRecepcionesRows tr.item td{border:0;padding:0;min-width:0}
+ #vRecepcionesRows tr.item td:nth-child(1){grid-area:fecha;justify-self:end;font-size:11.5px;color:var(--muted)}
+ #vRecepcionesRows tr.item td:nth-child(2){grid-area:doc;min-width:0}
+ #vRecepcionesRows tr.item td:nth-child(3){grid-area:prov;font-size:14px;min-width:0}
+ #vRecepcionesRows tr.item td:nth-child(4){grid-area:est;justify-self:end}
+ #vRecepcionesRows tr.item td:nth-child(5){grid-area:alerts;padding-top:4px;border-top:1px solid var(--line);margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+ #vRecepcionesRows tr.item td:nth-child(5) > div:first-child{margin-bottom:0!important;font-weight:600;color:var(--muted)}
+}
 .cruceColPop[hidden]{display:none!important}
 .cruceColPopTitle{font-weight:700;font-size:11.5px;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
 .cruceColSortRow{display:flex;gap:6px}
@@ -1396,21 +1456,26 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
     <input id="prealtaSearch" style="flex:1;min-width:220px" placeholder="Buscar por descripción, categoría o recuento…">
     <select id="prealtaStatusFilter">
      <option value="pendiente">Pendientes de revisión</option>
+     <option value="pendiente_sin_ver">Pendientes sin ver</option>
+     <option value="pendiente_vista">Pendientes vistas</option>
      <option value="">Todas (pendientes, aprobadas y vinculadas)</option>
      <option value="aprobada">Aprobadas</option>
      <option value="vinculada">Vinculadas</option>
     </select>
+    <button type="button" class="secondary" id="markPrealtasVistaBtn" disabled title="Marcar seleccionadas como vistas (silencia la notificación sin cambiar estado)">Vista (0)</button>
+    <button type="button" class="secondary" id="unmarkPrealtasVistaBtn" hidden title="Quitar marca de vista a las seleccionadas">Quitar vista</button>
    </div>
 
    <div class="meta">
     <span id="prealtasCount">Cargando pre-altas…</span>
-    <span>Las pre-altas aprobadas o vinculadas mantienen el vínculo con su recuento original</span>
+    <span>Tildá pendientes y elegí "Vista" para silenciar la notificación sin borrarlas ni cambiar su estado</span>
    </div>
 
    <div class="tablewrap">
     <table>
      <thead>
       <tr>
+       <th style="width:38px"><input type="checkbox" id="selectAllPrealtas" title="Seleccionar todas las pre-altas pendientes visibles"></th>
        <th>Evidencia</th>
        <th>Descripción provisional</th>
        <th>Categoría</th>
@@ -1497,7 +1562,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
 
   <!-- VISTA 5: CONTROL DE MOVIMIENTOS (VESTA) -->
   <div id="viewMovimientos" hidden>
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+   <div class="movDesktopSubNav" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
     <div class="subNavTabs" style="margin-bottom:0">
      <button type="button" class="subNavTab active" data-mov-sub="recepciones">Planillas de recepción</button>
      <button type="button" class="subNavTab" data-mov-sub="preelab">Mov. Pre-Elaborados</button>
@@ -1506,6 +1571,22 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
      <button type="button" class="subNavTab" data-mov-sub="bejerman">Bienes de Uso (Bejerman)</button>
      <button type="button" class="subNavTab" data-mov-sub="cruce">Cruce Mov. vs Recuentos</button>
      <button type="button" class="subNavTab" data-mov-sub="kardex">Kardex Bejerman</button>
+    </div>
+   </div>
+
+   <div id="movMobileNavBar" class="movMobileNavBar">
+    <select id="movSubSelect" class="movSubSelect" aria-label="Sub-módulo de Movimientos de stock">
+     <option value="recepciones">Planillas de recepción</option>
+     <option value="preelab">Mov. Pre-Elaborados</option>
+     <option value="produccion">Mov. Producción</option>
+     <option value="kardexvesta">Kardex Vesta</option>
+     <option value="bejerman">Bienes de Uso (Bejerman)</option>
+     <option value="cruce">Cruce Mov. vs Recuentos</option>
+     <option value="kardex">Kardex Bejerman</option>
+    </select>
+    <div id="movUnitToggle" class="movUnitSeg" role="group" aria-label="Unidad de negocio Vesta">
+     <button type="button" class="movUnitSegBtn active" data-vesta-unit="HMS"><span class="movUnitDot"></span>HMS</button>
+     <button type="button" class="movUnitSegBtn" data-vesta-unit="MWR"><span class="movUnitDot"></span>MWR</button>
     </div>
    </div>
 
@@ -5702,6 +5783,7 @@ async function refreshPendingPrealtasBadge(){
   const consIds=new Set((consRecs||[]).map(r=>r.id));
   const n=(data||[]).filter(r=>
    !String(r.categoria||'').startsWith('[DESCARTADA]') &&
+   !String(r.categoria||'').startsWith('[VISTA]') &&
    !consIds.has(r.recuento_id)
   ).length;
   $('prealtasBadge').textContent=n;
@@ -6677,7 +6759,7 @@ function buildRecuentoConsolidatedItems(raList,parcialesList,prealtasList,sortMo
   const linkedArt=pa.articulo_codigo?all.find(x=>x.codigo===pa.articulo_codigo):null;
   const rawCat=String(pa.categoria||'');
   const isDiscarded=rawCat.startsWith('[DESCARTADA]');
-  const cleanCat=rawCat.replace(/^\[DESCARTADA\]\s*/,'').trim()||'Sin categoría';
+  const cleanCat=rawCat.replace(/^\[(?:DESCARTADA|VISTA)\]\s*/,'').trim()||'Sin categoría';
   const finalDesc=linkedArt?.descripcion||pa.descripcion;
   const finalCat=linkedArt?.categoria||cleanCat;
   const total=ps.reduce((acc,p)=>acc+Number(p.cantidad||0),0);
@@ -7659,7 +7741,7 @@ function handleRecArtSearch(){
   html+=preMatches.map(pa=>{
    const linkedArt=pa.articulo_codigo?all.find(x=>x.codigo===pa.articulo_codigo):null;
    const displayDesc=linkedArt?.descripcion||pa.descripcion;
-   const displayCat=linkedArt?.categoria||String(pa.categoria||'').replace(/^\[DESCARTADA\]\s*/,'').trim()||'Sin categoría';
+   const displayCat=linkedArt?.categoria||String(pa.categoria||'').replace(/^\[(?:DESCARTADA|VISTA)\]\s*/,'').trim()||'Sin categoría';
    const origNote=(linkedArt && linkedArt.descripcion!==pa.descripcion)?` · Anotado orig.: "${pa.descripcion}"`:'';
    const ra=workRecuentoArticulos.find(x=>x.prealta_id===pa.id);
    const subParciales=ra?workParciales.filter(p=>p.recuento_articulo_id===ra.id):[];
@@ -7800,7 +7882,7 @@ function renderSelectedRecItem(){
   ra=workRecuentoArticulos.find(x=>x.prealta_id===pa.id);
   itemCodeLabel=pa.articulo_codigo?`PRE-ALTA → ${pa.articulo_codigo}`:'PRE-ALTA PROVISIONAL';
   itemDesc=linkedArt?.descripcion||pa.descripcion;
-  const cleanPreCat=String(pa.categoria||'').replace(/^\[DESCARTADA\]\s*/,'').trim()||'Sin categoría';
+  const cleanPreCat=String(pa.categoria||'').replace(/^\[(?:DESCARTADA|VISTA)\]\s*/,'').trim()||'Sin categoría';
   const isDisc=String(pa.categoria||'').startsWith('[DESCARTADA]');
   const finalPreCat=linkedArt?.categoria||cleanPreCat;
   const origNote=(linkedArt && linkedArt.descripcion!==pa.descripcion)?` · Anotado orig.: "${pa.descripcion}"`:'';
@@ -8271,29 +8353,114 @@ async function loadPrealtasInbox(){
  }
 }
 
-function renderPrealtasInbox(){
+const selectedPrealtaIds=new Set();
+
+function isPrealtaVista(pa){
+ return String(pa?.categoria||'').startsWith('[VISTA]');
+}
+function cleanPrealtaCategoria(cat){
+ return String(cat||'').replace(/^\[(?:DESCARTADA|VISTA)\]\s*/,'').trim();
+}
+function getFilteredPrealtasInbox(){
  const q=$('prealtaSearch').value.trim().toLocaleLowerCase('es');
  const st=$('prealtaStatusFilter').value;
+ return allPrealtasInbox.filter(pa=>{
+  let okSt=true;
+  if(st==='pendiente_sin_ver')okSt=(pa.estado==='pendiente' && !isPrealtaVista(pa));
+  else if(st==='pendiente_vista')okSt=(pa.estado==='pendiente' && isPrealtaVista(pa));
+  else if(st)okSt=(pa.estado===st);
+  if(!okSt)return false;
+  if(!q)return true;
+  return [pa.descripcion,cleanPrealtaCategoria(pa.categoria),pa.articulo_codigo,pa.recuento?.nombre]
+   .some(v=>(v||'').toLocaleLowerCase('es').includes(q));
+ });
+}
 
- const list=allPrealtasInbox.filter(pa=>
-  (!st||pa.estado===st)&&
-  (!q||[pa.descripcion,pa.categoria,pa.articulo_codigo,pa.recuento?.nombre].some(v=>(v||'').toLocaleLowerCase('es').includes(q)))
+function updatePrealtasVistaButtons(){
+ const validPending=new Set(allPrealtasInbox.filter(x=>x.estado==='pendiente').map(x=>x.id));
+ [...selectedPrealtaIds].forEach(id=>{if(!validPending.has(id))selectedPrealtaIds.delete(id);});
+ const selItems=allPrealtasInbox.filter(x=>selectedPrealtaIds.has(x.id));
+ const n=selItems.length;
+ const anyUnseen=selItems.some(x=>!isPrealtaVista(x));
+ const anySeen=selItems.some(x=>isPrealtaVista(x));
+ const btn=$('markPrealtasVistaBtn');
+ if(btn){
+  btn.textContent=`Vista (${n})`;
+  btn.disabled=n===0 || !anyUnseen || !navigator.onLine;
+ }
+ const unBtn=$('unmarkPrealtasVistaBtn');
+ if(unBtn){
+  unBtn.hidden=!anySeen;
+  unBtn.disabled=!anySeen || !navigator.onLine;
+ }
+}
+
+async function markSelectedPrealtasVista(markAsVista=true){
+ if(!isEditor)return;
+ if(!navigator.onLine){
+  alert('Necesitás conexión a internet para actualizar el estado de notificación de las pre-altas.');
+  return;
+ }
+ const targets=allPrealtasInbox.filter(pa=>
+  selectedPrealtaIds.has(pa.id) &&
+  pa.estado==='pendiente' &&
+  (markAsVista?!isPrealtaVista(pa):isPrealtaVista(pa))
  );
+ if(!targets.length)return;
+
+ const btn=markAsVista?$('markPrealtasVistaBtn'):$('unmarkPrealtasVistaBtn');
+ if(btn)btn.disabled=true;
+ try{
+  for(const pa of targets){
+   const baseCat=cleanPrealtaCategoria(pa.categoria);
+   const nextCat=markAsVista?(baseCat?`[VISTA] ${baseCat}`:'[VISTA]'):(baseCat||null);
+   const {error}=await sb.from('recuento_prealtas').update({categoria:nextCat}).eq('id',pa.id);
+   if(error)throw error;
+   pa.categoria=nextCat;
+  }
+  selectedPrealtaIds.clear();
+  renderPrealtasInbox();
+  await refreshPendingPrealtasBadge();
+ }catch(e){
+  console.error('Error marcando pre-altas como vistas:',e);
+  alert('No se pudo actualizar: '+(e.message||e));
+  updatePrealtasVistaButtons();
+ }
+}
+
+function renderPrealtasInbox(){
+ const list=getFilteredPrealtasInbox();
+ const pendingVisible=list.filter(pa=>pa.estado==='pendiente');
 
  $('prealtasCount').textContent=`${list.length} pre-alta(s) encontradas`;
  $('prealtasEmpty').hidden=list.length!==0;
 
+ const selAll=$('selectAllPrealtas');
+ if(selAll){
+  selAll.disabled=pendingVisible.length===0;
+  selAll.checked=pendingVisible.length>0 && pendingVisible.every(pa=>selectedPrealtaIds.has(pa.id));
+ }
+ updatePrealtasVistaButtons();
+
  $('prealtasRows').innerHTML=list.map(pa=>{
   const firstFoto=pa.fotos[0];
   const thumbUrl=firstFoto?signedFotoUrls[firstFoto.archivo]:'';
-  const statusPill=pa.estado==='pendiente'
-   ?'<span class="pill no">Pendiente</span>'
+  const isPend=pa.estado==='pendiente';
+  const isVista=isPend && isPrealtaVista(pa);
+  const checked=isPend && selectedPrealtaIds.has(pa.id)?'checked':'';
+  const statusPill=isPend
+   ?`<span class="pill no">Pendiente</span>${isVista?' <span class="pill na" title="Marcada como vista (no genera notificación)">Vista</span>':''}`
    :pa.estado==='aprobada'
     ?`<span class="pill">Aprobada (${esc(pa.articulo_codigo||'')})</span>`
     :`<span class="pill prealta">Vinculada (${esc(pa.articulo_codigo||'')})</span>`;
 
   return `
    <tr>
+    <td>
+     ${isPend
+      ? `<input type="checkbox" data-pa-chk="${esc(pa.id)}" ${checked} aria-label="Seleccionar pre-alta">`
+      : `<span style="color:var(--muted);font-size:12px">—</span>`}
+    </td>
     <td>
      ${thumbUrl
       ? `<img src="${esc(thumbUrl)}" class="thumb" data-inbox-zoom="${esc(firstFoto.archivo)}" alt="Evidencia">`
@@ -8303,7 +8470,7 @@ function renderPrealtasInbox(){
      <strong>${esc(pa.descripcion)}</strong>
      <div style="font-size:11px;color:var(--muted)">Creada: ${formatDate(pa.creado_en)}</div>
     </td>
-    <td>${esc(pa.categoria||'—')}</td>
+    <td>${esc(cleanPrealtaCategoria(pa.categoria)||'—')}</td>
     <td>
      <div>${esc(pa.recuento?.nombre||'—')}</div>
      <div style="font-size:11px;color:var(--muted)">Estado recuento: ${esc(pa.recuento?.estado||'—')}</div>
@@ -8312,7 +8479,7 @@ function renderPrealtasInbox(){
     <td>${statusPill}</td>
     <td>
      <div class="prealtaActWrap">
-      ${pa.estado==='pendiente'
+      ${isPend
        ? (pa.recuento?.estado==='abierto'
           ? `<button type="button" class="sm" data-resolve-prealta="${esc(pa.id)}">Aprobar / Vincular</button>`
           : `<span style="font-size:11px;color:var(--warn)">Recuento ${esc(pa.recuento?.estado||'no abierto')}</span>`)
@@ -8323,6 +8490,18 @@ function renderPrealtasInbox(){
    </tr>
   `;
  }).join('');
+
+ document.querySelectorAll('[data-pa-chk]').forEach(chk=>{
+  chk.addEventListener('change',e=>{
+   e.stopPropagation();
+   const id=chk.dataset.paChk;
+   if(chk.checked)selectedPrealtaIds.add(id);
+   else selectedPrealtaIds.delete(id);
+   updatePrealtasVistaButtons();
+   const pendVis=getFilteredPrealtasInbox().filter(pa=>pa.estado==='pendiente');
+   if($('selectAllPrealtas'))$('selectAllPrealtas').checked=pendVis.length>0 && pendVis.every(pa=>selectedPrealtaIds.has(pa.id));
+  });
+ });
 
  document.querySelectorAll('[data-inbox-zoom]').forEach(img=>{
   img.onclick=()=>openImageZoom(img.src,'Evidencia de pre-alta');
@@ -8362,7 +8541,7 @@ async function deletePrealtaFromInbox(pa,btnEl=null){
  if(btnEl)btnEl.disabled=true;
 
  try{
-  const cleanCat=String(pa.categoria||'').replace(/^\[DESCARTADA\]\s*/,'').trim();
+  const cleanCat=String(pa.categoria||'').replace(/^\[(?:DESCARTADA|VISTA)\]\s*/,'').trim();
   const markedCat=cleanCat?`[DESCARTADA] ${cleanCat}`:'[DESCARTADA]';
 
   // Marcamos el registro para ocultarlo definitivamente del módulo Pre-altas sin disparar el ON DELETE CASCADE sobre recuento_articulos ni sus fotos
@@ -8406,7 +8585,7 @@ function openResolvePrealtaModal(pa){
 
  $('resNewCode').value='';
  $('resNewDesc').value=pa.descripcion||'';
- $('resNewCat').value=pa.categoria||'';
+ $('resNewCat').value=cleanPrealtaCategoria(pa.categoria);
  $('resLinkSearch').value='';
  $('resLinkResults').hidden=true;
  $('resLinkChosen').hidden=true;
@@ -10387,6 +10566,17 @@ $('prealtaPhotoInput').addEventListener('change',async()=>{
 $('refreshPrealtasBtn').addEventListener('click',loadPrealtasInbox);
 $('prealtaSearch').addEventListener('input',renderPrealtasInbox);
 $('prealtaStatusFilter').addEventListener('change',renderPrealtasInbox);
+if($('selectAllPrealtas'))$('selectAllPrealtas').addEventListener('change',()=>{
+ const pendVis=getFilteredPrealtasInbox().filter(pa=>pa.estado==='pendiente');
+ const checked=$('selectAllPrealtas').checked;
+ pendVis.forEach(pa=>{
+  if(checked)selectedPrealtaIds.add(pa.id);
+  else selectedPrealtaIds.delete(pa.id);
+ });
+ renderPrealtasInbox();
+});
+if($('markPrealtasVistaBtn'))$('markPrealtasVistaBtn').addEventListener('click',()=>markSelectedPrealtasVista(true));
+if($('unmarkPrealtasVistaBtn'))$('unmarkPrealtasVistaBtn').addEventListener('click',()=>markSelectedPrealtasVista(false));
 $('modeApproveNewBtn').addEventListener('click',()=>setResolveMode('new'));
 $('modeLinkExistingBtn').addEventListener('click',()=>setResolveMode('link'));
 $('resLinkSearch').addEventListener('input',handleResolveLinkSearch);
@@ -11362,8 +11552,10 @@ async function openConexionesModal(){
 }
 
 function updateVestaUnitBarUI(){
- document.querySelectorAll('#vestaUnitBar [data-vesta-unit]').forEach(b=>{
-  b.classList.toggle('active',b.dataset.vestaUnit===activeVestaUnit);
+ document.querySelectorAll('#vestaUnitBar [data-vesta-unit], #movUnitToggle [data-vesta-unit]').forEach(b=>{
+  const isActive=b.dataset.vestaUnit===activeVestaUnit;
+  b.classList.toggle('active',isActive);
+  b.classList.toggle('disconnected',isActive && !isVestaUnitConnected(activeVestaUnit));
  });
  const st=$('vestaUnitStatusBadge');
  if(st){
@@ -11637,7 +11829,7 @@ async function setActiveVestaUnit(unit,reload=true){
 if($('vestaMwrLoginBtn'))$('vestaMwrLoginBtn').addEventListener('click',vestaMwrLogin);
 if($('vestaMwrLogoutBtn'))$('vestaMwrLogoutBtn').addEventListener('click',()=>vestaMwrLogout(true));
 if($('vestaMwrLoginPass'))$('vestaMwrLoginPass').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();vestaMwrLogin();}});
-document.querySelectorAll('#vestaUnitBar [data-vesta-unit]').forEach(btn=>{
+document.querySelectorAll('#vestaUnitBar [data-vesta-unit], #movUnitToggle [data-vesta-unit]').forEach(btn=>{
  btn.addEventListener('click',()=>setActiveVestaUnit(btn.dataset.vestaUnit,true));
 });
 
@@ -12145,10 +12337,15 @@ function renderVestaRecepciones(){
   if(r.url_autorizacion_dm)evids.push('Aut.DM');
   if(r.url_comprobante_pago)evids.push('Pago');
 
+  const rawF=(r.fecha_recepcion||r.fecha_documento||'').slice(0,10);
+  const fParts=rawF.split('-');
+  const fechaShort=fParts.length===3?`${fParts[2]}/${fParts[1]}/${fParts[0].slice(-2)}`:(rawF||'—');
+  const evidPillHtml=evids.length?`<span class="pill na movInlineEvid">${esc(evids.join(' · '))}</span>`:'';
+
   return `
    <tr class="item" data-vrec-idx="${idx}"${rowStyle}>
     <td>
-     <div>${esc((r.fecha_recepcion||r.fecha_documento||'—').slice(0,10))}</div>
+     <div title="${esc(rawF)}">${esc(fechaShort)}</div>
      ${catHtml}
     </td>
     <td>
@@ -12159,7 +12356,7 @@ function renderVestaRecepciones(){
     <td><span class="pill prealta">${esc(r.estado||'—')}</span></td>
     <td>
      <div style="font-size:12px;margin-bottom:4px">${a.itemsCount} ítem(s)</div>
-     <div style="display:flex;gap:4px;flex-wrap:wrap">${alerts.join('')}</div>
+     <div style="display:flex;gap:4px;flex-wrap:wrap">${alerts.join('')}${evidPillHtml}</div>
     </td>
     <td style="font-size:12px;color:var(--muted)">${evids.length?evids.join(' · '):'—'}</td>
    </tr>
@@ -12819,7 +13016,10 @@ function switchMovSubTab(sub){
    catBar.hidden=true;
   }
  }
- if($('vestaUnitBar'))$('vestaUnitBar').hidden=(sub==='bejerman' || sub==='cruce' || sub==='kardex');
+ const hideUnit=(sub==='bejerman' || sub==='cruce' || sub==='kardex');
+ if($('vestaUnitBar'))$('vestaUnitBar').hidden=hideUnit;
+ if($('movUnitToggle'))$('movUnitToggle').hidden=hideUnit;
+ if($('movSubSelect') && $('movSubSelect').value!==sub)$('movSubSelect').value=sub;
  updateVestaUnitBarUI();
  if(sub==='preelab' && typeof initVestaPreelabSub==='function')initVestaPreelabSub();
  if(sub==='produccion' && typeof initVestaProduccionSub==='function')initVestaProduccionSub();
@@ -12832,6 +13032,9 @@ function switchMovSubTab(sub){
 
 document.querySelectorAll('#viewMovimientos [data-mov-sub]').forEach(btn=>{
  btn.addEventListener('click',()=>switchMovSubTab(btn.dataset.movSub));
+});
+if($('movSubSelect'))$('movSubSelect').addEventListener('change',e=>{
+ switchMovSubTab(e.target.value);
 });
 
 function formatMoneyAR(n){
