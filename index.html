@@ -498,8 +498,9 @@ input::placeholder{color:#9aa8ad}
  #recuentosListPanel .toolbar{padding:12px;gap:8px}
  #recSearch{flex:1 1 100%!important;min-width:0!important}
  #recTipoFilter,#recEstadoFilter{flex:1 1 46%;min-width:0}
- #openCompareRecuentosBtn,#consolidateSelectedBtn,#openImportRecuentoModalBtn,#openNewRecuentoModalBtn{flex:1 1 46%;min-width:0;padding:10px 12px}
- #openNewRecuentoModalBtn{font-weight:700}
+ #recActionsWrap,#openNewRecuentoModalBtn{flex:1 1 46%;min-width:0}
+ #recActionsBtn{width:100%;padding:10px 12px}
+ #openNewRecuentoModalBtn{padding:10px 12px;font-weight:700}
  .drawerOpenNewTab{display:none!important}
  #recuentoWorkPanel .recHeaderActions{display:none!important}
  #recArtSearchWrap{scroll-margin-top:68px}
@@ -617,8 +618,9 @@ input::placeholder{color:#9aa8ad}
  #recuentosListPanel .toolbar{padding:11px;gap:8px}
  #recSearch{flex:1 1 100%!important;min-width:0!important;padding:10px 12px}
  #recTipoFilter,#recEstadoFilter{flex:1 1 46%;min-width:0;padding:9px 10px;font-size:13px}
- #openCompareRecuentosBtn,#consolidateSelectedBtn,#openImportRecuentoModalBtn,#openNewRecuentoModalBtn{flex:1 1 46%;min-width:0;padding:9px 10px;font-size:12.5px}
- #openNewRecuentoModalBtn{font-weight:700}
+ #recActionsWrap,#openNewRecuentoModalBtn{flex:1 1 46%;min-width:0}
+ #recActionsBtn{width:100%;padding:9px 10px;font-size:12.5px}
+ #openNewRecuentoModalBtn{padding:9px 10px;font-size:12.5px;font-weight:700}
 
  #recRows tr.item{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"chk name est" "chk tipo date" "chk aud aud" "actions actions actions";column-gap:10px;row-gap:5px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px 13px;box-shadow:0 2px 8px #26363d0a}
  #recRows tr.item td{border:0;padding:0}
@@ -804,6 +806,12 @@ input::placeholder{color:#9aa8ad}
 .recDlOpt:hover{background:var(--hover-bg)!important;color:var(--hover-ink)!important}
 .recDlOpt .recDlExt{font-size:11px;font-weight:500;color:var(--muted)}
 .recDlOpt:hover .recDlExt{color:var(--hover-ink)}
+.recActWrap{position:relative;display:inline-flex;flex-shrink:0}
+.recActMenu{position:absolute;top:calc(100% + 6px);right:0;z-index:90;min-width:225px;background:var(--panel);border:1px solid var(--line);border-radius:11px;box-shadow:0 14px 32px #1020262b;padding:5px;display:grid;gap:3px}
+.recActMenu[hidden]{display:none!important}
+.recActItem{display:flex;align-items:center;gap:8px;width:100%;padding:8px 11px;border:0;border-radius:8px;background:transparent;color:var(--text);font:600 13px 'DM Sans',sans-serif;text-align:left;cursor:pointer;white-space:nowrap}
+.recActItem:hover:not(:disabled){background:var(--hover-bg)!important;color:var(--hover-ink)!important}
+.recActItem:disabled{opacity:.48;cursor:not-allowed;background:transparent!important}
 .cruceColPop[hidden]{display:none!important}
 .cruceColPopTitle{font-weight:700;font-size:11.5px;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
 .cruceColSortRow{display:flex;gap:6px}
@@ -1141,9 +1149,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
       <option value="consolidado">Consolidados</option>
       <option value="cerrado">Cerrados</option>
      </select>
-     <button class="secondary" id="consolidateSelectedBtn" disabled>∑ Consolidar abiertos (0)</button>
-     <button class="secondary" id="openCompareRecuentosBtn">⇄ Comparar recuentos</button>
-     <button class="secondary" id="openImportRecuentoModalBtn">↑ Importar Excel</button>
+     <div id="recActionsWrap" class="recActWrap">
+      <button type="button" class="secondary" id="recActionsBtn" aria-haspopup="menu" aria-expanded="false">Acciones ▾</button>
+      <div id="recActionsMenu" class="recActMenu" hidden role="menu" aria-label="Acciones de recuentos">
+       <button type="button" class="recActItem" id="consolidateSelectedBtn" role="menuitem" disabled>∑ Consolidar abiertos (0)</button>
+       <button type="button" class="recActItem" id="openCompareRecuentosBtn" role="menuitem">⇄ Comparar recuentos</button>
+       <button type="button" class="recActItem" id="openImportRecuentoModalBtn" role="menuitem">↑ Importar Excel</button>
+      </div>
+     </div>
      <button id="openNewRecuentoModalBtn">+ Nuevo recuento</button>
     </div>
 
@@ -5966,8 +5979,14 @@ function getFilteredRecuentosList(){
 function updateConsolidateButtonState(){
  const count=selectedRecuentoIds.size;
  const btn=$('consolidateSelectedBtn');
- btn.textContent=`∑ Consolidar abiertos (${count})`;
- btn.disabled=count<2 || !navigator.onLine;
+ if(btn){
+  btn.textContent=`∑ Consolidar abiertos (${count})`;
+  btn.disabled=count<2 || !navigator.onLine;
+ }
+ const actBtn=$('recActionsBtn');
+ if(actBtn){
+  actBtn.textContent=count>0?`Acciones (${count}) ▾`:'Acciones ▾';
+ }
 }
 
 function renderRecuentos(){
@@ -10299,6 +10318,31 @@ $('selectAllRecuentos').addEventListener('change',()=>{
  });
  updateConsolidateButtonState();
  renderRecuentos();
+});
+
+const closeRecActionsMenu=()=>{
+ const m=$('recActionsMenu'),b=$('recActionsBtn');
+ if(m)m.hidden=true;
+ if(b)b.setAttribute('aria-expanded','false');
+};
+if($('recActionsBtn'))$('recActionsBtn').addEventListener('click',e=>{
+ e.stopPropagation();
+ const m=$('recActionsMenu');
+ if(!m)return;
+ const nextHidden=!m.hidden;
+ m.hidden=nextHidden;
+ $('recActionsBtn').setAttribute('aria-expanded',String(!nextHidden));
+});
+if($('recActionsMenu'))$('recActionsMenu').addEventListener('click',e=>{
+ const item=e.target.closest('.recActItem');
+ if(item && !item.disabled)closeRecActionsMenu();
+});
+document.addEventListener('click',e=>{
+ const m=$('recActionsMenu');
+ if(m && !m.hidden && !e.target.closest('#recActionsWrap'))closeRecActionsMenu();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')closeRecActionsMenu();
 });
 
 $('consolidateSelectedBtn').addEventListener('click',openConsolidateModal);
