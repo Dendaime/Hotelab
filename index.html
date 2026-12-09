@@ -446,11 +446,13 @@ input::placeholder{color:#9aa8ad}
 .vDetDocTab{padding:4px 10px!important;font-size:11.5px!important;border-radius:8px!important;background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line)!important;font-weight:600}
 .vDetDocTab:hover{background:var(--hover-bg)!important;border-color:var(--hover-border)!important;color:var(--hover-ink)!important}
 .vDetDocTab.active{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
-.vDetViewerBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0}
-.vDetDocName{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
-.vDetViewerCtrls{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-.vDetZoomPct{font-size:11.5px;font-weight:700;color:var(--muted);margin-right:4px;font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
-.vDetToolBtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 7px!important;border-radius:8px!important;border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--text)!important;font-size:11.5px;font-weight:600;line-height:1;text-decoration:none;cursor:pointer}
+.vDetViewerBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0}
+.vDetDocName{font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.vDetViewerCtrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#vDetImgControls,#aDetImgControls{gap:8px!important}
+.vDetZoomPct{font-size:12px;font-weight:700;color:var(--muted);margin-right:2px;font-variant-numeric:tabular-nums;min-width:40px;text-align:right}
+.vDetToolBtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:34px;min-height:34px;padding:7px 9px!important;border-radius:9px!important;border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--text)!important;font-size:12px;font-weight:600;line-height:1;text-decoration:none;cursor:pointer}
+.vDetToolBtn svg{width:16px;height:16px;flex-shrink:0}
 .vDetToolBtn:hover{background:var(--hover-bg)!important;border-color:var(--hover-border)!important;color:var(--hover-ink)!important}
 .vDetToolBtn.active{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
 .vDetCanvas{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px;user-select:none;touch-action:none;background:#e8eef0}
@@ -462,18 +464,27 @@ input::placeholder{color:#9aa8ad}
 .vDetCanvas img,.vDetCanvas canvas{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line);box-shadow:0 3px 14px #10202618;transform-origin:center center;transition:transform .12s ease-out}
 .vDetCanvas.pan-dragging img,.vDetCanvas.pan-dragging canvas{transition:none}
 .vDetCanvas iframe{width:100%;height:100%;border:0;border-radius:8px;background:#fff}
-.vDetPdfNav{display:inline-flex;align-items:center;gap:2px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:1px 3px;margin-right:4px}
+.vDetPdfNav{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:2px 4px;margin-right:2px}
 .vDetPdfNav[hidden]{display:none!important}
-.vDetPdfNav button{padding:3px 6px!important;border:0!important;background:transparent!important;color:var(--text)!important;border-radius:6px!important;font-size:12px;line-height:1;cursor:pointer}
+.vDetPdfNav button{min-width:28px;min-height:28px;padding:4px 7px!important;border:0!important;background:transparent!important;color:var(--text)!important;border-radius:6px!important;font-size:13px;line-height:1;cursor:pointer}
 .vDetPdfNav button:hover:not(:disabled){background:var(--hover-bg)!important;color:var(--hover-ink)!important}
 .vDetPdfNav button:disabled{opacity:.35;cursor:not-allowed}
-.vDetPdfNav span{font-size:11px;font-weight:700;color:var(--muted);padding:0 4px;font-variant-numeric:tabular-nums}
+.vDetPdfNav span{font-size:11.5px;font-weight:700;color:var(--muted);padding:0 4px;font-variant-numeric:tabular-nums}
 .vDetEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:24px;font-size:12.5px}
 @media(max-width:960px){
  .vDetDialog{height:auto;max-height:94vh!important;overflow-y:auto!important}
  .vDetSplit{grid-template-columns:1fr;overflow:visible;flex:none}
  .vDetLeftPane{overflow:visible;padding-right:0}
- .vDetViewerPane{height:56vh;min-height:400px}
+ .vDetViewerPane{height:58vh;min-height:420px}
+ #vestaRecepcionModal .vDetSplit{display:flex;flex-direction:column;gap:12px}
+ #vestaRecepcionModal .vDetLeftPane{display:contents}
+ #vestaRecepcionModal .vDetLeftPane > .tablewrap{order:1}
+ #vestaRecepcionModal .vDetViewerPane{order:2;flex-shrink:0}
+ #vestaRecepcionModal #vDetFirmas{order:3}
+ #vestaRecepcionModal #vDetAuditObsBox{order:4}
+ .vDetViewerCtrls,#vDetImgControls,#aDetImgControls{gap:10px!important}
+ .vDetToolBtn{min-width:38px;min-height:38px;padding:8px 11px!important;font-size:12.5px}
+ .vDetToolBtn svg{width:17px;height:17px}
 }
 
 @media (max-width: 1180px), (hover: none) and (pointer: coarse){
