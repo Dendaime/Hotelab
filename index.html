@@ -861,11 +861,28 @@ input::placeholder{color:#9aa8ad}
 .kardexSuggestItem:hover{background:var(--panel2)}
 .kardexSummaryRow td{background:var(--panel2)!important;font-weight:800}
 /* Énfasis global al pasar el cursor / foco (verde O-E-L-A-B #a4b951) */
-tbody tr:hover td,.cruceMainRow:hover td{background:var(--hover-bg)!important}
-.kardexSummaryRow:hover td{background:var(--hover-bg-strong)!important}
-.menuTriggerBtn:hover,button.secondary:hover,.cruceMultiBtn:hover,.subNavTab:hover:not(.active),.navTab:hover:not(.active),.auditChipBtn:hover:not(.active),.acgmTipoBtn:hover:not(.active){background:var(--hover-bg)!important;border-color:var(--hover-border)!important;color:var(--hover-ink)!important}
-.sideDrawerItem:hover:not(.active),.drawerSubItem:hover:not(.active),.cruceMultiItem:hover,.kardexSuggestItem:hover,.acgmCtxItem:hover,.acgmCatCheck:hover{background:var(--hover-bg)!important;color:var(--hover-ink)!important}
-.drawerOpenNewTab:hover,.drawerExpandBtn:hover{background:var(--hover-bg-strong)!important;color:var(--hover-ink)!important}
+@media (hover: hover) and (pointer: fine){
+ tbody tr:hover td,.cruceMainRow:hover td{background:var(--hover-bg)!important}
+ .kardexSummaryRow:hover td{background:var(--hover-bg-strong)!important}
+ .menuTriggerBtn:hover,button.secondary:hover,.cruceMultiBtn:hover,.subNavTab:hover:not(.active),.navTab:hover:not(.active),.auditChipBtn:hover:not(.active),.acgmTipoBtn:hover:not(.active){background:var(--hover-bg)!important;border-color:var(--hover-border)!important;color:var(--hover-ink)!important}
+ .sideDrawerItem:hover:not(.active),.drawerSubItem:hover:not(.active),.cruceMultiItem:hover,.kardexSuggestItem:hover,.acgmCtxItem:hover,.acgmCatCheck:hover{background:var(--hover-bg)!important;color:var(--hover-ink)!important}
+ .drawerOpenNewTab:hover,.drawerExpandBtn:hover{background:var(--hover-bg-strong)!important;color:var(--hover-ink)!important}
+ @media (max-width:1180px){
+  #recRows tr.item:hover{background:var(--hover-bg)!important;border-color:var(--hover-border)}
+  #recRows tr.item:hover td{background:transparent!important}
+ }
+}
+@media (hover: none), (pointer: coarse){
+ tbody tr:hover td,.cruceMainRow:hover td{background:transparent!important}
+ #recRows tr.item:hover{background:var(--panel)}
+ button,a,.navTab,.subNavTab,.sideDrawerItem,.drawerSubItem,tr.item,.pill,.searchItem,.auditChipBtn,.acgmTipoBtn,.cruceMultiBtn{
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+ }
+ #recRows tr.item:active{background:rgba(37,139,141,.06)}
+}
 input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!important;box-shadow:0 0 0 3px rgba(164,185,81,.22)}
 </style>
 </head>
