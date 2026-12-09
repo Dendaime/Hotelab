@@ -152,7 +152,9 @@ input::placeholder{color:#9aa8ad}
 .refInlineBadge b{color:var(--text)}
 .refInlineBadge .diffPos{color:var(--accent2)}
 .refInlineBadge .diffNeg{color:var(--danger)}
-.refPillMini{display:inline-block;padding:3px 7px;border-radius:99px;font-size:10.5px;background:#eef4f8;color:#335b7a;font-weight:700;margin-right:5px}
+.refPillMini{display:inline-block;padding:3px 7px;border-radius:99px;font-size:10.5px;background:#eef4f8;color:#335b7a;font-weight:700;margin-right:5px;white-space:nowrap}
+.refSrcName{display:inline-block;max-width:118px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;white-space:nowrap}
+@media (max-width:680px){.refSrcName{max-width:86px}}
 .workRefBar{display:inline-flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
 .workRefSelect{padding:5px 9px;font-size:12px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:var(--text);max-width:290px}
 .formGrid label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
@@ -1130,6 +1132,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
      <select id="recTipoFilter">
       <option value="">Todos los tipos</option>
       <option value="bienes_uso">Bienes de uso</option>
+      <option value="decomiso_bienes_uso">Decomiso Bienes de uso</option>
       <option value="insumos_preelaborados">Insumos / Pre-elaborados</option>
      </select>
      <select id="recEstadoFilter">
@@ -2850,6 +2853,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
     <label for="recTipo">Tipo de recuento *</label>
     <select id="recTipo">
      <option value="bienes_uso">Bienes de uso</option>
+     <option value="decomiso_bienes_uso">Decomiso Bienes de uso</option>
      <option value="insumos_preelaborados">Insumos / Pre-elaborados</option>
     </select>
    </div>
@@ -2894,6 +2898,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
     <label for="impRecTipo">Tipo de recuento *</label>
     <select id="impRecTipo">
      <option value="bienes_uso">Bienes de uso</option>
+     <option value="decomiso_bienes_uso">Decomiso Bienes de uso</option>
      <option value="insumos_preelaborados">Insumos / Pre-elaborados</option>
     </select>
    </div>
@@ -3146,16 +3151,30 @@ function vestaUnitShortLabel(u){
  return normalizeVestaUnit(u)==='MWR'?'Vesta MWR':'Vesta HMS';
 }
 function normalizeRecTipo(tipo){
- return tipo==='insumos_preelaborados'?'insumos_preelaborados':'bienes_uso';
+ if(tipo==='insumos_preelaborados')return 'insumos_preelaborados';
+ if(tipo==='decomiso_bienes_uso')return 'decomiso_bienes_uso';
+ return 'bienes_uso';
 }
 function isVestaRecuento(rec=activeRecuento){
  return normalizeRecTipo(rec?.tipo)==='insumos_preelaborados';
 }
+function isDecomisoRecuento(rec=activeRecuento){
+ return normalizeRecTipo(rec?.tipo)==='decomiso_bienes_uso';
+}
+function getWorkRefShortLabel(refRec=workRefRecuento){
+ if(!refRec)return '';
+ if(refRec._isBejermanRef)return 'Bejerman';
+ return cleanRecuentoNombre(refRec.nombre||'Referencia')||'Referencia';
+}
 function recTipoPill(tipo,unidad){
  const u=normalizeUnidadNegocio(unidad);
- if(normalizeRecTipo(tipo)==='insumos_preelaborados'){
+ const t=normalizeRecTipo(tipo);
+ if(t==='insumos_preelaborados'){
   const uv=normalizeVestaUnit(u);
   return `<span class="pill consolidado" style="white-space:nowrap" title="Insumos / Pre-elaborados · ${uv}">I/P · ${uv}</span>`;
+ }
+ if(t==='decomiso_bienes_uso'){
+  return `<span class="pill no" style="white-space:nowrap" title="Decomiso Bienes de uso · ${u}">Dec. BSU · ${u}</span>`;
  }
  return `<span class="pill" style="white-space:nowrap" title="Bienes de uso · ${u}">BSU · ${u}</span>`;
 }
@@ -6278,7 +6297,7 @@ function openConsolidateModal(){
  }
  const tiposSel=[...new Set(selectedOpen.map(r=>normalizeRecTipo(r.tipo)))];
  if(tiposSel.length>1){
-  alert('No se pueden consolidar recuentos de distinto tipo (Bienes de uso vs Insumos / Pre-elaborados).');
+  alert('No se pueden consolidar recuentos de distinto tipo (Bienes de uso, Decomiso Bienes de uso e Insumos / Pre-elaborados).');
   return;
  }
  const unidadesSel=[...new Set(selectedOpen.map(r=>getRecuentoUnidad(r)))];
@@ -6336,7 +6355,7 @@ async function confirmConsolidateRecuentos(){
 
   if(newId){
    const u=getRecuentoUnidad(selectedOpen[0]);
-   const tipoFinal=selectedOpen.every(r=>isVestaRecuento(r))?'insumos_preelaborados':'bienes_uso';
+   const tipoFinal=normalizeRecTipo(selectedOpen[0]?.tipo);
    await sb.from('recuentos').update({tipo:tipoFinal,unidad_negocio:u}).eq('id',newId);
   }
 
@@ -6785,7 +6804,8 @@ function generateExcelForSingleRecuento(rec,items,refRec=null,refItems=null){
   alert('No se pudo cargar la librería de Excel (SheetJS).');
   return;
  }
- const hasRef=!!(refRec && refItems);
+ const isDecomiso=isDecomisoRecuento(rec);
+ const hasRef=!isDecomiso && !!(refRec && refItems);
  const summaryItems=hasRef?mergeItemsWithReference(items,refItems):items;
  if(!summaryItems.length){
   alert('Este recuento todavía no tiene cantidades registradas para exportar.');
@@ -6794,7 +6814,17 @@ function generateExcelForSingleRecuento(rec,items,refRec=null,refItems=null){
 
  const wb=XLSX.utils.book_new();
 
- const resumenHeader=[
+ const resumenHeader=isDecomiso?[
+  ['Reporte de decomiso de bienes de uso'],
+  ['Recuento:',rec.nombre],
+  ['Unidad de negocio:',getRecuentoUnidad(rec)],
+  ['Auditor/Auditores:',rec.responsable||'—'],
+  ['Fecha de creación:',formatDate(rec.creado_en)],
+  ['Estado:',rec.estado.toUpperCase()],
+  ['Fecha de cierre:',rec.cerrado_en?formatDate(rec.cerrado_en):'—'],
+  [],
+  ['Código','Descripción','Categoría','Cantidad']
+ ]:[
   ['Reporte de recuento físico'],
   ['Recuento:',rec.nombre],
   ['Auditor/Auditores:',rec.responsable||'—'],
@@ -6808,69 +6838,80 @@ function generateExcelForSingleRecuento(rec,items,refRec=null,refItems=null){
    : ['Código','Descripción','Categoría','Cantidad Total','Cant. Parciales','Es Pre-alta','Estado Pre-alta','Descripción Original (Pre-alta)']
  ];
 
- const resumenBody=summaryItems.map(it=>hasRef?[
-  it.codigo,
-  it.descripcion,
-  it.categoria,
-  it.total,
-  it.refTotal,
-  it.diff,
-  it.parciales.length,
-  it.esPrealta,
-  it.estadoPrealta,
-  it.esPrealta==='Sí'?(it.descripcionOriginal||''):''
- ]:[
-  it.codigo,
-  it.descripcion,
-  it.categoria,
-  it.total,
-  it.parciales.length,
-  it.esPrealta,
-  it.estadoPrealta,
-  it.esPrealta==='Sí'?(it.descripcionOriginal||''):''
- ]);
+ const resumenBody=isDecomiso
+  ? summaryItems.map(it=>[
+     it.codigo,
+     it.descripcion,
+     it.categoria,
+     it.total
+    ])
+  : summaryItems.map(it=>hasRef?[
+     it.codigo,
+     it.descripcion,
+     it.categoria,
+     it.total,
+     it.refTotal,
+     it.diff,
+     it.parciales.length,
+     it.esPrealta,
+     it.estadoPrealta,
+     it.esPrealta==='Sí'?(it.descripcionOriginal||''):''
+    ]:[
+     it.codigo,
+     it.descripcion,
+     it.categoria,
+     it.total,
+     it.parciales.length,
+     it.esPrealta,
+     it.estadoPrealta,
+     it.esPrealta==='Sí'?(it.descripcionOriginal||''):''
+    ]);
 
  const wsResumen=XLSX.utils.aoa_to_sheet([...resumenHeader,...resumenBody]);
- wsResumen['!cols']=hasRef
-  ? [{wch:18},{wch:44},{wch:24},{wch:15},{wch:16},{wch:14},{wch:14},{wch:12},{wch:18},{wch:38}]
-  : [{wch:18},{wch:44},{wch:24},{wch:16},{wch:15},{wch:13},{wch:18},{wch:40}];
+ wsResumen['!cols']=isDecomiso
+  ? [{wch:18},{wch:46},{wch:26},{wch:14}]
+  : (hasRef
+   ? [{wch:18},{wch:44},{wch:24},{wch:15},{wch:16},{wch:14},{wch:14},{wch:12},{wch:18},{wch:38}]
+   : [{wch:18},{wch:44},{wch:24},{wch:16},{wch:15},{wch:13},{wch:18},{wch:40}]);
  XLSX.utils.book_append_sheet(wb,wsResumen,'Resumen');
 
- const detalleHeader=[
-  ['Reporte de recuento físico · Detalle de parciales'],
-  ['Recuento:',rec.nombre],
-  ['Auditor/Auditores:',rec.responsable||'—'],
-  ['Fecha de creación:',formatDate(rec.creado_en)],
-  ['Estado:',rec.estado.toUpperCase()],
-  [],
-  ['Código','Artículo','Categoría','Es Pre-alta','Descripción Original (Pre-alta)','N° Parcial','Nombre / Sector','Expresión Original','Cantidad Calculada','Observación','Fecha y Hora','Auditor/Auditores']
- ];
+ if(!isDecomiso){
+  const detalleHeader=[
+   ['Reporte de recuento físico · Detalle de parciales'],
+   ['Recuento:',rec.nombre],
+   ['Auditor/Auditores:',rec.responsable||'—'],
+   ['Fecha de creación:',formatDate(rec.creado_en)],
+   ['Estado:',rec.estado.toUpperCase()],
+   [],
+   ['Código','Artículo','Categoría','Es Pre-alta','Descripción Original (Pre-alta)','N° Parcial','Nombre / Sector','Expresión Original','Cantidad Calculada','Observación','Fecha y Hora','Auditor/Auditores']
+  ];
 
- const detalleBody=[];
- items.forEach(it=>{
-  it.parciales.forEach(p=>{
-   detalleBody.push([
-    it.codigo,
-    it.descripcion,
-    it.categoria,
-    it.esPrealta,
-    it.esPrealta==='Sí'?(it.descripcionOriginal||''):'',
-    p.numero,
-    p.nombre?.trim()?p.nombre.trim():`Parcial ${p.numero}`,
-    p.expresion,
-    Number(p.cantidad||0),
-    p.observacion||'',
-    formatDate(p.creado_en),
-    rec.responsable||''
-   ]);
+  const detalleBody=[];
+  items.forEach(it=>{
+   it.parciales.forEach(p=>{
+    detalleBody.push([
+     it.codigo,
+     it.descripcion,
+     it.categoria,
+     it.esPrealta,
+     it.esPrealta==='Sí'?(it.descripcionOriginal||''):'',
+     p.numero,
+     p.nombre?.trim()?p.nombre.trim():`Parcial ${p.numero}`,
+     p.expresion,
+     Number(p.cantidad||0),
+     p.observacion||'',
+     formatDate(p.creado_en),
+     rec.responsable||''
+    ]);
+   });
   });
- });
 
- const wsDetalle=XLSX.utils.aoa_to_sheet([...detalleHeader,...detalleBody]);
- wsDetalle['!cols']=[
-  {wch:16},{wch:40},{wch:22},{wch:12},{wch:38},{wch:11},{wch:22},{wch:20},{wch:18},{wch:30},{wch:20},{wch:22}
- ];
- XLSX.utils.book_append_sheet(wb,wsDetalle,'Detalle de parciales');
+  const wsDetalle=XLSX.utils.aoa_to_sheet([...detalleHeader,...detalleBody]);
+  wsDetalle['!cols']=[
+   {wch:16},{wch:40},{wch:22},{wch:12},{wch:38},{wch:11},{wch:22},{wch:20},{wch:18},{wch:30},{wch:20},{wch:22}
+  ];
+  XLSX.utils.book_append_sheet(wb,wsDetalle,'Detalle de parciales');
+ }
 
  const safeName=rec.nombre
   .replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _-]/g,'')
@@ -6878,10 +6919,10 @@ function generateExcelForSingleRecuento(rec,items,refRec=null,refItems=null){
   .replace(/\s+/g,'_')
   .slice(0,50)||'Recuento';
 
- XLSX.writeFile(wb,`Reporte_${safeName}.xlsx`);
+ XLSX.writeFile(wb,`${isDecomiso?'Decomiso':'Reporte'}_${safeName}.xlsx`);
 }
 
-function generateSignablePdfReport({tituloRecuento,auditores,fechaCreacion,estadoTexto,headColumns,bodyRows,columnStyles,fileName}){
+function generateSignablePdfReport({tituloReporte='Reporte de recuento físico',tituloRecuento,auditores,fechaCreacion,estadoTexto,headColumns,bodyRows,columnStyles,fileName}){
  if(!window.jspdf || !window.jspdf.jsPDF){
   alert('No se pudo cargar la librería de PDF (jsPDF).');
   return;
@@ -6904,7 +6945,7 @@ function generateSignablePdfReport({tituloRecuento,auditores,fechaCreacion,estad
   doc.setFont('helvetica','bold');
   doc.setFontSize(15);
   doc.setTextColor(30,45,52);
-  doc.text('Reporte de recuento físico',marginL,15);
+  doc.text(tituloReporte,marginL,15);
 
   doc.setFont('helvetica','normal');
   doc.setFontSize(9.5);
@@ -6979,28 +7020,36 @@ function generateSignablePdfReport({tituloRecuento,auditores,fechaCreacion,estad
 }
 
 function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null){
- const hasRef=!!(refRec && refItems);
+ const isDecomiso=isDecomisoRecuento(rec);
+ const hasRef=!isDecomiso && !!(refRec && refItems);
  const summaryItems=hasRef?mergeItemsWithReference(items,refItems):items;
  if(!summaryItems.length){
   alert('Este recuento todavía no tiene cantidades registradas para generar PDF.');
   return;
  }
 
- const bodyRows=summaryItems.map(it=>hasRef?[
-  it.codigo,
-  it.descripcion,
-  it.categoria,
-  String(it.parciales.length),
-  formatQty(it.total),
-  formatQty(it.refTotal),
-  (it.diff>0?'+':'')+formatQty(it.diff)
- ]:[
-  it.codigo,
-  it.descripcion,
-  it.categoria,
-  String(it.parciales.length),
-  formatQty(it.total)
- ]);
+ const bodyRows=isDecomiso
+  ? summaryItems.map(it=>[
+     it.codigo,
+     it.descripcion,
+     it.categoria,
+     formatQty(it.total)
+    ])
+  : summaryItems.map(it=>hasRef?[
+     it.codigo,
+     it.descripcion,
+     it.categoria,
+     String(it.parciales.length),
+     formatQty(it.total),
+     formatQty(it.refTotal),
+     (it.diff>0?'+':'')+formatQty(it.diff)
+    ]:[
+     it.codigo,
+     it.descripcion,
+     it.categoria,
+     String(it.parciales.length),
+     formatQty(it.total)
+    ]);
 
  const safeName=rec.nombre
   .replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _-]/g,'')
@@ -7009,15 +7058,23 @@ function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null){
   .slice(0,50)||'Recuento';
 
  generateSignablePdfReport({
-  tituloRecuento:hasRef?`${rec.nombre} (Ref: ${refRec.nombre})`:rec.nombre,
+  tituloReporte:isDecomiso?'Reporte de decomiso de bienes de uso':'Reporte de recuento físico',
+  tituloRecuento:isDecomiso?`${rec.nombre} (${getRecuentoUnidad(rec)})`:(hasRef?`${rec.nombre} (Ref: ${refRec.nombre})`:rec.nombre),
   auditores:rec.responsable||'—',
   fechaCreacion:formatDate(rec.creado_en),
   estadoTexto:rec.estado.toUpperCase(),
-  headColumns:hasRef
-   ? ['Código','Descripción','Categoría','Parc.','Total','Ref.','Dif.']
-   : ['Código','Descripción','Categoría','Parciales','Cantidad Total'],
+  headColumns:isDecomiso
+   ? ['Código','Descripción','Categoría','Cantidad']
+   : (hasRef
+    ? ['Código','Descripción','Categoría','Parc.','Total','Ref.','Dif.']
+    : ['Código','Descripción','Categoría','Parciales','Cantidad Total']),
   bodyRows,
-  columnStyles:hasRef?{
+  columnStyles:isDecomiso?{
+   0:{cellWidth:28,fontStyle:'bold'},
+   1:{cellWidth:'auto'},
+   2:{cellWidth:44},
+   3:{cellWidth:24,halign:'right',fontStyle:'bold'}
+  }:(hasRef?{
    0:{cellWidth:24,fontStyle:'bold'},
    1:{cellWidth:'auto'},
    2:{cellWidth:32},
@@ -7031,8 +7088,8 @@ function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null){
    2:{cellWidth:38},
    3:{cellWidth:18,halign:'center'},
    4:{cellWidth:26,halign:'right',fontStyle:'bold'}
-  },
-  fileName:`Reporte_${safeName}.pdf`
+  }),
+  fileName:`${isDecomiso?'Decomiso':'Reporte'}_${safeName}.pdf`
  });
 }
 
@@ -7043,23 +7100,25 @@ async function exportRecuentoById(rec,format){
    : (await fetchFullRecuentoDetails(rec.id)).items;
 
   let refRec=null, refItems=null;
-  const refId=getRecuentoRefId(rec.id);
-  if(refId && refId!==rec.id){
-   refRec=recuentos.find(r=>r.id===refId)||null;
-   if(refRec){
-    if(activeRecuento && activeRecuento.id===rec.id && workRefRecuento && workRefRecuento.id===refId){
+  if(!isDecomisoRecuento(rec)){
+   const refId=getRecuentoRefId(rec.id);
+   if(refId && refId!==rec.id){
+    refRec=recuentos.find(r=>r.id===refId)||null;
+    if(refRec){
+     if(activeRecuento && activeRecuento.id===rec.id && workRefRecuento && workRefRecuento.id===refId){
+      refItems=workRefItems;
+     }else{
+      refItems=(await fetchFullRecuentoDetails(refId)).items;
+     }
+    }
+   }else if(!isVestaRecuento(rec)){
+    if(activeRecuento && activeRecuento.id===rec.id && workRefRecuento?._isBejermanRef){
+     refRec=workRefRecuento;
      refItems=workRefItems;
     }else{
-     refItems=(await fetchFullRecuentoDetails(refId)).items;
+     const bejRef=await buildBejermanReferenceForRecuento(rec);
+     if(bejRef){refRec=bejRef.refRec;refItems=bejRef.items;}
     }
-   }
-  }else if(!isVestaRecuento(rec)){
-   if(activeRecuento && activeRecuento.id===rec.id && workRefRecuento?._isBejermanRef){
-    refRec=workRefRecuento;
-    refItems=workRefItems;
-   }else{
-    const bejRef=await buildBejermanReferenceForRecuento(rec);
-    if(bejRef){refRec=bejRef.refRec;refItems=bejRef.items;}
    }
   }
 
@@ -7613,7 +7672,7 @@ function handleRecArtSearch(){
       <div style="font-size:12px;color:var(--muted)">${esc(a.categoria||'Sin categoría')}</div>
      </div>
      <div style="text-align:right;white-space:nowrap">
-      ${workRefRecuento?`<span class="refPillMini" title="Cantidad en ${esc(workRefRecuento.nombre)}">Ref: ${formatQty(getRefQtyForArticle(a.codigo,a.descripcion))}</span>`:''}
+      ${workRefRecuento?`<span class="refPillMini" title="Referencia: ${esc(workRefRecuento.nombre)}"><span class="refSrcName">${esc(getWorkRefShortLabel())}</span>: ${formatQty(getRefQtyForArticle(a.codigo,a.descripcion))}</span>`:''}
       ${subParciales.length
        ? `<span class="pill">✓ Contado: ${formatQty(total)} (${subParciales.length})</span>`
        : `<span class="pill na">Sin cargar</span>`}
@@ -7778,7 +7837,9 @@ function renderSelectedRecItem(){
    const diff=Math.round((total-refQty)*1000)/1000;
    const diffCls=diff>0?'diffPos':(diff<0?'diffNeg':'');
    const diffTxt=(diff>0?'+':'')+formatQty(diff);
-   refInfoEl.innerHTML=`Ref: <b>${formatQty(refQty)}</b> · Dif: <span class="${diffCls}">${diffTxt}</span>`;
+   const refShort=getWorkRefShortLabel();
+   refInfoEl.title=`Referencia: ${workRefRecuento.nombre||refShort}`;
+   refInfoEl.innerHTML=`<span class="refSrcName">${esc(refShort)}</span>: <b>${formatQty(refQty)}</b> · Dif: <span class="${diffCls}">${diffTxt}</span>`;
    refInfoEl.hidden=false;
   }else{
    refInfoEl.hidden=true;
@@ -8864,7 +8925,8 @@ function renderWorkSummary(){
       const df=Math.round((x.total-rq)*1000)/1000;
       const dCls=df>0?'diffPos':(df<0?'diffNeg':'');
       const dTxt=(df>0?'+':'')+formatQty(df);
-      return `<div class="refInlineBadge">Ref: ${formatQty(rq)} (<span class="${dCls}">${dTxt}</span>)</div>`;
+      const refShort=getWorkRefShortLabel();
+      return `<div class="refInlineBadge" title="Referencia: ${esc(workRefRecuento.nombre||refShort)}"><span class="refSrcName">${esc(refShort)}</span>: ${formatQty(rq)} (<span class="${dCls}">${dTxt}</span>)</div>`;
      })():''}
     </td>
     <td><button class="secondary sm">Ver parciales</button></td>
