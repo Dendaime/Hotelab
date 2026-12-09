@@ -12897,7 +12897,44 @@ function initVDetViewer(){
  });
 }
 
-function openVestaRecepcionDetail(r,navList=null,navIdx=-1){
+function isGcsSignedUrlExpired(url){
+ if(!url || typeof url!=='string')return false;
+ try{
+  const u=new URL(url);
+  const gDate=u.searchParams.get('X-Goog-Date');
+  const gExp=u.searchParams.get('X-Goog-Expires');
+  if(gDate && gExp){
+   const m=/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/.exec(gDate);
+   if(m){
+    const signedMs=Date.UTC(Number(m[1]),Number(m[2])-1,Number(m[3]),Number(m[4]),Number(m[5]),Number(m[6]));
+    const expSec=Number(gExp);
+    if(Number.isFinite(expSec))return Date.now()>(signedMs+expSec*1000-30000);
+   }
+  }
+  const v2Exp=u.searchParams.get('Expires');
+  if(v2Exp && /^\d+$/.test(v2Exp)){
+   return Date.now()>(Number(v2Exp)*1000-30000);
+  }
+ }catch{}
+ return false;
+}
+
+function vestaRecordHasExpiredSignedUrl(r){
+ if(!r)return false;
+ return [
+  r.url_comprobante,
+  r.url_factura_pago,
+  r.url_autorizacion_dm,
+  r.url_comprobante_pago,
+  r.firma_entrega,
+  r.firma_recepcion
+ ].some(u=>isGcsSignedUrlExpired(u));
+}
+
+let _vestaAutoRefreshPromise=null;
+let _vestaLastAutoRefreshAt=0;
+
+function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=false){
  if(!r)return;
  initVDetViewer();
  closeAcgmCtxMenu();
@@ -12926,13 +12963,58 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1){
  $('vDetTitle').textContent=`${(r.tipo_ingreso||'Planilla').toUpperCase()} ${r.numero_documento||'S/N'} · ${r.proveedor_nombre||r.nombre_proveedor||'Proveedor'}`;
  $('vDetMeta').textContent=`Fecha doc.: ${(r.fecha_documento||'—').slice(0,10)} · Fecha recepción: ${(r.fecha_recepcion||'—').slice(0,10)} · Estado: ${r.estado||'—'}`;
 
+ const expired=vestaRecordHasExpiredSignedUrl(r);
  vDetViewer.docs=[
   {url:r.url_comprobante,label:'Comprobante recepción'},
   {url:r.url_factura_pago,label:'Factura de pago'},
   {url:r.url_autorizacion_dm,label:'Autorización DM'},
   {url:r.url_comprobante_pago,label:'Comprobante de pago'}
  ].filter(x=>x.url);
- vDetShowActiveDoc(0);
+
+ if(expired){
+  const canRefresh=!_skipAutoRefresh && isVestaUnitConnected(activeVestaUnit) && navigator.onLine;
+  vDetViewer.pdfSeq=(vDetViewer.pdfSeq||0)+1;
+  if($('vDetImg')){$('vDetImg').hidden=true;$('vDetImg').removeAttribute('src');}
+  if($('vDetPdfCanvas'))$('vDetPdfCanvas').hidden=true;
+  if($('vDetPdfFrame')){$('vDetPdfFrame').hidden=true;$('vDetPdfFrame').removeAttribute('src');}
+  if($('vDetImgControls'))$('vDetImgControls').hidden=true;
+  if($('vDetPdfNav'))$('vDetPdfNav').hidden=true;
+  if($('vDetOpenTabBtn'))$('vDetOpenTabBtn').hidden=true;
+  if($('vDetDocTabs'))$('vDetDocTabs').hidden=true;
+  if($('vDetDocName'))$('vDetDocName').textContent='Enlace vencido';
+  if($('vDetNoDoc')){
+   $('vDetNoDoc').hidden=false;
+   const sp=$('vDetNoDoc').querySelector('span');
+   if(sp)sp.textContent=canRefresh
+    ?'Renovando enlaces firmados desde Vesta…'
+    :'El enlace firmado de Vesta venció. Conectá Vesta y tocá Consultar para renovar los comprobantes y firmas.';
+  }
+  if(canRefresh){
+   const targetKey=vestaCurrentDetailKey;
+   const runRefresh=()=>{
+    if(_vestaAutoRefreshPromise)return _vestaAutoRefreshPromise;
+    if(Date.now()-_vestaLastAutoRefreshAt<10000)return Promise.resolve();
+    _vestaLastAutoRefreshAt=Date.now();
+    _vestaAutoRefreshPromise=loadVestaRecepciones().finally(()=>{_vestaAutoRefreshPromise=null;});
+    return _vestaAutoRefreshPromise;
+   };
+   runRefresh().then(()=>{
+    if(vestaCurrentDetailKey!==targetKey)return;
+    const freshList=getFilteredVestaRecepciones();
+    const freshIdx=freshList.findIndex(x=>getVestaRecordKey(x)===targetKey);
+    if(freshIdx>=0){
+     openVestaRecepcionDetail(freshList[freshIdx],freshList,freshIdx,true);
+    }else if($('vDetNoDoc')?.querySelector('span')){
+     $('vDetNoDoc').querySelector('span').textContent='No se pudo renovar el enlace automáticamente. Tocá Consultar para recargar.';
+    }
+   });
+  }
+ }else{
+  if($('vDetNoDoc')?.querySelector('span')){
+   $('vDetNoDoc').querySelector('span').textContent='Sin comprobante adjunto en esta planilla.';
+  }
+  vDetShowActiveDoc(0);
+ }
 
  const items=Array.isArray(r.items)?r.items:[];
  $('vDetItemsRows').innerHTML=items.length
