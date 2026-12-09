@@ -446,12 +446,12 @@ input::placeholder{color:#9aa8ad}
 .vDetDocTab{padding:4px 10px!important;font-size:11.5px!important;border-radius:8px!important;background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line)!important;font-weight:600}
 .vDetDocTab:hover{background:var(--hover-bg)!important;border-color:var(--hover-border)!important;color:var(--hover-ink)!important}
 .vDetDocTab.active{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
-.vDetViewerBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0}
+.vDetViewerBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .vDetDocName{font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
 .vDetViewerCtrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #vDetImgControls,#aDetImgControls{gap:8px!important}
 .vDetZoomPct{font-size:12px;font-weight:700;color:var(--muted);margin-right:2px;font-variant-numeric:tabular-nums;min-width:40px;text-align:right}
-.vDetToolBtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:34px;min-height:34px;padding:7px 9px!important;border-radius:9px!important;border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--text)!important;font-size:12px;font-weight:600;line-height:1;text-decoration:none;cursor:pointer}
+.vDetToolBtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:34px;min-height:34px;padding:7px 9px!important;border-radius:9px!important;border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--text)!important;font-size:12px;font-weight:600;line-height:1;text-decoration:none;cursor:pointer;touch-action:manipulation}
 .vDetToolBtn svg{width:16px;height:16px;flex-shrink:0}
 .vDetToolBtn:hover{background:var(--hover-bg)!important;border-color:var(--hover-border)!important;color:var(--hover-ink)!important}
 .vDetToolBtn.active{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
@@ -957,11 +957,12 @@ input::placeholder{color:#9aa8ad}
 @media (hover: none), (pointer: coarse){
  tbody tr:hover td,.cruceMainRow:hover td{background:transparent!important}
  #recRows tr.item:hover{background:var(--panel)}
- button,a,.navTab,.subNavTab,.sideDrawerItem,.drawerSubItem,tr.item,.pill,.searchItem,.auditChipBtn,.acgmTipoBtn,.cruceMultiBtn{
+ button,a,select,.navTab,.subNavTab,.sideDrawerItem,.drawerSubItem,tr.item,.pill,.searchItem,.auditChipBtn,.acgmTipoBtn,.cruceMultiBtn{
   -webkit-tap-highlight-color:transparent;
   -webkit-user-select:none;
   user-select:none;
   -webkit-touch-callout:none;
+  touch-action:manipulation;
  }
  #recRows tr.item:active{background:rgba(37,139,141,.06)}
 }
