@@ -16488,18 +16488,38 @@ async function refreshBejermanConnCard(){
  badge.textContent='Verificando…';
  badge.style.color='var(--muted)';
  try{
-  const {data,error}=await sb
-   .from('bejerman_movimientos_bsu')
-   .select('sincronizado_en')
-   .order('sincronizado_en',{ascending:false})
-   .limit(1);
+  const [{data,error},{data:reqRows}]=await Promise.all([
+   sb.from('bejerman_movimientos_bsu')
+     .select('sincronizado_en')
+     .order('sincronizado_en',{ascending:false})
+     .limit(1),
+   sb.from('bejerman_sync_requests')
+     .select('id,estado,detalle,creado_en')
+     .order('creado_en',{ascending:false})
+     .limit(1)
+  ]);
   if(error)throw error;
   const last=data && data[0] ? data[0].sincronizado_en : null;
+  const lastReq=reqRows && reqRows[0] ? reqRows[0] : null;
+  const reqAgeMs=lastReq?.creado_en ? (Date.now()-new Date(lastReq.creado_en).getTime()) : 0;
+  const reqStalePending=lastReq && lastReq.estado==='pendiente' && reqAgeMs>120000;
+  const reqError=lastReq && lastReq.estado==='error';
+
   if(last){
    bejConnOk=true;
-   badge.textContent='● Sincronizado';
-   badge.style.color='#15803d';
-   status.innerHTML=`<span style="color:#15803d;font-weight:700">● Activo</span> vía agente SQL (<strong>SV-BEJERBD · SBDAE002</strong>)<br>Última sincronización: <strong>${esc(bejFormatDateTimeAR(last))}</strong>`;
+   if(reqStalePending){
+    badge.textContent='● Agente sin respuesta';
+    badge.style.color='var(--warn)';
+    status.innerHTML=`<span style="color:var(--warn);font-weight:700">● Agente SQL sin responder</span> (<strong>SV-BEJERBD · SBDAE002</strong>)<br>Última sincronización: <strong>${esc(bejFormatDateTimeAR(last))}</strong><br><span style="color:var(--danger);font-size:11.5px">Hay una solicitud pendiente sin procesar. Verificá que el script/tarea de escucha esté corriendo en el servidor Bejerman.</span>`;
+   }else if(reqError){
+    badge.textContent='● Error de sync';
+    badge.style.color='var(--danger)';
+    status.innerHTML=`<span style="color:var(--danger);font-weight:700">● Última sync con error</span> (<strong>SV-BEJERBD · SBDAE002</strong>)<br>Última sincronización OK: <strong>${esc(bejFormatDateTimeAR(last))}</strong><br><span style="color:var(--danger);font-size:11.5px">${esc(lastReq.detalle||'Error desconocido')}</span>`;
+   }else{
+    badge.textContent='● Sincronizado';
+    badge.style.color='#15803d';
+    status.innerHTML=`<span style="color:#15803d;font-weight:700">● Activo</span> vía agente SQL (<strong>SV-BEJERBD · SBDAE002</strong>)<br>Última sincronización: <strong>${esc(bejFormatDateTimeAR(last))}</strong>`;
+   }
   }else{
    bejConnOk=false;
    badge.textContent='Sin datos';
@@ -16531,6 +16551,8 @@ async function requestBejermanSyncNow(){
   return;
  }
  const btns=[$('bejSyncNowBtn'),$('bejConnSyncNowBtn')].filter(Boolean);
+ const connBadge=$('bejConnBadge');
+ const connStatus=$('bejConnStatus');
  btns.forEach(b=>{b.disabled=true;b.textContent='Solicitando…';});
  bejShowError('');
  try{
@@ -16542,41 +16564,56 @@ async function requestBejermanSyncNow(){
    .single();
   if(error)throw error;
   const reqId=data.id;
-  if($('bejLastSyncLabel'))$('bejLastSyncLabel').textContent='Solicitud enviada… esperando al servidor Bejerman (hasta 1-2 min)';
+  const startedAt=Date.now();
+  const TIMEOUT_MS=90000;
+  if($('bejLastSyncLabel'))$('bejLastSyncLabel').textContent='Solicitud enviada… esperando al servidor Bejerman (hasta 90 s)';
+  if(connBadge){connBadge.textContent='↻ Esperando agente…';connBadge.style.color='var(--warn)';}
+  if(connStatus)connStatus.innerHTML=`<span style="color:var(--warn);font-weight:700">↻ Solicitud enviada</span> al servidor <strong>SV-BEJERBD · SBDAE002</strong>… esperando respuesta del agente SQL (máx. 90 s).`;
   btns.forEach(b=>{b.textContent='Sincronizando…';});
 
   if(bejSyncPollTimer)clearInterval(bejSyncPollTimer);
-  let tries=0;
   bejSyncPollTimer=setInterval(async()=>{
-   tries++;
+   const elapsed=Date.now()-startedAt;
    try{
     const {data:st,error:stErr}=await sb
      .from('bejerman_sync_requests')
      .select('estado,detalle')
      .eq('id',reqId)
      .single();
-    if(stErr)throw stErr;
-    if(st.estado==='completado'){
-     clearInterval(bejSyncPollTimer);bejSyncPollTimer=null;
-     btns.forEach(b=>{b.disabled=false;b.textContent='Sincronizar ahora';});
-     await loadBejermanMovimientos();
-     await refreshBejermanConnCard();
-    }else if(st.estado==='error'){
-     clearInterval(bejSyncPollTimer);bejSyncPollTimer=null;
-     btns.forEach(b=>{b.disabled=false;b.textContent='Sincronizar ahora';});
-     bejShowError('Error en la sincronización de Bejerman: '+(st.detalle||'Error desconocido'));
-     updateBejermanSyncLabel();
-    }else if(tries>=36){
-     clearInterval(bejSyncPollTimer);bejSyncPollTimer=null;
-     btns.forEach(b=>{b.disabled=false;b.textContent='Sincronizar ahora';});
-     bejShowError('La solicitud quedó pendiente. Verificá que la sesión de Escritorio Remoto esté abierta y la tarea de escucha activa.');
-     updateBejermanSyncLabel();
+    if(!stErr && st){
+     if(st.estado==='completado'){
+      clearInterval(bejSyncPollTimer);bejSyncPollTimer=null;
+      btns.forEach(b=>{b.disabled=false;b.textContent='Sincronizar ahora';});
+      await loadBejermanMovimientos();
+      await refreshBejermanConnCard();
+      return;
+     }else if(st.estado==='error'){
+      clearInterval(bejSyncPollTimer);bejSyncPollTimer=null;
+      btns.forEach(b=>{b.disabled=false;b.textContent='Sincronizar ahora';});
+      const errTxt='Error en la sincronización de Bejerman: '+(st.detalle||'Error desconocido');
+      bejShowError(errTxt);
+      if(connBadge){connBadge.textContent='● Error';connBadge.style.color='var(--danger)';}
+      if(connStatus)connStatus.innerHTML=`<span style="color:var(--danger);font-weight:700">${esc(errTxt)}</span>`;
+      updateBejermanSyncLabel();
+      return;
+     }
     }
    }catch{}
-  },5000);
+   if(elapsed>=TIMEOUT_MS){
+    clearInterval(bejSyncPollTimer);bejSyncPollTimer=null;
+    btns.forEach(b=>{b.disabled=false;b.textContent='Sincronizar ahora';});
+    const msg='El agente SQL en SV-BEJERBD no respondió en 90 s (la solicitud quedó pendiente). Verificá que el Escritorio Remoto o la tarea programada de sincronización esté activa en el servidor Bejerman.';
+    bejShowError(msg);
+    if(connBadge){connBadge.textContent='● Sin respuesta';connBadge.style.color='var(--warn)';}
+    if(connStatus)connStatus.innerHTML=`<span style="color:var(--danger);font-weight:700">● El agente SQL en SV-BEJERBD no respondió</span><br><span style="font-size:12px;color:var(--muted)">La solicitud quedó pendiente. Verificá que la sesión de Escritorio Remoto o la tarea programada de sincronización esté activa en el servidor Bejerman.</span>`;
+    updateBejermanSyncLabel();
+   }
+  },4000);
  }catch(e){
   btns.forEach(b=>{b.disabled=false;b.textContent='Sincronizar ahora';});
-  bejShowError('No se pudo enviar la solicitud de sincronización: '+(e.message||String(e)));
+  const msg='No se pudo enviar la solicitud de sincronización: '+(e.message||String(e));
+  bejShowError(msg);
+  if(connStatus)connStatus.innerHTML=`<span style="color:var(--danger);font-weight:700">${esc(msg)}</span>`;
  }
 }
 if($('bejSyncNowBtn'))$('bejSyncNowBtn').addEventListener('click',requestBejermanSyncNow);
