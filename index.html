@@ -16494,23 +16494,25 @@ async function refreshBejermanConnCard(){
      .order('sincronizado_en',{ascending:false})
      .limit(1),
    sb.from('bejerman_sync_requests')
-     .select('id,estado,detalle,creado_en')
-     .order('creado_en',{ascending:false})
+     .select('id,estado,detalle,solicitado_en,iniciado_en,finalizado_en')
+     .order('solicitado_en',{ascending:false})
      .limit(1)
   ]);
   if(error)throw error;
   const last=data && data[0] ? data[0].sincronizado_en : null;
   const lastReq=reqRows && reqRows[0] ? reqRows[0] : null;
-  const reqAgeMs=lastReq?.creado_en ? (Date.now()-new Date(lastReq.creado_en).getTime()) : 0;
-  const reqStalePending=lastReq && lastReq.estado==='pendiente' && reqAgeMs>120000;
+  const reqTs=lastReq?.iniciado_en||lastReq?.solicitado_en||null;
+  const reqAgeMs=reqTs ? (Date.now()-new Date(reqTs).getTime()) : 0;
+  const reqStalePending=lastReq && (lastReq.estado==='pendiente'||lastReq.estado==='en_proceso') && reqAgeMs>120000;
   const reqError=lastReq && lastReq.estado==='error';
 
   if(last){
    bejConnOk=true;
    if(reqStalePending){
-    badge.textContent='● Agente sin respuesta';
+    const stLbl=lastReq.estado==='en_proceso'?'En proceso trabada':'Agente sin respuesta';
+    badge.textContent=`● ${stLbl}`;
     badge.style.color='var(--warn)';
-    status.innerHTML=`<span style="color:var(--warn);font-weight:700">● Agente SQL sin responder</span> (<strong>SV-BEJERBD · SBDAE002</strong>)<br>Última sincronización: <strong>${esc(bejFormatDateTimeAR(last))}</strong><br><span style="color:var(--danger);font-size:11.5px">Hay una solicitud pendiente sin procesar. Verificá que el script/tarea de escucha esté corriendo en el servidor Bejerman.</span>`;
+    status.innerHTML=`<span style="color:var(--warn);font-weight:700">● ${esc(stLbl)}</span> (<strong>SV-BEJERBD · SBDAE002</strong>)<br>Última sincronización OK: <strong>${esc(bejFormatDateTimeAR(last))}</strong><br><span style="color:var(--danger);font-size:11.5px">Último pedido (#${esc(lastReq.id)}) en estado <strong>${esc(lastReq.estado)}</strong> desde ${esc(bejFormatDateTimeAR(reqTs))}. Verificá en el servidor Windows (C:\\HotelitoSync) la tarea <code>Watch-Bejerman-SyncRequests.ps1</code> y <code>Sync-Bejerman-Hotelito.ps1</code>.</span>`;
    }else if(reqError){
     badge.textContent='● Error de sync';
     badge.style.color='var(--danger)';
