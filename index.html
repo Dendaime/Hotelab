@@ -2542,29 +2542,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
   <label for="taskTitleInput">Título del pendiente / tarea *</label>
   <input id="taskTitleInput" maxlength="240" placeholder="Ej. Verificar stock físico de mantelería en lavandería">
 
-  <div class="taskFormGrid2" style="margin-top:6px">
-   <div>
-    <label for="taskBucketSelect">Depósito *</label>
-    <select id="taskBucketSelect"></select>
-   </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:6px">
    <div>
     <label for="taskProgressSelect">Progreso</label>
     <select id="taskProgressSelect">
      <option value="pendiente">○ No iniciada</option>
      <option value="en_curso">◐ En curso</option>
      <option value="completada">● Completada</option>
-    </select>
-   </div>
-  </div>
-
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
-   <div>
-    <label for="taskPrioritySelect">Prioridad</label>
-    <select id="taskPrioritySelect">
-     <option value="urgente">Urgente</option>
-     <option value="importante">Importante</option>
-     <option value="media" selected>● Media</option>
-     <option value="baja">↓ Baja</option>
     </select>
    </div>
    <div>
@@ -9364,7 +9348,7 @@ function renderWorkSummary(){
    ========================================================= */
 let plannerPlanes=[], activePlanId=null, plannerDepositos=[], plannerTareas=[];
 let plannerViewMode='matrix';
-let editingTask=null, tempSubtasks=[], tempComments=[], tempSelectedLabels=new Set(), tempCardBgColor='', tempTaskQuadrant='q2', tempQuadrantTouched=false;
+let editingTask=null, tempSubtasks=[], tempComments=[], tempSelectedLabels=new Set(), tempCardBgColor='', tempTaskQuadrant='q2', tempTaskBucketId='';
 let editingBucket=null, editingPlanObj=null, draggedTaskId=null;
 
 const EIS_QUADRANTS={
@@ -10159,15 +10143,10 @@ function openTaskModal(task=null,defaultBucketId=null,defaultQuadrant=null){
  $('taskModalHeading').textContent=task?'Detalle de tarea / pendiente':'Nueva tarea';
  $('taskTitleInput').value=task?.titulo||'';
 
- $('taskBucketSelect').innerHTML=plannerDepositos.map(d=>
-  `<option value="${esc(d.id)}">${esc(d.nombre)}</option>`
- ).join('');
- $('taskBucketSelect').value=task?.deposito_id || defaultBucketId || plannerDepositos[0].id;
+ tempTaskBucketId=task?.deposito_id || defaultBucketId || plannerDepositos[0]?.id || '';
 
  $('taskProgressSelect').value=task?.progreso||'pendiente';
  const initQ=task?getTaskQuadrant(task):(EIS_QUADRANTS[defaultQuadrant]?defaultQuadrant:'q2');
- $('taskPrioritySelect').value=task?.prioridad||(EIS_QUADRANTS[initQ]?.prio||'importante');
- tempQuadrantTouched=!!task || !!defaultQuadrant;
  setTaskModalQuadrantUI(initQ);
 
  $('taskStartInput').value=task?.fecha_inicio||'';
@@ -10297,9 +10276,9 @@ async function saveTaskModal(){
   return;
  }
  const titulo=$('taskTitleInput').value.trim();
- const deposito_id=$('taskBucketSelect').value;
+ const deposito_id=editingTask?.deposito_id || tempTaskBucketId || plannerDepositos[0]?.id;
  const progreso=$('taskProgressSelect').value;
- const prioridad=$('taskPrioritySelect').value;
+ const prioridad=EIS_QUADRANTS[tempTaskQuadrant]?.prio||'importante';
  const responsable=editingTask?.responsable||null;
  const fecha_inicio=$('taskStartInput').value||null;
  const fecha_vencimiento=$('taskDueInput').value||null;
@@ -10585,22 +10564,9 @@ $('newCommentInput').addEventListener('keydown',e=>{
 });
 document.querySelectorAll('#taskEisenhowerPicker [data-eis-q]').forEach(btn=>{
  btn.addEventListener('click',()=>{
-  const q=btn.dataset.eisQ;
-  tempQuadrantTouched=true;
-  setTaskModalQuadrantUI(q);
-  if(EIS_QUADRANTS[q] && $('taskPrioritySelect')){
-   $('taskPrioritySelect').value=EIS_QUADRANTS[q].prio;
-  }
+  setTaskModalQuadrantUI(btn.dataset.eisQ);
  });
 });
-
-if($('taskPrioritySelect')){
- $('taskPrioritySelect').addEventListener('change',()=>{
-  if(!tempQuadrantTouched){
-   setTaskModalQuadrantUI(prioToDefaultQuadrant($('taskPrioritySelect').value));
-  }
- });
-}
 
 document.querySelectorAll('#taskCardColorPicker [data-card-bg]').forEach(btn=>{
  btn.addEventListener('click',()=>{
