@@ -23,16 +23,61 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-anchor:none}
-header{position:sticky;top:0;z-index:45;padding:8px clamp(14px,3vw,36px);border-bottom:1px solid var(--line);background:linear-gradient(120deg,#ffffff,#f0f7f7);box-shadow:0 2px 10px #1622270f}
-.top{max-width:1400px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:14px}
+header{position:sticky;top:0;z-index:45;padding:0;border-bottom:1px solid var(--line);background:linear-gradient(120deg,#ffffff,#f0f7f7);box-shadow:0 2px 10px #1622270f}
+.top{max-width:1400px;margin:0 auto;padding:8px clamp(16px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
 .brandIdentity{display:flex;flex-direction:column;align-items:flex-start}
 .brandLogo{height:48px;width:auto;display:block;object-fit:contain}
 .drawerLogo{height:38px;width:auto;display:block;object-fit:contain}
 .mark{width:44px;height:44px;border-radius:13px;background:#e6f2f1;color:var(--accent);display:grid;place-items:center;font-size:22px;border:1px solid #c8dfdd}
 h1{font:800 clamp(21px,3vw,30px) Manrope;margin:0;letter-spacing:-.7px}
 .sub{color:var(--muted);font-size:12.5px;margin-top:2px;font-weight:600}
-.status{font-size:12px;color:var(--muted);padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:#fff}
+.headerRight{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0}
+.logoutIconBtn{width:38px;height:38px;padding:0;border-radius:10px;background:var(--danger);color:#ffffff;border:1px solid #a73c36;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 2px 6px rgba(189,75,69,.22);transition:background .15s,transform .12s,box-shadow .15s}
+.logoutIconBtn:hover{background:#a53a34!important;border-color:#8f2f2a!important;color:#fff!important;box-shadow:0 3px 10px rgba(189,75,69,.32)}
+.notifBellWrap{position:relative;display:inline-flex;align-items:center;flex-shrink:0}
+.notifBellBtn{position:relative;width:38px;height:38px;padding:0;border-radius:10px;background:#ffffff;color:var(--text);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px #26363d0c;transition:border-color .15s,background .15s,color .15s}
+.notifBellBtn:hover,.notifBellBtn.open{border-color:var(--accent);background:#eef8f8;color:var(--accent)}
+.notifBellBadge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #fff;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.notifDropdown{position:absolute;right:0;top:calc(100% + 8px);width:min(380px,calc(100vw - 24px));background:#ffffff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px #16222726;z-index:75;display:none;overflow:hidden}
+.notifDropdown.show{display:flex;flex-direction:column}
+.notifDropHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:#f7fbfb}
+.notifDropTitle{font:800 13.5px Manrope;color:var(--text);display:flex;align-items:center;gap:7px}
+.notifDropActs{display:flex;align-items:center;gap:6px}
+.notifTextBtn{background:transparent;border:0;color:var(--accent);font-size:11.5px;font-weight:700;padding:4px 6px;border-radius:7px;cursor:pointer}
+.notifTextBtn:hover{background:#e7f4f4}
+.notifDropList{max-height:360px;overflow-y:auto;display:flex;flex-direction:column}
+.notifItemRow{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid #eef3f5;cursor:pointer;transition:background .12s;text-align:left;background:#fff}
+.notifItemRow:last-child{border-bottom:0}
+.notifItemRow.unread{background:#f4fafa}
+.notifItemRow:hover{background:#ebf5f5}
+.notifDot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.notifDot.danger{background:var(--danger)}
+.notifDot.warn{background:#d48c17}
+.notifDot.info{background:#2d6cdf}
+.notifDot.teal{background:var(--accent)}
+.notifItemRow.isRead .notifDot{opacity:.35}
+.notifItemBody{flex:1;min-width:0;display:grid;gap:3px}
+.notifItemTitle{font-size:12.5px;font-weight:700;color:var(--text);line-height:1.3;word-break:break-word}
+.notifItemRow.isRead .notifItemTitle{font-weight:600;color:var(--muted)}
+.notifItemSub{font-size:11.5px;color:var(--muted);line-height:1.3}
+.notifItemMeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;font-size:10.5px;color:var(--muted)}
+.notifCatTag{font-size:10px;font-weight:800;padding:1px 6px;border-radius:5px;background:#edf3f4;color:#41565f;text-transform:uppercase;letter-spacing:.3px}
+.notifItemRight{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.notifMarkBtn{background:#fff;border:1px solid var(--line);color:var(--muted);border-radius:7px;width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;cursor:pointer}
+.notifMarkBtn:hover{border-color:var(--accent);color:var(--accent);background:#eef8f8}
+.notifDropFoot{padding:10px 14px;border-top:1px solid var(--line);background:#fafcfc;display:flex;justify-content:center}
+.notifFullBtn{width:100%;background:#eef6f6;color:var(--accent);border:1px solid #c5e0e0;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:800;cursor:pointer;text-align:center}
+.notifFullBtn:hover{background:#e1f1f1}
+.notifEmptyBox{padding:28px 16px;text-align:center;color:var(--muted);font-size:12.5px}
+.notifInboxFilters{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.notifTabBar{display:inline-flex;gap:5px;background:var(--panel2);padding:4px;border-radius:10px;border:1px solid var(--line)}
+.notifTabBtn{background:transparent;color:var(--muted);border:0;border-radius:7px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.notifTabBtn.active{background:#fff;color:var(--text);box-shadow:0 1px 4px #26363d14}
+.notifCatBar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.notifCatBtn{background:#fff;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer}
+.notifCatBtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.notifInboxList{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-height:56vh;overflow-y:auto;background:#fff}
 .syncPill{font-size:12px;padding:8px 12px;border-radius:99px;font-weight:700;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;cursor:pointer}
 .syncPill.ok{background:#e5f4e9;color:#287247;border-color:#bfe3c8}
 .syncPill.pending{background:#fff3dc;color:#94600b;border-color:#efd6a7}
@@ -602,8 +647,8 @@ input::placeholder{color:#9aa8ad}
    ========================================================= */
 @media(max-width:650px){
  input,select,textarea{font-size:16px!important}
- header{padding:10px 12px}
- .top{gap:8px;flex-wrap:nowrap}
+ header{padding:0}
+ .top{padding:10px 12px;gap:8px;flex-wrap:nowrap}
  .brand{gap:9px;min-width:0;flex:1}
  .brand > div{min-width:0}
  .menuTriggerBtn{width:38px;height:38px;border-radius:10px;font-size:18px}
@@ -613,7 +658,8 @@ input::placeholder{color:#9aa8ad}
  .headerRight{gap:6px!important;flex-wrap:nowrap!important;flex-shrink:0}
  .syncPill{font-size:11px;padding:6px 10px;white-space:nowrap}
  #editorAccess{padding:7px 10px;font-size:11.5px;white-space:nowrap}
- #logout,.status{display:none!important}
+ .notifBellBtn,.logoutIconBtn{width:36px;height:36px;border-radius:9px}
+ .notifDropdown{position:fixed;right:12px;left:12px;top:58px;width:auto}
  main{margin:12px auto;padding:0 12px}
 
  /* Ocultar cartel y barra de pestañas en móvil (se navega desde el menú lateral ) */
@@ -1037,11 +1083,40 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
     <div class="sub">Gestión de auditorías operativas</div>
    </div>
   </div>
-  <div class="headerRight" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+  <div class="headerRight">
    <button type="button" class="syncPill ok" id="syncStatusPill" title="Ver estado de sincronización offline">● En línea</button>
    <button class="secondary" id="editorAccess">Acceso editor</button>
-   <button class="secondary" id="logout" hidden>Cerrar sesión</button>
-   <div class="status" id="connection">Conectando…</div>
+   <div class="notifBellWrap" id="notifBellWrap" hidden>
+    <button type="button" class="notifBellBtn" id="notifBellBtn" title="Notificaciones" aria-label="Notificaciones" aria-expanded="false">
+     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+      <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+     </svg>
+     <span class="notifBellBadge" id="notifBellBadge" hidden>0</span>
+    </button>
+    <div class="notifDropdown" id="notifDropdown" role="region" aria-label="Bandeja rápida de notificaciones">
+     <div class="notifDropHead">
+      <div class="notifDropTitle">Notificaciones <span class="badgeCount" id="notifDropCount" hidden>0</span></div>
+      <div class="notifDropActs">
+       <button type="button" class="notifTextBtn" id="notifMarkAllQuickBtn" title="Marcar todas como leídas">Marcar leídas</button>
+       <button type="button" class="notifTextBtn" id="notifRefreshQuickBtn" title="Actualizar notificaciones">↻</button>
+      </div>
+     </div>
+     <div class="notifDropList" id="notifDropList">
+      <div class="notifEmptyBox">Cargando notificaciones…</div>
+     </div>
+     <div class="notifDropFoot">
+      <button type="button" class="notifFullBtn" id="openNotifInboxBtn">Ver bandeja completa →</button>
+     </div>
+    </div>
+   </div>
+   <button type="button" class="logoutIconBtn" id="logout" title="Cerrar sesión" aria-label="Cerrar sesión" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+     <polyline points="16 17 21 12 16 7"/>
+     <line x1="21" y1="12" x2="9" y2="12"/>
+    </svg>
+   </button>
   </div>
  </div>
 </header>
@@ -2532,6 +2607,42 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
  </div>
 </div>
 
+
+<!-- MODAL: BANDEJA COMPLETA DE NOTIFICACIONES -->
+<div id="notifInboxModal" class="overlay">
+ <div class="dialog wide" style="width:min(780px,100%)">
+  <button class="secondary closeDialog" data-close="notifInboxModal">Cerrar</button>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-right:76px">
+   <h2 style="margin:0">Bandeja de notificaciones</h2>
+   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+    <button type="button" class="secondary sm" id="notifInboxRefreshBtn">↻ Actualizar</button>
+    <button type="button" class="secondary sm" id="notifInboxMarkAllBtn">Marcar todas leídas</button>
+   </div>
+  </div>
+  <p style="margin:6px 0 0;color:var(--muted);font-size:12.5px">Alertas operativas de tareas vencidas o críticas (C1), pre-altas pendientes, recuentos abiertos y sincronización.</p>
+
+  <div class="notifInboxFilters">
+   <div class="notifTabBar" id="notifInboxTabBar">
+    <button type="button" class="notifTabBtn active" data-notif-tab="all">Todas <span id="notifTabAllCnt"></span></button>
+    <button type="button" class="notifTabBtn" data-notif-tab="unread">No leídas <span id="notifTabUnreadCnt"></span></button>
+    <button type="button" class="notifTabBtn" data-notif-tab="read">Leídas <span id="notifTabReadCnt"></span></button>
+   </div>
+   <input id="notifInboxSearch" type="search" placeholder="Buscar en notificaciones…" style="padding:7px 11px;font-size:12.5px;min-width:200px;flex:1;max-width:280px">
+  </div>
+
+  <div class="notifCatBar" id="notifInboxCatBar" style="margin-top:9px">
+   <button type="button" class="notifCatBtn active" data-notif-cat="all">Todas</button>
+   <button type="button" class="notifCatBtn" data-notif-cat="tareas">Tareas</button>
+   <button type="button" class="notifCatBtn" data-notif-cat="prealtas">Pre-altas</button>
+   <button type="button" class="notifCatBtn" data-notif-cat="recuentos">Recuentos</button>
+   <button type="button" class="notifCatBtn" data-notif-cat="sistema">Sistema</button>
+  </div>
+
+  <div class="notifInboxList" id="notifInboxList">
+   <div class="notifEmptyBox">Cargando bandeja de notificaciones…</div>
+  </div>
+ </div>
+</div>
 
 <!-- MODAL: CREAR / EDITAR TAREA DE PLANIFICACIÓN (ESTILO MICROSOFT PLANNER) -->
 <div id="taskModal" class="overlay">
@@ -4306,7 +4417,7 @@ function cfgLoad(){
   connect();
  }else{
   $('config').hidden=false;
-  $('connection').textContent='Sin configurar';
+  if($('connection'))$('connection').textContent='Sin configurar';
  }
 }
 
@@ -4622,7 +4733,9 @@ function applyEditorUiState(){
 
  $('editorAccess').hidden=isEditor;
  $('logout').hidden=!isEditor;
+ if($('notifBellWrap'))$('notifBellWrap').hidden=!isEditor;
  if($('drawerLogoutBtn'))$('drawerLogoutBtn').hidden=!isEditor;
+ if(isEditor && typeof refreshNotificationsCenter==='function')refreshNotificationsCenter();
  $('viewCatalogo').classList.toggle('editorActive',isEditor);
  $('mainNav').hidden=!isEditor;
  $('tabPrealtas').hidden=!canCat;
@@ -4673,16 +4786,18 @@ function applyEditorUiState(){
   switchView('catalogo');
  }
 
- if(currentUser&&!isEditor){
-  $('connection').textContent='Cuenta sin permisos';
-  $('connection').style.color='var(--warn)';
- }else{
-  $('connection').textContent=isAudit
-   ?(navigator.onLine?'Auditoría conectada':'Auditoría (Offline)')
-   :(isEditor
-    ?(navigator.onLine?'Editor conectado':'Editor (Offline)')
-    :(navigator.onLine?'Consulta pública':'Consulta (Offline)'));
-  $('connection').style.color=navigator.onLine?'var(--accent2)':'var(--warn)';
+ if($('connection')){
+  if(currentUser&&!isEditor){
+   $('connection').textContent='Cuenta sin permisos';
+   $('connection').style.color='var(--warn)';
+  }else{
+   $('connection').textContent=isAudit
+    ?(navigator.onLine?'Auditoría conectada':'Auditoría (Offline)')
+    :(isEditor
+     ?(navigator.onLine?'Editor conectado':'Editor (Offline)')
+     :(navigator.onLine?'Consulta pública':'Consulta (Offline)'));
+   $('connection').style.color=navigator.onLine?'var(--accent2)':'var(--warn)';
+  }
  }
 }
 
@@ -4752,12 +4867,11 @@ async function connect(){
    $('workspace').hidden=false;
    populateCategories();
    render();
-   $('connection').textContent='Modo sin conexión';
-   $('connection').style.color='var(--warn)';
+   if($('connection')){$('connection').textContent='Modo sin conexión';$('connection').style.color='var(--warn)';}
    await updateSyncIndicator();
   }else{
    $('config').hidden=false;
-   $('connection').textContent='Error de conexión';
+   if($('connection'))$('connection').textContent='Error de conexión';
    alert('No se pudo conectar: '+(e.message||e)+'\nLa primera apertura requiere conexión a internet para descargar el catálogo.');
   }
  }
@@ -13964,7 +14078,8 @@ async function loadAcgmAuditState(){
   if(Array.isArray(metaRows)){
    const map={};
    metaRows.forEach(r=>{
-    if(String(r.registro_key||'').startsWith('prealta_vista:'))return;
+    const rk=String(r.registro_key||'');
+    if(rk.startsWith('prealta_vista:') || rk.startsWith('notif_read:'))return;
     if(r.categoria_id || (r.observacion && r.observacion.trim())){
      const localSnap=acgmAuditMeta[r.registro_key]?.snapshot||null;
      map[r.registro_key]={
@@ -20522,6 +20637,431 @@ if($('saveEditRecuentoBtn'))$('saveEditRecuentoBtn').addEventListener('click',sa
 if($('editRecuentoModal'))$('editRecuentoModal').addEventListener('click',e=>{if(e.target===$('editRecuentoModal'))hide('editRecuentoModal');});
 
 setTimeout(()=>{if(isEditor)refreshBejermanConnCard();},2500);
+
+/* =========================================================
+   SISTEMA DE NOTIFICACIONES (CAMPANA + BANDEJA COMPLETA)
+   ========================================================= */
+const NOTIF_READ_LS_KEY='hotelab_notif_read_v1';
+let notifItems=[];
+let notifReadSet=new Set((()=>{try{const a=JSON.parse(localStorage.getItem(NOTIF_READ_LS_KEY)||'[]');return Array.isArray(a)?a:[];}catch{return [];}})());
+let notifInboxTab='all';
+let notifInboxCat='all';
+let notifLoading=false;
+
+function saveNotifReadLocal(){
+ try{localStorage.setItem(NOTIF_READ_LS_KEY,JSON.stringify([...notifReadSet]));}catch{}
+}
+
+async function loadNotifReadFromServer(){
+ if(!navigator.onLine || typeof sb==='undefined' || !sb)return;
+ try{
+  const {data,error}=await sb
+   .from('acgm_auditoria_registros')
+   .select('registro_key')
+   .like('registro_key','notif_read:%')
+   .limit(5000);
+  if(error || !Array.isArray(data))return;
+  notifReadSet.clear();
+  data.forEach(r=>{
+   const id=String(r.registro_key||'').slice('notif_read:'.length);
+   if(id)notifReadSet.add(id);
+  });
+  saveNotifReadLocal();
+ }catch{}
+}
+
+async function setNotificationsReadState(ids,markAsRead){
+ const list=(Array.isArray(ids)?ids:[ids]).filter(Boolean);
+ if(!list.length)return;
+ list.forEach(id=>{
+  if(markAsRead)notifReadSet.add(id);
+  else notifReadSet.delete(id);
+ });
+ saveNotifReadLocal();
+ renderNotificationsUI();
+
+ if(!navigator.onLine || typeof sb==='undefined' || !sb)return;
+ try{
+  if(markAsRead){
+   const nowIso=new Date().toISOString();
+   const rows=list.map(id=>({
+    registro_key:`notif_read:${id}`,
+    categoria_id:null,
+    observacion:'read',
+    updated_at:nowIso
+   }));
+   for(let i=0;i<rows.length;i+=200){
+    await sb.from('acgm_auditoria_registros').upsert(rows.slice(i,i+200),{onConflict:'registro_key'});
+   }
+  }else{
+   const keys=list.map(id=>`notif_read:${id}`);
+   for(let i=0;i<keys.length;i+=200){
+    await sb.from('acgm_auditoria_registros').delete().in('registro_key',keys.slice(i,i+200));
+   }
+  }
+ }catch(err){
+  console.warn('No se pudo sincronizar estado leído de notificaciones:',err);
+ }
+}
+
+async function refreshNotificationsCenter(){
+ if(!isEditor || notifLoading)return;
+ notifLoading=true;
+ try{
+  const items=[];
+  const todayStr=new Date().toISOString().slice(0,10);
+  const canCat=canManageCatalog();
+
+  if(navigator.onLine && typeof sb!=='undefined' && sb){
+   await Promise.all([
+    loadNotifReadFromServer(),
+    canCat && typeof loadPrealtasVistasFromServer==='function'?loadPrealtasVistasFromServer():Promise.resolve()
+   ]);
+
+   const queries=[
+    canCat
+     ? sb.from('planificacion_tareas')
+         .select('id,titulo,progreso,prioridad,fecha_vencimiento,etiquetas,creado_en')
+         .neq('progreso','completada')
+         .limit(300)
+     : Promise.resolve({data:[]}),
+    canCat
+     ? sb.from('recuento_prealtas')
+         .select('id,recuento_id,descripcion,categoria,creado_en')
+         .eq('estado','pendiente')
+         .order('creado_en',{ascending:false})
+         .limit(100)
+     : Promise.resolve({data:[]}),
+    sb.from('recuentos')
+      .select('id,nombre,estado,tipo,unidad_negocio,creado_en')
+      .in('estado',['abierto','consolidado'])
+      .order('creado_en',{ascending:false})
+      .limit(100)
+   ];
+
+   const [tasksRes,preRes,recsRes]=await Promise.all(queries);
+
+   // 1. Tareas vencidas / hoy y C1 críticas
+   const tasks=Array.isArray(tasksRes?.data)?tasksRes.data:[];
+   const seenTaskIds=new Set();
+   tasks.forEach(t=>{
+    if(t.fecha_vencimiento && t.fecha_vencimiento<=todayStr){
+     seenTaskIds.add(t.id);
+     const isOver=t.fecha_vencimiento<todayStr;
+     const [y,m,d]=t.fecha_vencimiento.split('-');
+     items.push({
+      id:`task_due_${t.id}_${t.fecha_vencimiento}`,
+      cat:'tareas',
+      catLabel:'Planificación',
+      sev:isOver?'danger':'warn',
+      title:t.titulo||'Tarea sin título',
+      sub:isOver?`Tarea vencida el ${d}/${m}/${y}`:`Vence hoy (${d}/${m}/${y})`,
+      ts:t.fecha_vencimiento,
+      action:{type:'task',taskId:t.id}
+     });
+    }
+   });
+   tasks.forEach(t=>{
+    if(seenTaskIds.has(t.id))return;
+    const q=typeof getTaskQuadrant==='function'?getTaskQuadrant(t):'q2';
+    if(q==='q1'){
+     items.push({
+      id:`task_c1_${t.id}`,
+      cat:'tareas',
+      catLabel:'Planificación',
+      sev:'warn',
+      title:t.titulo||'Tarea sin título',
+      sub:'Cuadrante C1 · Hacer ya (Urgente e Importante)',
+      ts:t.fecha_vencimiento||t.creado_en||'',
+      action:{type:'task',taskId:t.id}
+     });
+    }
+   });
+
+   // 2. Recuentos abiertos + mapa de consolidados
+   const recs=Array.isArray(recsRes?.data)?recsRes.data:[];
+   const consIds=new Set(recs.filter(r=>r.estado==='consolidado').map(r=>r.id));
+   const openRecs=recs.filter(r=>r.estado==='abierto');
+   openRecs.forEach(r=>{
+    const cleanName=typeof cleanRecuentoNombre==='function'?cleanRecuentoNombre(r.nombre):r.nombre;
+    items.push({
+     id:`rec_open_${r.id}`,
+     cat:'recuentos',
+     catLabel:'Recuentos',
+     sev:'teal',
+     title:`Recuento abierto: ${cleanName||'Sin nombre'}`,
+     sub:r.unidad_negocio?`Unidad ${r.unidad_negocio} · Pendiente de cierre`:'Recuento en curso pendiente de cierre',
+     ts:r.creado_en||'',
+     action:{type:'recuento',recId:r.id}
+    });
+   });
+
+   // 3. Pre-altas pendientes (no marcadas como Vista ni descartadas)
+   const pres=Array.isArray(preRes?.data)?preRes.data:[];
+   pres.forEach(pa=>{
+    const catStr=String(pa.categoria||'');
+    if(catStr.startsWith('[DESCARTADA]') || catStr.startsWith('[VISTA]'))return;
+    if(typeof prealtasVistasSet!=='undefined' && prealtasVistasSet.has(pa.id))return;
+    if(consIds.has(pa.recuento_id))return;
+    items.push({
+     id:`prealta_${pa.id}`,
+     cat:'prealtas',
+     catLabel:'Pre-altas',
+     sev:'info',
+     title:`Pre-alta pendiente: ${pa.descripcion||'Sin descripción'}`,
+     sub:'Requiere vinculación, aprobación o marcar como Vista',
+     ts:pa.creado_en||'',
+     action:{type:'prealtas'}
+    });
+   });
+  }
+
+  // 4. Sincronización offline pendiente
+  try{
+   if(typeof idbGetAll==='function'){
+    const ops=await idbGetAll('sync_queue');
+    const pendingOps=(ops||[]).filter(o=>o && o.status!=='done');
+    if(pendingOps.length){
+     items.push({
+      id:`sync_pending_${pendingOps.length}`,
+      cat:'sistema',
+      catLabel:'Sistema',
+      sev:'warn',
+      title:`${pendingOps.length} operación(es) pendiente(s) de sincronizar`,
+      sub:'Tocá para revisar la cola de sincronización offline',
+      ts:new Date().toISOString(),
+      action:{type:'sync'}
+     });
+    }
+   }
+  }catch{}
+
+  const sevRank={danger:0,warn:1,info:2,teal:3};
+  items.sort((a,b)=>{
+   const ra=notifReadSet.has(a.id)?1:0;
+   const rb=notifReadSet.has(b.id)?1:0;
+   if(ra!==rb)return ra-rb;
+   const sa=sevRank[a.sev]??9;
+   const sbv=sevRank[b.sev]??9;
+   if(sa!==sbv)return sa-sbv;
+   return String(b.ts||'').localeCompare(String(a.ts||''));
+  });
+
+  notifItems=items;
+  renderNotificationsUI();
+ }catch(err){
+  console.warn('Error cargando centro de notificaciones:',err);
+ }finally{
+  notifLoading=false;
+ }
+}
+
+function buildNotifRowHtml(n,isFullInbox){
+ const isRead=notifReadSet.has(n.id);
+ const markTitle=isRead?'Marcar como no leída':'Marcar como leída';
+ const markChar=isRead?'↺':'✓';
+ return `
+  <div class="notifItemRow ${isRead?'isRead':'unread'}" data-notif-open="${esc(n.id)}">
+   <span class="notifDot ${esc(n.sev||'info')}"></span>
+   <div class="notifItemBody">
+    <div class="notifItemTitle">${esc(n.title)}</div>
+    <div class="notifItemSub">${esc(n.sub)}</div>
+    <div class="notifItemMeta">
+     <span class="notifCatTag">${esc(n.catLabel)}</span>
+     <span>${isRead?'Leída':'Sin leer'}</span>
+    </div>
+   </div>
+   <div class="notifItemRight">
+    ${isFullInbox?`<button type="button" class="secondary sm" data-notif-go="${esc(n.id)}" style="padding:4px 8px;font-size:11px">Ir →</button>`:''}
+    <button type="button" class="notifMarkBtn" data-notif-toggle="${esc(n.id)}" title="${esc(markTitle)}" aria-label="${esc(markTitle)}">${markChar}</button>
+   </div>
+  </div>
+ `;
+}
+
+function bindNotifListEvents(container){
+ if(!container)return;
+ container.querySelectorAll('[data-notif-toggle]').forEach(btn=>{
+  btn.onclick=async e=>{
+   e.stopPropagation();
+   const id=btn.dataset.notifToggle;
+   await setNotificationsReadState(id,!notifReadSet.has(id));
+  };
+ });
+ container.querySelectorAll('[data-notif-go]').forEach(btn=>{
+  btn.onclick=async e=>{
+   e.stopPropagation();
+   await handleNotifOpen(btn.dataset.notifGo);
+  };
+ });
+ container.querySelectorAll('[data-notif-open]').forEach(row=>{
+  row.onclick=async e=>{
+   if(e.target.closest('[data-notif-toggle],[data-notif-go]'))return;
+   await handleNotifOpen(row.dataset.notifOpen);
+  };
+ });
+}
+
+function renderNotificationsUI(){
+ const unreadItems=notifItems.filter(n=>!notifReadSet.has(n.id));
+ const unreadCount=unreadItems.length;
+ const readCount=notifItems.length-unreadCount;
+
+ // Badge en campana
+ const badge=$('notifBellBadge');
+ if(badge){
+  badge.textContent=unreadCount>99?'99+':String(unreadCount);
+  badge.hidden=unreadCount===0;
+ }
+ const dropCnt=$('notifDropCount');
+ if(dropCnt){
+  dropCnt.textContent=String(unreadCount);
+  dropCnt.hidden=unreadCount===0;
+ }
+ if($('notifMarkAllQuickBtn'))$('notifMarkAllQuickBtn').disabled=unreadCount===0;
+ if($('notifInboxMarkAllBtn'))$('notifInboxMarkAllBtn').disabled=unreadCount===0;
+
+ // Lista rápida en popover (primeras 6, priorizando no leídas)
+ const dropList=$('notifDropList');
+ if(dropList){
+  const preview=notifItems.slice(0,6);
+  if(!preview.length){
+   dropList.innerHTML='<div class="notifEmptyBox">Sin notificaciones pendientes. Todo al día.</div>';
+  }else{
+   dropList.innerHTML=preview.map(n=>buildNotifRowHtml(n,false)).join('');
+   bindNotifListEvents(dropList);
+  }
+ }
+
+ // Contadores y lista de Bandeja Completa
+ if($('notifTabAllCnt'))$('notifTabAllCnt').textContent=`(${notifItems.length})`;
+ if($('notifTabUnreadCnt'))$('notifTabUnreadCnt').textContent=`(${unreadCount})`;
+ if($('notifTabReadCnt'))$('notifTabReadCnt').textContent=`(${readCount})`;
+
+ const inboxList=$('notifInboxList');
+ if(inboxList){
+  const q=String($('notifInboxSearch')?.value||'').trim().toLocaleLowerCase('es');
+  const filtered=notifItems.filter(n=>{
+   const isRead=notifReadSet.has(n.id);
+   if(notifInboxTab==='unread' && isRead)return false;
+   if(notifInboxTab==='read' && !isRead)return false;
+   if(notifInboxCat!=='all' && n.cat!==notifInboxCat)return false;
+   if(q){
+    const hay=`${n.title} ${n.sub} ${n.catLabel}`.toLocaleLowerCase('es');
+    if(!hay.includes(q))return false;
+   }
+   return true;
+  });
+  if(!filtered.length){
+   inboxList.innerHTML='<div class="notifEmptyBox">No hay notificaciones para los filtros seleccionados.</div>';
+  }else{
+   inboxList.innerHTML=filtered.map(n=>buildNotifRowHtml(n,true)).join('');
+   bindNotifListEvents(inboxList);
+  }
+ }
+}
+
+async function handleNotifOpen(notifId){
+ const n=notifItems.find(x=>x.id===notifId);
+ if(!n)return;
+ closeNotifDropdown();
+ hide('notifInboxModal');
+ if(!notifReadSet.has(n.id)){
+  setNotificationsReadState(n.id,true);
+ }
+ const act=n.action||{};
+ if(act.type==='task'){
+  switchView('planificacion');
+  if(typeof loadPlannerModule==='function'){
+   if(!plannerTareas.some(t=>t.id===act.taskId))await loadPlannerModule();
+   const found=plannerTareas.find(t=>t.id===act.taskId);
+   if(found && typeof openTaskModal==='function')openTaskModal(found);
+  }
+ }else if(act.type==='prealtas'){
+  switchView('prealtas');
+ }else if(act.type==='recuento'){
+  switchView('recuentos');
+  if(typeof loadRecuentos==='function'){
+   if(!recuentos.some(r=>r.id===act.recId))await loadRecuentos();
+   const found=recuentos.find(r=>r.id===act.recId);
+   if(found && typeof openRecuentoWork==='function')openRecuentoWork(found);
+  }
+ }else if(act.type==='sync'){
+  if(typeof openSyncQueueModal==='function')openSyncQueueModal();
+ }
+}
+
+function closeNotifDropdown(){
+ const dd=$('notifDropdown');
+ const btn=$('notifBellBtn');
+ if(dd)dd.classList.remove('show');
+ if(btn){btn.classList.remove('open');btn.setAttribute('aria-expanded','false');}
+}
+
+function openNotifInboxModal(){
+ closeNotifDropdown();
+ renderNotificationsUI();
+ show('notifInboxModal');
+ refreshNotificationsCenter();
+}
+
+if($('notifBellBtn')){
+ $('notifBellBtn').addEventListener('click',e=>{
+  e.stopPropagation();
+  const dd=$('notifDropdown');
+  if(!dd)return;
+  const willOpen=!dd.classList.contains('show');
+  if(willOpen){
+   dd.classList.add('show');
+   $('notifBellBtn').classList.add('open');
+   $('notifBellBtn').setAttribute('aria-expanded','true');
+   refreshNotificationsCenter();
+  }else{
+   closeNotifDropdown();
+  }
+ });
+}
+if($('notifDropdown'))$('notifDropdown').addEventListener('click',e=>e.stopPropagation());
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#notifBellWrap'))closeNotifDropdown();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')closeNotifDropdown();
+});
+
+if($('notifRefreshQuickBtn'))$('notifRefreshQuickBtn').addEventListener('click',()=>refreshNotificationsCenter());
+if($('notifInboxRefreshBtn'))$('notifInboxRefreshBtn').addEventListener('click',()=>refreshNotificationsCenter());
+if($('notifMarkAllQuickBtn'))$('notifMarkAllQuickBtn').addEventListener('click',()=>{
+ const unreadIds=notifItems.filter(n=>!notifReadSet.has(n.id)).map(n=>n.id);
+ setNotificationsReadState(unreadIds,true);
+});
+if($('notifInboxMarkAllBtn'))$('notifInboxMarkAllBtn').addEventListener('click',()=>{
+ const unreadIds=notifItems.filter(n=>!notifReadSet.has(n.id)).map(n=>n.id);
+ setNotificationsReadState(unreadIds,true);
+});
+if($('openNotifInboxBtn'))$('openNotifInboxBtn').addEventListener('click',openNotifInboxModal);
+if($('notifInboxModal'))$('notifInboxModal').addEventListener('click',e=>{if(e.target===$('notifInboxModal'))hide('notifInboxModal');});
+if($('notifInboxSearch'))$('notifInboxSearch').addEventListener('input',renderNotificationsUI);
+
+document.querySelectorAll('#notifInboxTabBar [data-notif-tab]').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  notifInboxTab=btn.dataset.notifTab||'all';
+  document.querySelectorAll('#notifInboxTabBar [data-notif-tab]').forEach(b=>b.classList.toggle('active',b===btn));
+  renderNotificationsUI();
+ });
+});
+
+document.querySelectorAll('#notifInboxCatBar [data-notif-cat]').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  notifInboxCat=btn.dataset.notifCat||'all';
+  document.querySelectorAll('#notifInboxCatBar [data-notif-cat]').forEach(b=>b.classList.toggle('active',b===btn));
+  renderNotificationsUI();
+ });
+});
+
+setInterval(()=>{
+ if(isEditor && navigator.onLine && !document.hidden)refreshNotificationsCenter();
+},180000);
 
 cfgLoad();
 </script>
