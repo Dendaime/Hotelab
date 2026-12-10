@@ -18963,7 +18963,7 @@ async function analyzeConciliarCorr(){
   const pIds=(det.pList||[]).map(p=>p.id);
   const fotoParcialIds=new Set();
   if(pIds.length){
-   const fotos=await fetchInChunks('recuento_fotografias','parcial_id','parcial_id',pIds);
+   const fotos=await sbSelectInChunks('recuento_fotografias','parcial_id','parcial_id',pIds);
    (fotos||[]).forEach(f=>{if(f.parcial_id)fotoParcialIds.add(f.parcial_id);});
   }
 
