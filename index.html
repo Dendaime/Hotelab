@@ -1227,6 +1227,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
        <button type="button" class="recActItem" id="consolidateSelectedBtn" role="menuitem" disabled>∑ Consolidar abiertos (0)</button>
        <button type="button" class="recActItem" id="openCompareRecuentosBtn" role="menuitem">⇄ Comparar recuentos</button>
        <button type="button" class="recActItem" id="openImportRecuentoModalBtn" role="menuitem">↑ Importar Excel</button>
+       <button type="button" class="recActItem" id="openConciliarCorrBtn" role="menuitem">✓ Conciliar correcciones</button>
       </div>
      </div>
      <button id="openNewRecuentoModalBtn">+ Nuevo recuento</button>
@@ -3032,6 +3033,63 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
   <div class="dialogActions">
    <button class="secondary" data-close="importRecuentoExcelModal">Cancelar</button>
    <button id="confirmImportRecuentoBtn" disabled>↑ Importar recuento</button>
+  </div>
+ </div>
+</div>
+
+<div id="conciliarCorrModal" class="overlay">
+ <div class="dialog wide" style="width:min(1040px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden">
+  <button class="secondary closeDialog" data-close="conciliarCorrModal">Cerrar</button>
+  <h2 style="margin:0 0 4px;padding-right:70px">✓ Conciliar correcciones desde Excel</h2>
+  <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">Seleccioná un recuento <strong>abierto</strong> de Hotelab y subí el Excel corregido (exportado desde Hotelab o con columnas <code>Código</code> y <code>Cantidad</code>). Se mostrarán solo las diferencias para aceptarlas una por una o en bloque.</p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:10px" id="concSetupGrid">
+   <div>
+    <label for="concRecSelect">Recuento abierto en Hotelab *</label>
+    <select id="concRecSelect" style="width:100%"></select>
+   </div>
+   <div>
+    <label for="concFileInput">Archivo Excel corregido (.xlsx / .xls / .csv) *</label>
+    <input id="concFileInput" type="file" accept=".xlsx,.xls,.csv" style="width:100%">
+   </div>
+   <button type="button" id="concAnalyzeBtn">Analizar diferencias</button>
+  </div>
+
+  <div id="concError" class="error" style="margin-bottom:8px"></div>
+  <div id="concStatusInfo" class="notice info" hidden style="margin-bottom:10px;font-size:12.5px"></div>
+
+  <div id="concResultArea" hidden style="display:flex;flex-direction:column;min-height:0;flex:1;gap:8px">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:220px">
+     <input id="concSearch" placeholder="Buscar código o descripción…" style="flex:1;min-width:160px;padding:7px 10px;font-size:12.5px">
+     <select id="concFilterType" style="padding:7px 10px;font-size:12.5px">
+      <option value="">Todas las diferencias</option>
+      <option value="modificado">Modificados</option>
+      <option value="nuevo">Nuevos en Excel</option>
+      <option value="cero">En cero / Quitados</option>
+      <option value="pendiente">Solo pendientes de aplicar</option>
+     </select>
+    </div>
+    <button type="button" id="concApplySelectedBtn" disabled>Aplicar seleccionadas (0)</button>
+   </div>
+
+   <div class="tablewrap" style="flex:1;min-height:180px;max-height:50vh;overflow:auto">
+    <table style="min-width:680px">
+     <thead>
+      <tr>
+       <th style="width:36px"><input type="checkbox" id="concSelectAll" title="Seleccionar todas las diferencias visibles"></th>
+       <th>Código / Artículo</th>
+       <th>Cambio</th>
+       <th class="num">Hotelab</th>
+       <th class="num">Excel</th>
+       <th class="num">Ajuste (Δ)</th>
+       <th style="width:110px">Acción</th>
+      </tr>
+     </thead>
+     <tbody id="concDiffRows"></tbody>
+    </table>
+    <div class="empty" id="concDiffEmpty" hidden>No hay diferencias con el filtro actual.</div>
+   </div>
   </div>
  </div>
 </div>
@@ -18748,6 +18806,509 @@ if($('openImportRecuentoModalBtn'))$('openImportRecuentoModalBtn').addEventListe
 if($('impRecFileInput'))$('impRecFileInput').addEventListener('change',handleImportRecuentoFileChange);
 if($('confirmImportRecuentoBtn'))$('confirmImportRecuentoBtn').addEventListener('click',confirmImportRecuentoExcel);
 if($('importRecuentoExcelModal'))$('importRecuentoExcelModal').addEventListener('click',e=>{if(e.target===$('importRecuentoExcelModal'))hide('importRecuentoExcelModal');});
+
+// ============================================================================
+// CONCILIAR CORRECCIONES DESDE EXCEL (RECUENTOS ABIERTOS)
+// ============================================================================
+const concState={
+ rec:null,
+ raList:[],
+ pList:[],
+ preList:[],
+ fotoParcialIds:new Set(),
+ diffs:[],
+ matchCount:0
+};
+
+function openConciliarCorrModal(){
+ if(!isEditor||!currentUser){
+  alert('Necesitás permisos de editor para conciliar correcciones.');
+  return;
+ }
+ if(!navigator.onLine){
+  alert('La conciliación de correcciones requiere conexión a internet.');
+  return;
+ }
+ const openRecs=recuentos.filter(r=>r.estado==='abierto' && !r._offlinePending && canEditRecuento(r));
+ const sel=$('concRecSelect');
+ if(sel){
+  if(!openRecs.length){
+   sel.innerHTML='<option value="">No hay recuentos abiertos disponibles</option>';
+  }else{
+   sel.innerHTML=openRecs.map(r=>`<option value="${esc(r.id)}">${esc(cleanRecuentoNombre(r.nombre))} (${esc(getRecuentoUnidad(r))})</option>`).join('');
+   if(activeRecuento && openRecs.some(r=>r.id===activeRecuento.id))sel.value=activeRecuento.id;
+  }
+ }
+ if($('concFileInput'))$('concFileInput').value='';
+ if($('concError'))$('concError').textContent='';
+ if($('concStatusInfo')){$('concStatusInfo').hidden=true;$('concStatusInfo').textContent='';}
+ if($('concResultArea'))$('concResultArea').hidden=true;
+ if($('concSearch'))$('concSearch').value='';
+ if($('concFilterType'))$('concFilterType').value='';
+ concState.rec=null;
+ concState.diffs=[];
+ concState.matchCount=0;
+ show('conciliarCorrModal');
+}
+
+function concParseExcelWorkbook(wb,rec){
+ const sheetName=wb.SheetNames.find(n=>n.toLowerCase()==='resumen')||wb.SheetNames[0];
+ const ws=wb.Sheets[sheetName];
+ const rawRows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+ if(!rawRows.length)throw new Error('El archivo Excel está vacío.');
+
+ const normH=v=>String(v||'').trim().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const isBadQtyHeader=h=>h.includes('ref')||h.includes('parcial')||h.includes('dif')||h.includes('precio')||h.includes('costo');
+
+ let headerIdx=-1, codeCol=-1, qtyCol=-1, descCol=-1, catCol=-1;
+ const scanLimit=Math.min(rawRows.length,25);
+ for(let i=0;i<scanLimit;i++){
+  const row=(rawRows[i]||[]).map(normH);
+  const cIdx=row.findIndex(h=>h==='codigo'||h==='cod'||h.startsWith('codigo'));
+  if(cIdx===-1)continue;
+  let qIdx=row.findIndex(h=>h==='cantidad total'||h==='cantidad'||h==='total'||h==='cant. total'||h==='qty');
+  if(qIdx===-1)qIdx=row.findIndex(h=>(h.includes('cant')||h.includes('total')||h.includes('stock'))&&!isBadQtyHeader(h));
+  if(qIdx!==-1){
+   headerIdx=i;
+   codeCol=cIdx;
+   qtyCol=qIdx;
+   descCol=row.findIndex(h=>h.includes('descrip')||h.includes('articulo')||h.includes('insumo')||h.includes('nombre'));
+   catCol=row.findIndex(h=>h.includes('categ'));
+   break;
+  }
+ }
+
+ let startIdx=headerIdx>=0?headerIdx+1:0;
+ if(headerIdx===-1){
+  codeCol=0;
+  qtyCol=1;
+  descCol=rawRows[0]&&rawRows[0].length>2?2:-1;
+ }
+
+ const isVesta=isVestaRecuento(rec);
+ const catList=getRecuentoCatalog(rec);
+ const findCatArt=rawCode=>{
+  if(!rawCode || rawCode.toUpperCase()==='PRE-ALTA')return null;
+  if(isVesta){
+   const u=String(rawCode).trim().toUpperCase();
+   return catList.find(a=>String(a.codigo||'').trim().toUpperCase()===u)||null;
+  }
+  return bejFindInCatalog(rawCode)||catList.find(a=>String(a.codigo||'').trim().toUpperCase()===String(rawCode).trim().toUpperCase())||null;
+ };
+
+ const map=new Map(); // key -> { key, kind, codigo, descripcion, categoria, qty, art }
+ for(let i=startIdx;i<rawRows.length;i++){
+  const row=rawRows[i];
+  if(!row || !row.length)continue;
+  const rawCode=String(row[codeCol]??'').trim();
+  const rawDesc=descCol>=0?String(row[descCol]??'').trim():'';
+  const rawCat=catCol>=0?String(row[catCol]??'').trim():'';
+  const qty=parseNumberFlexible(row[qtyCol]);
+  if((!rawCode && !rawDesc) || !Number.isFinite(qty))continue;
+  if(qty<0)throw new Error(`Cantidad negativa (${qty}) detectada en "${rawCode||rawDesc}". Las cantidades de recuento deben ser ≥ 0.`);
+
+  const isPrealtaRow=!rawCode || rawCode.toUpperCase()==='PRE-ALTA';
+  const art=isPrealtaRow?null:findCatArt(rawCode);
+  const canonCode=art?art.codigo:rawCode;
+  const key=isPrealtaRow
+   ? `DESC:${rawDesc.toLocaleLowerCase('es')}`
+   : `COD:${String(canonCode).trim().toUpperCase()}`;
+
+  const prev=map.get(key);
+  if(prev){
+   prev.qty=Math.round((prev.qty+qty)*1000)/1000;
+  }else{
+   map.set(key,{
+    key,
+    kind:isPrealtaRow?'prealta':'catalogo',
+    codigo:isPrealtaRow?'PRE-ALTA':canonCode,
+    descripcion:art?.descripcion||rawDesc||canonCode,
+    categoria:art?.categoria||rawCat||'Sin categoría',
+    qty:Math.round(qty*1000)/1000,
+    art
+   });
+  }
+ }
+ return map;
+}
+
+async function analyzeConciliarCorr(){
+ const errEl=$('concError');
+ const infoEl=$('concStatusInfo');
+ const resArea=$('concResultArea');
+ const btn=$('concAnalyzeBtn');
+ if(errEl)errEl.textContent='';
+ if(infoEl){infoEl.hidden=true;infoEl.textContent='';}
+ if(resArea)resArea.hidden=true;
+
+ const recId=$('concRecSelect')?.value||'';
+ const rec=recuentos.find(r=>r.id===recId && r.estado==='abierto');
+ const file=$('concFileInput')?.files?.[0];
+ if(!rec){if(errEl)errEl.textContent='Seleccioná un recuento abierto para conciliar.';return;}
+ if(!file){if(errEl)errEl.textContent='Adjuntá el archivo Excel con las correcciones.';return;}
+ if(!window.XLSX){if(errEl)errEl.textContent='No se pudo cargar la librería SheetJS (XLSX).';return;}
+
+ if(btn){btn.disabled=true;btn.textContent='Analizando…';}
+ try{
+  if(isVestaRecuento(rec)){
+   const u=normalizeVestaUnit(getRecuentoUnidad(rec));
+   if(!(vestaCatalogByUnit[u]||[]).length)await loadVestaRecuentoCatalog(false,u);
+  }
+  const buf=await file.arrayBuffer();
+  const wb=XLSX.read(buf,{type:'array'});
+  const excelMap=concParseExcelWorkbook(wb,rec);
+  if(!excelMap.size)throw new Error('No se encontraron filas válidas con Código y Cantidad en el Excel.');
+
+  const det=await fetchFullRecuentoDetails(rec.id);
+  const pIds=(det.pList||[]).map(p=>p.id);
+  const fotoParcialIds=new Set();
+  if(pIds.length){
+   const fotos=await fetchInChunks('recuento_fotografias','parcial_id','parcial_id',pIds);
+   (fotos||[]).forEach(f=>{if(f.parcial_id)fotoParcialIds.add(f.parcial_id);});
+  }
+
+  concState.rec=rec;
+  concState.raList=det.raList||[];
+  concState.pList=det.pList||[];
+  concState.preList=det.preList||[];
+  concState.fotoParcialIds=fotoParcialIds;
+
+  // Mapear ítems actuales de Hotelab por la misma clave canónica
+  const hotelMap=new Map();
+  (det.items||[]).forEach(it=>{
+   const isPre=it.kind==='prealta' && (!it.codigo || it.codigo==='PRE-ALTA');
+   const key=isPre
+    ? `DESC:${String(it.descripcion||'').trim().toLocaleLowerCase('es')}`
+    : `COD:${String(it.codigo||'').trim().toUpperCase()}`;
+   const ra=it.kind==='prealta'
+    ? concState.raList.find(x=>x.prealta_id===it.prealtaId)
+    : concState.raList.find(x=>String(x.articulo_codigo||'').trim().toUpperCase()===String(it.codigo||'').trim().toUpperCase());
+   hotelMap.set(key,{
+    key,
+    kind:it.kind,
+    codigo:it.codigo,
+    descripcion:it.descripcion,
+    categoria:it.categoria||'Sin categoría',
+    qty:Math.round(Number(it.total||0)*1000)/1000,
+    raId:ra?.id||null,
+    prealtaId:it.prealtaId||null
+   });
+  });
+
+  const allKeys=new Set([...hotelMap.keys(),...excelMap.keys()]);
+  const diffs=[];
+  let matchCount=0;
+  let seq=0;
+  allKeys.forEach(k=>{
+   const h=hotelMap.get(k);
+   const x=excelMap.get(k);
+   const qH=h?h.qty:0;
+   const qX=x?x.qty:0;
+   if(Math.abs(qX-qH)<=0.0001){
+    if(qH>0 || qX>0)matchCount++;
+    return;
+   }
+   const type=qH<=0.0001?'nuevo':(qX<=0.0001?'cero':'modificado');
+   diffs.push({
+    id:`d_${++seq}`,
+    key:k,
+    type,
+    kind:h?.kind||x?.kind||'catalogo',
+    codigo:h?.codigo||x?.codigo||'PRE-ALTA',
+    descripcion:h?.descripcion||x?.descripcion||'—',
+    categoria:h?.categoria||x?.categoria||'Sin categoría',
+    qtyHotelab:qH,
+    qtyExcel:qX,
+    delta:Math.round((qX-qH)*1000)/1000,
+    raId:h?.raId||null,
+    prealtaId:h?.prealtaId||null,
+    art:x?.art||null,
+    selected:true,
+    applied:false
+   });
+  });
+
+  diffs.sort((a,b)=>String(a.codigo).localeCompare(String(b.codigo),'es'));
+  concState.diffs=diffs;
+  concState.matchCount=matchCount;
+
+  if(infoEl){
+   infoEl.hidden=false;
+   const cMod=diffs.filter(d=>d.type==='modificado').length;
+   const cNew=diffs.filter(d=>d.type==='nuevo').length;
+   const cZero=diffs.filter(d=>d.type==='cero').length;
+   if(!diffs.length){
+    infoEl.innerHTML=`<strong>✓ Coincidencia total:</strong> los ${matchCount} artículo(s) del Excel coinciden exactamente con el recuento <strong>${esc(cleanRecuentoNombre(rec.nombre))}</strong> en Hotelab.`;
+   }else{
+    infoEl.innerHTML=`<strong>${diffs.length} diferencia(s) encontrada(s)</strong> (${cMod} modificado(s), ${cNew} nuevo(s) en Excel, ${cZero} en cero/quitado(s)) · ${matchCount} coincidencia(s) exacta(s) omitida(s).`;
+   }
+  }
+  if(resArea)resArea.hidden=diffs.length===0;
+  renderConciliarDiffTable();
+ }catch(err){
+  console.error('Error analizando conciliación Excel:',err);
+  if(errEl)errEl.textContent='No se pudo analizar: '+(err.message||String(err));
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent='Analizar diferencias';}
+ }
+}
+
+function getVisibleConcDiffs(){
+ const q=($('concSearch')?.value||'').trim().toLocaleLowerCase('es');
+ const ft=$('concFilterType')?.value||'';
+ return concState.diffs.filter(d=>{
+  if(ft==='pendiente' && d.applied)return false;
+  if(ft && ft!=='pendiente' && d.type!==ft)return false;
+  if(!q)return true;
+  return [d.codigo,d.descripcion,d.categoria].some(v=>String(v||'').toLocaleLowerCase('es').includes(q));
+ });
+}
+
+function updateConcApplyBtn(){
+ const selCount=concState.diffs.filter(d=>d.selected && !d.applied).length;
+ const btn=$('concApplySelectedBtn');
+ if(btn){
+  btn.textContent=`Aplicar seleccionadas (${selCount})`;
+  btn.disabled=selCount===0;
+ }
+ const visPend=getVisibleConcDiffs().filter(d=>!d.applied);
+ const allChk=$('concSelectAll');
+ if(allChk){
+  allChk.disabled=visPend.length===0;
+  allChk.checked=visPend.length>0 && visPend.every(d=>d.selected);
+ }
+}
+
+function renderConciliarDiffTable(){
+ const list=getVisibleConcDiffs();
+ const tbody=$('concDiffRows');
+ const empty=$('concDiffEmpty');
+ if(empty)empty.hidden=list.length!==0;
+ updateConcApplyBtn();
+ if(!tbody)return;
+
+ tbody.innerHTML=list.map(d=>{
+  const typePill=d.type==='modificado'
+   ?'<span class="pill no">Modificado</span>'
+   :(d.type==='nuevo'?'<span class="pill">Nuevo en Excel</span>':'<span class="pill inactive">En cero</span>');
+  const dTxt=(d.delta>0?'+':'')+formatQty(d.delta);
+  const dCol=d.delta>0?'var(--accent2)':'var(--danger)';
+  const noCatNote=(d.type==='nuevo' && !d.art && d.codigo!=='PRE-ALTA')
+   ?'<div style="font-size:11px;color:var(--warn)">Sin catalogar (se creará como pre-alta)</div>':'';
+  return `
+   <tr style="${d.applied?'opacity:.62':''}">
+    <td>
+     ${d.applied
+      ?'<span style="color:var(--accent2);font-weight:800">✓</span>'
+      :`<input type="checkbox" data-conc-chk="${esc(d.id)}" ${d.selected?'checked':''}>`}
+    </td>
+    <td>
+     <div><span class="code">${esc(d.codigo)}</span> · <strong>${esc(d.descripcion)}</strong></div>
+     <div style="font-size:11px;color:var(--muted)">${esc(d.categoria)}</div>
+     ${noCatNote}
+    </td>
+    <td>${typePill}</td>
+    <td class="num">${formatQty(d.qtyHotelab)}</td>
+    <td class="num"><strong>${formatQty(d.qtyExcel)}</strong></td>
+    <td class="num" style="font-weight:800;color:${dCol}">${dTxt}</td>
+    <td>
+     ${d.applied
+      ?'<span class="pill">✓ Aplicado</span>'
+      :`<button type="button" class="secondary sm" data-conc-one="${esc(d.id)}">Aceptar</button>`}
+    </td>
+   </tr>
+  `;
+ }).join('');
+
+ tbody.querySelectorAll('[data-conc-chk]').forEach(chk=>{
+  chk.addEventListener('change',()=>{
+   const item=concState.diffs.find(x=>x.id===chk.dataset.concChk);
+   if(item){item.selected=chk.checked;updateConcApplyBtn();}
+  });
+ });
+
+ tbody.querySelectorAll('[data-conc-one]').forEach(btn=>{
+  btn.addEventListener('click',async()=>{
+   const item=concState.diffs.find(x=>x.id===btn.dataset.concOne);
+   if(!item || item.applied)return;
+   btn.disabled=true;
+   btn.textContent='Aplicando…';
+   try{
+    await applyConciliarDiffItem(item);
+    renderConciliarDiffTable();
+    await refreshAfterConciliar();
+   }catch(err){
+    console.error('Error aplicando corrección:',err);
+    $('concError').textContent='Error al aplicar corrección: '+(err.message||String(err));
+    btn.disabled=false;
+    btn.textContent='Aceptar';
+   }
+  });
+ });
+}
+
+async function applyConciliarDiffItem(d){
+ const rec=concState.rec;
+ if(!rec || d.applied)return;
+ const nowIso=new Date().toISOString();
+ const round3=v=>Math.round(Number(v||0)*1000)/1000;
+
+ if(d.qtyExcel>d.qtyHotelab){
+  // Caso A: Aumento o Nuevo en Excel -> agregar parcial de ajuste (conserva 100% de parciales y fotos existentes)
+  let raId=d.raId;
+  if(!raId){
+   raId=newUuid();
+   if(d.art){
+    const {error}=await sb.from('recuento_articulos').insert({
+     id:raId,
+     recuento_id:rec.id,
+     articulo_codigo:d.art.codigo,
+     prealta_id:null,
+     ultimo_numero_parcial:0,
+     creado_en:nowIso
+    });
+    if(error)throw error;
+   }else{
+    const preId=newUuid();
+    const preDesc=d.codigo && d.codigo!=='PRE-ALTA'?`[${d.codigo}] ${d.descripcion}`:d.descripcion;
+    const {error:preErr}=await sb.from('recuento_prealtas').insert({
+     id:preId,
+     recuento_id:rec.id,
+     descripcion:preDesc,
+     categoria:d.categoria||'Conciliación Excel',
+     estado:'pendiente',
+     articulo_codigo:null,
+     creado_por:currentUser.id,
+     creado_en:nowIso
+    });
+    if(preErr)throw preErr;
+    const {error:raErr}=await sb.from('recuento_articulos').insert({
+     id:raId,
+     recuento_id:rec.id,
+     articulo_codigo:null,
+     prealta_id:preId,
+     ultimo_numero_parcial:0,
+     creado_en:nowIso
+    });
+    if(raErr)throw raErr;
+    d.prealtaId=preId;
+   }
+   d.raId=raId;
+  }
+  const addQty=round3(d.qtyExcel-d.qtyHotelab);
+  const obs=d.qtyHotelab>0
+   ? `Ajuste por conciliación Excel (${formatQty(d.qtyHotelab)} → ${formatQty(d.qtyExcel)})`
+   : 'Agregado por conciliación Excel';
+  const {error:pErr}=await sb.from('recuento_parciales').insert({
+   id:newUuid(),
+   recuento_articulo_id:raId,
+   numero:0,
+   nombre:'Conciliación Excel',
+   expresion:String(addQty),
+   cantidad:addQty,
+   observacion:obs,
+   creado_por:currentUser.id,
+   creado_en:nowIso
+  });
+  if(pErr)throw pErr;
+ }else{
+  // Caso B y C: Reducción o En cero -> ajustar parciales sin valores negativos y preservando fotografías
+  const raId=d.raId;
+  if(raId){
+   const parciales=concState.pList
+    .filter(p=>p.recuento_articulo_id===raId)
+    .sort((a,b)=>(Number(b.numero||0)-Number(a.numero||0)));
+   let excess=round3(d.qtyHotelab-d.qtyExcel);
+   const note=`[Conciliación Excel: ${formatQty(d.qtyHotelab)} → ${formatQty(d.qtyExcel)}]`;
+   let remainingCount=parciales.length;
+
+   for(const p of parciales){
+    if(excess<=0.0001)break;
+    const cur=round3(p.cantidad);
+    const hasFoto=concState.fotoParcialIds.has(p.id);
+    if(d.qtyExcel<=0.0001){
+     if(!hasFoto){
+      const {error}=await sb.from('recuento_parciales').delete().eq('id',p.id);
+      if(error)throw error;
+      remainingCount--;
+     }else{
+      const newObs=p.observacion?`${p.observacion} ${note}`:note;
+      const {error}=await sb.from('recuento_parciales').update({
+       cantidad:0,expresion:'0',observacion:newObs,actualizado_en:nowIso
+      }).eq('id',p.id);
+      if(error)throw error;
+     }
+     excess=round3(excess-cur);
+    }else if(cur<=excess && !hasFoto && remainingCount>1){
+     const {error}=await sb.from('recuento_parciales').delete().eq('id',p.id);
+     if(error)throw error;
+     remainingCount--;
+     excess=round3(excess-cur);
+    }else{
+     const nextQty=Math.max(0,round3(cur-excess));
+     const reduced=round3(cur-nextQty);
+     const newObs=p.observacion?`${p.observacion} ${note}`:note;
+     const {error}=await sb.from('recuento_parciales').update({
+      cantidad:nextQty,expresion:String(nextQty),observacion:newObs,actualizado_en:nowIso
+     }).eq('id',p.id);
+     if(error)throw error;
+     excess=round3(excess-reduced);
+    }
+   }
+   if(d.qtyExcel<=0.0001 && remainingCount===0 && !d.prealtaId){
+    await sb.from('recuento_articulos').delete().eq('id',raId);
+   }
+  }
+ }
+
+ d.applied=true;
+ d.selected=false;
+}
+
+async function refreshAfterConciliar(){
+ if(activeRecuento && concState.rec && activeRecuento.id===concState.rec.id){
+  await loadWorkRecuentoData();
+ }
+ await refreshPendingPrealtasBadge();
+}
+
+async function applySelectedConciliarDiffs(){
+ const targets=concState.diffs.filter(d=>d.selected && !d.applied);
+ if(!targets.length)return;
+ const btn=$('concApplySelectedBtn');
+ if(btn){btn.disabled=true;btn.textContent=`Aplicando (0/${targets.length})…`;}
+ if($('concError'))$('concError').textContent='';
+ let done=0;
+ try{
+  for(const d of targets){
+   await applyConciliarDiffItem(d);
+   done++;
+   if(btn)btn.textContent=`Aplicando (${done}/${targets.length})…`;
+  }
+  renderConciliarDiffTable();
+  await refreshAfterConciliar();
+ }catch(err){
+  console.error('Error aplicando lote de conciliación:',err);
+  if($('concError'))$('concError').textContent=`Se aplicaron ${done} de ${targets.length}. Error: `+(err.message||String(err));
+  renderConciliarDiffTable();
+  if(done>0)await refreshAfterConciliar();
+ }
+}
+
+if($('openConciliarCorrBtn'))$('openConciliarCorrBtn').addEventListener('click',openConciliarCorrModal);
+if($('concAnalyzeBtn'))$('concAnalyzeBtn').addEventListener('click',analyzeConciliarCorr);
+if($('concFileInput'))$('concFileInput').addEventListener('change',()=>{
+ if($('concRecSelect')?.value && $('concFileInput')?.files?.length)analyzeConciliarCorr();
+});
+if($('concSearch'))$('concSearch').addEventListener('input',renderConciliarDiffTable);
+if($('concFilterType'))$('concFilterType').addEventListener('change',renderConciliarDiffTable);
+if($('concSelectAll'))$('concSelectAll').addEventListener('change',()=>{
+ const checked=$('concSelectAll').checked;
+ getVisibleConcDiffs().forEach(d=>{if(!d.applied)d.selected=checked;});
+ renderConciliarDiffTable();
+});
+if($('concApplySelectedBtn'))$('concApplySelectedBtn').addEventListener('click',applySelectedConciliarDiffs);
+if($('conciliarCorrModal'))$('conciliarCorrModal').addEventListener('click',e=>{if(e.target===$('conciliarCorrModal'))hide('conciliarCorrModal');});
 
 // ============================================================================
 // KARDEX BEJERMAN (FICHA CRONOLÓGICA DE EXISTENCIAS BSU)
