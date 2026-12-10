@@ -273,6 +273,62 @@ input::placeholder{color:#9aa8ad}
 .dueBadge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#f0f4f5;color:var(--text);display:inline-flex;align-items:center;gap:4px}
 .dueBadge.overdue{background:#fbe4e2;color:#a12c25}
 .dueBadge.dueSoon{background:#fff0d4;color:#8e5806}
+/* Matriz de Eisenhower (Planificación) */
+.eisMatrixShell{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(240px,1fr) minmax(240px,1fr);gap:12px;align-items:stretch}
+.eisAxisCorner{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+.eisAxisCol{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font:800 11.5px Manrope;letter-spacing:.7px;text-transform:uppercase;color:var(--text)}
+.eisAxisCol.urgent{border-color:#efc2be;background:#fdf4f3;color:#992b24}
+.eisAxisCol.notUrgent{border-color:#c6d8dc;background:#f4f9f9;color:#275f61}
+.eisAxisRow{display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--panel);border:1px solid var(--line);writing-mode:vertical-rl;transform:rotate(180deg);font:800 11px Manrope;letter-spacing:.8px;text-transform:uppercase;padding:12px 4px;color:var(--text);user-select:none}
+.eisAxisRow.important{border-color:#b7dddd;background:#eff8f8;color:#1d6d6f}
+.eisAxisRow.notImportant{border-color:#d2dce0;background:#f5f8f9;color:#556a73}
+.eisQuad{background:var(--panel);border:1.5px solid var(--line);border-radius:15px;padding:12px 13px;display:flex;flex-direction:column;gap:9px;min-height:250px;max-height:430px;box-shadow:0 3px 12px #26363d08;transition:border-color .15s,background .15s,box-shadow .15s}
+.eisQuad.q1{border-color:#f0c2be;background:#fffafa}
+.eisQuad.q2{border-color:#b8dede;background:#f7fcfc}
+.eisQuad.q3{border-color:#efd8a3;background:#fffdf6}
+.eisQuad.q4{border-color:#cfdbe0;background:#f8fafb}
+.eisQuad.dragOver{border-color:var(--accent)!important;background:#e3f1f0!important;box-shadow:0 0 0 2px #1d6d6f33}
+.eisQuadHead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid #0000000f}
+.eisQuadTitleRow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.eisQuadCode{font:800 10.5px Manrope;padding:2px 7px;border-radius:6px;letter-spacing:.3px;flex-shrink:0}
+.eisQuad.q1 .eisQuadCode,.eisBadge.q1{background:#fbe4e2;color:#a12c25}
+.eisQuad.q2 .eisQuadCode,.eisBadge.q2{background:#dff3f3;color:#186062}
+.eisQuad.q3 .eisQuadCode,.eisBadge.q3{background:#fff0d4;color:#8e5806}
+.eisQuad.q4 .eisQuadCode,.eisBadge.q4{background:#e9eff1;color:#52656d}
+.eisBadge{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.eisQuadTitle{font:800 14px Manrope;color:var(--text);margin:0}
+.eisQuadSub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.eisQuadHeadRight{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.eisQuadAddBtn{background:#fff;color:var(--accent);border:1px solid #b5d4d4;border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer;line-height:1.2}
+.eisQuadAddBtn:hover{background:#eaf6f6;border-color:var(--accent)}
+.eisQuadList{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-right:2px;flex:1;min-height:60px}
+.eisEmpty{margin:auto;padding:18px 10px;text-align:center;color:var(--muted);font-size:12px}
+.eisTaskCard{background:#ffffff;border:1px solid var(--line);border-radius:11px;padding:9px 11px;box-shadow:0 1px 5px #26363d08;cursor:pointer;display:grid;gap:6px;transition:border-color .12s,box-shadow .12s}
+.eisTaskCard:hover{border-color:#a4b951;box-shadow:0 4px 12px #26363d12}
+.eisTaskCard.isCompleted{opacity:.68;filter:saturate(.75)}
+.eisTaskCard.isCompleted .taskCardTitle{text-decoration:line-through;color:var(--muted)}
+.eisTaskCard.cardBg_verde{background:#e7f6ec!important;border-color:#addbbd!important}
+.eisTaskCard.cardBg_azul{background:#e7f0fe!important;border-color:#b3cdfa!important}
+.eisTaskCard.cardBg_ambar{background:#fff5de!important;border-color:#f2d28f!important}
+.eisTaskCard.cardBg_rojo{background:#fde9e7!important;border-color:#f2b6b1!important}
+.eisTaskCard.cardBg_violeta{background:#f2ebfe!important;border-color:#cebaFA!important}
+.eisTaskCard.cardBg_turquesa{background:#e3f5f5!important;border-color:#a2d9d9!important}
+.eisTaskCard.cardBg_gris{background:#eaeff1!important;border-color:#c5d2d7!important}
+.eisBucketChip{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:#eef3f5;color:#3d535c;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eisPickerGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:5px}
+.eisPickBtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--text);cursor:pointer;text-align:left;transition:border-color .12s,background .12s,box-shadow .12s}
+.eisPickBtn strong{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+.eisPickBtn span{font-size:11px;color:var(--muted);font-weight:600}
+.eisPickBtn.active.q1{border-color:#c6433b;background:#fdf0ef;box-shadow:0 0 0 2px #c6433b22}
+.eisPickBtn.active.q2{border-color:#1d6d6f;background:#edf8f8;box-shadow:0 0 0 2px #1d6d6f22}
+.eisPickBtn.active.q3{border-color:#c98a1c;background:#fff8e6;box-shadow:0 0 0 2px #c98a1c22}
+.eisPickBtn.active.q4{border-color:#687e88;background:#f0f4f6;box-shadow:0 0 0 2px #687e8822}
+@media(max-width:760px){
+ .eisMatrixShell{grid-template-columns:1fr;grid-template-rows:auto;gap:10px}
+ .eisAxisCorner,.eisAxisCol,.eisAxisRow{display:none}
+ .eisQuad{min-height:170px;max-height:none}
+ .eisPickerGrid{grid-template-columns:1fr}
+}
 .dueBadge.done{background:#e5f4e9;color:#287247}
 .checklistBadge{font-size:11px;font-weight:700;color:var(--muted);background:#f0f4f5;padding:2px 7px;border-radius:6px}
 .checklistBadge.allDone{background:#e5f4e9;color:#287247}
@@ -729,8 +785,9 @@ input::placeholder{color:#9aa8ad}
  #exportExecutiveReportBtn{grid-column:span 3;width:100%;padding:9px 6px;font-size:12.5px;text-align:center;white-space:nowrap}
  #planStatusFilter{grid-column:span 3;width:100%;min-width:0;padding:8px 9px;font-size:12.5px}
  #planPrioFilter{grid-column:span 3;width:100%;min-width:0;padding:8px 9px;font-size:12.5px}
- #planViewBoardBtn{grid-column:span 3;width:100%;padding:8px 10px;font-size:12.5px;text-align:center}
- #planViewListBtn{grid-column:span 3;width:100%;padding:8px 10px;font-size:12.5px;text-align:center}
+ #planViewMatrixBtn{grid-column:span 2;width:100%;padding:8px 6px;font-size:12px;text-align:center;white-space:nowrap}
+ #planViewBoardBtn{grid-column:span 2;width:100%;padding:8px 6px;font-size:12px;text-align:center;white-space:nowrap}
+ #planViewListBtn{grid-column:span 2;width:100%;padding:8px 6px;font-size:12px;text-align:center;white-space:nowrap}
  .plannerBoardWrap{gap:12px;padding-bottom:14px;scroll-snap-type:x mandatory}
  .plannerBucket{flex:0 0 85vw;width:85vw;scroll-snap-align:start;max-height:72vh}
  .taskFormGrid2{grid-template-columns:1fr}
@@ -1012,6 +1069,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
    </span>
   </button>
   <div class="drawerSubList" id="drawerSubPlanificacion" hidden>
+   <button type="button" class="drawerSubItem" data-drawer-plan="matrix">Matriz de Eisenhower</button>
    <button type="button" class="drawerSubItem" data-drawer-plan="board">Tablero por depósitos</button>
    <button type="button" class="drawerSubItem" data-drawer-plan="list">Vista lista / agenda</button>
   </div>
@@ -1536,7 +1594,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
       <option value="baja">↓ Baja</option>
      </select>
      <div class="plannerViewSwitch">
-      <button type="button" class="secondary sm" id="planViewBoardBtn" style="border-color:var(--accent);font-weight:800">▦ Tablero</button>
+      <button type="button" class="secondary sm" id="planViewMatrixBtn" style="border-color:var(--accent);font-weight:800">⊞ Matriz</button>
+      <button type="button" class="secondary sm" id="planViewBoardBtn">▦ Tablero</button>
       <button type="button" class="secondary sm" id="planViewListBtn">Lista</button>
      </div>
     </div>
@@ -1544,11 +1603,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
 
    <div class="meta">
     <span id="planMetaCount">Cargando tablero…</span>
-    <span id="planMetaHint">Tocá el círculo de una tarjeta para avanzar su estado · Tocá la tarjeta para abrir el detalle completo</span>
+    <span id="planMetaHint">Arrastrá tareas entre cuadrantes para reclasificarlas · Tocá el círculo para avanzar estado o la tarjeta para editar</span>
+   </div>
+
+   <!-- SUBVISTA 0 (PRINCIPAL): MATRIZ DE EISENHOWER -->
+   <div id="viewPlanMatrixWrap">
+    <div id="plannerMatrixContainer"></div>
    </div>
 
    <!-- SUBVISTA A: TABLERO KANBAN POR DEPÓSITOS -->
-   <div id="viewPlanBoardWrap">
+   <div id="viewPlanBoardWrap" hidden>
     <div class="plannerBoardWrap" id="plannerBoardContainer"></div>
    </div>
 
@@ -1562,7 +1626,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
         <th>Tarea / Pendiente</th>
         <th>Depósito</th>
         <th>Progreso</th>
-        <th>Prioridad</th>
+        <th>Cuadrante</th>
         <th>Vencimiento</th>
        </tr>
       </thead>
@@ -2511,6 +2575,26 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
     <label for="taskDueInput">Fecha de vencimiento</label>
     <input id="taskDueInput" type="date">
    </div>
+  </div>
+
+  <label>Cuadrante · Matriz de Eisenhower *</label>
+  <div class="eisPickerGrid" id="taskEisenhowerPicker">
+   <button type="button" class="eisPickBtn q1" data-eis-q="q1">
+    <strong><span class="eisBadge q1">C1</span> Hacer ya</strong>
+    <span>Urgente e Importante</span>
+   </button>
+   <button type="button" class="eisPickBtn q2" data-eis-q="q2">
+    <strong><span class="eisBadge q2">C2</span> Planificar</strong>
+    <span>Importante · No urgente</span>
+   </button>
+   <button type="button" class="eisPickBtn q3" data-eis-q="q3">
+    <strong><span class="eisBadge q3">C3</span> Delegar</strong>
+    <span>Urgente · No importante</span>
+   </button>
+   <button type="button" class="eisPickBtn q4" data-eis-q="q4">
+    <strong><span class="eisBadge q4">C4</span> Postergar / Eliminar</strong>
+    <span>Ni urgente ni importante</span>
+   </button>
   </div>
 
   <label>Color de fondo de toda la tarjeta</label>
@@ -9279,9 +9363,38 @@ function renderWorkSummary(){
    MÓDULO DE PLANIFICACIÓN (ESTILO MICROSOFT PLANNER)
    ========================================================= */
 let plannerPlanes=[], activePlanId=null, plannerDepositos=[], plannerTareas=[];
-let plannerViewMode='board';
-let editingTask=null, tempSubtasks=[], tempComments=[], tempSelectedLabels=new Set(), tempCardBgColor='';
+let plannerViewMode='matrix';
+let editingTask=null, tempSubtasks=[], tempComments=[], tempSelectedLabels=new Set(), tempCardBgColor='', tempTaskQuadrant='q2', tempQuadrantTouched=false;
 let editingBucket=null, editingPlanObj=null, draggedTaskId=null;
+
+const EIS_QUADRANTS={
+ q1:{code:'C1',short:'Hacer ya',title:'Hacer ya',sub:'Urgente e Importante',prio:'urgente'},
+ q2:{code:'C2',short:'Planificar',title:'Planificar',sub:'Importante · No urgente',prio:'importante'},
+ q3:{code:'C3',short:'Delegar',title:'Delegar',sub:'Urgente · No importante',prio:'media'},
+ q4:{code:'C4',short:'Postergar',title:'Postergar / Eliminar',sub:'Ni urgente ni importante',prio:'baja'}
+};
+
+function prioToDefaultQuadrant(prio){
+ if(prio==='urgente')return 'q1';
+ if(prio==='importante')return 'q2';
+ if(prio==='baja')return 'q4';
+ return 'q3';
+}
+
+function getTaskQuadrant(t){
+ const arr=Array.isArray(t?.etiquetas)?t.etiquetas:[];
+ const found=arr.find(x=>typeof x==='string' && x.startsWith('eis:'));
+ if(found){
+  const q=found.slice(4);
+  if(EIS_QUADRANTS[q])return q;
+ }
+ return prioToDefaultQuadrant(t?.prioridad);
+}
+
+function getEisBadgeHtml(q){
+ const info=EIS_QUADRANTS[q]||EIS_QUADRANTS.q2;
+ return `<span class="eisBadge ${q}" title="${esc(info.title)} (${esc(info.sub)})">${esc(info.code)} · ${esc(info.short)}</span>`;
+}
 
 function getTaskCardBgColor(t){
  const arr=Array.isArray(t?.etiquetas)?t.etiquetas:[];
@@ -9291,7 +9404,7 @@ function getTaskCardBgColor(t){
 
 function getTaskNormalLabels(t){
  const arr=Array.isArray(t?.etiquetas)?t.etiquetas:[];
- return arr.filter(x=>typeof x==='string' && !x.startsWith('bg:'));
+ return arr.filter(x=>typeof x==='string' && !x.startsWith('bg:') && !x.startsWith('eis:'));
 }
 
 const PLAN_LABELS_CATALOG={
@@ -9474,15 +9587,202 @@ function renderPlannerView(){
  const filteredTasks=getFilteredPlannerTasks();
  $('planMetaCount').textContent=`${ plannerDepositos.length } depósito(s) · ${ filteredTasks.length } tarea(s) en vista`;
 
- $('viewPlanBoardWrap').hidden=plannerViewMode!=='board';
- $('viewPlanListWrap').hidden=plannerViewMode!=='list';
- $('planViewBoardBtn').style.borderColor=plannerViewMode==='board'?'var(--accent)':'var(--line)';
- $('planViewListBtn').style.borderColor=plannerViewMode==='list'?'var(--accent)':'var(--line)';
+ const isMatrix=plannerViewMode==='matrix';
+ const isBoard=plannerViewMode==='board';
+ const isList=plannerViewMode==='list';
 
- if(plannerViewMode==='board'){
+ if($('viewPlanMatrixWrap'))$('viewPlanMatrixWrap').hidden=!isMatrix;
+ $('viewPlanBoardWrap').hidden=!isBoard;
+ $('viewPlanListWrap').hidden=!isList;
+
+ if($('planViewMatrixBtn')){
+  $('planViewMatrixBtn').style.borderColor=isMatrix?'var(--accent)':'var(--line)';
+  $('planViewMatrixBtn').style.fontWeight=isMatrix?'800':'600';
+ }
+ $('planViewBoardBtn').style.borderColor=isBoard?'var(--accent)':'var(--line)';
+ $('planViewBoardBtn').style.fontWeight=isBoard?'800':'600';
+ $('planViewListBtn').style.borderColor=isList?'var(--accent)':'var(--line)';
+ $('planViewListBtn').style.fontWeight=isList?'800':'600';
+
+ if($('planMetaHint')){
+  $('planMetaHint').textContent=isMatrix
+   ? 'Arrastrá tareas entre cuadrantes para reclasificarlas · Tocá el círculo para avanzar estado o la tarjeta para editar'
+   : 'Tocá el círculo de una tarjeta para avanzar su estado · Tocá la tarjeta para abrir el detalle completo';
+ }
+
+ if(isMatrix){
+  renderPlannerMatrixView(filteredTasks);
+ }else if(isBoard){
   renderPlannerKanbanBoard(filteredTasks);
  }else{
   renderPlannerListView(filteredTasks);
+ }
+}
+
+function renderPlannerMatrixView(filteredTasks){
+ const container=$('plannerMatrixContainer');
+ if(!container)return;
+
+ const depMap=new Map(plannerDepositos.map(d=>[d.id,d.nombre]));
+ const byQuad={q1:[],q2:[],q3:[],q4:[]};
+ filteredTasks.forEach(t=>{
+  const q=getTaskQuadrant(t);
+  (byQuad[q]||byQuad.q2).push(t);
+ });
+
+ const sortQuadTasks=arr=>arr.sort((a,b)=>{
+  if((a.progreso==='completada')!==(b.progreso==='completada')){
+   return a.progreso==='completada'?1:-1;
+  }
+  const da=a.fecha_vencimiento||'9999-12-31';
+  const db=b.fecha_vencimiento||'9999-12-31';
+  if(da!==db)return da.localeCompare(db);
+  return (a.orden||0)-(b.orden||0);
+ });
+
+ const renderQuadHtml=qKey=>{
+  const meta=EIS_QUADRANTS[qKey];
+  const tasks=sortQuadTasks(byQuad[qKey]||[]);
+  const cardsHtml=tasks.map(t=>{
+   const bgColor=getTaskCardBgColor(t);
+   const bgCls=bgColor?`cardBg_${bgColor}`:'';
+   const circleCls=t.progreso==='completada'?'done':(t.progreso==='en_curso'?'inProgress':'');
+   const circleTitle=t.progreso==='completada'
+    ? 'Completada (tocá para reabrir)'
+    : (t.progreso==='en_curso'?'En curso (tocá para marcar completada)':'No iniciada (tocá para pasar a En curso)');
+   const depName=depMap.get(t.deposito_id)||'';
+   const dueInfo=getDueStatusInfo(t);
+   const dueHtml=dueInfo?`<span class="dueBadge ${dueInfo.cls}">${esc(dueInfo.text)}</span>`:'';
+   const checklist=Array.isArray(t.checklist)?t.checklist:[];
+   const chkDone=checklist.filter(x=>x.hecho).length;
+   const chkHtml=checklist.length
+    ? `<span class="checklistBadge ${chkDone===checklist.length?'allDone':''}">${chkDone}/${checklist.length}</span>`
+    : '';
+   return `
+    <div class="eisTaskCard ${bgCls} ${t.progreso==='completada'?'isCompleted':''}"
+         draggable="true"
+         data-eis-task="${esc(t.id)}">
+     <div class="taskTopRow">
+      <button type="button" class="taskCheckCircle ${circleCls}" data-eis-cycle="${esc(t.id)}" title="${esc(circleTitle)}">✓</button>
+      <div class="taskCardTitle">${esc(t.titulo)}</div>
+     </div>
+     <div class="taskBadgesLeft">
+      ${depName?`<span class="eisBucketChip" title="Depósito: ${esc(depName)}">${esc(depName)}</span>`:''}
+      ${dueHtml}
+      ${chkHtml}
+     </div>
+    </div>
+   `;
+  }).join('');
+
+  return `
+   <section class="eisQuad ${qKey}" data-eis-drop="${qKey}">
+    <div class="eisQuadHead">
+     <div>
+      <div class="eisQuadTitleRow">
+       <span class="eisQuadCode">${esc(meta.code)}</span>
+       <h3 class="eisQuadTitle">${esc(meta.title)}</h3>
+      </div>
+      <div class="eisQuadSub">${esc(meta.sub)}</div>
+     </div>
+     <div class="eisQuadHeadRight">
+      <span class="bucketCount">${tasks.length}</span>
+      <button type="button" class="eisQuadAddBtn" data-eis-add="${qKey}" title="Nueva tarea en ${esc(meta.title)}">+ Tarea</button>
+     </div>
+    </div>
+    <div class="eisQuadList">
+     ${cardsHtml || `<div class="eisEmpty">Sin tareas en este cuadrante</div>`}
+    </div>
+   </section>
+  `;
+ };
+
+ container.innerHTML=`
+  <div class="eisMatrixShell">
+   <div class="eisAxisCorner">Matriz</div>
+   <div class="eisAxisCol urgent">Urgente</div>
+   <div class="eisAxisCol notUrgent">No urgente</div>
+
+   <div class="eisAxisRow important">Importante</div>
+   ${renderQuadHtml('q1')}
+   ${renderQuadHtml('q2')}
+
+   <div class="eisAxisRow notImportant">No importante</div>
+   ${renderQuadHtml('q3')}
+   ${renderQuadHtml('q4')}
+  </div>
+ `;
+
+ // Crear tarea directamente en un cuadrante
+ container.querySelectorAll('[data-eis-add]').forEach(btn=>{
+  btn.onclick=()=>openTaskModal(null,null,btn.dataset.eisAdd);
+ });
+
+ // Ciclar progreso
+ container.querySelectorAll('[data-eis-cycle]').forEach(btn=>{
+  btn.onclick=async e=>{
+   e.stopPropagation();
+   const t=plannerTareas.find(x=>x.id===btn.dataset.eisCycle);
+   if(t)await cycleTaskProgress(t);
+  };
+ });
+
+ // Abrir detalle + Drag & Drop entre cuadrantes
+ container.querySelectorAll('[data-eis-task]').forEach(card=>{
+  card.addEventListener('click',e=>{
+   if(e.target.closest('[data-eis-cycle]'))return;
+   const t=plannerTareas.find(x=>x.id===card.dataset.eisTask);
+   if(t)openTaskModal(t);
+  });
+  card.addEventListener('dragstart',e=>{
+   draggedTaskId=card.dataset.eisTask;
+   e.dataTransfer.effectAllowed='move';
+  });
+  card.addEventListener('dragend',()=>{
+   draggedTaskId=null;
+   container.querySelectorAll('.eisQuad').forEach(q=>q.classList.remove('dragOver'));
+  });
+ });
+
+ container.querySelectorAll('[data-eis-drop]').forEach(quadEl=>{
+  const targetQ=quadEl.dataset.eisDrop;
+  quadEl.addEventListener('dragover',e=>{
+   e.preventDefault();
+   quadEl.classList.add('dragOver');
+  });
+  quadEl.addEventListener('dragleave',()=>{
+   quadEl.classList.remove('dragOver');
+  });
+  quadEl.addEventListener('drop',async e=>{
+   e.preventDefault();
+   quadEl.classList.remove('dragOver');
+   if(!draggedTaskId)return;
+   const t=plannerTareas.find(x=>x.id===draggedTaskId);
+   draggedTaskId=null;
+   if(t && getTaskQuadrant(t)!==targetQ){
+    await moveTaskToQuadrant(t,targetQ);
+   }
+  });
+ });
+}
+
+async function moveTaskToQuadrant(t,newQ){
+ if(!navigator.onLine || !EIS_QUADRANTS[newQ])return;
+ const existing=Array.isArray(t.etiquetas)?t.etiquetas:[];
+ const cleanTags=existing.filter(x=>!(typeof x==='string' && x.startsWith('eis:')));
+ const newTags=[...cleanTags,`eis:${newQ}`];
+ const newPrio=EIS_QUADRANTS[newQ].prio;
+ try{
+  const {error}=await sb
+   .from('planificacion_tareas')
+   .update({etiquetas:newTags,prioridad:newPrio,actualizado_en:new Date().toISOString()})
+   .eq('id',t.id);
+  if(error)throw error;
+  t.etiquetas=newTags;
+  t.prioridad=newPrio;
+  renderPlannerView();
+ }catch(e){
+  alert('No se pudo mover la tarea de cuadrante: '+(e.message||e));
  }
 }
 
@@ -9525,6 +9825,7 @@ function renderPlannerKanbanBoard(filteredTasks){
 
    const dueInfo=getDueStatusInfo(t);
    const dueHtml=dueInfo?`<span class="dueBadge ${dueInfo.cls}">${esc(dueInfo.text)}</span>`:'';
+   const eisHtml=getEisBadgeHtml(getTaskQuadrant(t));
 
    return `
     <div class="plannerTaskCard ${bgCls} ${t.progreso==='completada'?'isCompleted':''}"
@@ -9538,7 +9839,7 @@ function renderPlannerKanbanBoard(filteredTasks){
      ${t.notas?`<div class="taskCardNotesPreview">${esc(t.notas)}</div>`:''}
      <div class="taskMetaRow">
       <div class="taskBadgesLeft">
-       ${getPrioBadgeHtml(t.prioridad)}
+       ${eisHtml}
        ${dueHtml}
        ${chkHtml}
        ${msgHtml}
@@ -9566,6 +9867,12 @@ function renderPlannerKanbanBoard(filteredTasks){
 
     <div class="bucketQuickForm" id="quickForm_${esc(dep.id)}" data-selected-bg="" hidden>
      <input id="quickTitle_${esc(dep.id)}" maxlength="220" placeholder="Título del pendiente…">
+     <select id="quickEis_${esc(dep.id)}" title="Cuadrante Matriz de Eisenhower">
+      <option value="q1">C1 · Hacer ya (Urgente e Importante)</option>
+      <option value="q2" selected>C2 · Planificar (Importante · No urgente)</option>
+      <option value="q3">C3 · Delegar (Urgente · No importante)</option>
+      <option value="q4">C4 · Postergar (Ni urgente ni importante)</option>
+     </select>
      <input id="quickDue_${esc(dep.id)}" type="date" title="Fecha de vencimiento (opcional)">
      <div class="quickColorMiniRow" data-quick-colors="${esc(dep.id)}">
       <span style="font-size:11px;color:var(--muted);margin-right:2px">Color:</span>
@@ -9735,7 +10042,7 @@ function renderPlannerListView(filteredTasks){
     </td>
     <td><span class="chip">${esc(dep?.nombre||'—')}</span></td>
     <td>${progPill}</td>
-    <td>${getPrioBadgeHtml(t.prioridad)}</td>
+    <td>${getEisBadgeHtml(getTaskQuadrant(t))}</td>
     <td>${dueHtml}</td>
    </tr>
   `;
@@ -9765,6 +10072,7 @@ async function quickCreateTaskInBucket(depId,btnEl){
  }
  const titleEl=$(`quickTitle_${depId}`);
  const dueEl=$(`quickDue_${depId}`);
+ const eisEl=$(`quickEis_${depId}`);
  const titulo=(titleEl?.value||'').trim();
  if(!titulo){
   titleEl?.focus();
@@ -9775,14 +10083,15 @@ async function quickCreateTaskInBucket(depId,btnEl){
  try{
   const formEl=$(`quickForm_${depId}`);
   const chosenBg=(formEl?.dataset.selectedBg||'').trim();
-  const initialTags=chosenBg?[`bg:${chosenBg}`]:[];
+  const chosenQ=(eisEl?.value && EIS_QUADRANTS[eisEl.value])?eisEl.value:'q2';
+  const initialTags=[`eis:${chosenQ}`,...(chosenBg?[`bg:${chosenBg}`]:[])];
 
   const {error}=await sb.from('planificacion_tareas').insert({
    plan_id:activePlanId,
    deposito_id:depId,
    titulo,
    progreso:'pendiente',
-   prioridad:'media',
+   prioridad:EIS_QUADRANTS[chosenQ].prio,
    responsable:null,
    fecha_vencimiento:dueEl?.value||null,
    etiquetas:initialTags,
@@ -9834,7 +10143,14 @@ async function moveTaskToBucket(t,newBucketId){
  }
 }
 
-function openTaskModal(task=null,defaultBucketId=null){
+function setTaskModalQuadrantUI(q){
+ tempTaskQuadrant=EIS_QUADRANTS[q]?q:'q2';
+ document.querySelectorAll('#taskEisenhowerPicker [data-eis-q]').forEach(btn=>{
+  btn.classList.toggle('active',btn.dataset.eisQ===tempTaskQuadrant);
+ });
+}
+
+function openTaskModal(task=null,defaultBucketId=null,defaultQuadrant=null){
  if(!plannerDepositos.length){
   alert('Primero creá al menos un depósito en este plan.');
   return;
@@ -9849,7 +10165,11 @@ function openTaskModal(task=null,defaultBucketId=null){
  $('taskBucketSelect').value=task?.deposito_id || defaultBucketId || plannerDepositos[0].id;
 
  $('taskProgressSelect').value=task?.progreso||'pendiente';
- $('taskPrioritySelect').value=task?.prioridad||'media';
+ const initQ=task?getTaskQuadrant(task):(EIS_QUADRANTS[defaultQuadrant]?defaultQuadrant:'q2');
+ $('taskPrioritySelect').value=task?.prioridad||(EIS_QUADRANTS[initQ]?.prio||'importante');
+ tempQuadrantTouched=!!task || !!defaultQuadrant;
+ setTaskModalQuadrantUI(initQ);
+
  $('taskStartInput').value=task?.fecha_inicio||'';
  $('taskDueInput').value=task?.fecha_vencimiento||'';
  $('taskNotesInput').value=task?.notas||'';
@@ -10009,7 +10329,7 @@ async function saveTaskModal(){
    responsable,
    fecha_inicio,
    fecha_vencimiento,
-   etiquetas:[...(tempCardBgColor?[`bg:${tempCardBgColor}`]:[]),...tempSelectedLabels],
+   etiquetas:[`eis:${tempTaskQuadrant||'q2'}`,...(tempCardBgColor?[`bg:${tempCardBgColor}`]:[]),...tempSelectedLabels],
    checklist:tempSubtasks,
    comentarios:tempComments,
    actualizado_en:new Date().toISOString()
@@ -10263,6 +10583,25 @@ $('newCommentInput').addEventListener('keydown',e=>{
   addCommentFromInput();
  }
 });
+document.querySelectorAll('#taskEisenhowerPicker [data-eis-q]').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  const q=btn.dataset.eisQ;
+  tempQuadrantTouched=true;
+  setTaskModalQuadrantUI(q);
+  if(EIS_QUADRANTS[q] && $('taskPrioritySelect')){
+   $('taskPrioritySelect').value=EIS_QUADRANTS[q].prio;
+  }
+ });
+});
+
+if($('taskPrioritySelect')){
+ $('taskPrioritySelect').addEventListener('change',()=>{
+  if(!tempQuadrantTouched){
+   setTaskModalQuadrantUI(prioToDefaultQuadrant($('taskPrioritySelect').value));
+  }
+ });
+}
+
 document.querySelectorAll('#taskCardColorPicker [data-card-bg]').forEach(btn=>{
  btn.addEventListener('click',()=>{
   tempCardBgColor=btn.dataset.cardBg||'';
@@ -10565,6 +10904,10 @@ $('refreshPlannerBtn').addEventListener('click',loadPlannerModule);
 $('exportExecutiveReportBtn').addEventListener('click',exportPlannerExecutiveReportHtml);
 $('planStatusFilter').addEventListener('change',renderPlannerView);
 $('planPrioFilter').addEventListener('change',renderPlannerView);
+if($('planViewMatrixBtn'))$('planViewMatrixBtn').addEventListener('click',()=>{
+ plannerViewMode='matrix';
+ renderPlannerView();
+});
 $('planViewBoardBtn').addEventListener('click',()=>{
  plannerViewMode='board';
  renderPlannerView();
@@ -20063,6 +20406,7 @@ document.querySelectorAll('[data-drawer-plan]').forEach(btn=>{
  btn.addEventListener('click',()=>{
   const mode=btn.dataset.drawerPlan;
   switchView('planificacion');
+  if(mode==='matrix' && $('planViewMatrixBtn'))$('planViewMatrixBtn').click();
   if(mode==='board' && $('planViewBoardBtn'))$('planViewBoardBtn').click();
   if(mode==='list' && $('planViewListBtn'))$('planViewListBtn').click();
   closeSideDrawer();
