@@ -18851,6 +18851,16 @@ function openConciliarCorrModal(){
  show('conciliarCorrModal');
 }
 
+function concIsPlaceholderCode(rawCode){
+ const norm=String(rawCode||'').trim().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s_.-]+/g,'');
+ if(!norm)return true;
+ return norm==='prealta'||norm==='sincodigo'||norm==='sincod'||norm==='s/c'||norm==='s/cod'||norm==='na'||norm==='n/a'||norm==='—'||norm==='–';
+}
+
+function concNormDesc(s){
+ return String(s||'').trim().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+}
+
 function concParseExcelWorkbook(wb,rec){
  const sheetName=wb.SheetNames.find(n=>n.toLowerCase()==='resumen')||wb.SheetNames[0];
  const ws=wb.Sheets[sheetName];
@@ -18888,7 +18898,7 @@ function concParseExcelWorkbook(wb,rec){
  const isVesta=isVestaRecuento(rec);
  const catList=getRecuentoCatalog(rec);
  const findCatArt=rawCode=>{
-  if(!rawCode || rawCode.toUpperCase()==='PRE-ALTA')return null;
+  if(concIsPlaceholderCode(rawCode))return null;
   if(isVesta){
    const u=String(rawCode).trim().toUpperCase();
    return catList.find(a=>String(a.codigo||'').trim().toUpperCase()===u)||null;
@@ -18907,11 +18917,11 @@ function concParseExcelWorkbook(wb,rec){
   if((!rawCode && !rawDesc) || !Number.isFinite(qty))continue;
   if(qty<0)throw new Error(`Cantidad negativa (${qty}) detectada en "${rawCode||rawDesc}". Las cantidades de recuento deben ser ≥ 0.`);
 
-  const isPrealtaRow=!rawCode || rawCode.toUpperCase()==='PRE-ALTA';
+  const isPrealtaRow=concIsPlaceholderCode(rawCode);
   const art=isPrealtaRow?null:findCatArt(rawCode);
   const canonCode=art?art.codigo:rawCode;
   const key=isPrealtaRow
-   ? `DESC:${rawDesc.toLocaleLowerCase('es')}`
+   ? `DESC:${concNormDesc(rawDesc)}`
    : `COD:${String(canonCode).trim().toUpperCase()}`;
 
   const prev=map.get(key);
@@ -18976,9 +18986,9 @@ async function analyzeConciliarCorr(){
   // Mapear ítems actuales de Hotelab por la misma clave canónica
   const hotelMap=new Map();
   (det.items||[]).forEach(it=>{
-   const isPre=it.kind==='prealta' && (!it.codigo || it.codigo==='PRE-ALTA');
+   const isPre=it.kind==='prealta' && concIsPlaceholderCode(it.codigo);
    const key=isPre
-    ? `DESC:${String(it.descripcion||'').trim().toLocaleLowerCase('es')}`
+    ? `DESC:${concNormDesc(it.descripcion)}`
     : `COD:${String(it.codigo||'').trim().toUpperCase()}`;
    const ra=it.kind==='prealta'
     ? concState.raList.find(x=>x.prealta_id===it.prealtaId)
