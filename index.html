@@ -524,7 +524,16 @@ input::placeholder{color:#9aa8ad}
 .evidLinkBtn:hover{border-color:var(--accent);color:var(--accent)}
 .firmasGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .firmaBox{border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--panel2);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.firmaBox img{max-height:38px;max-width:100%;object-fit:contain;display:block;margin:2px auto}
+.firmaBox img{max-height:38px;max-width:100%;object-fit:contain;display:block;margin:2px auto;cursor:zoom-in;background:#fff;border-radius:5px;padding:2px 4px;transition:transform .12s,box-shadow .12s}
+.firmaBox img:hover{transform:scale(1.06);box-shadow:0 2px 8px rgba(0,0,0,.16)}
+#imageZoomOverlay{z-index:95!important}
+#imageZoomOverlay .zoomImg{background:#fff}
+.vDetObsToggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;border:0;padding:2px 0;color:var(--text);cursor:pointer;text-align:left;font:inherit}
+.vDetObsToggleLeft{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+.vDetObsArrow{font-size:11px;color:var(--muted);transition:transform .15s;display:inline-block;width:12px;text-align:center;flex-shrink:0}
+.vDetObsToggle.open .vDetObsArrow{transform:rotate(90deg)}
+.vDetObsPreview{font-size:11px;color:var(--accent);font-weight:700;background:rgba(37,139,141,.1);padding:2px 7px;border-radius:99px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
+.vDetObsBody{margin-top:8px}
 .vDetDialog{width:min(1320px,96vw)!important;max-width:96vw!important;height:min(92vh,880px);max-height:94vh!important;display:flex;flex-direction:column;overflow:hidden!important;padding:0!important}
 .vDetHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel2);flex-shrink:0}
 .vDetHeadMain{min-width:0;flex:1}
@@ -3044,7 +3053,7 @@ html[data-theme="dark"] .vDetItemRow.markOrange td:first-child{box-shadow:inset 
 
   <div class="vDetSplit">
    <div class="vDetLeftPane">
-    <div class="tablewrap" style="max-height:58vh;margin-top:0;flex:1">
+    <div class="tablewrap" style="max-height:68vh;margin-top:0;flex:1">
      <table style="min-width:500px">
       <thead>
        <tr>
@@ -3066,14 +3075,22 @@ html[data-theme="dark"] .vDetItemRow.markOrange td:first-child{box-shadow:inset 
 
     <div id="vDetFirmas" class="firmasGrid" style="margin-top:0"></div>
 
-    <div class="acgmAuditObsBox" id="vDetAuditObsBox" style="margin-top:0">
-     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-      <strong style="font-size:12.5px">Observación auditoría <span style="font-weight:500;color:var(--muted)">(solo Hotelab)</span></strong>
-      <span id="vDetAuditObsSaved" style="font-size:11.5px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
-     </div>
-     <textarea id="vDetAuditObsInput" placeholder="Escribí una observación de auditoría para esta planilla…"></textarea>
-     <div style="display:flex;justify-content:flex-end;margin-top:8px">
-      <button type="button" class="sm" id="vDetAuditObsSaveBtn">Guardar observación</button>
+    <div class="acgmAuditObsBox" id="vDetAuditObsBox" style="margin-top:0;padding:8px 11px">
+     <button type="button" class="vDetObsToggle" id="vDetAuditObsToggle" aria-expanded="false">
+      <span class="vDetObsToggleLeft">
+       <span class="vDetObsArrow">▸</span>
+       <strong style="font-size:12.5px">Observación auditoría <span style="font-weight:500;color:var(--muted)">(solo Hotelab)</span></strong>
+      </span>
+      <span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+       <span id="vDetAuditObsPreview" class="vDetObsPreview" hidden></span>
+       <span id="vDetAuditObsSaved" style="font-size:11.5px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
+      </span>
+     </button>
+     <div id="vDetAuditObsBody" class="vDetObsBody" hidden>
+      <textarea id="vDetAuditObsInput" placeholder="Escribí una observación de auditoría para esta planilla…"></textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px">
+       <button type="button" class="sm" id="vDetAuditObsSaveBtn">Guardar observación</button>
+      </div>
      </div>
     </div>
    </div>
@@ -13955,18 +13972,36 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
  $('vDetFirmas').innerHTML=`
   <div class="firmaBox">
    <div style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.4px">FIRMA ENTREGA</div>
-   ${r.firma_entrega?`<img src="${esc(r.firma_entrega)}" alt="Firma entrega">`:'<div style="padding:4px 0;color:var(--warn);font-size:11px">Sin firma</div>'}
+   ${r.firma_entrega?`<img src="${esc(r.firma_entrega)}" alt="Firma entrega" title="Tocá para ampliar firma" data-zoom-firma="entrega">`:'<div style="padding:4px 0;color:var(--warn);font-size:11px">Sin firma</div>'}
    <div style="font-size:11px;font-weight:600;line-height:1.2">${esc(r.aclaracion_entrega||'—')}</div>
   </div>
   <div class="firmaBox">
    <div style="font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.4px">FIRMA RECEPCIÓN</div>
-   ${r.firma_recepcion?`<img src="${esc(r.firma_recepcion)}" alt="Firma recepción">`:'<div style="padding:4px 0;color:var(--warn);font-size:11px">Sin firma</div>'}
+   ${r.firma_recepcion?`<img src="${esc(r.firma_recepcion)}" alt="Firma recepción" title="Tocá para ampliar firma" data-zoom-firma="recepcion">`:'<div style="padding:4px 0;color:var(--warn);font-size:11px">Sin firma</div>'}
    <div style="font-size:11px;font-weight:600;line-height:1.2">${esc(r.aclaracion_recepcion||'—')}</div>
   </div>
  `;
+ $('vDetFirmas').querySelectorAll('img[data-zoom-firma]').forEach(img=>{
+  img.onclick=()=>{
+   const isEnt=img.dataset.zoomFirma==='entrega';
+   const title=isEnt?'Firma entrega':'Firma recepción';
+   const sub=isEnt?(r.aclaracion_entrega||''):(r.aclaracion_recepcion||'');
+   if(typeof openImageZoom==='function')openImageZoom(img.src,title,null,sub);
+  };
+ });
 
- if($('vDetAuditObsInput'))$('vDetAuditObsInput').value=acgmAuditMeta[vestaCurrentDetailKey]?.obs||'';
+ const curObs=String(acgmAuditMeta[vestaCurrentDetailKey]?.obs||'').trim();
+ if($('vDetAuditObsInput'))$('vDetAuditObsInput').value=curObs;
  if($('vDetAuditObsSaved'))$('vDetAuditObsSaved').hidden=true;
+ if($('vDetAuditObsBody'))$('vDetAuditObsBody').hidden=true;
+ if($('vDetAuditObsToggle')){
+  $('vDetAuditObsToggle').classList.remove('open');
+  $('vDetAuditObsToggle').setAttribute('aria-expanded','false');
+ }
+ if($('vDetAuditObsPreview')){
+  $('vDetAuditObsPreview').textContent=curObs;
+  $('vDetAuditObsPreview').hidden=!curObs;
+ }
 
  show('vestaRecepcionModal');
 }
@@ -15618,6 +15653,17 @@ if($('vAddCatBtn'))$('vAddCatBtn').addEventListener('click',()=>{
  setTimeout(()=>$('acgmCatNameInput').focus(),50);
 });
 
+if($('vDetAuditObsToggle'))$('vDetAuditObsToggle').addEventListener('click',()=>{
+ const body=$('vDetAuditObsBody');
+ const btn=$('vDetAuditObsToggle');
+ if(!body || !btn)return;
+ const willOpen=body.hidden;
+ body.hidden=!willOpen;
+ btn.classList.toggle('open',willOpen);
+ btn.setAttribute('aria-expanded',willOpen?'true':'false');
+ if(willOpen && $('vDetAuditObsInput'))setTimeout(()=>$('vDetAuditObsInput').focus(),40);
+});
+
 if($('vDetAuditObsSaveBtn'))$('vDetAuditObsSaveBtn').addEventListener('click',()=>{
  if(!vestaCurrentDetailKey)return;
  const val=$('vDetAuditObsInput').value.trim();
@@ -15630,6 +15676,10 @@ if($('vDetAuditObsSaveBtn'))$('vDetAuditObsSaveBtn').addEventListener('click',()
  }
  saveAcgmAuditMetaLocal();
  syncAcgmRecordMetaToServer(vestaCurrentDetailKey);
+ if($('vDetAuditObsPreview')){
+  $('vDetAuditObsPreview').textContent=val;
+  $('vDetAuditObsPreview').hidden=!val;
+ }
  $('vDetAuditObsSaved').hidden=false;
  setTimeout(()=>{if($('vDetAuditObsSaved'))$('vDetAuditObsSaved').hidden=true;},2000);
  renderVestaRecepciones();
