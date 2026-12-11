@@ -9519,10 +9519,15 @@ async function refreshPlannerBadge(){
  try{
   const {data,error}=await sb
    .from('planificacion_tareas')
-   .select('id,progreso')
+   .select('id,progreso,fecha_vencimiento')
    .neq('progreso','completada');
   if(error)return;
-  const n=(data||[]).length;
+  const _now=new Date();
+  const todayStr=`${_now.getFullYear()}-${String(_now.getMonth()+1).padStart(2,'0')}-${String(_now.getDate()).padStart(2,'0')}`;
+  const n=(data||[]).filter(t=>{
+   const due=String(t.fecha_vencimiento||'').slice(0,10);
+   return /^\d{4}-\d{2}-\d{2}$/.test(due) && due<todayStr;
+  }).length;
   $('planBadge').textContent=n;
   $('planBadge').hidden=n===0;
   if($('drawerPlanBadge')){
@@ -20784,16 +20789,17 @@ async function refreshNotificationsCenter(){
    // 1. Tareas de Planificación únicamente con plazo vencido
    const tasks=Array.isArray(tasksRes?.data)?tasksRes.data:[];
    tasks.forEach(t=>{
-    if(t.fecha_vencimiento && t.fecha_vencimiento<todayStr){
-     const [y,m,d]=t.fecha_vencimiento.split('-');
+    const due=String(t.fecha_vencimiento||'').slice(0,10);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(due) && due<todayStr){
+     const [y,m,d]=due.split('-');
      items.push({
-      id:`task_due_${t.id}_${t.fecha_vencimiento}`,
+      id:`task_due_${t.id}_${due}`,
       cat:'tareas',
       catLabel:'Planificación',
       sev:'danger',
       title:t.titulo||'Tarea sin título',
       sub:`Plazo vencido el ${d}/${m}/${y}`,
-      ts:t.fecha_vencimiento,
+      ts:due,
       action:{type:'task',taskId:t.id}
      });
     }
