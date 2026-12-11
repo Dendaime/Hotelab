@@ -2758,7 +2758,7 @@ html[data-theme="dark"] button.warnBtn{background:#382a12;color:#f4c569;border-c
     <button type="button" class="secondary sm" id="notifInboxMarkAllBtn">Marcar todas leídas</button>
    </div>
   </div>
-  <p style="margin:6px 0 0;color:var(--muted);font-size:12.5px">Alertas operativas de tareas con plazo vencido, pre-altas pendientes, recuentos abiertos y sincronización.</p>
+  <p style="margin:6px 0 0;color:var(--muted);font-size:12.5px">Alertas operativas de tareas vencidas, pre-altas, recuentos abiertos, movimientos sin auditar (Vesta), Compras/Gastos Adm. y sincronización.</p>
 
   <div class="notifInboxFilters">
    <div class="notifTabBar" id="notifInboxTabBar">
@@ -2774,6 +2774,8 @@ html[data-theme="dark"] button.warnBtn{background:#382a12;color:#f4c569;border-c
    <button type="button" class="notifCatBtn" data-notif-cat="tareas">Tareas</button>
    <button type="button" class="notifCatBtn" data-notif-cat="prealtas">Pre-altas</button>
    <button type="button" class="notifCatBtn" data-notif-cat="recuentos">Recuentos</button>
+   <button type="button" class="notifCatBtn" data-notif-cat="movimientos">Movimientos</button>
+   <button type="button" class="notifCatBtn" data-notif-cat="compras">Compras</button>
    <button type="button" class="notifCatBtn" data-notif-cat="sistema">Sistema</button>
   </div>
 
@@ -20986,6 +20988,135 @@ async function refreshNotificationsCenter(){
      action:{type:'prealtas'}
     });
    }
+
+   // 3b. Notificaciones unificadas de Movimientos (Vesta HMS/MWR) y Compras/Gastos Adm. sin auditar
+   if(canCat){
+    if(typeof loadAcgmAuditState==='function'){
+     await loadAcgmAuditState().catch(()=>{});
+    }
+    const auditMap=(typeof acgmAuditMeta==='object' && acgmAuditMeta)?acgmAuditMeta:{};
+    const isUncat=k=>!(k && auditMap[k] && auditMap[k].catId);
+
+    const extTasks=[];
+
+    // Vesta: Planillas de recepción, Mov. Pre-Elaborados y Mov. Producción/Insumos por cada unidad conectada
+    if(typeof isVestaUnitConnected==='function' && typeof vestaFetchForUnit==='function'){
+     ['HMS','MWR'].forEach(unit=>{
+      if(!isVestaUnitConnected(unit))return;
+
+      // Planillas de recepción
+      extTasks.push((async()=>{
+       const res=await vestaFetchForUnit(unit,'/planilla-recepcion/historial?page=1&limit=200');
+       const json=await res.json().catch(()=>({}));
+       if(!res.ok)return;
+       const payload=json.data||json;
+       const list=Array.isArray(payload)?payload:(payload.historial||payload.items||payload.rows||payload.registros||[]);
+       const uncat=(Array.isArray(list)?list:[]).filter(r=>isUncat(getVestaRecordKey(r)));
+       if(!uncat.length)return;
+       const n=uncat.length;
+       const sample=uncat.slice(0,2).map(r=>String(r.proveedor_nombre||r.nombre_proveedor||r.numero_documento||'Planilla').trim()).filter(Boolean);
+       const more=n>sample.length?` y ${n-sample.length} más`:'';
+       const latestKey=getVestaRecordKey(uncat[0])||'0';
+       items.push({
+        id:`vesta_rec_${unit}_${n}_${latestKey}`,
+        cat:'movimientos',
+        catLabel:`Planillas · ${unit}`,
+        sev:'info',
+        title:n===1?`1 planilla de recepción sin auditar (${unit})`:`${n} planillas de recepción sin auditar (${unit})`,
+        sub:sample.length?`${sample.join(', ')}${more} · Tocá para revisar y categorizar`:'Pendientes de revisión y categorización',
+        ts:uncat[0]?.fecha_recepcion||uncat[0]?.fecha_documento||'',
+        action:{type:'movimientos',sub:'recepciones',unit}
+       });
+      })().catch(()=>{}));
+
+      // Mov. Pre-Elaborados
+      extTasks.push((async()=>{
+       const res=await vestaFetchForUnit(unit,'/producciones/movimientoStock?pagina=1&tamanoPagina=200');
+       const json=await res.json().catch(()=>({}));
+       if(!res.ok)return;
+       const list=Array.isArray(json.data)?json.data:(Array.isArray(json.data?.items)?json.data.items:[]);
+       const uncat=list.filter(r=>isUncat(getVpeKey(r)));
+       if(!uncat.length)return;
+       const n=uncat.length;
+       const sample=uncat.slice(0,2).map(r=>String(r.nombre||r.codigo||'Pre-elaborado').trim()).filter(Boolean);
+       const more=n>sample.length?` y ${n-sample.length} más`:'';
+       const latestKey=getVpeKey(uncat[0])||'0';
+       items.push({
+        id:`vesta_pre_${unit}_${n}_${latestKey}`,
+        cat:'movimientos',
+        catLabel:`Pre-Elaborados · ${unit}`,
+        sev:'info',
+        title:n===1?`1 mov. de pre-elaborados sin auditar (${unit})`:`${n} mov. de pre-elaborados sin auditar (${unit})`,
+        sub:sample.length?`${sample.join(', ')}${more} · Tocá para revisar y categorizar`:'Pendientes de revisión y categorización',
+        ts:uncat[0]?.fecha||'',
+        action:{type:'movimientos',sub:'preelab',unit}
+       });
+      })().catch(()=>{}));
+
+      // Mov. Producción / Insumos
+      extTasks.push((async()=>{
+       const res=await vestaFetchForUnit(unit,'/producciones?pagina=1&tamanoPagina=200');
+       const json=await res.json().catch(()=>({}));
+       if(!res.ok)return;
+       const list=Array.isArray(json.data)?json.data:(Array.isArray(json.data?.items)?json.data.items:[]);
+       const uncat=list.filter(r=>isUncat(getVprKey(r)));
+       if(!uncat.length)return;
+       const n=uncat.length;
+       const sample=uncat.slice(0,2).map(r=>String(r.nombre_preelaborado||r.nombre||r.num_requisicion||'Producción').trim()).filter(Boolean);
+       const more=n>sample.length?` y ${n-sample.length} más`:'';
+       const latestKey=getVprKey(uncat[0])||'0';
+       items.push({
+        id:`vesta_prod_${unit}_${n}_${latestKey}`,
+        cat:'movimientos',
+        catLabel:`Mov. Insumos / Prod. · ${unit}`,
+        sev:'info',
+        title:n===1?`1 mov. de insumos/producción sin auditar (${unit})`:`${n} mov. de insumos/producción sin auditar (${unit})`,
+        sub:sample.length?`${sample.join(', ')}${more} · Tocá para revisar y categorizar`:'Pendientes de revisión y categorización',
+        ts:uncat[0]?.fecha_produccion||'',
+        action:{type:'movimientos',sub:'produccion',unit}
+       });
+      })().catch(()=>{}));
+     });
+    }
+
+    // Compras y gastos Adm. (ACGM + Solicitudes)
+    if(typeof acgmSession==='object' && (acgmSession?.cookie || acgmSession?.token) && typeof acgmProxyGet==='function'){
+     extTasks.push((async()=>{
+      const [rAcgm,rSol]=await Promise.all([
+       acgmProxyGet('/facturas/',{page:'1',limit:'200',tipo:'acgm'}).catch(()=>null),
+       acgmProxyGet('/facturas/',{page:'1',limit:'200',tipo:'solicitud'}).catch(()=>null)
+      ]);
+      const parseRows=(j,tipo)=>{
+       if(!j)return [];
+       const d=j.data||{};
+       const arr=Array.isArray(d.facturas)?d.facturas:(Array.isArray(d)?d:[]);
+       return arr.map(f=>({...f,_tipoOrigen:tipo}));
+      };
+      const allFacts=[...parseRows(rAcgm,'acgm'),...parseRows(rSol,'solicitud')]
+       .sort((a,b)=>String(b.fecha_creacion||'').localeCompare(String(a.fecha_creacion||'')));
+      const uncat=allFacts.filter(f=>isUncat(getAcgmRecordKey(f)));
+      if(!uncat.length)return;
+      const n=uncat.length;
+      const sample=uncat.slice(0,2).map(f=>String(f.razon_social||f.proveedor||f.nro_factura||'Comprobante').trim()).filter(Boolean);
+      const more=n>sample.length?` y ${n-sample.length} más`:'';
+      const latestKey=getAcgmRecordKey(uncat[0])||'0';
+      items.push({
+       id:`acgm_uncat_${n}_${latestKey}`,
+       cat:'compras',
+       catLabel:'Compras Adm.',
+       sev:'warn',
+       title:n===1?'1 comprobante de Compras/Gastos Adm. sin auditar':`${n} comprobantes de Compras/Gastos Adm. sin auditar`,
+       sub:sample.length?`${sample.join(', ')}${more} · Tocá para revisar y categorizar`:'Pendientes de revisión y categorización',
+       ts:uncat[0]?.fecha_creacion||'',
+       action:{type:'compras'}
+      });
+     })().catch(()=>{}));
+    }
+
+    if(extTasks.length){
+     await Promise.all(extTasks);
+    }
+   }
   }
 
   // 4. Sincronización offline pendiente
@@ -21158,6 +21289,16 @@ async function handleNotifOpen(notifId){
    const found=recuentos.find(r=>r.id===act.recId);
    if(found && typeof openRecuentoWork==='function')openRecuentoWork(found);
   }
+ }else if(act.type==='movimientos'){
+  switchView('movimientos');
+  if(act.unit && typeof setActiveVestaUnit==='function' && activeVestaUnit!==act.unit){
+   await setActiveVestaUnit(act.unit,false);
+  }
+  if(act.sub && typeof switchMovSubTab==='function'){
+   switchMovSubTab(act.sub);
+  }
+ }else if(act.type==='compras'){
+  switchView('compras');
  }else if(act.type==='sync'){
   if(typeof openSyncQueueModal==='function')openSyncQueueModal();
  }
