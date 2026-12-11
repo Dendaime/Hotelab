@@ -1070,7 +1070,136 @@ input::placeholder{color:#9aa8ad}
  #recRows tr.item:active{background:rgba(37,139,141,.06)}
 }
 input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!important;box-shadow:0 0 0 3px rgba(164,185,81,.22)}
+
+/* Selector de tema Claro / Oscuro en el menú lateral */
+.themeSwitchGroup{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;width:100%}
+.themeSwitchBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 8px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.themeSwitchBtn.active{background:var(--panel);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.themeSwitchBtn:hover:not(.active){color:var(--text)}
+
+/* =========================================================
+   MODO OSCURO (data-theme="dark")
+   ========================================================= */
+html[data-theme="dark"]{
+ --bg:#0f171a;
+ --panel:#162126;
+ --panel2:#1d2b31;
+ --line:#2a3c44;
+ --text:#e6eff2;
+ --muted:#93aab3;
+ --accent:#2ea6a8;
+ --accent2:#4aa876;
+ --warn:#e0a33b;
+ --danger:#d65c56;
+ --white:#162126;
+ --hover-bg:rgba(164,185,81,.16);
+ --hover-bg-strong:rgba(164,185,81,.26);
+ --hover-border:#a4b951;
+ --hover-ink:#d5e696;
+ color-scheme:dark;
+}
+html[data-theme="dark"] header{background:linear-gradient(120deg,#131e22,#18262b);box-shadow:0 2px 12px rgba(0,0,0,.35)}
+html[data-theme="dark"] .sideDrawer,
+html[data-theme="dark"] .dialog,
+html[data-theme="dark"] .dropdownMenu,
+html[data-theme="dark"] .notifDropdown,
+html[data-theme="dark"] .notifInboxList,
+html[data-theme="dark"] .filterPopList,
+html[data-theme="dark"] .searchDrop,
+html[data-theme="dark"] .recActionDropMenu{background:var(--panel);border-color:var(--line);color:var(--text)}
+html[data-theme="dark"] .notifDropHead,
+html[data-theme="dark"] .notifDropFoot{background:#1b282e;border-color:var(--line)}
+html[data-theme="dark"] .notifItemRow{background:var(--panel);border-color:var(--line)}
+html[data-theme="dark"] .notifItemRow.unread{background:#1a2c32}
+html[data-theme="dark"] .notifItemRow:hover{background:#21363d}
+html[data-theme="dark"] .notifBellBtn,
+html[data-theme="dark"] .menuTriggerBtn,
+html[data-theme="dark"] .thFilterBtn,
+html[data-theme="dark"] .bucketCount,
+html[data-theme="dark"] .bucketIconBtn,
+html[data-theme="dark"] .notifMarkBtn,
+html[data-theme="dark"] .notifCatBtn{background:var(--panel2);color:var(--text);border-color:var(--line)}
+html[data-theme="dark"] .notifBellBtn:hover,
+html[data-theme="dark"] .notifBellBtn.open{background:#1e3539;border-color:var(--accent);color:var(--accent)}
+html[data-theme="dark"] .notifBellBadge{border-color:#131e22}
+html[data-theme="dark"] .notifFullBtn{background:#1b3135;color:#7fd4d6;border-color:#2a4f54}
+html[data-theme="dark"] .notifFullBtn:hover{background:#213c41}
+html[data-theme="dark"] .notifCatTag,
+html[data-theme="dark"] .eisBucketChip,
+html[data-theme="dark"] .chip,
+html[data-theme="dark"] .checklistBadge,
+html[data-theme="dark"] .dueBadge,
+html[data-theme="dark"] .filterOptCount{background:#22333a;color:#c3d4db;border-color:var(--line)}
+html[data-theme="dark"] .notifTabBtn.active,
+html[data-theme="dark"] .subNavTab.active{background:var(--panel);color:var(--text)}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea{background:#121c20;color:var(--text);border-color:var(--line)}
+html[data-theme="dark"] th{background:#1b282e;color:var(--muted)}
+html[data-theme="dark"] td{border-color:var(--line)}
+html[data-theme="dark"] tr.item:hover,
+html[data-theme="dark"] .dropdownItem:hover{background:#1e2e35}
+html[data-theme="dark"] .syncPill{background:var(--panel2);border-color:var(--line);color:var(--text)}
+html[data-theme="dark"] .syncPill.ok{background:#173325;color:#7de0a8;border-color:#26593e}
+html[data-theme="dark"] .syncPill.pending{background:#382a12;color:#f5c76e;border-color:#61481b}
+html[data-theme="dark"] .syncPill.offline{background:#3b1c1b;color:#f29b96;border-color:#6b302d}
+html[data-theme="dark"] .notice{background:#162d2f;border-color:#264e52;color:#9bd6d8}
+html[data-theme="dark"] .notice.warn{background:#302512;border-color:#59431c;color:#f3cb7b}
+html[data-theme="dark"] .notice.info{background:#17253b;border-color:#2a436b;color:#9ec2f7}
+html[data-theme="dark"] .pill{background:#183626;color:#7fe0aa}
+html[data-theme="dark"] .pill.no{background:#382a12;color:#f4c569}
+html[data-theme="dark"] .pill.na{background:#223138;color:#a5bac2}
+html[data-theme="dark"] .pill.inactive{background:#3d1d1c;color:#f5a39e}
+html[data-theme="dark"] .pill.prealta,
+html[data-theme="dark"] .pill.consolidado{background:#192b47;color:#9cc2fa}
+html[data-theme="dark"] .badgeCount{background:#3d2d12;color:#f5c973}
+html[data-theme="dark"] .plannerTaskCard,
+html[data-theme="dark"] .eisTaskCard,
+html[data-theme="dark"] .bucketQuickForm,
+html[data-theme="dark"] .eisPickBtn{background:#1b292f;border-color:var(--line);color:var(--text)}
+html[data-theme="dark"] .bucketQuickAddBtn,
+html[data-theme="dark"] .eisQuadAddBtn{background:#1b292f;color:#6cd1d3;border-color:#2c5256}
+html[data-theme="dark"] .bucketQuickAddBtn:hover,
+html[data-theme="dark"] .eisQuadAddBtn:hover{background:#21363b;border-color:var(--accent)}
+html[data-theme="dark"] .eisAxisCol.urgent{background:#2e1a1b;border-color:#5e2d2c;color:#f3a39e}
+html[data-theme="dark"] .eisAxisCol.notUrgent{background:#16292c;border-color:#284d52;color:#8ad4d6}
+html[data-theme="dark"] .eisAxisRow.important{background:#162b2d;border-color:#285054;color:#8ad4d6}
+html[data-theme="dark"] .eisAxisRow.notImportant{background:#1b262b;border-color:#2f4048;color:#9db2ba}
+html[data-theme="dark"] .eisQuad.q1{background:#211718;border-color:#592c2b}
+html[data-theme="dark"] .eisQuad.q2{background:#142224;border-color:#254b4e}
+html[data-theme="dark"] .eisQuad.q3{background:#241f14;border-color:#59461e}
+html[data-theme="dark"] .eisQuad.q4{background:#161f24;border-color:#2e3f47}
+html[data-theme="dark"] .eisQuadHead{border-bottom-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] .eisQuad.q1 .eisQuadCode,html[data-theme="dark"] .eisBadge.q1{background:#47201f;color:#f7a9a4}
+html[data-theme="dark"] .eisQuad.q2 .eisQuadCode,html[data-theme="dark"] .eisBadge.q2{background:#193d3f;color:#82dcde}
+html[data-theme="dark"] .eisQuad.q3 .eisQuadCode,html[data-theme="dark"] .eisBadge.q3{background:#453314;color:#f5cb75}
+html[data-theme="dark"] .eisQuad.q4 .eisQuadCode,html[data-theme="dark"] .eisBadge.q4{background:#25343b;color:#b2c4cc}
+html[data-theme="dark"] .eisPickBtn.active.q1{background:#331a1a;border-color:#d65c56}
+html[data-theme="dark"] .eisPickBtn.active.q2{background:#153133;border-color:#2ea6a8}
+html[data-theme="dark"] .eisPickBtn.active.q3{background:#332814;border-color:#e0a33b}
+html[data-theme="dark"] .eisPickBtn.active.q4{background:#212e34;border-color:#7f96a0}
+html[data-theme="dark"] .plannerTaskCard.cardBg_verde,html[data-theme="dark"] .eisTaskCard.cardBg_verde,html[data-theme="dark"] tr.item.cardBg_verde{background:#172f23!important;border-color:#2b5d43!important}
+html[data-theme="dark"] .plannerTaskCard.cardBg_azul,html[data-theme="dark"] .eisTaskCard.cardBg_azul,html[data-theme="dark"] tr.item.cardBg_azul{background:#17263d!important;border-color:#2b4973!important}
+html[data-theme="dark"] .plannerTaskCard.cardBg_ambar,html[data-theme="dark"] .eisTaskCard.cardBg_ambar,html[data-theme="dark"] tr.item.cardBg_ambar{background:#332713!important;border-color:#634b1f!important}
+html[data-theme="dark"] .plannerTaskCard.cardBg_rojo,html[data-theme="dark"] .eisTaskCard.cardBg_rojo,html[data-theme="dark"] tr.item.cardBg_rojo{background:#361b1b!important;border-color:#69302e!important}
+html[data-theme="dark"] .plannerTaskCard.cardBg_violeta,html[data-theme="dark"] .eisTaskCard.cardBg_violeta,html[data-theme="dark"] tr.item.cardBg_violeta{background:#271c3a!important;border-color:#4b3670!important}
+html[data-theme="dark"] .plannerTaskCard.cardBg_turquesa,html[data-theme="dark"] .eisTaskCard.cardBg_turquesa,html[data-theme="dark"] tr.item.cardBg_turquesa{background:#152e30!important;border-color:#285b5e!important}
+html[data-theme="dark"] .plannerTaskCard.cardBg_gris,html[data-theme="dark"] .eisTaskCard.cardBg_gris,html[data-theme="dark"] tr.item.cardBg_gris{background:#202b30!important;border-color:#3a4b54!important}
+html[data-theme="dark"] .taskCheckCircle{background:#121c20;border-color:#5a737d}
+html[data-theme="dark"] .taskMetaRow{border-top-color:rgba(255,255,255,.07)}
+html[data-theme="dark"] .dueBadge.overdue{background:#47201f;color:#f7a9a4}
+html[data-theme="dark"] .dueBadge.dueSoon{background:#453314;color:#f5cb75}
+html[data-theme="dark"] .dueBadge.done,
+html[data-theme="dark"] .checklistBadge.allDone{background:#183626;color:#7fe0aa}
+html[data-theme="dark"] .thumb,
+html[data-theme="dark"] .photo,
+html[data-theme="dark"] .galleryCard{background:#121c20;border-color:var(--line)}
+html[data-theme="dark"] .commentBubble,
+html[data-theme="dark"] .subtaskRow{background:#1b282e;border-color:var(--line)}
+html[data-theme="dark"] button.iconDelBtn{background:#3d1d1c;color:#f5a39e;border-color:#6b302d}
+html[data-theme="dark"] button.warnBtn{background:#382a12;color:#f4c569;border-color:#61481b}
 </style>
+<script>(function(){try{if(localStorage.getItem('hotelab_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0f171a');}}catch(e){}})();</script>
 </head>
 <body>
 
@@ -1211,6 +1340,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
 
  <div class="sideDrawerFoot">
   <div id="drawerModeLabel">Modo consulta pública</div>
+  <div class="themeSwitchGroup" id="themeToggleGroup" role="group" aria-label="Tema visual">
+   <button type="button" class="themeSwitchBtn active" data-theme-choice="light" title="Modo claro">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg>
+    <span>Claro</span>
+   </button>
+   <button type="button" class="themeSwitchBtn" data-theme-choice="dark" title="Modo oscuro">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <span>Oscuro</span>
+   </button>
+  </div>
   <button type="button" class="secondary sm" id="drawerOpenSyncBtn" style="width:100%;justify-content:center">Estado de sincronización offline</button>
   <button type="button" class="secondary sm" id="drawerLogoutBtn" style="width:100%;justify-content:center" hidden>Cerrar sesión</button>
  </div>
@@ -21095,6 +21234,25 @@ document.querySelectorAll('#notifInboxCatBar [data-notif-cat]').forEach(btn=>{
 setInterval(()=>{
  if(isEditor && navigator.onLine && !document.hidden)refreshNotificationsCenter();
 },180000);
+
+function applyHotelabTheme(theme){
+ const mode=(theme==='dark')?'dark':'light';
+ if(mode==='dark')document.documentElement.setAttribute('data-theme','dark');
+ else document.documentElement.removeAttribute('data-theme');
+ const metaTheme=document.querySelector('meta[name="theme-color"]');
+ if(metaTheme)metaTheme.setAttribute('content',mode==='dark'?'#0f171a':'#258b8d');
+ try{localStorage.setItem('hotelab_theme',mode);}catch{}
+ document.querySelectorAll('#themeToggleGroup [data-theme-choice]').forEach(btn=>{
+  const isAct=btn.dataset.themeChoice===mode;
+  btn.classList.toggle('active',isAct);
+  btn.setAttribute('aria-pressed',isAct?'true':'false');
+ });
+}
+
+document.querySelectorAll('#themeToggleGroup [data-theme-choice]').forEach(btn=>{
+ btn.addEventListener('click',()=>applyHotelabTheme(btn.dataset.themeChoice));
+});
+applyHotelabTheme((()=>{try{return localStorage.getItem('hotelab_theme')==='dark'?'dark':'light';}catch{return 'light';}})());
 
 cfgLoad();
 </script>
