@@ -2619,7 +2619,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--hover-border)!importa
     <button type="button" class="secondary sm" id="notifInboxMarkAllBtn">Marcar todas leídas</button>
    </div>
   </div>
-  <p style="margin:6px 0 0;color:var(--muted);font-size:12.5px">Alertas operativas de tareas vencidas o críticas (C1), pre-altas pendientes, recuentos abiertos y sincronización.</p>
+  <p style="margin:6px 0 0;color:var(--muted);font-size:12.5px">Alertas operativas de tareas con plazo vencido, pre-altas pendientes, recuentos abiertos y sincronización.</p>
 
   <div class="notifInboxFilters">
    <div class="notifTabBar" id="notifInboxTabBar">
@@ -20748,7 +20748,8 @@ async function refreshNotificationsCenter(){
  notifLoading=true;
  try{
   const items=[];
-  const todayStr=new Date().toISOString().slice(0,10);
+  const _now=new Date();
+  const todayStr=`${_now.getFullYear()}-${String(_now.getMonth()+1).padStart(2,'0')}-${String(_now.getDate()).padStart(2,'0')}`;
   const canCat=canManageCatalog();
 
   if(navigator.onLine && typeof sb!=='undefined' && sb){
@@ -20780,38 +20781,19 @@ async function refreshNotificationsCenter(){
 
    const [tasksRes,preRes,recsRes]=await Promise.all(queries);
 
-   // 1. Tareas vencidas / hoy y C1 críticas
+   // 1. Tareas de Planificación únicamente con plazo vencido
    const tasks=Array.isArray(tasksRes?.data)?tasksRes.data:[];
-   const seenTaskIds=new Set();
    tasks.forEach(t=>{
-    if(t.fecha_vencimiento && t.fecha_vencimiento<=todayStr){
-     seenTaskIds.add(t.id);
-     const isOver=t.fecha_vencimiento<todayStr;
+    if(t.fecha_vencimiento && t.fecha_vencimiento<todayStr){
      const [y,m,d]=t.fecha_vencimiento.split('-');
      items.push({
       id:`task_due_${t.id}_${t.fecha_vencimiento}`,
       cat:'tareas',
       catLabel:'Planificación',
-      sev:isOver?'danger':'warn',
+      sev:'danger',
       title:t.titulo||'Tarea sin título',
-      sub:isOver?`Tarea vencida el ${d}/${m}/${y}`:`Vence hoy (${d}/${m}/${y})`,
+      sub:`Plazo vencido el ${d}/${m}/${y}`,
       ts:t.fecha_vencimiento,
-      action:{type:'task',taskId:t.id}
-     });
-    }
-   });
-   tasks.forEach(t=>{
-    if(seenTaskIds.has(t.id))return;
-    const q=typeof getTaskQuadrant==='function'?getTaskQuadrant(t):'q2';
-    if(q==='q1'){
-     items.push({
-      id:`task_c1_${t.id}`,
-      cat:'tareas',
-      catLabel:'Planificación',
-      sev:'warn',
-      title:t.titulo||'Tarea sin título',
-      sub:'Cuadrante C1 · Hacer ya (Urgente e Importante)',
-      ts:t.fecha_vencimiento||t.creado_en||'',
       action:{type:'task',taskId:t.id}
      });
     }
