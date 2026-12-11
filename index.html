@@ -20769,7 +20769,7 @@ async function refreshNotificationsCenter(){
          .select('id,recuento_id,descripcion,categoria,creado_en')
          .eq('estado','pendiente')
          .order('creado_en',{ascending:false})
-         .limit(100)
+         .limit(1000)
      : Promise.resolve({data:[]}),
     sb.from('recuentos')
       .select('id,nombre,estado,tipo,unidad_negocio,creado_en')
@@ -20835,24 +20835,30 @@ async function refreshNotificationsCenter(){
     });
    });
 
-   // 3. Pre-altas pendientes (no marcadas como Vista ni descartadas)
-   const pres=Array.isArray(preRes?.data)?preRes.data:[];
-   pres.forEach(pa=>{
+   // 3. Pre-altas pendientes unificadas (no marcadas como Vista ni descartadas)
+   const pres=(Array.isArray(preRes?.data)?preRes.data:[]).filter(pa=>{
     const catStr=String(pa.categoria||'');
-    if(catStr.startsWith('[DESCARTADA]') || catStr.startsWith('[VISTA]'))return;
-    if(typeof prealtasVistasSet!=='undefined' && prealtasVistasSet.has(pa.id))return;
-    if(consIds.has(pa.recuento_id))return;
+    if(catStr.startsWith('[DESCARTADA]') || catStr.startsWith('[VISTA]'))return false;
+    if(typeof prealtasVistasSet!=='undefined' && prealtasVistasSet.has(pa.id))return false;
+    if(consIds.has(pa.recuento_id))return false;
+    return true;
+   });
+   if(pres.length){
+    const n=pres.length;
+    const sample=pres.slice(0,2).map(p=>String(p.descripcion||'Sin descripción').trim()).filter(Boolean);
+    const more=n>sample.length?` y ${n-sample.length} más`:'';
+    const latestId=pres[0]?.id||'0';
     items.push({
-     id:`prealta_${pa.id}`,
+     id:`prealtas_pendientes_${n}_${latestId}`,
      cat:'prealtas',
      catLabel:'Pre-altas',
      sev:'info',
-     title:`Pre-alta pendiente: ${pa.descripcion||'Sin descripción'}`,
-     sub:'Requiere vinculación, aprobación o marcar como Vista',
-     ts:pa.creado_en||'',
+     title:n===1?'1 pre-alta pendiente de revisión':`${n} pre-altas pendientes de revisión`,
+     sub:sample.length?`${sample.join(', ')}${more} · Tocá para revisar o marcar como Vista`:'Requieren vinculación, aprobación o marcar como Vista',
+     ts:pres[0]?.creado_en||'',
      action:{type:'prealtas'}
     });
-   });
+   }
   }
 
   // 4. Sincronización offline pendiente
