@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hotelab-static-v4';
+const CACHE_NAME = 'hotelab-static-v5';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -35,8 +35,13 @@ self.addEventListener('fetch', event => {
   // No cachear peticiones a la API/Storage de Supabase (se manejan con IndexedDB)
   if (url.hostname.endsWith('supabase.co')) return;
 
+  const isHtmlNav = req.mode === 'navigate' || (url.origin === self.location.origin && (url.pathname.endsWith('/') || url.pathname.endsWith('.html')));
+  const fetchPromise = isHtmlNav
+    ? fetch(new Request(req, { cache: 'no-cache' }))
+    : fetch(req);
+
   event.respondWith(
-    fetch(req)
+    fetchPromise
       .then(res => {
         if (res && res.status === 200) {
           const clone = res.clone();
