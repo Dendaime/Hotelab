@@ -463,20 +463,37 @@ input::placeholder{color:#9aa8ad}
 .acgmHistItem.err::before{background:var(--danger)}
 .acgmHistHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
 .acgmHistObs{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35}
+.acgmResumenCell{display:inline-flex;align-items:center;gap:5px;max-width:220px;padding:3px 7px;border-radius:7px;font-size:12px;line-height:1.25;color:var(--text);cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s}
+.acgmResumenCell:hover{background:var(--panel2);border-color:var(--line)}
+.acgmResumenCell .acgmResEditIco{opacity:0;font-size:11px;color:var(--muted);flex:0 0 auto;transition:opacity .15s}
+.acgmResumenCell:hover .acgmResEditIco{opacity:1}
+.acgmResumenCell.empty{color:var(--muted);font-size:11.5px;opacity:.72}
+.acgmResumenCell.empty:hover{opacity:1;color:var(--text)}
+.acgmResumenStatus{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);font-style:italic;padding:2px 4px}
+.acgmResumenEditWrap{display:flex;align-items:center;gap:4px;min-width:160px;max-width:240px}
+.acgmResumenEditWrap input{flex:1;min-width:0;padding:4px 7px;font-size:12px;border-radius:7px;border:1px solid var(--accent);background:var(--panel);color:var(--text)}
+.acgmResumenEditWrap button{padding:3px 7px;font-size:11.5px;border-radius:6px;line-height:1.1;min-height:26px}
+.acgmResumenQueueBadge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--accent2);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.acgmMobResumen{display:none;font-size:10.5px;color:var(--accent2);margin-top:2px;line-height:1.2}
+.acgmDetResumenBox{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.acgmDetResumenRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.acgmDetResumenRow input{flex:1;min-width:160px;padding:7px 10px;font-size:12.5px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
 @media (max-width:650px){
  .acgmStepper{grid-template-columns:repeat(2,minmax(0,1fr))}
  #viewCompras .tablewrap{overflow-x:hidden}
  #viewCompras table{width:100%;min-width:0;table-layout:fixed}
  #viewCompras th:nth-child(5),#viewCompras td:nth-child(5),
- #viewCompras th:nth-child(6),#viewCompras td:nth-child(6){display:none}
+ #viewCompras th:nth-child(6),#viewCompras td:nth-child(6),
+ #viewCompras th:nth-child(7),#viewCompras td:nth-child(7){display:none}
  #viewCompras th:nth-child(1),#viewCompras td:nth-child(1){width:23%}
  #viewCompras th:nth-child(2),#viewCompras td:nth-child(2){width:26%}
- #viewCompras th:nth-child(3),#viewCompras td:nth-child(3){width:31%}
- #viewCompras th:nth-child(4),#viewCompras td:nth-child(4){width:20%}
+ #viewCompras th:nth-child(3),#viewCompras td:nth-child(3){width:29%}
+ #viewCompras th:nth-child(4),#viewCompras td:nth-child(4){width:22%}
  #viewCompras th{padding:7px 4px;font-size:9.5px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #viewCompras td{padding:6px 4px;font-size:11px;line-height:1.18;vertical-align:middle;word-break:break-word}
  #viewCompras td .code{font-size:10.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #viewCompras .acgmMobHide{display:none}
+ #viewCompras .acgmMobResumen{display:block}
  #viewCompras .acgmCatPill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 5px;font-size:9.5px;margin-top:2px}
 }
 .acgmDetails{background:var(--panel2);border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}
@@ -2649,7 +2666,10 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
     </div>
 
     <div class="meta">
-     <span id="aCountLabel">Listo para consultar</span>
+     <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span id="aCountLabel">Listo para consultar</span>
+      <span id="aResumenQueueStatus" class="acgmResumenQueueBadge" hidden></span>
+     </span>
      <span>Clic simple: detalle y archivos · Clic sostenido (o derecho): categorizar</span>
     </div>
 
@@ -2661,6 +2681,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
          <th>Factura / Empresa <button type="button" class="vColFilterBtn" data-acol="factura" title="Filtrar por factura / empresa">▾</button></th>
          <th>Proveedor <button type="button" class="vColFilterBtn" data-acol="proveedor" title="Filtrar por proveedor">▾</button></th>
          <th>Rubro <button type="button" class="vColFilterBtn" data-acol="rubro" title="Filtrar por rubro">▾</button></th>
+         <th>Resumen <button type="button" class="vColFilterBtn" data-acol="resumen" title="Filtrar por resumen">▾</button></th>
          <th>Monto fact. / A pagar <button type="button" class="vColFilterBtn" data-acol="monto" title="Filtrar por monto">▾</button></th>
          <th>Estado / Pago <button type="button" class="vColFilterBtn" data-acol="estado" title="Filtrar por estado">▾</button></th>
         </tr>
@@ -3319,6 +3340,17 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
     <div id="aDetSummaryBox" class="card" style="padding:10px 12px;margin:0;box-shadow:none"></div>
     <div id="aDetHistorialBox" hidden></div>
     <div id="aDetObsBox" class="notice info" style="margin:0" hidden></div>
+    <div class="acgmDetResumenBox" id="aDetResumenBox">
+     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <strong style="font-size:12.5px">Resumen de compra / gasto <span id="aDetResumenSource" style="font-weight:500;color:var(--muted)"></span></strong>
+      <span id="aDetResumenSaved" style="font-size:11.5px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
+     </div>
+     <div class="acgmDetResumenRow">
+      <input type="text" id="aDetResumenInput" placeholder="Ej.: Mesas y sillas, Platos, tazas y cubiertos…" maxlength="120">
+      <button type="button" class="secondary sm" id="aDetResumenAiBtn" title="Analizar comprobante con IA" hidden>↻ IA</button>
+      <button type="button" class="sm" id="aDetResumenSaveBtn">Guardar</button>
+     </div>
+    </div>
     <div class="acgmAuditObsBox" id="aDetAuditObsBox" style="margin:0">
      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
       <strong style="font-size:12.5px">Observación auditoría <span style="font-weight:500;color:var(--muted)">(solo Hotelab)</span></strong>
@@ -13072,6 +13104,7 @@ const acgmColFilters={
  factura:new Set(),
  proveedor:new Set(),
  rubro:new Set(),
+ resumen:new Set(),
  monto:new Set(),
  estado:new Set()
 };
@@ -13081,6 +13114,11 @@ function getAcgmColValues(f,col){
  if(col==='factura')return [`${f.nro_factura||'S/N'}${f.nombre_empresa?` · ${f.nombre_empresa}`:''}`];
  if(col==='proveedor')return [f.nombre_proveedor||'Sin proveedor'];
  if(col==='rubro')return [f.nombre_rubro||'Sin rubro'];
+ if(col==='resumen'){
+  const k=typeof getAcgmRecordKey==='function'?getAcgmRecordKey(f):'';
+  const r=(typeof acgmResumenMap==='object' && k && acgmResumenMap[k]?.text)?acgmResumenMap[k].text:'';
+  return [r||'Sin resumen'];
+ }
  if(col==='monto')return [formatMoneyAR(f.monto_facturado)];
  if(col==='estado')return [f.estado||'Sin estado'];
  return [];
@@ -13203,7 +13241,7 @@ function openVestaColFilter(col,btnEl){
 
 function openAcgmColFilter(col,btnEl){
  const allVals=[...new Set(acgmFacturasRaw.flatMap(f=>getAcgmColValues(f,col)))].sort((a,b)=>a.localeCompare(b,'es'));
- const titles={fecha:'Fecha / ACGM',factura:'Factura / Empresa',proveedor:'Proveedor',rubro:'Rubro',monto:'Monto',estado:'Estado'};
+ const titles={fecha:'Fecha / ACGM',factura:'Factura / Empresa',proveedor:'Proveedor',rubro:'Rubro',resumen:'Resumen',monto:'Monto',estado:'Estado'};
  openGenericColFilter({
   title:titles[col]||col,
   allVals,
@@ -14464,6 +14502,7 @@ async function loadAcgmFacturas(){
   backfillAcgmAuditSnapshots(acgmFacturasRaw);
   populateAcgmFilters();
   renderAcgmFacturas();
+  if(typeof enqueueAcgmAutoResumenes==='function')enqueueAcgmAutoResumenes(acgmFacturasRaw);
  }catch(e){
   showAcgmError('Error al consultar Compras administración: '+(e.message||e));
   $('aCountLabel').textContent='Error de consulta';
@@ -14493,6 +14532,10 @@ const ACGM_AUDIT_CATS_KEY='hotelito_acgm_audit_cats';
 const ACGM_AUDIT_META_KEY='hotelito_acgm_audit_meta';
 let acgmAuditCats=[];
 let acgmAuditMeta={};
+let acgmResumenMap={};
+let acgmAuditStateLoaded=false;
+const ACGM_RESUMEN_KEY='hotelab_acgm_resumen_v1';
+const ACGM_RESUMEN_MIN_DATE='2026-08-01';
 let acgmSelectedCatIds=new Set();
 let acgmCurrentDetailKey=null;
 let acgmCtxJustOpenedAt=0;
@@ -14502,10 +14545,19 @@ function getAcgmRecordKey(f){
  return String(f.id_factura || `${f.nro_factura||''}_${f.fecha_creacion||''}`);
 }
 
+function loadAcgmResumenLocal(){
+ try{acgmResumenMap=JSON.parse(localStorage.getItem(ACGM_RESUMEN_KEY)||'{}')||{};}catch{acgmResumenMap={};}
+}
+
+function saveAcgmResumenLocal(){
+ try{localStorage.setItem(ACGM_RESUMEN_KEY,JSON.stringify(acgmResumenMap));}catch{}
+}
+
 function loadAcgmAuditStateLocal(){
  try{acgmAuditCats=JSON.parse(localStorage.getItem(ACGM_AUDIT_CATS_KEY)||'[]')||[];}catch{acgmAuditCats=[];}
  try{vestaAuditCats=JSON.parse(localStorage.getItem(VESTA_AUDIT_CATS_KEY)||'[]')||[];}catch{vestaAuditCats=[];}
  try{acgmAuditMeta=JSON.parse(localStorage.getItem(ACGM_AUDIT_META_KEY)||'{}')||{};}catch{acgmAuditMeta={};}
+ loadAcgmResumenLocal();
 }
 
 function saveAcgmAuditCatsLocal(){
@@ -14634,7 +14686,10 @@ function refreshAcgmOfflineViewIfDisconnected(){
 async function loadAcgmAuditState(){
  loadAcgmAuditStateLocal();
  refreshAcgmOfflineViewIfDisconnected();
- if(typeof sb==='undefined' || !sb)return;
+ if(typeof sb==='undefined' || !sb){
+  acgmAuditStateLoaded=true;
+  return;
+ }
  try{
   const [resCats,resMeta]=await Promise.all([
    sb.from('acgm_auditoria_categorias').select('id,nombre,color').order('created_at',{ascending:true}),
@@ -14654,9 +14709,22 @@ async function loadAcgmAuditState(){
   }
   if(Array.isArray(metaRows)){
    const map={};
+   const resMap={};
    metaRows.forEach(r=>{
     const rk=String(r.registro_key||'');
     if(rk.startsWith('prealta_vista:') || rk.startsWith('notif_read:') || rk.startsWith('vesta_item_mark:'))return;
+    if(rk.startsWith('acgm_resumen:')){
+     const origKey=rk.slice('acgm_resumen:'.length);
+     const txt=String(r.observacion||'').trim();
+     if(origKey && txt){
+      resMap[origKey]={
+       text:txt,
+       source:(r.snapshot && r.snapshot.source)||'ai',
+       updatedAt:(r.snapshot && r.snapshot.updated_at)||''
+      };
+     }
+     return;
+    }
     if(r.categoria_id || (r.observacion && r.observacion.trim())){
      const localSnap=acgmAuditMeta[r.registro_key]?.snapshot||null;
      map[r.registro_key]={
@@ -14667,15 +14735,23 @@ async function loadAcgmAuditState(){
     }
    });
    acgmAuditMeta=map;
+   acgmResumenMap=resMap;
    saveAcgmAuditMetaLocal();
+   saveAcgmResumenLocal();
   }
+  acgmAuditStateLoaded=true;
   renderAcgmCatFilterUI();
   renderVestaCatFilterUI();
   refreshAcgmOfflineViewIfDisconnected();
   refreshVestaOfflineViewIfDisconnected();
   renderAcgmFacturas();
   renderVestaRecepciones();
- }catch{}
+  if(acgmFacturasRaw.length && typeof enqueueAcgmAutoResumenes==='function'){
+   enqueueAcgmAutoResumenes(acgmFacturasRaw);
+  }
+ }catch{
+  acgmAuditStateLoaded=true;
+ }
 }
 
 async function syncAcgmRecordMetaToServer(key){
@@ -14699,6 +14775,224 @@ async function syncAcgmRecordMetaToServer(key){
    }
   }
  }catch{}
+}
+
+const acgmResumenInFlight=new Set();
+const acgmResumenQueueSet=new Set();
+const acgmResumenFailedKeys=new Set();
+let acgmResumenQueueItems=[];
+let acgmResumenQueueRunning=false;
+let acgmResumenQueueDoneCount=0;
+let acgmResumenQueueTotalCount=0;
+let acgmResumenQueueNotice='';
+let acgmResumenEditingKey=null;
+
+function isAcgmElSilencio(f){
+ const emp=String(f?.nombre_empresa||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ return emp.includes('el silencio');
+}
+
+function getAcgmInvoiceIsoDate(f){
+ const raw=String(f?.fecha_creacion || f?.fecha_factura || f?.fecha || '').trim();
+ const m=raw.match(/^(\d{4}-\d{2}-\d{2})/);
+ return m?m[1]:'';
+}
+
+function isAcgmEligibleForAutoResumen(f){
+ if(!f)return false;
+ if(!isAcgmElSilencio(f))return false;
+ const iso=getAcgmInvoiceIsoDate(f);
+ if(!iso || iso<ACGM_RESUMEN_MIN_DATE)return false;
+ return true;
+}
+
+async function saveAcgmResumen(recordKey,text,source='manual'){
+ if(!recordKey)return;
+ const clean=String(text||'').replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').trim();
+ const nowIso=new Date().toISOString();
+ if(!clean){
+  delete acgmResumenMap[recordKey];
+ }else{
+  acgmResumenMap[recordKey]={text:clean,source:source||'manual',updatedAt:nowIso};
+ }
+ saveAcgmResumenLocal();
+ if(typeof sb!=='undefined' && sb){
+  const dbKey='acgm_resumen:'+recordKey;
+  try{
+   if(!clean){
+    await sb.from('acgm_auditoria_registros').delete().eq('registro_key',dbKey);
+   }else{
+    const payload={
+     registro_key:dbKey,
+     categoria_id:null,
+     observacion:clean,
+     snapshot:{source:source||'manual',updated_at:nowIso},
+     updated_at:nowIso
+    };
+    const res=await sb.from('acgm_auditoria_registros').upsert(payload,{onConflict:'registro_key'});
+    if(res.error){
+     delete payload.snapshot;
+     await sb.from('acgm_auditoria_registros').upsert(payload,{onConflict:'registro_key'});
+    }
+   }
+  }catch{}
+ }
+}
+
+function updateAcgmResumenQueueUI(){
+ const el=$('aResumenQueueStatus');
+ if(!el)return;
+ if(acgmResumenQueueRunning && acgmResumenQueueTotalCount>0){
+  const cur=Math.min(acgmResumenQueueDoneCount+1,acgmResumenQueueTotalCount);
+  el.textContent=`Resumiendo El Silencio: ${cur} / ${acgmResumenQueueTotalCount}…`;
+  el.hidden=false;
+ }else if(acgmResumenQueueNotice){
+  el.textContent=acgmResumenQueueNotice;
+  el.hidden=false;
+ }else{
+  el.textContent='';
+  el.hidden=true;
+ }
+}
+
+async function summarizeSingleAcgmFactura(f,{force=false}={}){
+ const key=getAcgmRecordKey(f);
+ if(!key)throw new Error('Comprobante sin identificador.');
+ if(!force && acgmResumenMap[key]?.text)return acgmResumenMap[key].text;
+ let invoiceUrl=String(f.url_factura||'').trim();
+ if(!invoiceUrl && f.id_factura && (acgmSession?.cookie || acgmSession?.token)){
+  try{
+   const det=await fetchAcgmFacturaDetail(f.id_factura);
+   if(det){
+    invoiceUrl=String(det.url_factura||'').trim();
+    if(!invoiceUrl){
+     const docs=extractAcgmDocLinks(det);
+     if(docs.length)invoiceUrl=docs[0].url;
+    }
+   }
+  }catch{}
+ }
+ const res=await aiCallEdge({
+  action:'summarize_invoice',
+  invoice:{
+   url:invoiceUrl,
+   proveedor:f.nombre_proveedor||'',
+   rubro:f.nombre_rubro||'',
+   empresa:f.nombre_empresa||'',
+   observacion:f.observacion||'',
+   nro_factura:f.nro_factura||'',
+   monto:Number(f.monto_facturado||0)
+  }
+ });
+ const summary=String(res?.summary||'').trim();
+ if(!summary)throw new Error('La IA no devolvió un resumen.');
+ await saveAcgmResumen(key,summary,'ai');
+ return summary;
+}
+
+function enqueueAcgmAutoResumenes(rows){
+ if(!acgmAuditStateLoaded || !Array.isArray(rows) || !rows.length)return;
+ if(typeof sb==='undefined' || !sb || typeof aiCallEdge!=='function' || !navigator.onLine)return;
+ const existingQueueKeys=new Set(acgmResumenQueueItems.map(x=>getAcgmRecordKey(x)));
+ const candidates=rows.filter(f=>{
+  if(!isAcgmEligibleForAutoResumen(f))return false;
+  const k=getAcgmRecordKey(f);
+  if(!k)return false;
+  if(acgmResumenMap[k]?.text)return false;
+  if(acgmResumenFailedKeys.has(k))return false;
+  if(acgmResumenInFlight.has(k) || existingQueueKeys.has(k))return false;
+  return true;
+ });
+ if(!candidates.length)return;
+ candidates.sort((a,b)=>{
+  const da=getAcgmInvoiceIsoDate(a);
+  const db=getAcgmInvoiceIsoDate(b);
+  if(db!==da)return db.localeCompare(da);
+  const ca=String(a.fecha_creacion||'');
+  const cb=String(b.fecha_creacion||'');
+  if(cb!==ca)return cb.localeCompare(ca);
+  return Number(b.id_factura||0)-Number(a.id_factura||0);
+ });
+ candidates.forEach(f=>{
+  const k=getAcgmRecordKey(f);
+  acgmResumenQueueSet.add(k);
+  acgmResumenQueueItems.push(f);
+ });
+ acgmResumenQueueItems.sort((a,b)=>{
+  const da=getAcgmInvoiceIsoDate(a);
+  const db=getAcgmInvoiceIsoDate(b);
+  if(db!==da)return db.localeCompare(da);
+  return String(b.fecha_creacion||'').localeCompare(String(a.fecha_creacion||''));
+ });
+ acgmResumenQueueTotalCount=acgmResumenQueueDoneCount+acgmResumenQueueItems.length;
+ acgmResumenQueueNotice='';
+ if(!acgmResumenEditingKey)renderAcgmFacturas();
+ updateAcgmResumenQueueUI();
+ if(!acgmResumenQueueRunning)runAcgmAutoResumenQueue();
+}
+
+async function runAcgmAutoResumenQueue(){
+ if(acgmResumenQueueRunning)return;
+ acgmResumenQueueRunning=true;
+ acgmResumenQueueDoneCount=0;
+ acgmResumenQueueTotalCount=acgmResumenQueueItems.length;
+ updateAcgmResumenQueueUI();
+ try{
+  while(acgmResumenQueueItems.length>0){
+   if(!navigator.onLine){
+    acgmResumenQueueNotice='Resumen IA pausado (sin conexión)';
+    break;
+   }
+   const f=acgmResumenQueueItems.shift();
+   const key=getAcgmRecordKey(f);
+   acgmResumenQueueSet.delete(key);
+   if(!key || acgmResumenMap[key]?.text){
+    acgmResumenQueueDoneCount++;
+    updateAcgmResumenQueueUI();
+    continue;
+   }
+   acgmResumenInFlight.add(key);
+   if(!acgmResumenEditingKey)renderAcgmFacturas();
+   updateAcgmResumenQueueUI();
+   try{
+    await summarizeSingleAcgmFactura(f);
+    if(acgmCurrentDetailKey===key && $('aDetResumenInput') && !$('aDetResumenInput').matches(':focus')){
+     $('aDetResumenInput').value=acgmResumenMap[key]?.text||'';
+     if($('aDetResumenSource'))$('aDetResumenSource').textContent='(IA)';
+    }
+   }catch(err){
+    const msg=String(err?.message||err||'');
+    if(/Falta el historial de mensajes|contents/i.test(msg)){
+     acgmResumenQueueItems=[];
+     acgmResumenQueueSet.clear();
+     acgmResumenQueueNotice='Resumen IA pendiente de actualizar función en Supabase';
+     break;
+    }
+    if(/429|quota|rate|limit|exhausted|Sesión no autorizada|expiró/i.test(msg)){
+     acgmResumenQueueItems=[];
+     acgmResumenQueueSet.clear();
+     acgmResumenQueueNotice='Resumen IA pausado temporalmente (cuota / sesión)';
+     break;
+    }
+    acgmResumenFailedKeys.add(key);
+   }finally{
+    acgmResumenInFlight.delete(key);
+    acgmResumenQueueDoneCount++;
+    if(!acgmResumenEditingKey)renderAcgmFacturas();
+    updateAcgmResumenQueueUI();
+   }
+   if(acgmResumenQueueItems.length>0){
+    await new Promise(r=>setTimeout(r,1600));
+   }
+  }
+ }finally{
+  acgmResumenQueueRunning=false;
+  if(!acgmResumenQueueItems.length){
+   acgmResumenQueueDoneCount=0;
+   acgmResumenQueueTotalCount=0;
+  }
+  updateAcgmResumenQueueUI();
+ }
 }
 
 function getAcgmCatById(id){
@@ -14868,7 +15162,8 @@ function getFilteredAcgmFacturas(){
   }
   if(q){
    const catName=getAcgmCatById(meta.catId)?.name||'';
-   const hay=[f.nombre_proveedor,f.cuit,f.nro_factura,String(f.nro_acgm||''),String(f.nro_pago||''),f.nombre_empresa,f.nombre_rubro,f.autorizado_por,f.observacion,catName,meta.obs]
+   const resTxt=acgmResumenMap[getAcgmRecordKey(f)]?.text||'';
+   const hay=[f.nombre_proveedor,f.cuit,f.nro_factura,String(f.nro_acgm||''),String(f.nro_pago||''),f.nombre_empresa,f.nombre_rubro,resTxt,f.autorizado_por,f.observacion,catName,meta.obs]
     .some(v=>(v||'').toLocaleLowerCase('es').includes(q));
    if(!hay)return false;
   }
@@ -15063,7 +15358,10 @@ function renderAcgmFacturas(){
 
  $('aComprasRows').innerHTML=list.map((f,idx)=>{
   const a=analyzeAcgmFactura(f);
-  const meta=acgmAuditMeta[getAcgmRecordKey(f)]||{};
+  const recKey=getAcgmRecordKey(f);
+  const meta=acgmAuditMeta[recKey]||{};
+  const resEntry=acgmResumenMap[recKey]||null;
+  const resText=resEntry?.text||'';
   const cat=meta.catId?getAcgmCatById(meta.catId):null;
   const catHtml=cat?`<div><span class="acgmCatPill" style="background:${esc(cat.color)}1a;color:${esc(cat.color)};border-color:${esc(cat.color)}55"><span class="acgmCatDot" style="width:7px;height:7px;flex:0 0 7px;background:${esc(cat.color)}"></span>${esc(cat.name)}</span></div>`:'';
   const obsIcon=meta.obs?' <span title="Tiene observación de auditoría"></span>':'';
@@ -15073,6 +15371,25 @@ function renderAcgmFacturas(){
    ? `<span class="pill prealta" style="padding:1px 6px;font-size:10px">Solicitud</span>${obsIcon}${f.autorizado_por?` · Aut: ${esc(String(f.autorizado_por).toUpperCase())}`:''}`
    : `ACGM #${esc(f.nro_acgm)}${obsIcon}`;
   const rowStyle=cat?` style="background:${esc(cat.color)}18;box-shadow:inset 4px 0 0 ${esc(cat.color)}"`:'';
+
+  let resumenHtml='';
+  if(acgmResumenEditingKey===recKey){
+   resumenHtml=`<div class="acgmResumenEditWrap" data-resumen-stop="1">
+    <input type="text" class="acgmResumenInlineInput" data-resumen-key="${esc(recKey)}" value="${esc(resText)}" maxlength="120" placeholder="Ej.: Mesas y sillas">
+    <button type="button" class="sm acgmResumenSaveInline" data-resumen-key="${esc(recKey)}" title="Guardar">✓</button>
+    <button type="button" class="secondary sm acgmResumenCancelInline" title="Cancelar">✕</button>
+   </div>`;
+  }else if(resText){
+   const srcTitle=resEntry?.source==='manual'?'Editado manualmente · Clic para editar':'Generado por IA · Clic para editar';
+   resumenHtml=`<span class="acgmResumenCell" data-resumen-edit="${esc(recKey)}" data-resumen-stop="1" title="${srcTitle}"><span>${esc(resText)}</span><span class="acgmResEditIco" aria-hidden="true">✎</span></span>`;
+  }else if(acgmResumenInFlight.has(recKey)){
+   resumenHtml=`<span class="acgmResumenStatus" data-resumen-stop="1">Analizando…</span>`;
+  }else if(acgmResumenQueueSet.has(recKey)){
+   resumenHtml=`<span class="acgmResumenStatus" data-resumen-stop="1">En cola…</span>`;
+  }else{
+   resumenHtml=`<span class="acgmResumenCell empty" data-resumen-edit="${esc(recKey)}" data-resumen-stop="1" title="Clic para agregar resumen manual"><span>—</span><span class="acgmResEditIco" aria-hidden="true">✎</span></span>`;
+  }
+
   return `
    <tr class="item" data-acgm-idx="${idx}"${rowStyle}>
     <td>
@@ -15090,6 +15407,10 @@ function renderAcgmFacturas(){
     </td>
     <td>
      <span style="font-size:12.5px">${esc(f.nombre_rubro||'—')}</span>
+     ${resText?`<div class="acgmMobResumen">${esc(resText)}</div>`:''}
+    </td>
+    <td>
+     ${resumenHtml}
     </td>
     <td class="num">
      <div><strong>${formatMoneyAR(f.monto_facturado)}</strong></div>
@@ -15103,12 +15424,53 @@ function renderAcgmFacturas(){
   `;
  }).join('');
 
+ $('aComprasRows').querySelectorAll('[data-resumen-edit]').forEach(el=>{
+  el.addEventListener('pointerdown',e=>e.stopPropagation());
+  el.addEventListener('click',e=>{
+   e.stopPropagation();
+   closeAcgmCtxMenu();
+   acgmResumenEditingKey=el.dataset.resumenEdit||'';
+   renderAcgmFacturas();
+   const inp=$('aComprasRows').querySelector('.acgmResumenInlineInput');
+   if(inp){inp.focus();inp.select();}
+  });
+ });
+
+ $('aComprasRows').querySelectorAll('[data-resumen-stop]').forEach(el=>{
+  el.addEventListener('pointerdown',e=>e.stopPropagation());
+  el.addEventListener('click',e=>e.stopPropagation());
+ });
+
+ const inlineInp=$('aComprasRows').querySelector('.acgmResumenInlineInput');
+ if(inlineInp){
+  const commitInline=async()=>{
+   const k=inlineInp.dataset.resumenKey||'';
+   const val=inlineInp.value;
+   acgmResumenEditingKey=null;
+   await saveAcgmResumen(k,val,'manual');
+   renderAcgmFacturas();
+  };
+  const cancelInline=()=>{
+   acgmResumenEditingKey=null;
+   renderAcgmFacturas();
+  };
+  inlineInp.addEventListener('keydown',e=>{
+   if(e.key==='Enter'){e.preventDefault();commitInline();}
+   else if(e.key==='Escape'){e.preventDefault();cancelInline();}
+  });
+  const saveBtn=$('aComprasRows').querySelector('.acgmResumenSaveInline');
+  const cancelBtn=$('aComprasRows').querySelector('.acgmResumenCancelInline');
+  if(saveBtn)saveBtn.addEventListener('click',e=>{e.stopPropagation();commitInline();});
+  if(cancelBtn)cancelBtn.addEventListener('click',e=>{e.stopPropagation();cancelInline();});
+ }
+
  $('aComprasRows').querySelectorAll('[data-acgm-idx]').forEach(tr=>{
   const item=list[Number(tr.dataset.acgmIdx)];
   let lpTimer=null;
   let lpTriggered=false;
   let startX=0, startY=0;
   tr.addEventListener('pointerdown',e=>{
+   if(e.target.closest('[data-resumen-stop]'))return;
    if(e.button && e.button!==0)return;
    lpTriggered=false;
    startX=e.clientX; startY=e.clientY;
@@ -15126,11 +15488,13 @@ function renderAcgmFacturas(){
    tr.addEventListener(ev,()=>{clearTimeout(lpTimer);lpTimer=null;});
   });
   tr.addEventListener('contextmenu',e=>{
+   if(e.target.closest('[data-resumen-stop]'))return;
    e.preventDefault();
    clearTimeout(lpTimer);lpTimer=null;
    openAcgmCtxMenu(item,e.clientX,e.clientY);
   });
   tr.addEventListener('click',e=>{
+   if(e.target.closest('[data-resumen-stop]'))return;
    if(lpTriggered){e.stopPropagation();lpTriggered=false;return;}
    closeAcgmCtxMenu();
    openAcgmFacturaDetail(item,list,Number(tr.dataset.acgmIdx));
@@ -15526,6 +15890,18 @@ function renderAcgmFacturaDetailContent(base,det,preserveDoc=false){
 
  $('aDetAuditObsInput').value=acgmAuditMeta[acgmCurrentDetailKey]?.obs||'';
  $('aDetAuditObsSaved').hidden=true;
+
+ const resEntry=acgmResumenMap[acgmCurrentDetailKey]||null;
+ if($('aDetResumenInput'))$('aDetResumenInput').value=resEntry?.text||'';
+ if($('aDetResumenSaved'))$('aDetResumenSaved').hidden=true;
+ if($('aDetResumenSource')){
+  $('aDetResumenSource').textContent=resEntry?.text?(resEntry.source==='manual'?'(editado)':'(IA)'):'';
+ }
+ if($('aDetResumenAiBtn')){
+  $('aDetResumenAiBtn').hidden=!isAcgmElSilencio(f);
+  $('aDetResumenAiBtn').disabled=false;
+  $('aDetResumenAiBtn').textContent='↻ IA';
+ }
 }
 
 async function openAcgmFacturaDetail(f,navList=null,navIdx=-1){
@@ -15579,8 +15955,10 @@ function exportAcgmComprasExcel(){
  const list=getFilteredAcgmFacturas();
  if(!list.length){alert('No hay facturas en vista para exportar.');return;}
  const rows=list.map(f=>{
-  const meta=acgmAuditMeta[getAcgmRecordKey(f)]||{};
+  const recKey=getAcgmRecordKey(f);
+  const meta=acgmAuditMeta[recKey]||{};
   const catName=meta.catId?(getAcgmCatById(meta.catId)?.name||''):'';
+  const resTxt=acgmResumenMap[recKey]?.text||'';
   return {
    'Tipo':(f._tipoOrigen==='solicitud'||f.nro_acgm==null)?'Solicitud':'ACGM',
    'Fecha creación':f.fecha_creacion||'',
@@ -15588,6 +15966,7 @@ function exportAcgmComprasExcel(){
    'N° Factura':f.nro_factura||'',
    'Empresa':f.nombre_empresa||'',
    'Rubro':f.nombre_rubro||'',
+   'Resumen':resTxt,
    'Proveedor':f.nombre_proveedor||'',
    'Categoría auditoría':catName,
    'Observación auditoría':meta.obs||'',
@@ -15725,6 +16104,51 @@ $('aDetAuditObsSaveBtn').addEventListener('click',()=>{
  setTimeout(()=>{if($('aDetAuditObsSaved'))$('aDetAuditObsSaved').hidden=true;},2000);
  renderAcgmFacturas();
 });
+
+if($('aDetResumenSaveBtn')){
+ $('aDetResumenSaveBtn').addEventListener('click',async()=>{
+  if(!acgmCurrentDetailKey)return;
+  const val=$('aDetResumenInput').value.trim();
+  await saveAcgmResumen(acgmCurrentDetailKey,val,'manual');
+  if($('aDetResumenSource'))$('aDetResumenSource').textContent=val?'(editado)':'';
+  if($('aDetResumenSaved')){
+   $('aDetResumenSaved').hidden=false;
+   setTimeout(()=>{if($('aDetResumenSaved'))$('aDetResumenSaved').hidden=true;},2000);
+  }
+  renderAcgmFacturas();
+ });
+}
+if($('aDetResumenInput')){
+ $('aDetResumenInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();$('aDetResumenSaveBtn')?.click();}
+ });
+}
+if($('aDetResumenAiBtn')){
+ $('aDetResumenAiBtn').addEventListener('click',async()=>{
+  const f=aDetViewer.currentRec;
+  if(!f)return;
+  const btn=$('aDetResumenAiBtn');
+  btn.disabled=true;
+  btn.textContent='Analizando…';
+  try{
+   const summary=await summarizeSingleAcgmFactura(f,{force:true});
+   if(aDetViewer.currentRec===f){
+    if($('aDetResumenInput'))$('aDetResumenInput').value=summary;
+    if($('aDetResumenSource'))$('aDetResumenSource').textContent='(IA)';
+    if($('aDetResumenSaved')){
+     $('aDetResumenSaved').hidden=false;
+     setTimeout(()=>{if($('aDetResumenSaved'))$('aDetResumenSaved').hidden=true;},2000);
+    }
+   }
+   renderAcgmFacturas();
+  }catch(e){
+   alert('No se pudo generar el resumen con IA: '+(e.message||e));
+  }finally{
+   btn.disabled=false;
+   btn.textContent='↻ IA';
+  }
+ });
+}
 
 ['acgmFacturaModal','acgmCatModal','vestaRecepcionModal'].forEach(id=>{
  const el=$(id);

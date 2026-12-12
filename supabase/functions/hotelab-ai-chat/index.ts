@@ -270,14 +270,132 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    const endpoint =
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+
+    if (action === "summarize_invoice") {
+      const inv = (body?.invoice && typeof body.invoice === "object")
+        ? (body.invoice as Record<string, unknown>)
+        : {};
+      const url = String(inv.url || "").trim();
+      const proveedor = String(inv.proveedor || "").trim();
+      const rubro = String(inv.rubro || "").trim();
+      const empresa = String(inv.empresa || "").trim();
+      const observacion = String(inv.observacion || "").trim();
+      const nroFactura = String(inv.nro_factura || "").trim();
+
+      let inlinePart: { inline_data: { mime_type: string; data: string } } | null = null;
+      if (url && /^https?:\/\//i.test(url)) {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 20000);
+          const fileRes = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (fileRes.ok) {
+            const rawCt = (fileRes.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+            let mime = rawCt;
+            if (!mime || mime === "application/octet-stream" || mime === "binary/octet-stream") {
+              const lowerUrl = url.split("?")[0].toLowerCase();
+              if (lowerUrl.endsWith(".pdf")) mime = "application/pdf";
+              else if (lowerUrl.endsWith(".png")) mime = "image/png";
+              else if (lowerUrl.endsWith(".webp")) mime = "image/webp";
+              else if (lowerUrl.endsWith(".jpg") || lowerUrl.endsWith(".jpeg")) mime = "image/jpeg";
+            }
+            const allowedMimes = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
+            if (allowedMimes.has(mime)) {
+              const ab = await fileRes.arrayBuffer();
+              if (ab.byteLength > 0 && ab.byteLength <= 12 * 1024 * 1024) {
+                const bytes = new Uint8Array(ab);
+                let binary = "";
+                const chunk = 0x8000;
+                for (let i = 0; i < bytes.length; i += chunk) {
+                  binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+                }
+                const b64 = btoa(binary);
+                inlinePart = { inline_data: { mime_type: mime, data: b64 } };
+              }
+            }
+          }
+        } catch {
+          inlinePart = null;
+        }
+      }
+
+      const promptLines = [
+        "Sos un auditor operativo y contable hotelero en Argentina.",
+        "Analizá el comprobante adjunto (si fue provisto) y los metadatos para escribir un resumen muy breve de qué se compró o qué gasto corresponde.",
+        "REGLAS ESTRICTAS:",
+        "1. Nombrá los productos o servicios principales en forma concreta y clara (ej.: 'Mesas y sillas', 'Platos, tazas y cubiertos', 'Aceites de oliva y girasol', 'Servicio de fumigación', 'Reparación de caldera').",
+        "2. NO agrupes en categorías genéricas si son pocos ítems (ej.: preferí 'Mesas y sillas' en lugar de 'Muebles varios'; preferí 'Platos, tazas y cubiertos' en lugar de 'Vajilla').",
+        "3. SOLO agrupá en una categoría general cuando el detalle tenga demasiados ítems distintos como para entrar en una frase breve (ej.: 'Insumos de limpieza varios', 'Artículos de librería varios', 'Frutas y verduras varias').",
+        "4. Devolvé ÚNICAMENTE el texto del resumen en una sola línea (máximo 70 caracteres), en español, con mayúscula inicial, sin punto final, sin comillas, sin viñetas ni prefijos como 'Resumen:'.",
+        "5. Si no hay archivo legible ni detalle de ítems, inferilo brevemente a partir del proveedor, rubro y observación. Si no hay información suficiente, devolvé exactamente 'Sin detalle'.",
+        "",
+        "Metadatos del comprobante:",
+        `- Empresa: ${empresa || "N/D"}`,
+        `- Proveedor: ${proveedor || "N/D"}`,
+        `- Rubro: ${rubro || "N/D"}`,
+        `- N° Comprobante: ${nroFactura || "N/D"}`,
+        `- Observación: ${observacion || "N/D"}`,
+      ];
+
+      const userParts: unknown[] = [];
+      if (inlinePart) userParts.push(inlinePart);
+      userParts.push({ text: promptLines.join("\n") });
+
+      const gemRes = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: userParts }],
+          generationConfig: {
+            temperature: 0.1,
+            maxOutputTokens: 100,
+          },
+        }),
+      });
+
+      const gemJson = await gemRes.json().catch(() => ({}));
+      if (!gemRes.ok) {
+        const errMsg = gemJson?.error?.message || `Error Gemini HTTP ${gemRes.status}`;
+        return jsonResp(
+          { ok: false, status: gemRes.status, error: errMsg },
+          gemRes.status >= 400 && gemRes.status < 600 ? gemRes.status : 500,
+        );
+      }
+
+      const rawText = (gemJson?.candidates?.[0]?.content?.parts || [])
+        .filter((p: Record<string, unknown>) => typeof p?.text === "string")
+        .map((p: Record<string, unknown>) => String(p.text))
+        .join(" ");
+
+      let summary = rawText
+        .replace(/[\r\n]+/g, " ")
+        .replace(/^\s*(resumen|detalle|concepto)\s*:\s*/i, "")
+        .replace(/^["'«»“”`]+|["'«»“”`]+$/g, "")
+        .replace(/\.\s*$/, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (summary.length > 90) {
+        summary = summary.slice(0, 87).trim() + "…";
+      }
+      if (!summary) summary = "Sin detalle";
+
+      return jsonResp({
+        ok: true,
+        summary,
+        usedFile: Boolean(inlinePart),
+        model: geminiModel,
+      });
+    }
+
     const contents = Array.isArray(body?.contents) ? body.contents : [];
     if (!contents.length) {
       return jsonResp({ ok: false, error: "Falta el historial de mensajes (contents)." }, 400);
     }
 
     const systemInstruction = buildSystemInstruction((body?.context || {}) as Record<string, unknown>);
-    const endpoint =
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
 
     const gemRes = await fetch(endpoint, {
       method: "POST",
