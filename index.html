@@ -478,13 +478,16 @@ input::placeholder{color:#9aa8ad}
 .acgmDetResumenBox{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
 .acgmDetResumenRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .acgmDetResumenRow input{flex:1;min-width:160px;padding:7px 10px;font-size:12.5px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+#viewCompras thead th{white-space:nowrap}
+#aComprasRows td:nth-child(1){white-space:nowrap}
+#aComprasRows td:nth-child(2) .code{white-space:nowrap}
+#aComprasRows td:nth-child(6){white-space:nowrap}
 @media (max-width:650px){
  .acgmStepper{grid-template-columns:repeat(2,minmax(0,1fr))}
  #viewCompras .tablewrap{overflow-x:hidden}
  #viewCompras table{width:100%;min-width:0;table-layout:fixed}
  #viewCompras th:nth-child(5),#viewCompras td:nth-child(5),
- #viewCompras th:nth-child(6),#viewCompras td:nth-child(6),
- #viewCompras th:nth-child(7),#viewCompras td:nth-child(7){display:none}
+ #viewCompras th:nth-child(6),#viewCompras td:nth-child(6){display:none}
  #viewCompras th:nth-child(1),#viewCompras td:nth-child(1){width:23%}
  #viewCompras th:nth-child(2),#viewCompras td:nth-child(2){width:26%}
  #viewCompras th:nth-child(3),#viewCompras td:nth-child(3){width:29%}
@@ -2686,8 +2689,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
          <th>Proveedor <button type="button" class="vColFilterBtn" data-acol="proveedor" title="Filtrar por proveedor">▾</button></th>
          <th>Rubro <button type="button" class="vColFilterBtn" data-acol="rubro" title="Filtrar por rubro">▾</button></th>
          <th>Resumen <button type="button" class="vColFilterBtn" data-acol="resumen" title="Filtrar por resumen">▾</button></th>
-         <th>Monto fact. / A pagar <button type="button" class="vColFilterBtn" data-acol="monto" title="Filtrar por monto">▾</button></th>
-         <th>Estado / Pago <button type="button" class="vColFilterBtn" data-acol="estado" title="Filtrar por estado">▾</button></th>
+         <th class="num">Monto <button type="button" class="vColFilterBtn" data-acol="monto" title="Filtrar por monto">▾</button></th>
         </tr>
        </thead>
        <tbody id="aComprasRows"></tbody>
@@ -13133,8 +13135,7 @@ const acgmColFilters={
  proveedor:new Set(),
  rubro:new Set(),
  resumen:new Set(),
- monto:new Set(),
- estado:new Set()
+ monto:new Set()
 };
 
 function getAcgmColValues(f,col){
@@ -15691,12 +15692,7 @@ function renderAcgmFacturas(){
      ${resumenHtml}
     </td>
     <td class="num">
-     <div><strong>${formatMoneyAR(f.monto_facturado)}</strong></div>
-     ${a.difMonto?`<div style="font-size:11px;color:var(--danger)">A pagar: ${formatMoneyAR(f.monto_pagar)}</div>`:`<div style="font-size:11px;color:var(--muted)">Ret.: ${formatMoneyAR(f.monto_retencion)}</div>`}
-    </td>
-    <td>
-     <span class="pill ${f.estado==='pagado'?'':'prealta'}">${esc(f.estado||'—')}</span>
-     <div style="font-size:11px;color:var(--muted);margin-top:3px">${esc(metodos)}${f.nro_pago?` · OP #${esc(f.nro_pago)}`:''}</div>
+     <strong>${formatMoneyAR(f.monto_facturado)}</strong>
     </td>
    </tr>
   `;
