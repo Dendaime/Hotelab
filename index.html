@@ -608,7 +608,8 @@ input::placeholder{color:#9aa8ad}
  #vestaRecepcionModal .vDetLeftPane > .tablewrap{order:1}
  #vestaRecepcionModal .vDetViewerPane{order:2;flex-shrink:0}
  #vestaRecepcionModal #vDetFirmas{order:3}
- #vestaRecepcionModal #vDetAuditObsBox{order:4}
+ #vestaRecepcionModal #vDetResumenBox{order:4}
+ #vestaRecepcionModal #vDetAuditObsBox{order:5}
  .vDetViewerCtrls,#vDetImgControls,#aDetImgControls{gap:10px!important}
  .vDetToolBtn{min-width:38px;min-height:38px;padding:8px 11px!important;font-size:12.5px}
  .vDetToolBtn svg{width:17px;height:17px}
@@ -1003,12 +1004,12 @@ input::placeholder{color:#9aa8ad}
  #movSubRecepciones table,#movSubRecepciones tbody{display:block;width:100%;min-width:0!important}
  #movSubRecepciones thead{display:none}
  #vRecepcionesRows{display:flex;flex-direction:column;gap:9px}
- #vRecepcionesRows tr.item{display:grid;grid-template-columns:1fr auto;grid-template-areas:"prov est" "doc fecha" "alerts alerts";column-gap:10px;row-gap:5px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 2px 8px #26363d0a}
+ #vRecepcionesRows tr.item{display:grid;grid-template-columns:1fr auto;grid-template-areas:"prov fecha" "doc doc" "res res" "alerts alerts";column-gap:10px;row-gap:5px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:0 2px 8px #26363d0a}
  #vRecepcionesRows tr.item td{border:0;padding:0;min-width:0}
  #vRecepcionesRows tr.item td:nth-child(1){grid-area:fecha;justify-self:end;font-size:11.5px;color:var(--muted)}
  #vRecepcionesRows tr.item td:nth-child(2){grid-area:doc;min-width:0}
  #vRecepcionesRows tr.item td:nth-child(3){grid-area:prov;font-size:14px;min-width:0}
- #vRecepcionesRows tr.item td:nth-child(4){grid-area:est;justify-self:end}
+ #vRecepcionesRows tr.item td:nth-child(4){grid-area:res;justify-self:start;width:100%}
  #vRecepcionesRows tr.item td:nth-child(5){grid-area:alerts;padding-top:4px;border-top:1px solid var(--line);margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
  #vRecepcionesRows tr.item td:nth-child(5) > div:first-child{margin-bottom:0!important;font-weight:600;color:var(--muted)}
 }
@@ -2035,7 +2036,10 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
     </div>
 
     <div class="meta">
-     <span id="vCountLabel">Listo para consultar</span>
+     <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span id="vCountLabel">Listo para consultar</span>
+      <span id="vResumenQueueStatus" class="acgmResumenQueueBadge" hidden></span>
+     </span>
      <span>Clic simple: ítems, evidencias y firmas · Clic sostenido (o derecho): categorizar</span>
     </div>
 
@@ -2046,7 +2050,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
         <th>Fecha recep. <button type="button" class="vColFilterBtn" data-vcol="fecha" title="Filtrar por fecha">▾</button></th>
         <th>Documento <button type="button" class="vColFilterBtn" data-vcol="tipo" title="Filtrar por tipo">▾</button></th>
         <th>Proveedor <button type="button" class="vColFilterBtn" data-vcol="proveedor" title="Filtrar por proveedor">▾</button></th>
-        <th>Estado <button type="button" class="vColFilterBtn" data-vcol="estado" title="Filtrar por estado">▾</button></th>
+        <th>Resumen <button type="button" class="vColFilterBtn" data-vcol="resumen" title="Filtrar por resumen">▾</button></th>
         <th>Ítems / Alertas <button type="button" class="vColFilterBtn" data-vcol="alertas" title="Filtrar por alertas">▾</button></th>
         <th>Evidencias <button type="button" class="vColFilterBtn" data-vcol="evidencias" title="Filtrar por evidencias">▾</button></th>
        </tr>
@@ -3208,6 +3212,18 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
     </div>
 
     <div id="vDetFirmas" class="firmasGrid" style="margin-top:0"></div>
+
+    <div class="acgmDetResumenBox" id="vDetResumenBox" style="margin-top:0">
+     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <strong style="font-size:12.5px">Resumen de recepción <span id="vDetResumenSource" style="font-weight:500;color:var(--muted)"></span></strong>
+      <span id="vDetResumenSaved" style="font-size:11.5px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
+     </div>
+     <div class="acgmDetResumenRow">
+      <input type="text" id="vDetResumenInput" placeholder="Ej.: Bebidas, Aceites de oliva y girasol…" maxlength="120">
+      <button type="button" class="secondary sm" id="vDetResumenAiBtn" title="Analizar documentación con IA">↻ IA</button>
+      <button type="button" class="sm" id="vDetResumenSaveBtn">Guardar</button>
+     </div>
+    </div>
 
     <div class="acgmAuditObsBox" id="vDetAuditObsBox" style="margin-top:0;padding:8px 11px">
      <button type="button" class="vDetObsToggle" id="vDetAuditObsToggle" aria-expanded="false">
@@ -12843,6 +12859,13 @@ function getVestaRecordKey(r){
  return 'vesta:'+`${r.numero_documento||''}_${(r.fecha_recepcion||r.fecha_documento||'').slice(0,10)}`;
 }
 
+function getVestaResumenKey(r,unit){
+ const rk=getVestaRecordKey(r);
+ if(!rk)return '';
+ const u=String(unit||(typeof activeVestaUnit==='string'?activeVestaUnit:'HMS')||'HMS').toUpperCase();
+ return `${u}:${rk}`;
+}
+
 function buildVestaRecordSnapshot(r){
  if(!r)return null;
  return {
@@ -13056,6 +13079,7 @@ async function loadVestaRecepciones(){
   if(activeVestaUnit==='HMS')saveVestaLastCache(vestaRecepcionesRaw);
   backfillVestaAuditSnapshots(vestaRecepcionesRaw);
   renderVestaRecepciones();
+  if(typeof enqueueVestaAutoResumenes==='function')enqueueVestaAutoResumenes(vestaRecepcionesRaw);
  }catch(e){
   showVestaError(`Error al consultar planillas (${uLabel}): `+(e.message||e));
   $('vCountLabel').textContent='Error de consulta';
@@ -13068,7 +13092,7 @@ const vestaColFilters={
  fecha:new Set(),
  tipo:new Set(),
  proveedor:new Set(),
- estado:new Set(),
+ resumen:new Set(),
  alertas:new Set(),
  evidencias:new Set()
 };
@@ -13077,7 +13101,11 @@ function getVestaColValues(r,col){
  if(col==='fecha')return [(r.fecha_recepcion||r.fecha_documento||'—').slice(0,10)];
  if(col==='tipo')return [`${(r.tipo_ingreso||'DOC').toUpperCase()} · ${r.numero_documento||'S/N'}`];
  if(col==='proveedor')return [r.proveedor_nombre||r.nombre_proveedor||'Sin proveedor'];
- if(col==='estado')return [r.estado||'Sin estado'];
+ if(col==='resumen'){
+  const rk=getVestaResumenKey(r);
+  const txt=(typeof acgmResumenMap==='object' && rk && acgmResumenMap[rk]?.text)?acgmResumenMap[rk].text:'';
+  return [txt||'Sin resumen'];
+ }
  if(col==='alertas'){
   const a=analyzeVestaRecepcion(r);
   const out=[];
@@ -13206,11 +13234,12 @@ function getFilteredVestaRecepciones(){
   }
   if(q){
    const catName=getVestaCatById(meta.catId)?.name||'';
+   const resTxt=(typeof acgmResumenMap==='object' && acgmResumenMap[getVestaResumenKey(r)]?.text)||'';
    const itemNames=Array.isArray(r.items)?r.items.map(it=>it.nombre_insumo||it.insumo||'').join(' '):'';
    const hay=[
     r.proveedor_nombre,r.nombre_proveedor,r.numero_documento,r.tipo_ingreso,
     r.estado,r.fecha_recepcion,r.fecha_documento,r.aclaracion_entrega,
-    r.aclaracion_recepcion,itemNames,catName,meta.obs
+    r.aclaracion_recepcion,itemNames,resTxt,catName,meta.obs
    ].some(v=>(v||'').toLocaleLowerCase('es').includes(q));
    if(!hay)return false;
   }
@@ -13229,7 +13258,7 @@ function updateVestaColFilterBadges(){
 
 function openVestaColFilter(col,btnEl){
  const allVals=[...new Set(vestaRecepcionesRaw.flatMap(r=>getVestaColValues(r,col)))].sort((a,b)=>a.localeCompare(b,'es'));
- const titles={fecha:'Fecha recep.',tipo:'Documento',proveedor:'Proveedor',estado:'Estado',alertas:'Alertas',evidencias:'Evidencias'};
+ const titles={fecha:'Fecha recep.',tipo:'Documento',proveedor:'Proveedor',resumen:'Resumen',alertas:'Alertas',evidencias:'Evidencias'};
  openGenericColFilter({
   title:titles[col]||col,
   allVals,
@@ -13259,11 +13288,13 @@ function exportVestaLocalExcel(){
   const a=analyzeVestaRecepcion(r);
   const meta=(typeof acgmAuditMeta==='object' && acgmAuditMeta[getVestaRecordKey(r)])||{};
   const catName=meta.catId?(getVestaCatById(meta.catId)?.name||''):'';
+  const resTxt=(typeof acgmResumenMap==='object' && acgmResumenMap[getVestaResumenKey(r)]?.text)||'';
   return {
    'Fecha recepción':(r.fecha_recepcion||r.fecha_documento||'').slice(0,10),
    'Tipo':r.tipo_ingreso||'',
    'N° Documento':r.numero_documento||'',
    'Proveedor':r.proveedor_nombre||r.nombre_proveedor||'',
+   'Resumen':resTxt,
    'Categoría auditoría':catName,
    'Observación auditoría':meta.obs||'',
    'Estado':r.estado||'',
@@ -13305,6 +13336,9 @@ function renderVestaRecepciones(){
  $('vRecepcionesRows').innerHTML=list.map((r,idx)=>{
   const a=analyzeVestaRecepcion(r);
   const meta=(typeof acgmAuditMeta==='object' && acgmAuditMeta[getVestaRecordKey(r)])||{};
+  const resKey=getVestaResumenKey(r);
+  const resEntry=(typeof acgmResumenMap==='object' && resKey)?acgmResumenMap[resKey]:null;
+  const resText=resEntry?.text||'';
   const cat=meta.catId?getVestaCatById(meta.catId):null;
   const catHtml=cat?`<div><span class="acgmCatPill" style="background:${esc(cat.color)}1a;color:${esc(cat.color)};border-color:${esc(cat.color)}55"><span class="acgmCatDot" style="width:7px;height:7px;flex:0 0 7px;background:${esc(cat.color)}"></span>${esc(cat.name)}</span></div>`:'';
   const obsIcon=meta.obs?' <span title="Tiene observación de auditoría"></span>':'';
@@ -13327,6 +13361,24 @@ function renderVestaRecepciones(){
   const fechaShort=fParts.length===3?`${fParts[2]}/${fParts[1]}/${fParts[0].slice(-2)}`:(rawF||'—');
   const evidPillHtml=evids.length?`<span class="pill na movInlineEvid">${esc(evids.join(' · '))}</span>`:'';
 
+  let resumenHtml='';
+  if(typeof vestaResumenEditingKey==='string' && vestaResumenEditingKey===resKey){
+   resumenHtml=`<div class="acgmResumenEditWrap" data-vresumen-stop="1">
+    <input type="text" class="vestaResumenInlineInput" data-vresumen-key="${esc(resKey)}" value="${esc(resText)}" maxlength="120" placeholder="Ej.: Bebidas, Aceites…">
+    <button type="button" class="sm vestaResumenSaveInline" data-vresumen-key="${esc(resKey)}" title="Guardar">✓</button>
+    <button type="button" class="secondary sm vestaResumenCancelInline" title="Cancelar">✕</button>
+   </div>`;
+  }else if(resText){
+   const srcTitle=resEntry?.source==='manual'?'Editado manualmente · Clic para editar':'Generado por IA · Clic para editar';
+   resumenHtml=`<span class="acgmResumenCell" data-vresumen-edit="${esc(resKey)}" data-vresumen-stop="1" title="${srcTitle}"><span>${esc(resText)}</span><span class="acgmResEditIco" aria-hidden="true">✎</span></span>`;
+  }else if(typeof vestaResumenInFlight!=='undefined' && vestaResumenInFlight.has(resKey)){
+   resumenHtml=`<span class="acgmResumenStatus" data-vresumen-stop="1">Analizando…</span>`;
+  }else if(typeof vestaResumenQueueSet!=='undefined' && vestaResumenQueueSet.has(resKey)){
+   resumenHtml=`<span class="acgmResumenStatus" data-vresumen-stop="1">En cola…</span>`;
+  }else{
+   resumenHtml=`<span class="acgmResumenCell empty" data-vresumen-edit="${esc(resKey)}" data-vresumen-stop="1" title="Clic para agregar resumen manual"><span>—</span><span class="acgmResEditIco" aria-hidden="true">✎</span></span>`;
+  }
+
   return `
    <tr class="item" data-vrec-idx="${idx}"${rowStyle}>
     <td>
@@ -13338,7 +13390,7 @@ function renderVestaRecepciones(){
      <div style="font-size:11px;color:var(--muted);text-transform:uppercase">${esc(r.tipo_ingreso||'—')}</div>
     </td>
     <td><strong>${esc(r.proveedor_nombre||r.nombre_proveedor||'—')}</strong></td>
-    <td><span class="pill prealta">${esc(r.estado||'—')}</span></td>
+    <td>${resumenHtml}</td>
     <td>
      <div style="font-size:12px;margin-bottom:4px">${a.itemsCount} ítem(s)</div>
      <div style="display:flex;gap:4px;flex-wrap:wrap">${alerts.join('')}${evidPillHtml}</div>
@@ -13348,12 +13400,53 @@ function renderVestaRecepciones(){
   `;
  }).join('');
 
+ $('vRecepcionesRows').querySelectorAll('[data-vresumen-edit]').forEach(el=>{
+  el.addEventListener('pointerdown',e=>e.stopPropagation());
+  el.addEventListener('click',e=>{
+   e.stopPropagation();
+   closeAcgmCtxMenu();
+   vestaResumenEditingKey=el.dataset.vresumenEdit||'';
+   renderVestaRecepciones();
+   const inp=$('vRecepcionesRows').querySelector('.vestaResumenInlineInput');
+   if(inp){inp.focus();inp.select();}
+  });
+ });
+
+ $('vRecepcionesRows').querySelectorAll('[data-vresumen-stop]').forEach(el=>{
+  el.addEventListener('pointerdown',e=>e.stopPropagation());
+  el.addEventListener('click',e=>e.stopPropagation());
+ });
+
+ const vInlineInp=$('vRecepcionesRows').querySelector('.vestaResumenInlineInput');
+ if(vInlineInp){
+  const commitVInline=async()=>{
+   const k=vInlineInp.dataset.vresumenKey||'';
+   const val=vInlineInp.value;
+   vestaResumenEditingKey=null;
+   await saveAcgmResumen(k,val,'manual');
+   renderVestaRecepciones();
+  };
+  const cancelVInline=()=>{
+   vestaResumenEditingKey=null;
+   renderVestaRecepciones();
+  };
+  vInlineInp.addEventListener('keydown',e=>{
+   if(e.key==='Enter'){e.preventDefault();commitVInline();}
+   else if(e.key==='Escape'){e.preventDefault();cancelVInline();}
+  });
+  const saveBtn=$('vRecepcionesRows').querySelector('.vestaResumenSaveInline');
+  const cancelBtn=$('vRecepcionesRows').querySelector('.vestaResumenCancelInline');
+  if(saveBtn)saveBtn.addEventListener('click',e=>{e.stopPropagation();commitVInline();});
+  if(cancelBtn)cancelBtn.addEventListener('click',e=>{e.stopPropagation();cancelVInline();});
+ }
+
  $('vRecepcionesRows').querySelectorAll('[data-vrec-idx]').forEach(tr=>{
   const item=list[Number(tr.dataset.vrecIdx)];
   let lpTimer=null;
   let lpTriggered=false;
   let startX=0, startY=0;
   tr.addEventListener('pointerdown',e=>{
+   if(e.target.closest('[data-vresumen-stop]'))return;
    if(e.button && e.button!==0)return;
    lpTriggered=false;
    startX=e.clientX; startY=e.clientY;
@@ -13371,11 +13464,13 @@ function renderVestaRecepciones(){
    tr.addEventListener(ev,()=>{clearTimeout(lpTimer);lpTimer=null;});
   });
   tr.addEventListener('contextmenu',e=>{
+   if(e.target.closest('[data-vresumen-stop]'))return;
    e.preventDefault();
    clearTimeout(lpTimer);lpTimer=null;
    openVestaCtxMenu(item,e.clientX,e.clientY);
   });
   tr.addEventListener('click',e=>{
+   if(e.target.closest('[data-vresumen-stop]'))return;
    if(lpTriggered){e.stopPropagation();lpTriggered=false;return;}
    closeAcgmCtxMenu();
    openVestaRecepcionDetail(item,list,Number(tr.dataset.vrecIdx));
@@ -14156,6 +14251,18 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
   $('vDetAuditObsPreview').hidden=!curObs;
  }
 
+ const vResKey=getVestaResumenKey(r);
+ const vResEntry=(typeof acgmResumenMap==='object' && vResKey)?acgmResumenMap[vResKey]:null;
+ if($('vDetResumenInput'))$('vDetResumenInput').value=vResEntry?.text||'';
+ if($('vDetResumenSaved'))$('vDetResumenSaved').hidden=true;
+ if($('vDetResumenSource')){
+  $('vDetResumenSource').textContent=vResEntry?.text?(vResEntry.source==='manual'?'(editado)':'(IA)'):'';
+ }
+ if($('vDetResumenAiBtn')){
+  $('vDetResumenAiBtn').disabled=false;
+  $('vDetResumenAiBtn').textContent='↻ IA';
+ }
+
  show('vestaRecepcionModal');
 }
 
@@ -14749,6 +14856,9 @@ async function loadAcgmAuditState(){
   if(acgmFacturasRaw.length && typeof enqueueAcgmAutoResumenes==='function'){
    enqueueAcgmAutoResumenes(acgmFacturasRaw);
   }
+  if(vestaRecepcionesRaw.length && typeof enqueueVestaAutoResumenes==='function'){
+   enqueueVestaAutoResumenes(vestaRecepcionesRaw);
+  }
  }catch{
   acgmAuditStateLoaded=true;
  }
@@ -14992,6 +15102,174 @@ async function runAcgmAutoResumenQueue(){
    acgmResumenQueueTotalCount=0;
   }
   updateAcgmResumenQueueUI();
+ }
+}
+
+const vestaResumenInFlight=new Set();
+const vestaResumenQueueSet=new Set();
+const vestaResumenFailedKeys=new Set();
+let vestaResumenQueueItems=[];
+let vestaResumenQueueRunning=false;
+let vestaResumenQueueDoneCount=0;
+let vestaResumenQueueTotalCount=0;
+let vestaResumenQueueNotice='';
+let vestaResumenEditingKey=null;
+
+function getVestaRecepcionIsoDate(r){
+ const raw=String(r?.fecha_recepcion || r?.fecha_documento || '').trim();
+ const m=raw.match(/^(\d{4}-\d{2}-\d{2})/);
+ return m?m[1]:'';
+}
+
+function updateVestaResumenQueueUI(){
+ const el=$('vResumenQueueStatus');
+ if(!el)return;
+ if(vestaResumenQueueRunning && vestaResumenQueueTotalCount>0){
+  const cur=Math.min(vestaResumenQueueDoneCount+1,vestaResumenQueueTotalCount);
+  el.textContent=`Resumiendo planillas: ${cur} / ${vestaResumenQueueTotalCount}…`;
+  el.hidden=false;
+ }else if(vestaResumenQueueNotice){
+  el.textContent=vestaResumenQueueNotice;
+  el.hidden=false;
+ }else{
+  el.textContent='';
+  el.hidden=true;
+ }
+}
+
+async function summarizeSingleVestaRecepcion(r,{force=false,unit=null}={}){
+ const u=String(unit||(typeof activeVestaUnit==='string'?activeVestaUnit:'HMS')||'HMS').toUpperCase();
+ const key=getVestaResumenKey(r,u);
+ if(!key)throw new Error('Planilla sin identificador.');
+ if(!force && acgmResumenMap[key]?.text)return acgmResumenMap[key].text;
+ const docUrl=String(r.url_comprobante || r.url_factura_pago || '').trim();
+ const itemsArr=Array.isArray(r.items)?r.items:[];
+ const itemsSummary=itemsArr
+  .map(it=>{
+   const nm=String(it.nombre_insumo||it.insumo||'').trim();
+   const qty=it.cantidad_real!=null?it.cantidad_real:it.cantidad;
+   const um=String(it.unidad_medida||it.unidad||'').trim();
+   if(!nm)return '';
+   return qty!=null?`${nm} (${qty}${um?' '+um:''})`:nm;
+  })
+  .filter(Boolean)
+  .slice(0,30)
+  .join(', ');
+ const res=await aiCallEdge({
+  action:'summarize_invoice',
+  invoice:{
+   url:docUrl,
+   proveedor:r.proveedor_nombre||r.nombre_proveedor||'',
+   rubro:`Planilla de recepción (${r.tipo_ingreso||'comprobante'})`,
+   empresa:`Vesta ${u}`,
+   observacion:itemsSummary?`Ítems recibidos: ${itemsSummary}`:'',
+   nro_factura:r.numero_documento||'',
+   monto:0
+  }
+ });
+ const summary=String(res?.summary||'').trim();
+ if(!summary)throw new Error('La IA no devolvió un resumen.');
+ await saveAcgmResumen(key,summary,'ai');
+ return summary;
+}
+
+function enqueueVestaAutoResumenes(rows){
+ if(!acgmAuditStateLoaded || !Array.isArray(rows) || !rows.length)return;
+ if(typeof sb==='undefined' || !sb || typeof aiCallEdge!=='function' || !navigator.onLine)return;
+ const unit=String(typeof activeVestaUnit==='string'?activeVestaUnit:'HMS').toUpperCase();
+ const existingQueueKeys=new Set(vestaResumenQueueItems.map(x=>x.key));
+ const candidates=[];
+ rows.forEach(r=>{
+  const key=getVestaResumenKey(r,unit);
+  if(!key)return;
+  if(acgmResumenMap[key]?.text)return;
+  if(vestaResumenFailedKeys.has(key))return;
+  if(vestaResumenInFlight.has(key) || existingQueueKeys.has(key))return;
+  candidates.push({r,unit,key});
+ });
+ if(!candidates.length)return;
+ candidates.sort((a,b)=>{
+  const da=getVestaRecepcionIsoDate(a.r);
+  const db=getVestaRecepcionIsoDate(b.r);
+  if(db!==da)return db.localeCompare(da);
+  const ca=String(a.r.fecha_recepcion||a.r.fecha_documento||'');
+  const cb=String(b.r.fecha_recepcion||b.r.fecha_documento||'');
+  if(cb!==ca)return cb.localeCompare(ca);
+  return Number(b.r.id_recepcion||b.r.id||0)-Number(a.r.id_recepcion||a.r.id||0);
+ });
+ candidates.forEach(item=>{
+  vestaResumenQueueSet.add(item.key);
+  vestaResumenQueueItems.push(item);
+ });
+ vestaResumenQueueTotalCount=vestaResumenQueueDoneCount+vestaResumenQueueItems.length;
+ vestaResumenQueueNotice='';
+ if(!vestaResumenEditingKey)renderVestaRecepciones();
+ updateVestaResumenQueueUI();
+ if(!vestaResumenQueueRunning)runVestaAutoResumenQueue();
+}
+
+async function runVestaAutoResumenQueue(){
+ if(vestaResumenQueueRunning)return;
+ vestaResumenQueueRunning=true;
+ vestaResumenQueueDoneCount=0;
+ vestaResumenQueueTotalCount=vestaResumenQueueItems.length;
+ updateVestaResumenQueueUI();
+ try{
+  while(vestaResumenQueueItems.length>0){
+   if(!navigator.onLine){
+    vestaResumenQueueNotice='Resumen IA pausado (sin conexión)';
+    break;
+   }
+   const entry=vestaResumenQueueItems.shift();
+   const {r,unit,key}=entry;
+   vestaResumenQueueSet.delete(key);
+   if(!key || acgmResumenMap[key]?.text){
+    vestaResumenQueueDoneCount++;
+    updateVestaResumenQueueUI();
+    continue;
+   }
+   vestaResumenInFlight.add(key);
+   if(!vestaResumenEditingKey)renderVestaRecepciones();
+   updateVestaResumenQueueUI();
+   try{
+    await summarizeSingleVestaRecepcion(r,{unit});
+    const curOpenKey=vDetViewer?.currentRec?getVestaResumenKey(vDetViewer.currentRec):'';
+    if(curOpenKey===key && $('vDetResumenInput') && !$('vDetResumenInput').matches(':focus')){
+     $('vDetResumenInput').value=acgmResumenMap[key]?.text||'';
+     if($('vDetResumenSource'))$('vDetResumenSource').textContent='(IA)';
+    }
+   }catch(err){
+    const msg=String(err?.message||err||'');
+    if(/Falta el historial de mensajes|contents/i.test(msg)){
+     vestaResumenQueueItems=[];
+     vestaResumenQueueSet.clear();
+     vestaResumenQueueNotice='Resumen IA pendiente de actualizar función en Supabase';
+     break;
+    }
+    if(/429|quota|rate|limit|exhausted|Sesión no autorizada|expiró/i.test(msg)){
+     vestaResumenQueueItems=[];
+     vestaResumenQueueSet.clear();
+     vestaResumenQueueNotice='Resumen IA pausado temporalmente (cuota / sesión)';
+     break;
+    }
+    vestaResumenFailedKeys.add(key);
+   }finally{
+    vestaResumenInFlight.delete(key);
+    vestaResumenQueueDoneCount++;
+    if(!vestaResumenEditingKey)renderVestaRecepciones();
+    updateVestaResumenQueueUI();
+   }
+   if(vestaResumenQueueItems.length>0){
+    await new Promise(r=>setTimeout(r,1600));
+   }
+  }
+ }finally{
+  vestaResumenQueueRunning=false;
+  if(!vestaResumenQueueItems.length){
+   vestaResumenQueueDoneCount=0;
+   vestaResumenQueueTotalCount=0;
+  }
+  updateVestaResumenQueueUI();
  }
 }
 
@@ -16223,6 +16501,53 @@ if($('vDetAuditObsSaveBtn'))$('vDetAuditObsSaveBtn').addEventListener('click',()
  setTimeout(()=>{if($('vDetAuditObsSaved'))$('vDetAuditObsSaved').hidden=true;},2000);
  renderVestaRecepciones();
 });
+
+if($('vDetResumenSaveBtn')){
+ $('vDetResumenSaveBtn').addEventListener('click',async()=>{
+  const r=vDetViewer?.currentRec;
+  const vResKey=r?getVestaResumenKey(r):'';
+  if(!vResKey)return;
+  const val=$('vDetResumenInput').value.trim();
+  await saveAcgmResumen(vResKey,val,'manual');
+  if($('vDetResumenSource'))$('vDetResumenSource').textContent=val?'(editado)':'';
+  if($('vDetResumenSaved')){
+   $('vDetResumenSaved').hidden=false;
+   setTimeout(()=>{if($('vDetResumenSaved'))$('vDetResumenSaved').hidden=true;},2000);
+  }
+  renderVestaRecepciones();
+ });
+}
+if($('vDetResumenInput')){
+ $('vDetResumenInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();$('vDetResumenSaveBtn')?.click();}
+ });
+}
+if($('vDetResumenAiBtn')){
+ $('vDetResumenAiBtn').addEventListener('click',async()=>{
+  const r=vDetViewer?.currentRec;
+  if(!r)return;
+  const btn=$('vDetResumenAiBtn');
+  btn.disabled=true;
+  btn.textContent='Analizando…';
+  try{
+   const summary=await summarizeSingleVestaRecepcion(r,{force:true});
+   if(vDetViewer?.currentRec===r){
+    if($('vDetResumenInput'))$('vDetResumenInput').value=summary;
+    if($('vDetResumenSource'))$('vDetResumenSource').textContent='(IA)';
+    if($('vDetResumenSaved')){
+     $('vDetResumenSaved').hidden=false;
+     setTimeout(()=>{if($('vDetResumenSaved'))$('vDetResumenSaved').hidden=true;},2000);
+    }
+   }
+   renderVestaRecepciones();
+  }catch(e){
+   alert('No se pudo generar el resumen con IA: '+(e.message||e));
+  }finally{
+   btn.disabled=false;
+   btn.textContent='↻ IA';
+  }
+ });
+}
 
 document.addEventListener('click',e=>{
  const pop=$('aCatFilterPopover');
