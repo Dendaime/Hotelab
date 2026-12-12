@@ -478,20 +478,24 @@ input::placeholder{color:#9aa8ad}
 .acgmDetResumenBox{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
 .acgmDetResumenRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .acgmDetResumenRow input{flex:1;min-width:160px;padding:7px 10px;font-size:12.5px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
-.acgmConceptosTable{width:100%;border-collapse:collapse;font-size:12px;background:var(--panel);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
-.acgmConceptosTable th{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--panel2)}
-.acgmConceptosTable td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.25}
+.acgmConceptosTable{width:100%;min-width:0!important;table-layout:fixed;border-collapse:collapse;font-size:12px;background:var(--panel);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.acgmConceptosTable th{position:relative;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--panel2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:none}
+.acgmConceptosTable td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.25;word-break:break-word;white-space:normal}
 .acgmConceptosTable tr:last-child td{border-bottom:0}
 .acgmConceptosTable .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.acgmConceptosTable .um{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.acgmColResizer{position:absolute;top:0;right:0;width:7px;height:100%;cursor:col-resize;z-index:2;touch-action:none}
+.acgmColResizer::after{content:"";position:absolute;top:22%;bottom:22%;right:2px;width:2px;border-radius:2px;background:transparent;transition:background .15s}
+.acgmConceptosTable th:hover .acgmColResizer::after,.acgmColResizer.dragging::after{background:var(--accent)}
 .acgmConceptosFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:11.5px;color:var(--muted)}
-.acgmSumRow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:nowrap;overflow-x:auto}
+.acgmSumRow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .acgmSumCell{min-width:0;flex:0 1 auto}
+.acgmSumCell.emp{flex:0 1 155px;max-width:170px}
 .acgmSumLbl{font-size:9.5px;color:var(--muted);text-transform:uppercase;font-weight:700;letter-spacing:.3px;white-space:nowrap;line-height:1.1;margin-bottom:2px}
 .acgmSumVal{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
-.acgmConceptosBox{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;display:flex;flex-direction:column;gap:7px}
+.acgmConceptosBox{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;display:flex;flex-direction:column;gap:7px;min-width:0;max-width:100%}
 .acgmConceptosHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.acgmConceptosScroll{max-height:220px;overflow-y:auto}
-@media (max-width:650px){.acgmSumRow{flex-wrap:wrap}}
+.acgmConceptosScroll{max-height:220px;overflow-y:auto;overflow-x:auto;min-width:0}
 #viewCompras thead th{white-space:nowrap}
 #aComprasRows td:nth-child(1){white-space:nowrap}
 #aComprasRows td:nth-child(2) .code{white-space:nowrap}
@@ -583,8 +587,8 @@ input::placeholder{color:#9aa8ad}
 .vDetCatBtn:hover{background:var(--hover-bg)!important;border-color:var(--hover-border)!important;color:var(--hover-ink)!important}
 .vDetCatBtnLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vDetSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:14px;padding:14px 16px;flex:1;min-height:0;overflow:hidden}
-.vDetLeftPane{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;padding-right:2px}
-#acgmFacturaModal .vDetLeftPane > *{flex-shrink:0}
+.vDetLeftPane{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;padding-right:2px}
+#acgmFacturaModal .vDetLeftPane > *{flex-shrink:0;min-width:0;max-width:100%}
 .vDetViewerPane{display:flex;flex-direction:column;min-height:0;border:1px solid var(--line);border-radius:12px;background:#eef2f4;overflow:hidden}
 .vDetDocTabs{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px 10px;background:var(--panel2);border-bottom:1px solid var(--line);flex-shrink:0}
 .vDetDocTabs[hidden]{display:none!important}
@@ -16653,7 +16657,7 @@ function renderAcgmFacturaDetailContent(base,det,preserveDoc=false){
   const empRubro=`${f.nombre_empresa||'—'}${f.nombre_rubro?` · ${f.nombre_rubro}`:''}`;
   sumBox.innerHTML=`
    <div class="acgmSumRow">
-    <div class="acgmSumCell" style="flex:1 1 0;min-width:90px" title="${esc(empRubro)}"><div class="acgmSumLbl">Empresa</div><div class="acgmSumVal">${esc(empRubro)}</div></div>
+    <div class="acgmSumCell emp" title="${esc(empRubro)}"><div class="acgmSumLbl">Empresa</div><div class="acgmSumVal">${esc(empRubro)}</div></div>
     <div class="acgmSumCell"><div class="acgmSumLbl">Estado</div><div class="acgmSumVal">${esc(f.estado_nombre||f.estado||'—')}</div></div>
     <div class="acgmSumCell"><div class="acgmSumLbl">Facturado</div><div class="acgmSumVal" style="font-weight:700;font-variant-numeric:tabular-nums">${fmtAmt(f.monto_facturado)}</div></div>
     <div class="acgmSumCell"><div class="acgmSumLbl">A pagar</div><div class="acgmSumVal" style="font-weight:700;color:var(--accent2);font-variant-numeric:tabular-nums">${fmtAmt(f.monto_pagar)}</div></div>
@@ -16714,6 +16718,65 @@ function renderAcgmFacturaDetailContent(base,det,preserveDoc=false){
  renderAcgmConceptosDetail(f);
 }
 
+let acgmConceptosColWidths=null;
+
+function wireAcgmConceptosColResize(table){
+ if(!table)return;
+ const cols=table.querySelectorAll('colgroup col');
+ const resizers=table.querySelectorAll('.acgmColResizer');
+ if(cols.length<3 || !resizers.length)return;
+ const mins=[110,48,54];
+ resizers.forEach(handle=>{
+  const idx=Number(handle.dataset.col);
+  if(!Number.isInteger(idx) || idx<0 || idx>=cols.length-1)return;
+  handle.addEventListener('dblclick',e=>{
+   e.preventDefault();
+   e.stopPropagation();
+   acgmConceptosColWidths=null;
+   table.style.width='100%';
+   cols[0].style.width='auto';
+   cols[1].style.width='68px';
+   cols[2].style.width='84px';
+  });
+  handle.addEventListener('pointerdown',e=>{
+   e.preventDefault();
+   e.stopPropagation();
+   const startX=e.clientX;
+   const startW=Array.from(table.querySelectorAll('thead th')).map(th=>Math.round(th.getBoundingClientRect().width));
+   cols.forEach((c,i)=>{c.style.width=`${startW[i]}px`;});
+   handle.classList.add('dragging');
+   try{handle.setPointerCapture(e.pointerId);}catch(_){}
+   const onMove=ev=>{
+    const dx=ev.clientX-startX;
+    const next0=Math.max(mins[idx],startW[idx]+dx);
+    const next1=Math.max(mins[idx+1],startW[idx+1]-dx);
+    const applied=[...startW];
+    applied[idx]=next0;
+    // If shrinking right sibling hits min, let table grow horizontally so user can read long text
+    if(startW[idx+1]-dx>=mins[idx+1]){
+     applied[idx+1]=next1;
+     table.style.width='100%';
+    }else{
+     applied[idx+1]=mins[idx+1];
+     const total=applied.reduce((a,b)=>a+b,0);
+     table.style.width=`${total}px`;
+    }
+    cols.forEach((c,i)=>{c.style.width=`${applied[i]}px`;});
+    acgmConceptosColWidths=applied;
+   };
+   const onUp=()=>{
+    handle.classList.remove('dragging');
+    handle.removeEventListener('pointermove',onMove);
+    handle.removeEventListener('pointerup',onUp);
+    handle.removeEventListener('pointercancel',onUp);
+   };
+   handle.addEventListener('pointermove',onMove);
+   handle.addEventListener('pointerup',onUp);
+   handle.addEventListener('pointercancel',onUp);
+  });
+ });
+}
+
 function renderAcgmConceptosDetail(f){
  const countEl=$('aDetConceptosCount');
  const bodyEl=$('aDetConceptosBody');
@@ -16731,12 +16794,21 @@ function renderAcgmConceptosDetail(f){
 
  if(conceptos.length){
   countEl.textContent=`(${conceptos.length} ${conceptos.length===1?'ítem':'ítems'})`;
+  const w=acgmConceptosColWidths;
+  const col0W=w?`${w[0]}px`:'auto';
+  const col1W=w?`${w[1]}px`:'68px';
+  const col2W=w?`${w[2]}px`:'84px';
   bodyEl.innerHTML=`
    <table class="acgmConceptosTable">
+    <colgroup>
+     <col style="width:${col0W}">
+     <col style="width:${col1W}">
+     <col style="width:${col2W}">
+    </colgroup>
     <thead>
      <tr>
-      <th>Concepto facturado</th>
-      <th class="num">Cant.</th>
+      <th>Concepto facturado<span class="acgmColResizer" data-col="0" title="Arrastrá para ajustar ancho (doble clic para restablecer)"></span></th>
+      <th class="num">Cant.<span class="acgmColResizer" data-col="1" title="Arrastrá para ajustar ancho (doble clic para restablecer)"></span></th>
       <th>U.M.</th>
      </tr>
     </thead>
@@ -16746,17 +16818,19 @@ function renderAcgmConceptosDetail(f){
        ? (typeof formatQty==='function'?formatQty(Number(c.cantidad)):String(c.cantidad))
        : '—';
       const umStr=String(c?.unidad||'').trim()||'—';
+      const cStr=String(c?.concepto||'—');
       return `
        <tr>
-        <td>${esc(c?.concepto||'—')}</td>
+        <td title="${esc(cStr)}">${esc(cStr)}</td>
         <td class="num"><strong>${esc(qStr)}</strong></td>
-        <td style="white-space:nowrap;color:var(--muted)">${esc(umStr)}</td>
+        <td class="um" title="${esc(umStr)}">${esc(umStr)}</td>
        </tr>
       `;
      }).join('')}
     </tbody>
    </table>
   `;
+  wireAcgmConceptosColResize(bodyEl.querySelector('.acgmConceptosTable'));
  }else if(extracted){
   countEl.textContent='(0 ítems)';
   bodyEl.innerHTML='<div style="font-size:12px;color:var(--muted)">No se detectaron líneas de ítems detallados en este comprobante.</div>';
