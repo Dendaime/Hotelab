@@ -484,6 +484,14 @@ input::placeholder{color:#9aa8ad}
 .acgmConceptosTable tr:last-child td{border-bottom:0}
 .acgmConceptosTable .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .acgmConceptosFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.acgmSumRow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:nowrap;overflow-x:auto}
+.acgmSumCell{min-width:0;flex:0 1 auto}
+.acgmSumLbl{font-size:9.5px;color:var(--muted);text-transform:uppercase;font-weight:700;letter-spacing:.3px;white-space:nowrap;line-height:1.1;margin-bottom:2px}
+.acgmSumVal{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.acgmConceptosBox{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;display:flex;flex-direction:column;gap:7px}
+.acgmConceptosHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.acgmConceptosScroll{max-height:220px;overflow-y:auto}
+@media (max-width:650px){.acgmSumRow{flex-wrap:wrap}}
 #viewCompras thead th{white-space:nowrap}
 #aComprasRows td:nth-child(1){white-space:nowrap}
 #aComprasRows td:nth-child(2) .code{white-space:nowrap}
@@ -3382,9 +3390,14 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
   <div class="vDetSplit">
    <div class="vDetLeftPane">
     <div id="aDetLoading" class="notice info" style="margin:0" hidden>Cargando comprobantes e historial de estados desde ACGM…</div>
-    <div id="aDetSummaryBox" class="card" style="padding:10px 12px;margin:0;box-shadow:none"></div>
-    <div id="aDetHistorialBox" hidden></div>
-    <div id="aDetObsBox" class="notice info" style="margin:0" hidden></div>
+    <div id="aDetSummaryBox" class="card" style="padding:8px 11px;margin:0;box-shadow:none"></div>
+    <div class="acgmConceptosBox" id="aDetConceptosBox">
+     <div class="acgmConceptosHead">
+      <strong style="font-size:12.5px">Conceptos <span id="aDetConceptosCount" style="font-weight:600;color:var(--muted)">(sin extraer)</span></strong>
+      <button type="button" class="secondary sm" id="aDetConceptosAiBtn" style="padding:3px 9px;font-size:11.5px" title="Extraer ítems facturados del comprobante con IA">↻ Extraer con IA</button>
+     </div>
+     <div id="aDetConceptosBody" class="acgmConceptosScroll"></div>
+    </div>
     <div class="acgmDetResumenBox" id="aDetResumenBox">
      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
       <strong style="font-size:12.5px">Resumen de compra / gasto <span id="aDetResumenSource" style="font-weight:500;color:var(--muted)"></span></strong>
@@ -3396,18 +3409,8 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
       <button type="button" class="sm" id="aDetResumenSaveBtn">Guardar</button>
      </div>
     </div>
-    <details class="acgmDetails" id="aDetConceptosDetails" style="margin:0">
-     <summary>
-      <span>Conceptos <span id="aDetConceptosCount" style="font-weight:600;color:var(--muted)">(sin extraer)</span></span>
-     </summary>
-     <div class="acgmDetailsBody">
-      <div id="aDetConceptosBody"></div>
-      <div class="acgmConceptosFoot">
-       <span>Detalle extraído del comprobante para consultas y cruces en Hotelab.</span>
-       <button type="button" class="secondary sm" id="aDetConceptosAiBtn" title="Extraer ítems facturados del comprobante con IA">↻ Extraer con IA</button>
-      </div>
-     </div>
-    </details>
+    <div id="aDetHistorialBox" hidden></div>
+    <div id="aDetObsBox" class="notice info" style="margin:0" hidden></div>
     <div class="acgmAuditObsBox" id="aDetAuditObsBox" style="margin:0;padding:8px 11px">
      <button type="button" class="vDetObsToggle" id="aDetAuditObsToggle" aria-expanded="false">
       <span class="vDetObsToggleLeft">
@@ -16647,14 +16650,15 @@ function renderAcgmFacturaDetailContent(base,det,preserveDoc=false){
  const sumBox=$('aDetSummaryBox');
  if(sumBox){
   const fmtAmt=v=>v!=null && v!==''?`$ ${Number(v).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})}`:'—';
+  const empRubro=`${f.nombre_empresa||'—'}${f.nombre_rubro?` · ${f.nombre_rubro}`:''}`;
   sumBox.innerHTML=`
-   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;font-size:12px">
-    <div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:700">Empresa / Rubro</div><div style="font-weight:600">${esc(f.nombre_empresa||'—')}${f.nombre_rubro?` · ${esc(f.nombre_rubro)}`:''}</div></div>
-    <div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:700">Estado</div><div style="font-weight:600">${esc(f.estado_nombre||f.estado||'—')}</div></div>
-    <div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:700">Facturado</div><div style="font-weight:700;font-variant-numeric:tabular-nums">${fmtAmt(f.monto_facturado)}</div></div>
-    <div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:700">A pagar</div><div style="font-weight:700;color:var(--accent2);font-variant-numeric:tabular-nums">${fmtAmt(f.monto_pagar)}</div></div>
-    ${Number(f.monto_retencion||0)>0?`<div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:700">Retención</div><div style="font-weight:700;font-variant-numeric:tabular-nums">${fmtAmt(f.monto_retencion)}</div></div>`:''}
-    ${f.cuit?`<div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:700">CUIT</div><div style="font-weight:600">${esc(f.cuit)}</div></div>`:''}
+   <div class="acgmSumRow">
+    <div class="acgmSumCell" style="flex:1 1 0;min-width:90px" title="${esc(empRubro)}"><div class="acgmSumLbl">Empresa</div><div class="acgmSumVal">${esc(empRubro)}</div></div>
+    <div class="acgmSumCell"><div class="acgmSumLbl">Estado</div><div class="acgmSumVal">${esc(f.estado_nombre||f.estado||'—')}</div></div>
+    <div class="acgmSumCell"><div class="acgmSumLbl">Facturado</div><div class="acgmSumVal" style="font-weight:700;font-variant-numeric:tabular-nums">${fmtAmt(f.monto_facturado)}</div></div>
+    <div class="acgmSumCell"><div class="acgmSumLbl">A pagar</div><div class="acgmSumVal" style="font-weight:700;color:var(--accent2);font-variant-numeric:tabular-nums">${fmtAmt(f.monto_pagar)}</div></div>
+    ${Number(f.monto_retencion||0)>0?`<div class="acgmSumCell"><div class="acgmSumLbl">Ret.</div><div class="acgmSumVal" style="font-weight:700;font-variant-numeric:tabular-nums">${fmtAmt(f.monto_retencion)}</div></div>`:''}
+    ${f.cuit?`<div class="acgmSumCell"><div class="acgmSumLbl">CUIT</div><div class="acgmSumVal" style="font-variant-numeric:tabular-nums">${esc(f.cuit)}</div></div>`:''}
    </div>
   `;
  }
