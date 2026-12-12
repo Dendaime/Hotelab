@@ -23388,7 +23388,11 @@ function aiUpdateSourcesBar(){
  setOn('aiSrcAcgm',typeof acgmSession==='object' && !!(acgmSession?.cookie || acgmSession?.token));
 }
 
-async function aiCallEdge(payload){
+const AI_BG_MIN_INTERVAL_MS=4600;
+let _aiBgChain=Promise.resolve();
+let _aiBgLastRunAt=0;
+
+async function aiCallEdgeRaw(payload){
  if(!sb)throw new Error('Supabase no inicializado.');
  const {data:{session}}=await sb.auth.getSession();
  const token=session?.access_token||'';
@@ -23411,6 +23415,31 @@ async function aiCallEdge(payload){
   throw err;
  }
  return json;
+}
+
+async function aiCallEdge(payload){
+ const act=String(payload?.action||'chat');
+ if(act!=='summarize_invoice' && act!=='reconcile_recepcion'){
+  return aiCallEdgeRaw(payload);
+ }
+ const runTask=async()=>{
+  const waitMs=Math.max(0,AI_BG_MIN_INTERVAL_MS-(Date.now()-_aiBgLastRunAt));
+  if(waitMs>0)await new Promise(r=>setTimeout(r,waitMs));
+  _aiBgLastRunAt=Date.now();
+  try{
+   return await aiCallEdgeRaw(payload);
+  }catch(err){
+   if(err?.status===429 || /429|rate|quota/i.test(String(err?.message||''))){
+    await new Promise(r=>setTimeout(r,15000));
+    _aiBgLastRunAt=Date.now();
+    return await aiCallEdgeRaw(payload);
+   }
+   throw err;
+  }
+ };
+ const job=_aiBgChain.then(runTask,runTask);
+ _aiBgChain=job.catch(()=>{});
+ return job;
 }
 
 async function checkAiChatHealth(){
