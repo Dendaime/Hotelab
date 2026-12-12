@@ -119,6 +119,8 @@ const TOOL_DECLARATIONS = [
         solo_sin_auditar: { type: "BOOLEAN", description: "Si es true, filtra solo comprobantes sin categorizar." },
         proveedor: { type: "STRING", description: "Filtro opcional por razón social/proveedor." },
         empresa: { type: "STRING", description: "Filtro opcional por empresa." },
+        nro_factura: { type: "STRING", description: "Filtro opcional por número de factura o comprobante (ej. 'A-00003-00000660' o '00000660')." },
+        busqueda: { type: "STRING", description: "Filtro opcional de texto libre por N° de factura, proveedor, empresa, rubro o resumen." },
         monto_minimo: { type: "NUMBER", description: "Monto mínimo opcional." },
       },
     },

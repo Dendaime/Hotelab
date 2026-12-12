@@ -23964,10 +23964,11 @@ async function aiExecuteTool(name,args={}){
   const tipo=String(args?.tipo||'ambas').toLowerCase();
   const provQ=String(args?.proveedor||'').trim().toLocaleLowerCase('es');
   const empQ=String(args?.empresa||'').trim().toLocaleLowerCase('es');
+  const busqQ=String(args?.busqueda||args?.nro_factura||'').trim().toLocaleLowerCase('es');
   const minMonto=Number(args?.monto_minimo||0);
   const onlyUncat=!!args?.solo_sin_auditar;
   const fetchList=async t=>{
-   const j=await acgmProxyGet('/facturas/',{page:'1',limit:'200',tipo:t}).catch(()=>null);
+   const j=await acgmProxyGet('/facturas/',{page:'1',limit:'400',tipo:t}).catch(()=>null);
    if(!j)return [];
    const d=j.data||{};
    const arr=Array.isArray(d.facturas)?d.facturas:(Array.isArray(d)?d:[]);
@@ -23980,29 +23981,42 @@ async function aiExecuteTool(name,args={}){
    const [a,s]=await Promise.all([fetchList('acgm'),fetchList('solicitud')]);
    allFacts=[...a,...s];
   }
+  allFacts.sort((a,b)=>String(b.fecha_creacion||b.fecha_factura||'').localeCompare(String(a.fecha_creacion||a.fecha_factura||'')));
   const rows=allFacts.filter(f=>{
    const fRaw=f.fecha_creacion||f.fecha_factura||'';
    if(!aiInDateRange(fRaw,desde,hasta))return false;
-   const meta=auditMap[getAcgmRecordKey(f)]||{};
+   const recKey=getAcgmRecordKey(f);
+   const meta=auditMap[recKey]||{};
    const catName=meta.catId?(getAcgmCatById(meta.catId)?.name||meta.catId):'';
    if(onlyUncat && catName)return false;
-   const prov=String(f.razon_social||f.proveedor||'').trim();
+   const prov=String(f.nombre_proveedor||f.razon_social||f.proveedor||'').trim();
    const emp=String(f.nombre_empresa||'').trim();
+   const nroFac=String(f.nro_factura||'').trim();
+   const rubro=String(f.nombre_rubro||f.rubro||f.categoria||'').trim();
+   const resumen=(typeof acgmResumenMap==='object' && recKey && acgmResumenMap[recKey]?.text)?acgmResumenMap[recKey].text:'';
    if(provQ && !prov.toLocaleLowerCase('es').includes(provQ))return false;
    if(empQ && !emp.toLocaleLowerCase('es').includes(empQ))return false;
+   if(busqQ){
+    const hay=[nroFac,String(f.nro_acgm||''),prov,emp,rubro,resumen,f.observacion||'',meta.obs||'']
+     .some(v=>String(v).toLocaleLowerCase('es').includes(busqQ));
+    if(!hay)return false;
+   }
    const monto=Number(f.monto_pagar||f.monto_facturado||0);
    if(minMonto>0 && monto<minMonto)return false;
    return true;
   }).map(f=>{
-   const meta=auditMap[getAcgmRecordKey(f)]||{};
+   const recKey=getAcgmRecordKey(f);
+   const meta=auditMap[recKey]||{};
    const catName=meta.catId?(getAcgmCatById(meta.catId)?.name||meta.catId):'';
+   const resumen=(typeof acgmResumenMap==='object' && recKey && acgmResumenMap[recKey]?.text)?acgmResumenMap[recKey].text:'';
    return {
     Fecha:String(f.fecha_creacion||'').slice(0,10),
     Origen:f._tipoOrigen==='solicitud'?'Solicitud':'ACGM',
     Empresa:String(f.nombre_empresa||''),
     Factura:String(f.nro_factura||''),
-    Proveedor:String(f.razon_social||f.proveedor||''),
-    Rubro:String(f.rubro||f.categoria||''),
+    Proveedor:String(f.nombre_proveedor||f.razon_social||f.proveedor||''),
+    Rubro:String(f.nombre_rubro||f.rubro||f.categoria||''),
+    Resumen:resumen,
     MontoFacturado:Number(f.monto_facturado||0),
     MontoAPagar:Number(f.monto_pagar||0),
     EstadoPago:String(f.estado_pago||f.estado||''),
