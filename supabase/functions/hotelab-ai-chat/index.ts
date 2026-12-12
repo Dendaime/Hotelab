@@ -108,7 +108,7 @@ const TOOL_DECLARATIONS = [
   {
     name: "consultar_compras_gastos_adm",
     description:
-      "Consulta comprobantes de Compras y Gastos Administrativos (ACGM y Solicitudes de pago), incluyendo montos facturados vs a pagar, estado de auditoría, proveedor y empresa.",
+      "Consulta comprobantes de Compras y Gastos Administrativos (ACGM y Solicitudes de pago), incluyendo montos facturados vs a pagar, estado de auditoría, proveedor, empresa, resumen y el detalle ítem por ítem de Conceptos facturados (concepto, cantidad y unidad de medida).",
     parameters: {
       type: "OBJECT",
       properties: {
@@ -120,7 +120,7 @@ const TOOL_DECLARATIONS = [
         proveedor: { type: "STRING", description: "Filtro opcional por razón social/proveedor." },
         empresa: { type: "STRING", description: "Filtro opcional por empresa." },
         nro_factura: { type: "STRING", description: "Filtro opcional por número de factura o comprobante (ej. 'A-00003-00000660' o '00000660')." },
-        busqueda: { type: "STRING", description: "Filtro opcional de texto libre por N° de factura, proveedor, empresa, rubro o resumen." },
+        busqueda: { type: "STRING", description: "Filtro opcional de texto libre por N° de factura, proveedor, empresa, rubro, resumen o cualquier concepto/ítem facturado (ej. 'aceite', 'sillas', 'harina')." },
         monto_minimo: { type: "NUMBER", description: "Monto mínimo opcional." },
       },
     },
@@ -321,8 +321,133 @@ Deno.serve(async (req: Request) => {
       const empresa = String(inv.empresa || "").trim();
       const observacion = String(inv.observacion || "").trim();
       const nroFactura = String(inv.nro_factura || "").trim();
+      const extractConcepts = Boolean(inv.extract_concepts);
 
       const inlinePart = await fetchFileAsInlinePart(url);
+
+      if (extractConcepts) {
+        const promptLines = [
+          "Sos un auditor operativo y contable hotelero en Argentina.",
+          "Analizá el comprobante adjunto (si fue provisto) y los metadatos para devolver DOS cosas en JSON:",
+          "A) 'summary': un resumen muy breve de qué se compró o qué gasto corresponde.",
+          "B) 'conceptos': la lista ítem por ítem de CADA producto o servicio facturado, con su cantidad facturada y unidad de medida.",
+          "",
+          "REGLAS PARA 'summary':",
+          "1. Nombrá los productos o servicios principales en forma concreta y clara (ej.: 'Mesas y sillas', 'Platos, tazas y cubiertos', 'Aceites de oliva y girasol', 'Servicio de fumigación').",
+          "2. NO agrupes en categorías genéricas si son pocos ítems.",
+          "3. SOLO agrupá en una categoría general cuando el detalle tenga demasiados ítems distintos (ej.: 'Insumos de limpieza varios', 'Frutas y verduras varias').",
+          "4. Una sola línea, máximo 70 caracteres, mayúscula inicial, sin punto final ni comillas. Si no hay información suficiente, 'Sin detalle'.",
+          "",
+          "REGLAS PARA 'conceptos':",
+          "1. Extraé CADA línea de producto o servicio facturado en el comprobante (ignorá subtotales, IVA, impuestos, percepciones, retenciones, descuentos globales, intereses o totales).",
+          "2. Para cada línea devolvé: {\"concepto\": string, \"cantidad\": number|null, \"unidad\": string}.",
+          "3. En 'concepto': descripción fiel y limpia del ítem facturado (sin códigos internos irrelevantes si entorpecen la lectura, pero conservando tamaño/presentación ej. 'Aceite de oliva virgen extra bidón 5L').",
+          "4. En 'cantidad': número decimal/entero facturado (ej. 2, 10, 0.5). Si es un servicio o abono sin cantidad explícita, poné 1. Si no figura cantidad ni se puede inferir, poné null.",
+          "5. En 'unidad': unidad de medida corta normalizada (ej. 'un', 'kg', 'lt', 'gr', 'ml', 'caja', 'pack', 'bulto', 'bolsa', 'bidon', 'm', 'hs', 'mes', 'serv'). Si no figura, devolvé ''.",
+          "6. Si no hay archivo adjunto o no se distinguen líneas de ítems, devolvé [].",
+          "",
+          "Metadatos del comprobante:",
+          `- Empresa: ${empresa || "N/D"}`,
+          `- Proveedor: ${proveedor || "N/D"}`,
+          `- Rubro: ${rubro || "N/D"}`,
+          `- N° Comprobante: ${nroFactura || "N/D"}`,
+          `- Observación: ${observacion || "N/D"}`,
+          "",
+          'Respondé EXCLUSIVAMENTE un objeto JSON válido con esta estructura exacta: {"summary": "...", "conceptos": [{"concepto": "...", "cantidad": 1, "unidad": "un"}]}',
+        ];
+
+        const userParts: unknown[] = [];
+        if (inlinePart) userParts.push(inlinePart);
+        userParts.push({ text: promptLines.join("\n") });
+
+        const gemRes = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: userParts }],
+            generationConfig: {
+              temperature: 0.1,
+              maxOutputTokens: 2048,
+              responseMimeType: "application/json",
+            },
+          }),
+        });
+
+        const gemJson = await gemRes.json().catch(() => ({}));
+        if (!gemRes.ok) {
+          const errMsg = gemJson?.error?.message || `Error Gemini HTTP ${gemRes.status}`;
+          return jsonResp(
+            { ok: false, status: gemRes.status, error: errMsg },
+            gemRes.status >= 400 && gemRes.status < 600 ? gemRes.status : 500,
+          );
+        }
+
+        const rawText = (gemJson?.candidates?.[0]?.content?.parts || [])
+          .filter((p: Record<string, unknown>) => typeof p?.text === "string")
+          .map((p: Record<string, unknown>) => String(p.text))
+          .join("\n")
+          .trim();
+
+        let parsed: Record<string, unknown> = {};
+        try {
+          const cleaned = rawText
+            .replace(/^```(?:json)?\s*/i, "")
+            .replace(/\s*```$/i, "")
+            .trim();
+          parsed = JSON.parse(cleaned);
+        } catch {
+          const m = rawText.match(/\{[\s\S]*\}/);
+          if (m) {
+            try {
+              parsed = JSON.parse(m[0]);
+            } catch {
+              parsed = {};
+            }
+          }
+        }
+
+        let summary = String(parsed?.summary || "")
+          .replace(/[\r\n]+/g, " ")
+          .replace(/^\s*(resumen|detalle|concepto)\s*:\s*/i, "")
+          .replace(/^["'«»“”`]+|["'«»“”`]+$/g, "")
+          .replace(/\.\s*$/, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (summary.length > 90) summary = summary.slice(0, 87).trim() + "…";
+        if (!summary) summary = "Sin detalle";
+
+        const rawConceptos = Array.isArray(parsed?.conceptos) ? parsed.conceptos : [];
+        const conceptos = rawConceptos
+          .map((c: Record<string, unknown>) => {
+            const concepto = String(c?.concepto || c?.descripcion || c?.item || "")
+              .replace(/[\r\n]+/g, " ")
+              .replace(/\s+/g, " ")
+              .trim()
+              .slice(0, 160);
+            if (!concepto) return null;
+            const rawQty = c?.cantidad;
+            let cantidad: number | null = null;
+            if (rawQty != null && rawQty !== "") {
+              const n = Number(String(rawQty).replace(",", "."));
+              if (Number.isFinite(n)) cantidad = Math.round(n * 10000) / 10000;
+            }
+            const unidad = String(c?.unidad || c?.um || c?.unidad_medida || "")
+              .replace(/[\r\n]+/g, " ")
+              .trim()
+              .slice(0, 24);
+            return { concepto, cantidad, unidad };
+          })
+          .filter(Boolean)
+          .slice(0, 80);
+
+        return jsonResp({
+          ok: true,
+          summary,
+          conceptos,
+          usedFile: Boolean(inlinePart),
+          model: geminiModel,
+        });
+      }
 
       const promptLines = [
         "Sos un auditor operativo y contable hotelero en Argentina.",

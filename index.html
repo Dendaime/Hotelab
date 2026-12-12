@@ -478,6 +478,12 @@ input::placeholder{color:#9aa8ad}
 .acgmDetResumenBox{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
 .acgmDetResumenRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .acgmDetResumenRow input{flex:1;min-width:160px;padding:7px 10px;font-size:12.5px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.acgmConceptosTable{width:100%;border-collapse:collapse;font-size:12px;background:var(--panel);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.acgmConceptosTable th{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.acgmConceptosTable td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.25}
+.acgmConceptosTable tr:last-child td{border-bottom:0}
+.acgmConceptosTable .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.acgmConceptosFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:11.5px;color:var(--muted)}
 #viewCompras thead th{white-space:nowrap}
 #aComprasRows td:nth-child(1){white-space:nowrap}
 #aComprasRows td:nth-child(2) .code{white-space:nowrap}
@@ -3389,6 +3395,18 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
       <button type="button" class="sm" id="aDetResumenSaveBtn">Guardar</button>
      </div>
     </div>
+    <details class="acgmDetails" id="aDetConceptosDetails" style="margin:0">
+     <summary>
+      <span>Conceptos <span id="aDetConceptosCount" style="font-weight:600;color:var(--muted)">(sin extraer)</span></span>
+     </summary>
+     <div class="acgmDetailsBody">
+      <div id="aDetConceptosBody"></div>
+      <div class="acgmConceptosFoot">
+       <span>Detalle extraído del comprobante para consultas y cruces en Hotelab.</span>
+       <button type="button" class="secondary sm" id="aDetConceptosAiBtn" title="Extraer ítems facturados del comprobante con IA">↻ Extraer con IA</button>
+      </div>
+     </div>
+    </details>
     <div class="acgmAuditObsBox" id="aDetAuditObsBox" style="margin:0">
      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
       <strong style="font-size:12.5px">Observación auditoría <span style="font-weight:500;color:var(--muted)">(solo Hotelab)</span></strong>
@@ -14971,11 +14989,16 @@ async function loadAcgmAuditState(){
     if(rk.startsWith('acgm_resumen:')){
      const origKey=rk.slice('acgm_resumen:'.length);
      const txt=String(r.observacion||'').trim();
-     if(origKey && txt){
+     const snap=(r.snapshot && typeof r.snapshot==='object')?r.snapshot:{};
+     const conceptos=Array.isArray(snap.conceptos)?snap.conceptos:[];
+     const conceptosExtracted=Boolean(snap.conceptos_extracted || conceptos.length>0);
+     if(origKey && (txt || conceptos.length)){
       resMap[origKey]={
        text:txt,
-       source:(r.snapshot && r.snapshot.source)||'ai',
-       updatedAt:(r.snapshot && r.snapshot.updated_at)||''
+       source:snap.source||'ai',
+       updatedAt:snap.updated_at||'',
+       conceptos,
+       conceptosExtracted
       };
      }
      return;
@@ -15047,6 +15070,22 @@ let acgmResumenQueueDoneCount=0;
 let acgmResumenQueueTotalCount=0;
 let acgmResumenQueueNotice='';
 let acgmResumenEditingKey=null;
+let acgmConceptosPendingDeploy=false;
+
+function formatAcgmConceptosText(conceptos){
+ if(!Array.isArray(conceptos) || !conceptos.length)return '';
+ return conceptos.map(c=>{
+  const name=String(c?.concepto||'').trim();
+  if(!name)return '';
+  const hasQty=c?.cantidad!=null && c.cantidad!=='' && Number.isFinite(Number(c.cantidad));
+  const um=String(c?.unidad||'').trim();
+  if(hasQty){
+   const qStr=typeof formatQty==='function'?formatQty(Number(c.cantidad)):String(c.cantidad);
+   return `${name} (${qStr}${um?' '+um:''})`;
+  }
+  return um?`${name} (${um})`:name;
+ }).filter(Boolean).join('; ');
+}
 
 function isAcgmElSilencio(f){
  const emp=String(f?.nombre_empresa||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -15067,27 +15106,46 @@ function isAcgmEligibleForAutoResumen(f){
  return true;
 }
 
-async function saveAcgmResumen(recordKey,text,source='manual'){
+async function saveAcgmResumen(recordKey,text,source='manual',extra=null){
  if(!recordKey)return;
+ const prev=acgmResumenMap[recordKey]||{};
  const clean=String(text||'').replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').trim();
  const nowIso=new Date().toISOString();
- if(!clean){
+ const conceptos=extra && Array.isArray(extra.conceptos)
+  ? extra.conceptos
+  : (Array.isArray(prev.conceptos)?prev.conceptos:[]);
+ const conceptosExtracted=(extra && typeof extra.conceptosExtracted==='boolean')
+  ? extra.conceptosExtracted
+  : Boolean(prev.conceptosExtracted || conceptos.length>0);
+
+ if(!clean && !conceptos.length){
   delete acgmResumenMap[recordKey];
  }else{
-  acgmResumenMap[recordKey]={text:clean,source:source||'manual',updatedAt:nowIso};
+  acgmResumenMap[recordKey]={
+   text:clean,
+   source:source||prev.source||'manual',
+   updatedAt:nowIso,
+   conceptos,
+   conceptosExtracted
+  };
  }
  saveAcgmResumenLocal();
  if(typeof sb!=='undefined' && sb){
   const dbKey='acgm_resumen:'+recordKey;
   try{
-   if(!clean){
+   if(!clean && !conceptos.length){
     await sb.from('acgm_auditoria_registros').delete().eq('registro_key',dbKey);
    }else{
     const payload={
      registro_key:dbKey,
      categoria_id:null,
      observacion:clean,
-     snapshot:{source:source||'manual',updated_at:nowIso},
+     snapshot:{
+      source:source||prev.source||'manual',
+      updated_at:nowIso,
+      conceptos,
+      conceptos_extracted:conceptosExtracted
+     },
      updated_at:nowIso
     };
     const res=await sb.from('acgm_auditoria_registros').upsert(payload,{onConflict:'registro_key'});
@@ -15105,7 +15163,7 @@ function updateAcgmResumenQueueUI(){
  if(!el)return;
  if(acgmResumenQueueRunning && acgmResumenQueueTotalCount>0){
   const cur=Math.min(acgmResumenQueueDoneCount+1,acgmResumenQueueTotalCount);
-  el.textContent=`Resumiendo El Silencio: ${cur} / ${acgmResumenQueueTotalCount}…`;
+  el.textContent=`Analizando El Silencio: ${cur} / ${acgmResumenQueueTotalCount}…`;
   el.hidden=false;
  }else if(acgmResumenQueueNotice){
   el.textContent=acgmResumenQueueNotice;
@@ -15116,10 +15174,13 @@ function updateAcgmResumenQueueUI(){
  }
 }
 
-async function summarizeSingleAcgmFactura(f,{force=false}={}){
+async function summarizeSingleAcgmFactura(f,{force=false,extractConcepts=true,keepManualSummary=false}={}){
  const key=getAcgmRecordKey(f);
  if(!key)throw new Error('Comprobante sin identificador.');
- if(!force && acgmResumenMap[key]?.text)return acgmResumenMap[key].text;
+ const prev=acgmResumenMap[key]||null;
+ if(!force && prev?.text && (!extractConcepts || prev?.conceptosExtracted)){
+  return prev.text;
+ }
  let invoiceUrl=String(f.url_factura||'').trim();
  if(!invoiceUrl && f.id_factura && (acgmSession?.cookie || acgmSession?.token)){
   try{
@@ -15142,13 +15203,24 @@ async function summarizeSingleAcgmFactura(f,{force=false}={}){
    empresa:f.nombre_empresa||'',
    observacion:f.observacion||'',
    nro_factura:f.nro_factura||'',
-   monto:Number(f.monto_facturado||0)
+   monto:Number(f.monto_facturado||0),
+   extract_concepts:Boolean(extractConcepts)
   }
  });
- const summary=String(res?.summary||'').trim();
- if(!summary)throw new Error('La IA no devolvió un resumen.');
- await saveAcgmResumen(key,summary,'ai');
- return summary;
+ const aiSummary=String(res?.summary||'').trim();
+ if(!aiSummary)throw new Error('La IA no devolvió un resumen.');
+ const hasConceptosField=Array.isArray(res?.conceptos);
+ if(extractConcepts && !hasConceptosField){
+  acgmConceptosPendingDeploy=true;
+ }
+ const preserveManual=(!force || keepManualSummary) && prev?.source==='manual' && Boolean(prev?.text);
+ const finalText=preserveManual?prev.text:aiSummary;
+ const finalSource=preserveManual?'manual':'ai';
+ await saveAcgmResumen(key,finalText,finalSource,{
+  conceptos:hasConceptosField?res.conceptos:(prev?.conceptos||[]),
+  conceptosExtracted:hasConceptosField?true:Boolean(prev?.conceptosExtracted)
+ });
+ return finalText;
 }
 
 function enqueueAcgmAutoResumenes(rows){
@@ -15159,7 +15231,10 @@ function enqueueAcgmAutoResumenes(rows){
   if(!isAcgmEligibleForAutoResumen(f))return false;
   const k=getAcgmRecordKey(f);
   if(!k)return false;
-  if(acgmResumenMap[k]?.text)return false;
+  const entry=acgmResumenMap[k];
+  const needsSummary=!entry?.text;
+  const needsConceptos=!acgmConceptosPendingDeploy && !entry?.conceptosExtracted;
+  if(!needsSummary && !needsConceptos)return false;
   if(acgmResumenFailedKeys.has(k))return false;
   if(acgmResumenInFlight.has(k) || existingQueueKeys.has(k))return false;
   return true;
@@ -15201,13 +15276,16 @@ async function runAcgmAutoResumenQueue(){
  try{
   while(acgmResumenQueueItems.length>0){
    if(!navigator.onLine){
-    acgmResumenQueueNotice='Resumen IA pausado (sin conexión)';
+    acgmResumenQueueNotice='Análisis IA pausado (sin conexión)';
     break;
    }
    const f=acgmResumenQueueItems.shift();
    const key=getAcgmRecordKey(f);
    acgmResumenQueueSet.delete(key);
-   if(!key || acgmResumenMap[key]?.text){
+   const entry=acgmResumenMap[key];
+   const needsSummary=!entry?.text;
+   const needsConceptos=!acgmConceptosPendingDeploy && !entry?.conceptosExtracted;
+   if(!key || (!needsSummary && !needsConceptos)){
     acgmResumenQueueDoneCount++;
     updateAcgmResumenQueueUI();
     continue;
@@ -15216,23 +15294,26 @@ async function runAcgmAutoResumenQueue(){
    if(!acgmResumenEditingKey)renderAcgmFacturas();
    updateAcgmResumenQueueUI();
    try{
-    await summarizeSingleAcgmFactura(f);
-    if(acgmCurrentDetailKey===key && $('aDetResumenInput') && !$('aDetResumenInput').matches(':focus')){
-     $('aDetResumenInput').value=acgmResumenMap[key]?.text||'';
-     if($('aDetResumenSource'))$('aDetResumenSource').textContent='(IA)';
+    await summarizeSingleAcgmFactura(f,{force:false,extractConcepts:true});
+    if(acgmCurrentDetailKey===key){
+     if($('aDetResumenInput') && !$('aDetResumenInput').matches(':focus')){
+      $('aDetResumenInput').value=acgmResumenMap[key]?.text||'';
+      if($('aDetResumenSource'))$('aDetResumenSource').textContent=acgmResumenMap[key]?.source==='manual'?'(editado)':'(IA)';
+     }
+     if(typeof renderAcgmConceptosDetail==='function')renderAcgmConceptosDetail(f);
     }
    }catch(err){
     const msg=String(err?.message||err||'');
     if(/Falta el historial de mensajes|contents/i.test(msg)){
      acgmResumenQueueItems=[];
      acgmResumenQueueSet.clear();
-     acgmResumenQueueNotice='Resumen IA pendiente de actualizar función en Supabase';
+     acgmResumenQueueNotice='Análisis IA pendiente de actualizar función en Supabase';
      break;
     }
     if(/429|quota|rate|limit|exhausted|Sesión no autorizada|expiró/i.test(msg)){
      acgmResumenQueueItems=[];
      acgmResumenQueueSet.clear();
-     acgmResumenQueueNotice='Resumen IA pausado temporalmente (cuota / sesión)';
+     acgmResumenQueueNotice='Análisis IA pausado temporalmente (cuota / sesión)';
      break;
     }
     acgmResumenFailedKeys.add(key);
@@ -15870,8 +15951,10 @@ function getFilteredAcgmFacturas(){
   }
   if(q){
    const catName=getAcgmCatById(meta.catId)?.name||'';
-   const resTxt=acgmResumenMap[getAcgmRecordKey(f)]?.text||'';
-   const hay=[f.nombre_proveedor,f.cuit,f.nro_factura,String(f.nro_acgm||''),String(f.nro_pago||''),f.nombre_empresa,f.nombre_rubro,resTxt,f.autorizado_por,f.observacion,catName,meta.obs]
+   const resEntry=acgmResumenMap[getAcgmRecordKey(f)]||null;
+   const resTxt=resEntry?.text||'';
+   const concTxt=formatAcgmConceptosText(resEntry?.conceptos);
+   const hay=[f.nombre_proveedor,f.cuit,f.nro_factura,String(f.nro_acgm||''),String(f.nro_pago||''),f.nombre_empresa,f.nombre_rubro,resTxt,concTxt,f.autorizado_por,f.observacion,catName,meta.obs]
     .some(v=>(v||'').toLocaleLowerCase('es').includes(q));
    if(!hay)return false;
   }
@@ -16605,6 +16688,59 @@ function renderAcgmFacturaDetailContent(base,det,preserveDoc=false){
   $('aDetResumenAiBtn').disabled=false;
   $('aDetResumenAiBtn').textContent='↻ IA';
  }
+ renderAcgmConceptosDetail(f);
+}
+
+function renderAcgmConceptosDetail(f){
+ const countEl=$('aDetConceptosCount');
+ const bodyEl=$('aDetConceptosBody');
+ const btn=$('aDetConceptosAiBtn');
+ if(!countEl || !bodyEl)return;
+ const key=f?getAcgmRecordKey(f):acgmCurrentDetailKey;
+ const entry=(key && acgmResumenMap[key])||null;
+ const conceptos=Array.isArray(entry?.conceptos)?entry.conceptos:[];
+ const extracted=Boolean(entry?.conceptosExtracted || conceptos.length>0);
+
+ if(btn){
+  btn.disabled=false;
+  btn.textContent=conceptos.length?'↻ Re-extraer con IA':'↻ Extraer con IA';
+ }
+
+ if(conceptos.length){
+  countEl.textContent=`(${conceptos.length} ${conceptos.length===1?'ítem':'ítems'})`;
+  bodyEl.innerHTML=`
+   <table class="acgmConceptosTable">
+    <thead>
+     <tr>
+      <th>Concepto facturado</th>
+      <th class="num">Cant.</th>
+      <th>U.M.</th>
+     </tr>
+    </thead>
+    <tbody>
+     ${conceptos.map(c=>{
+      const qStr=(c?.cantidad!=null && c.cantidad!=='' && Number.isFinite(Number(c.cantidad)))
+       ? (typeof formatQty==='function'?formatQty(Number(c.cantidad)):String(c.cantidad))
+       : '—';
+      const umStr=String(c?.unidad||'').trim()||'—';
+      return `
+       <tr>
+        <td>${esc(c?.concepto||'—')}</td>
+        <td class="num"><strong>${esc(qStr)}</strong></td>
+        <td style="white-space:nowrap;color:var(--muted)">${esc(umStr)}</td>
+       </tr>
+      `;
+     }).join('')}
+    </tbody>
+   </table>
+  `;
+ }else if(extracted){
+  countEl.textContent='(0 ítems)';
+  bodyEl.innerHTML='<div style="font-size:12px;color:var(--muted)">No se detectaron líneas de ítems detallados en este comprobante.</div>';
+ }else{
+  countEl.textContent='(sin extraer)';
+  bodyEl.innerHTML='<div style="font-size:12px;color:var(--muted)">Todavía no se extrajeron los conceptos facturados. En comprobantes de El Silencio se completa automáticamente o podés extraerlo ahora con IA.</div>';
+ }
 }
 
 async function openAcgmFacturaDetail(f,navList=null,navIdx=-1){
@@ -16661,7 +16797,9 @@ function exportAcgmComprasExcel(){
   const recKey=getAcgmRecordKey(f);
   const meta=acgmAuditMeta[recKey]||{};
   const catName=meta.catId?(getAcgmCatById(meta.catId)?.name||''):'';
-  const resTxt=acgmResumenMap[recKey]?.text||'';
+  const resEntry=acgmResumenMap[recKey]||null;
+  const resTxt=resEntry?.text||'';
+  const concTxt=formatAcgmConceptosText(resEntry?.conceptos);
   return {
    'Tipo':(f._tipoOrigen==='solicitud'||f.nro_acgm==null)?'Solicitud':'ACGM',
    'Fecha creación':f.fecha_creacion||'',
@@ -16670,6 +16808,7 @@ function exportAcgmComprasExcel(){
    'Empresa':f.nombre_empresa||'',
    'Rubro':f.nombre_rubro||'',
    'Resumen':resTxt,
+   'Conceptos':concTxt,
    'Proveedor':f.nombre_proveedor||'',
    'Categoría auditoría':catName,
    'Observación auditoría':meta.obs||'',
@@ -16834,7 +16973,7 @@ if($('aDetResumenAiBtn')){
   btn.disabled=true;
   btn.textContent='Analizando…';
   try{
-   const summary=await summarizeSingleAcgmFactura(f,{force:true});
+   const summary=await summarizeSingleAcgmFactura(f,{force:true,extractConcepts:true});
    if(aDetViewer.currentRec===f){
     if($('aDetResumenInput'))$('aDetResumenInput').value=summary;
     if($('aDetResumenSource'))$('aDetResumenSource').textContent='(IA)';
@@ -16842,6 +16981,7 @@ if($('aDetResumenAiBtn')){
      $('aDetResumenSaved').hidden=false;
      setTimeout(()=>{if($('aDetResumenSaved'))$('aDetResumenSaved').hidden=true;},2000);
     }
+    renderAcgmConceptosDetail(f);
    }
    renderAcgmFacturas();
   }catch(e){
@@ -16849,6 +16989,33 @@ if($('aDetResumenAiBtn')){
   }finally{
    btn.disabled=false;
    btn.textContent='↻ IA';
+  }
+ });
+}
+if($('aDetConceptosAiBtn')){
+ $('aDetConceptosAiBtn').addEventListener('click',async()=>{
+  const f=aDetViewer.currentRec;
+  if(!f)return;
+  const btn=$('aDetConceptosAiBtn');
+  const prevTxt=btn.textContent;
+  btn.disabled=true;
+  btn.textContent='Extrayendo…';
+  try{
+   const summary=await summarizeSingleAcgmFactura(f,{force:true,extractConcepts:true,keepManualSummary:true});
+   if(aDetViewer.currentRec===f){
+    if($('aDetResumenInput') && !$('aDetResumenInput').value.trim()){
+     $('aDetResumenInput').value=summary;
+     if($('aDetResumenSource'))$('aDetResumenSource').textContent='(IA)';
+    }
+    renderAcgmConceptosDetail(f);
+    if($('aDetConceptosDetails'))$('aDetConceptosDetails').open=true;
+   }
+   renderAcgmFacturas();
+  }catch(e){
+   alert('No se pudieron extraer los conceptos con IA: '+(e.message||e));
+  }finally{
+   btn.disabled=false;
+   btn.textContent=prevTxt||'↻ Extraer con IA';
   }
  });
 }
@@ -23993,11 +24160,13 @@ async function aiExecuteTool(name,args={}){
    const emp=String(f.nombre_empresa||'').trim();
    const nroFac=String(f.nro_factura||'').trim();
    const rubro=String(f.nombre_rubro||f.rubro||f.categoria||'').trim();
-   const resumen=(typeof acgmResumenMap==='object' && recKey && acgmResumenMap[recKey]?.text)?acgmResumenMap[recKey].text:'';
+   const resEntry=(typeof acgmResumenMap==='object' && recKey)?acgmResumenMap[recKey]:null;
+   const resumen=resEntry?.text||'';
+   const concTxt=typeof formatAcgmConceptosText==='function'?formatAcgmConceptosText(resEntry?.conceptos):'';
    if(provQ && !prov.toLocaleLowerCase('es').includes(provQ))return false;
    if(empQ && !emp.toLocaleLowerCase('es').includes(empQ))return false;
    if(busqQ){
-    const hay=[nroFac,String(f.nro_acgm||''),prov,emp,rubro,resumen,f.observacion||'',meta.obs||'']
+    const hay=[nroFac,String(f.nro_acgm||''),prov,emp,rubro,resumen,concTxt,f.observacion||'',meta.obs||'']
      .some(v=>String(v).toLocaleLowerCase('es').includes(busqQ));
     if(!hay)return false;
    }
@@ -24008,7 +24177,9 @@ async function aiExecuteTool(name,args={}){
    const recKey=getAcgmRecordKey(f);
    const meta=auditMap[recKey]||{};
    const catName=meta.catId?(getAcgmCatById(meta.catId)?.name||meta.catId):'';
-   const resumen=(typeof acgmResumenMap==='object' && recKey && acgmResumenMap[recKey]?.text)?acgmResumenMap[recKey].text:'';
+   const resEntry=(typeof acgmResumenMap==='object' && recKey)?acgmResumenMap[recKey]:null;
+   const resumen=resEntry?.text||'';
+   const concTxt=typeof formatAcgmConceptosText==='function'?formatAcgmConceptosText(resEntry?.conceptos):'';
    return {
     Fecha:String(f.fecha_creacion||'').slice(0,10),
     Origen:f._tipoOrigen==='solicitud'?'Solicitud':'ACGM',
@@ -24017,6 +24188,7 @@ async function aiExecuteTool(name,args={}){
     Proveedor:String(f.nombre_proveedor||f.razon_social||f.proveedor||''),
     Rubro:String(f.nombre_rubro||f.rubro||f.categoria||''),
     Resumen:resumen,
+    Conceptos:concTxt,
     MontoFacturado:Number(f.monto_facturado||0),
     MontoAPagar:Number(f.monto_pagar||0),
     EstadoPago:String(f.estado_pago||f.estado||''),
