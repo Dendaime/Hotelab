@@ -1243,6 +1243,19 @@ html[data-theme="dark"] .vDetItemRow.markOrange td:first-child{box-shadow:inset 
 .vDetMarkDot{display:inline-block;width:9px;height:9px;border-radius:3px;vertical-align:middle;margin-right:4px}
 .vDetMarkDot.g{background:#2e8b57}
 .vDetMarkDot.o{background:#d97706}
+.vDetAiHBadge{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:5px;font-size:10px;font-weight:900;line-height:1;margin-left:6px;vertical-align:middle;letter-spacing:0;flex-shrink:0}
+.vDetAiHBadge.green{background:#16a34a;color:#ffffff}
+.vDetAiHBadge.orange{background:#d97706;color:#ffffff}
+html[data-theme="dark"] .vDetAiHBadge.green{background:#22c55e;color:#052e16}
+html[data-theme="dark"] .vDetAiHBadge.orange{background:#f59e0b;color:#271203}
+.vDetAiReason{font-size:11px;color:#b45309;font-weight:500;margin-top:2px;line-height:1.25}
+html[data-theme="dark"] .vDetAiReason{color:#fbbf24}
+.vDetReconBtn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:9px;border:1px solid var(--accent2);background:var(--panel);color:var(--accent2);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .14s,color .14s}
+.vDetReconBtn:hover{background:var(--accent2);color:#fff}
+.vDetReconBtn:disabled{opacity:.55;cursor:wait}
+.vDetReconBanner{font-size:11.5px;padding:7px 10px;border-top:1px solid var(--line);background:var(--panel2);color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vDetReconBanner.warn{background:#fff7ed;color:#9a3412;border-top-color:#fed7aa}
+html[data-theme="dark"] .vDetReconBanner.warn{background:#331e0e;color:#fdba74;border-top-color:#7c2d12}
 /* =========================================================
    ASISTENTE IA FLOTANTE "HOTELAB" (ESQUINA INFERIOR DERECHA)
    ========================================================= */
@@ -2042,6 +2055,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
      <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">
       <span id="vCountLabel">Listo para consultar</span>
       <span id="vResumenQueueStatus" class="acgmResumenQueueBadge" hidden></span>
+      <span id="vReconQueueStatus" class="acgmResumenQueueBadge" hidden></span>
      </span>
      <span>Clic simple: ítems, evidencias y firmas · Clic sostenido (o derecho): categorizar</span>
     </div>
@@ -3173,6 +3187,10 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
     <p id="vDetMeta">—</p>
    </div>
    <div class="vDetHeadActs">
+    <button type="button" class="vDetReconBtn" id="vDetReconBtn" title="Cruzar ítems registrados contra el comprobante usando IA de Hotelab">
+     <span class="vDetAiHBadge green" style="margin:0;width:15px;height:15px;font-size:9.5px">H</span>
+     <span>Conciliar IA</span>
+    </button>
     <button type="button" class="vDetCatBtn" id="vDetCatBtn" title="Asignar o cambiar categoría">
      <span class="acgmCatDot" style="width:8px;height:8px;flex:0 0 8px;background:var(--line)"></span>
      <span class="vDetCatBtnLabel">Categoría</span>
@@ -3206,9 +3224,11 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
       </thead>
       <tbody id="vDetItemsRows"></tbody>
      </table>
+     <div id="vDetReconBanner" class="vDetReconBanner" hidden></div>
      <div class="vDetMarkHint">
       <span><span class="vDetMarkDot g"></span>Toque/clic corto: Verde</span>
       <span><span class="vDetMarkDot o"></span>Mantener presionado: Naranja</span>
+      <span><span class="vDetAiHBadge green" style="margin:0 4px 0 0;width:14px;height:14px;font-size:9px">H</span>Validado IA</span>
       <span>· Repetir para quitar</span>
      </div>
     </div>
@@ -12982,6 +13002,34 @@ function saveVestaAuditCatsLocal(){
  try{localStorage.setItem(VESTA_AUDIT_CATS_KEY,JSON.stringify(vestaAuditCats));}catch{}
 }
 
+const VESTA_AUTO_CAT_DEFS={
+ sin_observaciones_h:{id:'vcat_auto_sin_obs_h',name:'SIN OBSERVACIONES H',color:'#16a34a'},
+ con_desvios_h:{id:'vcat_auto_con_desvios_h',name:'CON DESVIOS H',color:'#d97706'},
+ sin_comprobante:{id:'vcat_auto_sin_comprobante',name:'SIN COMPROBANTE',color:'#dc2626'}
+};
+
+function normVestaCatName(s){
+ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
+}
+
+function ensureVestaAutoCategory(typeKey){
+ const def=VESTA_AUTO_CAT_DEFS[typeKey];
+ if(!def)return null;
+ const targetNorm=normVestaCatName(def.name);
+ let existing=vestaAuditCats.find(c=>c.id===def.id || normVestaCatName(c.name)===targetNorm);
+ if(existing)return existing;
+ const newCat={id:def.id,name:def.name,color:def.color};
+ vestaAuditCats.push(newCat);
+ saveVestaAuditCatsLocal();
+ if(typeof sb!=='undefined' && sb){
+  sb.from('acgm_auditoria_categorias')
+   .upsert({id:newCat.id,nombre:newCat.name,color:newCat.color},{onConflict:'id'})
+   .then(()=>{}).catch(()=>{});
+ }
+ renderVestaCatFilterUI();
+ return newCat;
+}
+
 function renderVestaCatFilterUI(){
  if(!$('vCatAllBtn') || !$('vCatFilterBtn') || !$('vCatFilterPopover'))return;
  const hasFilter=vestaSelectedCatIds.size>0;
@@ -13082,6 +13130,7 @@ async function loadVestaRecepciones(){
   backfillVestaAuditSnapshots(vestaRecepcionesRaw);
   renderVestaRecepciones();
   if(typeof enqueueVestaAutoResumenes==='function')enqueueVestaAutoResumenes(vestaRecepcionesRaw);
+  if(typeof enqueueVestaAutoReconciliaciones==='function')enqueueVestaAutoReconciliaciones(vestaRecepcionesRaw);
  }catch(e){
   showVestaError(`Error al consultar planillas (${uLabel}): `+(e.message||e));
   $('vCountLabel').textContent='Error de consulta';
@@ -13962,13 +14011,29 @@ function vestaRecordHasExpiredSignedUrl(r){
 
 const VESTA_ITEM_MARKS_LS_KEY='hotelab_vesta_item_marks_v1';
 let vestaItemMarksMap=(()=>{try{return JSON.parse(localStorage.getItem(VESTA_ITEM_MARKS_LS_KEY)||'{}')||{};}catch{return {};}})();
+let vestaReconExtraMap={};
 
 function saveVestaItemMarksLocal(){
  try{localStorage.setItem(VESTA_ITEM_MARKS_LS_KEY,JSON.stringify(vestaItemMarksMap));}catch{}
 }
 
-function getVestaItemMarkKey(planillaKey,it,idx){
- const unit=(typeof activeVestaUnit==='string' && activeVestaUnit)?activeVestaUnit:'HMS';
+function parseVestaItemMark(raw){
+ if(!raw)return {color:'',ai:false,reason:''};
+ if(typeof raw==='string'){
+  const s=raw.trim().toLowerCase();
+  if(s==='green' || s==='green:h')return {color:'green',ai:s.endsWith(':h'),reason:''};
+  if(s==='orange' || s==='orange:h')return {color:'orange',ai:s.endsWith(':h'),reason:''};
+  return {color:'',ai:false,reason:''};
+ }
+ if(typeof raw==='object'){
+  const c=(raw.color==='green' || raw.color==='orange')?raw.color:'';
+  return {color:c,ai:!!raw.ai,reason:String(raw.reason||'').trim()};
+ }
+ return {color:'',ai:false,reason:''};
+}
+
+function getVestaItemMarkKey(planillaKey,it,idx,unitOverride=null){
+ const unit=(unitOverride || (typeof activeVestaUnit==='string' && activeVestaUnit) || 'HMS').toUpperCase();
  const rawItemId=it?.id_item??it?.id_movimiento??it?.id_insumo??null;
  const itemPart=(rawItemId!=null && rawItemId!=='')
   ? String(rawItemId)
@@ -13980,10 +14045,36 @@ function applyVestaItemMarksToDom(tbody){
  if(!tbody)return;
  tbody.querySelectorAll('tr[data-vitem-mark-key]').forEach(tr=>{
   const k=tr.dataset.vitemMarkKey;
-  const col=vestaItemMarksMap[k]||'';
-  tr.classList.toggle('markGreen',col==='green');
-  tr.classList.toggle('markOrange',col==='orange');
+  const m=parseVestaItemMark(vestaItemMarksMap[k]);
+  tr.classList.toggle('markGreen',m.color==='green');
+  tr.classList.toggle('markOrange',m.color==='orange');
+  const firstTd=tr.querySelector('td');
+  if(firstTd){
+   const baseName=tr.dataset.vitemName || firstTd.querySelector('strong')?.textContent || '—';
+   const badgeHtml=(m.color && m.ai)
+    ? `<span class="vDetAiHBadge ${m.color}" title="${esc(m.color==='green'?'Validado automáticamente por Hotelab IA':(m.reason?`Desvío detectado por Hotelab IA: ${m.reason}`:'Desvío detectado por Hotelab IA'))}">H</span>`
+    : '';
+   const reasonHtml=(m.color==='orange' && m.ai && m.reason)
+    ? `<div class="vDetAiReason">${esc(m.reason)}</div>`
+    : '';
+   firstTd.innerHTML=`<strong>${esc(baseName)}</strong>${badgeHtml}${reasonHtml}`;
+  }
  });
+}
+
+function updateVDetReconBanner(r){
+ const banner=$('vDetReconBanner');
+ if(!banner)return;
+ const key=r?getVestaRecordKey(r):'';
+ const extras=key?(vestaReconExtraMap[key]||[]):[];
+ if(extras.length){
+  banner.className='vDetReconBanner warn';
+  banner.innerHTML=`<span><strong>Hotelab IA:</strong> En el comprobante figuran ítems no cargados en la planilla: ${esc(extras.join(', '))}</span>`;
+  banner.hidden=false;
+ }else{
+  banner.hidden=true;
+  banner.innerHTML='';
+ }
 }
 
 async function loadVestaItemMarksForPlanilla(planillaKey){
@@ -13991,20 +14082,33 @@ async function loadVestaItemMarksForPlanilla(planillaKey){
  const unit=(typeof activeVestaUnit==='string' && activeVestaUnit)?activeVestaUnit:'HMS';
  const prefix=`vesta_item_mark:${unit}:${planillaKey}:`;
  try{
-  const {data,error}=await sb
+  let res=await sb
    .from('acgm_auditoria_registros')
-   .select('registro_key,observacion')
+   .select('registro_key,observacion,snapshot')
    .like('registro_key',`${prefix}%`)
    .limit(500);
-  if(error || !Array.isArray(data))return;
-  // Limpiar claves viejas de esta planilla y cargar estado actual del servidor
+  if(res.error){
+   res=await sb
+    .from('acgm_auditoria_registros')
+    .select('registro_key,observacion')
+    .like('registro_key',`${prefix}%`)
+    .limit(500);
+  }
+  const data=res.data;
+  if(res.error || !Array.isArray(data))return;
   Object.keys(vestaItemMarksMap).forEach(k=>{
    if(k.startsWith(prefix))delete vestaItemMarksMap[k];
   });
   data.forEach(r=>{
-   const col=String(r.observacion||'').trim();
-   if(col==='green' || col==='orange'){
-    vestaItemMarksMap[r.registro_key]=col;
+   const parsed=parseVestaItemMark(r.observacion);
+   if(parsed.color){
+    const snapReason=(r.snapshot && typeof r.snapshot==='object' && r.snapshot.reason)?String(r.snapshot.reason):'';
+    const snapAi=(r.snapshot && typeof r.snapshot==='object' && r.snapshot.source==='ai');
+    vestaItemMarksMap[r.registro_key]={
+     color:parsed.color,
+     ai:parsed.ai || snapAi,
+     reason:snapReason
+    };
    }
   });
   saveVestaItemMarksLocal();
@@ -14016,26 +14120,33 @@ async function loadVestaItemMarksForPlanilla(planillaKey){
  }
 }
 
-async function setVestaItemMark(markKey,color){
+async function setVestaItemMark(markKey,color,{ai=false,reason='',skipDom=false}={}){
  if(!markKey)return;
  const nextColor=(color==='green' || color==='orange')?color:'';
- if(nextColor)vestaItemMarksMap[markKey]=nextColor;
+ if(nextColor)vestaItemMarksMap[markKey]={color:nextColor,ai:!!ai,reason:String(reason||'').trim()};
  else delete vestaItemMarksMap[markKey];
  saveVestaItemMarksLocal();
- applyVestaItemMarksToDom($('vDetItemsRows'));
+ if(!skipDom)applyVestaItemMarksToDom($('vDetItemsRows'));
 
  if(!navigator.onLine || typeof sb==='undefined' || !sb)return;
  try{
   if(nextColor){
-   const {error}=await sb
+   const obsVal=ai?`${nextColor}:h`:nextColor;
+   const payload={
+    registro_key:markKey,
+    categoria_id:null,
+    observacion:obsVal,
+    snapshot:{source:ai?'ai':'manual',reason:String(reason||'').trim()},
+    updated_at:new Date().toISOString()
+   };
+   const res=await sb
     .from('acgm_auditoria_registros')
-    .upsert({
-     registro_key:markKey,
-     categoria_id:null,
-     observacion:nextColor,
-     updated_at:new Date().toISOString()
-    },{onConflict:'registro_key'});
-   if(error)throw error;
+    .upsert(payload,{onConflict:'registro_key'});
+   if(res.error){
+    delete payload.snapshot;
+    const fb=await sb.from('acgm_auditoria_registros').upsert(payload,{onConflict:'registro_key'});
+    if(fb.error)throw fb.error;
+   }
   }else{
    const {error}=await sb
     .from('acgm_auditoria_registros')
@@ -14076,8 +14187,8 @@ function bindVestaItemMarkHandlers(tbody){
     if(moved)return;
     longTriggered=true;
     if(navigator.vibrate)try{navigator.vibrate(15);}catch{}
-    const cur=vestaItemMarksMap[mKey]||'';
-    setVestaItemMark(mKey,cur==='orange'?'':'orange');
+    const cur=parseVestaItemMark(vestaItemMarksMap[mKey]);
+    setVestaItemMark(mKey,(cur.color==='orange' && !cur.ai)?'':'orange',{ai:false,reason:''});
    },LONG_PRESS_MS);
   });
 
@@ -14094,8 +14205,8 @@ function bindVestaItemMarkHandlers(tbody){
    const hadTimer=!!timer;
    clearTimer();
    if(longTriggered || moved || !hadTimer)return;
-   const cur=vestaItemMarksMap[mKey]||'';
-   setVestaItemMark(mKey,cur==='green'?'':'green');
+   const cur=parseVestaItemMark(vestaItemMarksMap[mKey]);
+   setVestaItemMark(mKey,(cur.color==='green' && !cur.ai)?'':'green',{ai:false,reason:''});
   });
 
   tr.addEventListener('pointercancel',()=>{
@@ -14120,6 +14231,11 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
  vDetViewer.currentRec=r;
  vestaCurrentDetailKey=getVestaRecordKey(r);
  updateVDetCatButton();
+ if($('vDetReconBtn')){
+  $('vDetReconBtn').disabled=false;
+  const sp=$('vDetReconBtn').querySelector('span:last-child');
+  if(sp)sp.textContent='Conciliar IA';
+ }
 
  if(Array.isArray(navList)){
   vDetViewer.list=navList;
@@ -14201,11 +14317,10 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
   ? items.map((it,idx)=>{
      const hasDiff=it.cantidad_real!=null && Number(it.cantidad)!==Number(it.cantidad_real);
      const mKey=getVestaItemMarkKey(planillaMarkKey,it,idx);
-     const curMark=vestaItemMarksMap[mKey]||'';
-     const markCls=curMark==='green'?'markGreen':(curMark==='orange'?'markOrange':'');
+     const insumoName=it.nombre_insumo||it.insumo||'—';
      return `
-      <tr class="vDetItemRow ${markCls}" data-vitem-mark-key="${esc(mKey)}" title="Clic/toque corto: Verde · Mantener presionado: Naranja">
-       <td><strong>${esc(it.nombre_insumo||it.insumo||'—')}</strong></td>
+      <tr class="vDetItemRow" data-vitem-mark-key="${esc(mKey)}" data-vitem-name="${esc(insumoName)}" title="Clic/toque corto: Verde · Mantener presionado: Naranja">
+       <td><strong>${esc(insumoName)}</strong></td>
        <td>${esc(it.unidad_medida||it.unidad||'—')}</td>
        <td class="num">${hasDiff?`<span class="qtyOld">${formatQty(it.cantidad)}</span>`:formatQty(it.cantidad)}</td>
        <td class="num ${hasDiff?'qtyDiff':''}">${it.cantidad_real!=null?formatQty(it.cantidad_real):'—'}</td>
@@ -14215,6 +14330,8 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
     }).join('')
   : '<tr><td colspan="5" style="text-align:center;color:var(--muted)">Sin ítems detallados</td></tr>';
 
+ applyVestaItemMarksToDom($('vDetItemsRows'));
+ updateVDetReconBanner(r);
  bindVestaItemMarkHandlers($('vDetItemsRows'));
  loadVestaItemMarksForPlanilla(planillaMarkKey);
 
@@ -14860,6 +14977,9 @@ async function loadAcgmAuditState(){
   if(vestaRecepcionesRaw.length && typeof enqueueVestaAutoResumenes==='function'){
    enqueueVestaAutoResumenes(vestaRecepcionesRaw);
   }
+  if(vestaRecepcionesRaw.length && typeof enqueueVestaAutoReconciliaciones==='function'){
+   enqueueVestaAutoReconciliaciones(vestaRecepcionesRaw);
+  }
  }catch{
   acgmAuditStateLoaded=true;
  }
@@ -15271,6 +15391,263 @@ async function runVestaAutoResumenQueue(){
    vestaResumenQueueTotalCount=0;
   }
   updateVestaResumenQueueUI();
+ }
+}
+
+const vestaReconInFlight=new Set();
+const vestaReconQueueSet=new Set();
+const vestaReconFailedKeys=new Set();
+let vestaReconQueueItems=[];
+let vestaReconQueueRunning=false;
+let vestaReconQueueDoneCount=0;
+let vestaReconQueueTotalCount=0;
+let vestaReconQueueNotice='';
+
+function updateVestaReconQueueUI(){
+ const el=$('vReconQueueStatus');
+ if(!el)return;
+ if(vestaReconQueueRunning && vestaReconQueueTotalCount>0){
+  const cur=Math.min(vestaReconQueueDoneCount+1,vestaReconQueueTotalCount);
+  el.textContent=`Conciliando IA: ${cur} / ${vestaReconQueueTotalCount}…`;
+  el.hidden=false;
+ }else if(vestaReconQueueNotice){
+  el.textContent=vestaReconQueueNotice;
+  el.hidden=false;
+ }else{
+  el.textContent='';
+  el.hidden=true;
+ }
+}
+
+async function reconcileSingleVestaRecepcion(r,{force=false,unit=null}={}){
+ if(!r)throw new Error('Planilla inválida.');
+ const u=String(unit||(typeof activeVestaUnit==='string'?activeVestaUnit:'HMS')||'HMS').toUpperCase();
+ const planillaKey=getVestaRecordKey(r);
+ if(!planillaKey)throw new Error('Planilla sin identificador.');
+ if(!force && acgmAuditMeta[planillaKey]?.catId){
+  return {skipped:true,reason:'already_categorized'};
+ }
+
+ const docUrls=[r.url_comprobante,r.url_factura_pago]
+  .map(x=>String(x||'').trim())
+  .filter((x,i,arr)=>x && arr.indexOf(x)===i);
+
+ if(!docUrls.length){
+  const sinCompCat=ensureVestaAutoCategory('sin_comprobante');
+  if(sinCompCat)assignVestaCategory(r,sinCompCat.id);
+  delete vestaReconExtraMap[planillaKey];
+  if(vestaCurrentDetailKey===planillaKey)updateVDetReconBanner(r);
+  return {status:'sin_comprobante',category:sinCompCat?.name||'SIN COMPROBANTE'};
+ }
+
+ if(typeof vestaRecordHasExpiredSignedUrl==='function' && vestaRecordHasExpiredSignedUrl(r)){
+  throw new Error('El enlace del comprobante venció. Tocá Consultar para renovarlo.');
+ }
+
+ const items=Array.isArray(r.items)?r.items:[];
+ if(!items.length){
+  const desvCat=ensureVestaAutoCategory('con_desvios_h');
+  if(desvCat)assignVestaCategory(r,desvCat.id);
+  return {status:'con_desvios',category:desvCat?.name||'CON DESVIOS H'};
+ }
+
+ const payloadItems=items.map((it,idx)=>({
+  idx,
+  nombre:String(it.nombre_insumo||it.insumo||'').trim(),
+  unidad:String(it.unidad_medida||it.unidad||'').trim(),
+  cant_facturada:it.cantidad!=null?Number(it.cantidad):null,
+  cant_real:it.cantidad_real!=null?Number(it.cantidad_real):null
+ }));
+
+ const res=await aiCallEdge({
+  action:'reconcile_recepcion',
+  recepcion:{
+   url:docUrls[0],
+   extra_urls:docUrls.slice(1),
+   proveedor:r.proveedor_nombre||r.nombre_proveedor||'',
+   numero_documento:r.numero_documento||'',
+   tipo_ingreso:r.tipo_ingreso||'',
+   items:payloadItems
+  }
+ });
+
+ const resItems=Array.isArray(res?.items)?res.items:[];
+ const resByIdx=new Map();
+ resItems.forEach(x=>{
+  const i=Number(x?.idx);
+  if(Number.isFinite(i))resByIdx.set(i,x);
+ });
+
+ const nowIso=new Date().toISOString();
+ const dbRows=[];
+ let allItemsOk=items.length>0 && res?.legible!==false;
+
+ items.forEach((it,idx)=>{
+  const mKey=getVestaItemMarkKey(planillaKey,it,idx,u);
+  const aiRow=resByIdx.get(idx);
+  const hasQtyDiff=it.cantidad_real!=null && it.cantidad!=null && Math.abs(Number(it.cantidad)-Number(it.cantidad_real))>0.0001;
+  const isOk=!hasQtyDiff && res?.legible!==false && aiRow?.status==='ok';
+  const color=isOk?'green':'orange';
+  const reason=isOk?'':String(aiRow?.motivo||(hasQtyDiff?`Dif. facturada (${it.cantidad}) vs real (${it.cantidad_real})`:'No coincide con comprobante')).trim();
+  if(!isOk)allItemsOk=false;
+
+  vestaItemMarksMap[mKey]={color,ai:true,reason};
+  dbRows.push({
+   registro_key:mKey,
+   categoria_id:null,
+   observacion:`${color}:h`,
+   snapshot:{source:'ai',reason},
+   updated_at:nowIso
+  });
+ });
+
+ saveVestaItemMarksLocal();
+
+ if(navigator.onLine && typeof sb!=='undefined' && sb && dbRows.length){
+  try{
+   const upRes=await sb.from('acgm_auditoria_registros').upsert(dbRows,{onConflict:'registro_key'});
+   if(upRes.error){
+    const fbRows=dbRows.map(({snapshot,...rest})=>rest);
+    await sb.from('acgm_auditoria_registros').upsert(fbRows,{onConflict:'registro_key'});
+   }
+  }catch(e){
+   console.warn('Error guardando conciliación IA de ítems:',e);
+  }
+ }
+
+ const faltantes=Array.isArray(res?.faltantes_en_planilla)?res.faltantes_en_planilla.filter(Boolean):[];
+ if(faltantes.length){
+  vestaReconExtraMap[planillaKey]=faltantes;
+  allItemsOk=false;
+ }else{
+  delete vestaReconExtraMap[planillaKey];
+ }
+
+ const finalAllOk=allItemsOk && res?.all_ok!==false;
+ const targetCat=ensureVestaAutoCategory(finalAllOk?'sin_observaciones_h':'con_desvios_h');
+ if(targetCat){
+  assignVestaCategory(r,targetCat.id);
+ }
+
+ if(vestaCurrentDetailKey===planillaKey){
+  applyVestaItemMarksToDom($('vDetItemsRows'));
+  updateVDetReconBanner(r);
+  if(typeof updateVDetCatButton==='function')updateVDetCatButton();
+ }
+
+ return {
+  status:finalAllOk?'sin_observaciones':'con_desvios',
+  category:targetCat?.name||'',
+  faltantes
+ };
+}
+
+function enqueueVestaAutoReconciliaciones(rows){
+ if(!acgmAuditStateLoaded || !Array.isArray(rows) || !rows.length)return;
+ if(typeof sb==='undefined' || !sb)return;
+ const unit=String(typeof activeVestaUnit==='string'?activeVestaUnit:'HMS').toUpperCase();
+
+ // 1) Asignación instantánea para planillas sin comprobante y sin categoría (no consume IA)
+ rows.forEach(r=>{
+  const key=getVestaRecordKey(r);
+  if(!key || acgmAuditMeta[key]?.catId)return;
+  const hasDoc=!!(String(r.url_comprobante||'').trim() || String(r.url_factura_pago||'').trim());
+  if(!hasDoc){
+   const sinCompCat=ensureVestaAutoCategory('sin_comprobante');
+   if(sinCompCat)assignVestaCategory(r,sinCompCat.id);
+  }
+ });
+
+ // 2) Cola IA en segundo plano para planillas con comprobante y sin categoría
+ if(typeof aiCallEdge!=='function' || !navigator.onLine)return;
+ const existingQueueKeys=new Set(vestaReconQueueItems.map(x=>x.queueKey));
+ const candidates=[];
+ rows.forEach(r=>{
+  const recKey=getVestaRecordKey(r);
+  if(!recKey || acgmAuditMeta[recKey]?.catId)return;
+  const hasDoc=!!(String(r.url_comprobante||'').trim() || String(r.url_factura_pago||'').trim());
+  if(!hasDoc)return;
+  if(typeof vestaRecordHasExpiredSignedUrl==='function' && vestaRecordHasExpiredSignedUrl(r))return;
+  const queueKey=`${unit}:${recKey}`;
+  if(vestaReconFailedKeys.has(queueKey))return;
+  if(vestaReconInFlight.has(queueKey) || existingQueueKeys.has(queueKey))return;
+  candidates.push({r,unit,recKey,queueKey});
+ });
+ if(!candidates.length)return;
+ candidates.sort((a,b)=>{
+  const da=getVestaRecepcionIsoDate(a.r);
+  const db=getVestaRecepcionIsoDate(b.r);
+  if(db!==da)return db.localeCompare(da);
+  const ca=String(a.r.fecha_recepcion||a.r.fecha_documento||'');
+  const cb=String(b.r.fecha_recepcion||b.r.fecha_documento||'');
+  if(cb!==ca)return cb.localeCompare(ca);
+  return Number(b.r.id_recepcion||b.r.id||0)-Number(a.r.id_recepcion||a.r.id||0);
+ });
+ candidates.forEach(item=>{
+  vestaReconQueueSet.add(item.queueKey);
+  vestaReconQueueItems.push(item);
+ });
+ vestaReconQueueTotalCount=vestaReconQueueDoneCount+vestaReconQueueItems.length;
+ vestaReconQueueNotice='';
+ updateVestaReconQueueUI();
+ if(!vestaReconQueueRunning)runVestaAutoReconciliacionesQueue();
+}
+
+async function runVestaAutoReconciliacionesQueue(){
+ if(vestaReconQueueRunning)return;
+ vestaReconQueueRunning=true;
+ vestaReconQueueDoneCount=0;
+ vestaReconQueueTotalCount=vestaReconQueueItems.length;
+ updateVestaReconQueueUI();
+ try{
+  while(vestaReconQueueItems.length>0){
+   if(!navigator.onLine){
+    vestaReconQueueNotice='Conciliación IA pausada (sin conexión)';
+    break;
+   }
+   const entry=vestaReconQueueItems.shift();
+   const {r,unit,recKey,queueKey}=entry;
+   vestaReconQueueSet.delete(queueKey);
+   if(!recKey || acgmAuditMeta[recKey]?.catId){
+    vestaReconQueueDoneCount++;
+    updateVestaReconQueueUI();
+    continue;
+   }
+   vestaReconInFlight.add(queueKey);
+   updateVestaReconQueueUI();
+   try{
+    await reconcileSingleVestaRecepcion(r,{force:false,unit});
+   }catch(err){
+    const msg=String(err?.message||err||'');
+    if(/Falta el historial de mensajes|contents/i.test(msg)){
+     vestaReconQueueItems=[];
+     vestaReconQueueSet.clear();
+     vestaReconQueueNotice='Conciliación IA pendiente de actualizar función en Supabase';
+     break;
+    }
+    if(/429|quota|rate|limit|exhausted|Sesión no autorizada|expiró/i.test(msg)){
+     vestaReconQueueItems=[];
+     vestaReconQueueSet.clear();
+     vestaReconQueueNotice='Conciliación IA pausada temporalmente (cuota / sesión)';
+     break;
+    }
+    vestaReconFailedKeys.add(queueKey);
+   }finally{
+    vestaReconInFlight.delete(queueKey);
+    vestaReconQueueDoneCount++;
+    updateVestaReconQueueUI();
+   }
+   if(vestaReconQueueItems.length>0){
+    await new Promise(r=>setTimeout(r,1800));
+   }
+  }
+ }finally{
+  vestaReconQueueRunning=false;
+  if(!vestaReconQueueItems.length){
+   vestaReconQueueDoneCount=0;
+   vestaReconQueueTotalCount=0;
+  }
+  updateVestaReconQueueUI();
  }
 }
 
@@ -16541,6 +16918,24 @@ if($('vDetResumenAiBtn')){
   }finally{
    btn.disabled=false;
    btn.textContent='↻ IA';
+  }
+ });
+}
+if($('vDetReconBtn')){
+ $('vDetReconBtn').addEventListener('click',async()=>{
+  const r=vDetViewer?.currentRec;
+  if(!r)return;
+  const btn=$('vDetReconBtn');
+  const sp=btn.querySelector('span:last-child');
+  btn.disabled=true;
+  if(sp)sp.textContent='Conciliando…';
+  try{
+   await reconcileSingleVestaRecepcion(r,{force:true});
+  }catch(e){
+   alert('No se pudo conciliar con IA: '+(e.message||e));
+  }finally{
+   btn.disabled=false;
+   if(sp)sp.textContent='Conciliar IA';
   }
  });
 }

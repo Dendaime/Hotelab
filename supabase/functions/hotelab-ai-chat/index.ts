@@ -273,6 +273,42 @@ Deno.serve(async (req: Request) => {
     const endpoint =
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
 
+    const fetchFileAsInlinePart = async (
+      fileUrl: string,
+    ): Promise<{ inline_data: { mime_type: string; data: string } } | null> => {
+      const cleanUrl = String(fileUrl || "").trim();
+      if (!cleanUrl || !/^https?:\/\//i.test(cleanUrl)) return null;
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 22000);
+        const fileRes = await fetch(cleanUrl, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!fileRes.ok) return null;
+        const rawCt = (fileRes.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+        let mime = rawCt;
+        if (!mime || mime === "application/octet-stream" || mime === "binary/octet-stream") {
+          const lowerUrl = cleanUrl.split("?")[0].toLowerCase();
+          if (lowerUrl.endsWith(".pdf")) mime = "application/pdf";
+          else if (lowerUrl.endsWith(".png")) mime = "image/png";
+          else if (lowerUrl.endsWith(".webp")) mime = "image/webp";
+          else if (lowerUrl.endsWith(".jpg") || lowerUrl.endsWith(".jpeg")) mime = "image/jpeg";
+        }
+        const allowedMimes = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
+        if (!allowedMimes.has(mime)) return null;
+        const ab = await fileRes.arrayBuffer();
+        if (ab.byteLength <= 0 || ab.byteLength > 12 * 1024 * 1024) return null;
+        const bytes = new Uint8Array(ab);
+        let binary = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+        }
+        return { inline_data: { mime_type: mime, data: btoa(binary) } };
+      } catch {
+        return null;
+      }
+    };
+
     if (action === "summarize_invoice") {
       const inv = (body?.invoice && typeof body.invoice === "object")
         ? (body.invoice as Record<string, unknown>)
@@ -284,42 +320,7 @@ Deno.serve(async (req: Request) => {
       const observacion = String(inv.observacion || "").trim();
       const nroFactura = String(inv.nro_factura || "").trim();
 
-      let inlinePart: { inline_data: { mime_type: string; data: string } } | null = null;
-      if (url && /^https?:\/\//i.test(url)) {
-        try {
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 20000);
-          const fileRes = await fetch(url, { signal: ctrl.signal });
-          clearTimeout(timer);
-          if (fileRes.ok) {
-            const rawCt = (fileRes.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-            let mime = rawCt;
-            if (!mime || mime === "application/octet-stream" || mime === "binary/octet-stream") {
-              const lowerUrl = url.split("?")[0].toLowerCase();
-              if (lowerUrl.endsWith(".pdf")) mime = "application/pdf";
-              else if (lowerUrl.endsWith(".png")) mime = "image/png";
-              else if (lowerUrl.endsWith(".webp")) mime = "image/webp";
-              else if (lowerUrl.endsWith(".jpg") || lowerUrl.endsWith(".jpeg")) mime = "image/jpeg";
-            }
-            const allowedMimes = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
-            if (allowedMimes.has(mime)) {
-              const ab = await fileRes.arrayBuffer();
-              if (ab.byteLength > 0 && ab.byteLength <= 12 * 1024 * 1024) {
-                const bytes = new Uint8Array(ab);
-                let binary = "";
-                const chunk = 0x8000;
-                for (let i = 0; i < bytes.length; i += chunk) {
-                  binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
-                }
-                const b64 = btoa(binary);
-                inlinePart = { inline_data: { mime_type: mime, data: b64 } };
-              }
-            }
-          }
-        } catch {
-          inlinePart = null;
-        }
-      }
+      const inlinePart = await fetchFileAsInlinePart(url);
 
       const promptLines = [
         "Sos un auditor operativo y contable hotelero en Argentina.",
@@ -386,6 +387,189 @@ Deno.serve(async (req: Request) => {
         ok: true,
         summary,
         usedFile: Boolean(inlinePart),
+        model: geminiModel,
+      });
+    }
+
+    if (action === "reconcile_recepcion") {
+      const rec = (body?.recepcion && typeof body.recepcion === "object")
+        ? (body.recepcion as Record<string, unknown>)
+        : {};
+      const rawUrls: string[] = [];
+      if (typeof rec.url === "string" && rec.url.trim()) rawUrls.push(rec.url.trim());
+      if (Array.isArray(rec.extra_urls)) {
+        for (const u of rec.extra_urls) {
+          const s = String(u || "").trim();
+          if (s && !rawUrls.includes(s)) rawUrls.push(s);
+        }
+      }
+      const itemsRaw = Array.isArray(rec.items) ? rec.items : [];
+      if (!itemsRaw.length) {
+        return jsonResp({ ok: false, code: "NO_ITEMS", error: "La planilla no tiene ítems cargados para conciliar." }, 400);
+      }
+      if (!rawUrls.length) {
+        return jsonResp({ ok: false, code: "NO_DOCUMENT", error: "La planilla no tiene comprobante adjunto." }, 400);
+      }
+
+      const fileParts: { inline_data: { mime_type: string; data: string } }[] = [];
+      for (const u of rawUrls.slice(0, 2)) {
+        const part = await fetchFileAsInlinePart(u);
+        if (part) fileParts.push(part);
+      }
+      if (!fileParts.length) {
+        return jsonResp(
+          { ok: false, code: "FILE_UNAVAILABLE", error: "No se pudo descargar o leer el comprobante adjunto." },
+          422,
+        );
+      }
+
+      const normalizedItems = itemsRaw.map((it: Record<string, unknown>, i: number) => ({
+        idx: Number.isFinite(Number(it?.idx)) ? Number(it.idx) : i,
+        nombre: String(it?.nombre || "").trim(),
+        unidad: String(it?.unidad || "").trim(),
+        cant_facturada: it?.cant_facturada != null ? Number(it.cant_facturada) : null,
+        cant_real: it?.cant_real != null ? Number(it.cant_real) : null,
+      }));
+
+      const itemsListText = normalizedItems
+        .map(
+          (it) =>
+            `${it.idx}. ${it.nombre} | Unidad: ${it.unidad || "N/D"} | Cant. Facturada: ${it.cant_facturada ?? "N/D"} | Cant. Real: ${it.cant_real ?? "N/D"}`,
+        )
+        .join("\n");
+
+      const promptLines = [
+        "Sos un auditor de recepción de mercadería hotelera en Argentina.",
+        "Tu tarea es cruzar CADA ítem cargado en la planilla del sistema contra el comprobante adjunto (remito, factura o ticket, impreso o manuscrito).",
+        "",
+        "REGLAS DE CONCILIACIÓN ESTRICTAS:",
+        "1. IGNORÁ POR COMPLETO LOS PRECIOS E IMPORTES. Nunca marques diferencia por precio, monto o subtotal.",
+        "2. Para cada ítem registrado verificá DOS cosas: (a) que el insumo/producto coincida con el comprobante y (b) que la cantidad facturada y la cantidad real coincidan entre sí y con la cantidad del comprobante.",
+        "3. Aceptá abreviaturas, manuscritos, ortografía aproximada, singular/plural y agrupaciones lógicas evidentes:",
+        "   - Ej.: '1/2 kg Ciruela' coincide con 'CIRUELA | KG | 0.5'.",
+        "   - Ej.: '1 Lechuga Repoll. + 1 Lechuga Crespa' suma 2 y coincide con 'LECHUGA | UN | 2'.",
+        "   - Ej.: 'Cebolla Verde' o 'Verdeo' coincide con 'CEBOLLA DE VERDEO'.",
+        "   - Ej.: '500 gr' coincide con '0.5 kg'; '1000 ml' con '1 lt'; '1 docena' con '12 un'.",
+        "4. Marcá status='ok' SOLO si el producto coincide Y tanto cant_facturada como cant_real coinciden con el comprobante.",
+        "5. Marcá status='diff' si:",
+        "   - cant_facturada y cant_real son distintas entre sí,",
+        "   - la cantidad del comprobante difiere de la cargada (o hay contradicción clara de cantidad/unidad, ej. comprobante dice 1 y cargado dice 0.5 sin equivalencia clara),",
+        "   - el insumo no figura en el comprobante,",
+        "   - o la línea del comprobante es ilegible o dudosa.",
+        "6. En 'motivo', si status='ok' dejalo vacío ''. Si status='diff', escribí una explicación MUY breve y concreta en español (máx 65 caracteres, ej.: 'Comprobante dice 1, cargado 0,5 kg' o 'No figura en el comprobante').",
+        "7. En 'faltantes_en_planilla', listá solo productos físicos reales que figuren claramente en el comprobante y NO hayan sido cargados (ni agrupados) en ningún ítem de la planilla. Nunca incluyas totales, IVA, envases, firmas ni encabezados.",
+        "8. Si la imagen/PDF está totalmente borrosa, cortada o no corresponde a un comprobante legible, devolvé legible=false y todos los ítems con status='diff'.",
+        "",
+        "Datos de cabecera:",
+        `- Proveedor: ${String(rec.proveedor || "N/D")}`,
+        `- Documento: ${String(rec.tipo_ingreso || "")} ${String(rec.numero_documento || "N/D")}`,
+        "",
+        "Ítems cargados en la planilla:",
+        itemsListText,
+        "",
+        "Respondé EXCLUSIVAMENTE un objeto JSON válido con esta estructura exacta:",
+        '{"legible": true, "items": [{"idx": 0, "status": "ok", "motivo": ""}], "faltantes_en_planilla": []}',
+      ];
+
+      const userParts: unknown[] = [...fileParts, { text: promptLines.join("\n") }];
+
+      const gemRes = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: userParts }],
+          generationConfig: {
+            temperature: 0.1,
+            maxOutputTokens: 2048,
+            responseMimeType: "application/json",
+          },
+        }),
+      });
+
+      const gemJson = await gemRes.json().catch(() => ({}));
+      if (!gemRes.ok) {
+        const errMsg = gemJson?.error?.message || `Error Gemini HTTP ${gemRes.status}`;
+        return jsonResp(
+          { ok: false, status: gemRes.status, error: errMsg },
+          gemRes.status >= 400 && gemRes.status < 600 ? gemRes.status : 500,
+        );
+      }
+
+      const rawText = (gemJson?.candidates?.[0]?.content?.parts || [])
+        .filter((p: Record<string, unknown>) => typeof p?.text === "string")
+        .map((p: Record<string, unknown>) => String(p.text))
+        .join("\n")
+        .trim();
+
+      let parsed: Record<string, unknown> = {};
+      try {
+        const cleaned = rawText
+          .replace(/^```(?:json)?\s*/i, "")
+          .replace(/\s*```$/i, "")
+          .trim();
+        parsed = JSON.parse(cleaned);
+      } catch {
+        const m = rawText.match(/\{[\s\S]*\}/);
+        if (m) {
+          try {
+            parsed = JSON.parse(m[0]);
+          } catch {
+            parsed = {};
+          }
+        }
+      }
+
+      const legible = parsed?.legible !== false;
+      const aiMap = new Map<number, { status: string; motivo: string }>();
+      if (Array.isArray(parsed?.items)) {
+        for (const row of parsed.items as Record<string, unknown>[]) {
+          const idx = Number(row?.idx);
+          if (!Number.isFinite(idx)) continue;
+          const st = String(row?.status || "").toLowerCase() === "ok" ? "ok" : "diff";
+          const motivo = String(row?.motivo || "").replace(/[\r\n]+/g, " ").trim().slice(0, 90);
+          aiMap.set(idx, { status: st, motivo });
+        }
+      }
+
+      const faltantes = Array.isArray(parsed?.faltantes_en_planilla)
+        ? (parsed.faltantes_en_planilla as unknown[])
+            .map((x) => String(x || "").trim())
+            .filter(Boolean)
+            .slice(0, 10)
+        : [];
+
+      const finalItems = normalizedItems.map((it) => {
+        const aiRes = aiMap.get(it.idx);
+        let status: "ok" | "diff" = legible && aiRes?.status === "ok" ? "ok" : "diff";
+        let motivo = aiRes?.motivo || (!legible ? "Comprobante ilegible" : status === "diff" ? "No validado contra comprobante" : "");
+
+        if (
+          it.cant_facturada != null &&
+          it.cant_real != null &&
+          Math.abs(it.cant_facturada - it.cant_real) > 0.0001
+        ) {
+          status = "diff";
+          if (!motivo) {
+            motivo = `Dif. cant. facturada (${it.cant_facturada}) vs real (${it.cant_real})`;
+          }
+        }
+
+        if (status === "ok") motivo = "";
+        return { idx: it.idx, status, motivo };
+      });
+
+      const allOk =
+        legible &&
+        finalItems.length > 0 &&
+        finalItems.every((x) => x.status === "ok") &&
+        faltantes.length === 0;
+
+      return jsonResp({
+        ok: true,
+        legible,
+        all_ok: allOk,
+        items: finalItems,
+        faltantes_en_planilla: faltantes,
         model: geminiModel,
       });
     }
