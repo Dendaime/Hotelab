@@ -1223,63 +1223,71 @@ html[data-theme="dark"] .vDetItemRow.markOrange td:first-child{box-shadow:inset 
 .vDetMarkDot.g{background:#2e8b57}
 .vDetMarkDot.o{background:#d97706}
 /* =========================================================
-   MÓDULO ASISTENTE IA (GEMINI + FUNCTION CALLING)
+   ASISTENTE IA FLOTANTE "HOTELAB" (ESQUINA INFERIOR DERECHA)
    ========================================================= */
-.aiChatShell{display:flex;flex-direction:column;height:calc(100vh - 138px);min-height:520px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 4px 18px #26363d0c}
-.aiChatTop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel2);flex-shrink:0}
-.aiChatTopLeft{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.aiChatTitle{font:800 15.5px Manrope;color:var(--text);margin:0}
-.aiStatusPill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.aiFloatWrap{position:fixed;right:20px;bottom:20px;z-index:55;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.aiFloatWrap > *{pointer-events:auto}
+.aiFabBtn{height:48px;padding:0 18px 0 14px;border-radius:999px;background:var(--accent);color:#ffffff;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(15,44,46,.32);display:inline-flex;align-items:center;gap:9px;font:800 14px Manrope;letter-spacing:-.1px;cursor:pointer;transition:transform .14s,box-shadow .15s,filter .15s}
+.aiFabBtn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,44,46,.38);filter:brightness(1.06)}
+.aiFabBtn.open{background:#1c6d6f}
+.aiFabDot{width:8px;height:8px;border-radius:50%;background:#a4b951;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.aiFloatPanel{width:min(460px,calc(100vw - 28px));height:min(640px,calc(100vh - 104px));background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 48px rgba(14,32,36,.28);display:flex;flex-direction:column;overflow:hidden;transition:width .18s ease,height .18s ease}
+.aiFloatPanel.expanded{width:min(900px,calc(100vw - 36px));height:min(760px,calc(100vh - 96px))}
+.aiChatTop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line);background:var(--panel2);flex-shrink:0}
+.aiChatTopLeft{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.aiChatTitle{font:800 14.5px Manrope;color:var(--text);margin:0}
+.aiChatTopActs{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.aiIconActBtn{width:30px;height:30px;padding:0;border-radius:8px;background:var(--panel);color:var(--text);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;cursor:pointer}
+.aiIconActBtn:hover{border-color:var(--accent);color:var(--accent)}
+.aiStatusPill{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--muted);display:inline-flex;align-items:center;gap:4px}
 .aiStatusPill.ok{background:#e5f4e9;color:#236c41;border-color:#bfe3c8}
 .aiStatusPill.warn{background:#fff3dc;color:#8e5806;border-color:#efd6a7}
 .aiStatusPill.err{background:#fbe9e8;color:#9a3833;border-color:#efc2bf}
-.aiSourcesRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel);font-size:11px;color:var(--muted);flex-shrink:0}
-.aiSrcTag{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);font-weight:700;color:var(--muted)}
+.aiSourcesRow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px 13px;border-bottom:1px solid var(--line);background:var(--panel);font-size:10.5px;color:var(--muted);flex-shrink:0}
+.aiSrcTag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);font-weight:700;color:var(--muted)}
 .aiSrcTag.on{border-color:#bfe3c8;background:#e8f6ec;color:#236c41}
-.aiSrcDot{width:7px;height:7px;border-radius:50%;background:currentColor}
-.aiChatMessages{flex:1;overflow-y:auto;padding:18px 18px 12px;display:flex;flex-direction:column;gap:14px;background:var(--bg)}
-.aiWelcomeBox{margin:auto;max-width:720px;width:100%;text-align:center;padding:18px 10px;display:grid;gap:14px}
-.aiWelcomeBox h3{font:800 20px Manrope;margin:0;color:var(--text)}
-.aiWelcomeBox p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
-.aiPromptGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;text-align:left;margin-top:4px}
-.aiPromptChip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--text);font-size:12.5px;font-weight:600;line-height:1.35;cursor:pointer;text-align:left;transition:border-color .14s,background .14s,box-shadow .14s}
-.aiPromptChip:hover{border-color:var(--hover-border);background:var(--hover-bg);box-shadow:0 3px 10px #26363d0e}
-.aiPromptChip small{display:block;margin-top:3px;font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.35px}
-.aiMsgRow{display:flex;flex-direction:column;gap:5px;max-width:92%}
-.aiMsgRow.user{align-self:flex-end;align-items:flex-end;max-width:78%}
-.aiMsgRow.assistant{align-self:flex-start;align-items:flex-start;width:min(960px,100%)}
-.aiBubble{padding:12px 15px;border-radius:14px;font-size:13.5px;line-height:1.5;word-break:break-word;box-shadow:0 2px 8px #26363d0a}
+.aiSrcDot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.aiChatMessages{flex:1;overflow-y:auto;padding:13px 13px 10px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.aiWelcomeBox{margin:auto;width:100%;text-align:center;padding:8px 4px;display:grid;gap:10px}
+.aiWelcomeBox h3{font:800 16.5px Manrope;margin:0;color:var(--text)}
+.aiWelcomeBox p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.4}
+.aiPromptGrid{display:grid;grid-template-columns:1fr;gap:7px;text-align:left;margin-top:2px}
+.aiFloatPanel.expanded .aiPromptGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.aiPromptChip{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:var(--text);font-size:12px;font-weight:600;line-height:1.35;cursor:pointer;text-align:left;transition:border-color .14s,background .14s}
+.aiPromptChip:hover{border-color:var(--hover-border);background:var(--hover-bg)}
+.aiPromptChip small{display:block;margin-top:2px;font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.35px}
+.aiMsgRow{display:flex;flex-direction:column;gap:4px;max-width:96%}
+.aiMsgRow.user{align-self:flex-end;align-items:flex-end;max-width:85%}
+.aiMsgRow.assistant{align-self:flex-start;align-items:flex-start;width:100%}
+.aiBubble{padding:10px 13px;border-radius:13px;font-size:13px;line-height:1.45;word-break:break-word;box-shadow:0 2px 7px #26363d0a}
 .aiMsgRow.user .aiBubble{background:var(--accent);color:#ffffff;border-bottom-right-radius:4px;font-weight:500}
 .aiMsgRow.assistant .aiBubble{background:var(--panel);color:var(--text);border:1px solid var(--line);border-bottom-left-radius:4px;width:100%}
-.aiBubble h2,.aiBubble h3,.aiBubble h4{font-family:Manrope,sans-serif;margin:10px 0 6px;color:var(--text);line-height:1.25}
-.aiBubble h2{font-size:16px}.aiBubble h3{font-size:14.5px}.aiBubble h4{font-size:13.5px}
-.aiBubble p{margin:0 0 8px}
+.aiBubble h2,.aiBubble h3,.aiBubble h4{font-family:Manrope,sans-serif;margin:8px 0 5px;color:var(--text);line-height:1.25}
+.aiBubble h2{font-size:15px}.aiBubble h3{font-size:13.5px}.aiBubble h4{font-size:13px}
+.aiBubble p{margin:0 0 7px}
 .aiBubble p:last-child{margin-bottom:0}
-.aiBubble ul,.aiBubble ol{margin:4px 0 10px;padding-left:20px}
+.aiBubble ul,.aiBubble ol{margin:3px 0 8px;padding-left:18px}
 .aiBubble li{margin-bottom:3px}
-.aiBubble code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:1px 5px;border-radius:5px;background:var(--panel2);border:1px solid var(--line)}
-.aiTableScroll{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.aiBubble table{width:100%;min-width:460px;border-collapse:collapse;font-size:12.5px}
-.aiBubble th{background:var(--panel2);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
-.aiBubble td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}
-.aiToolSteps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
-.aiToolBadge{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-weight:700;color:var(--accent);font-size:11px}
-.aiExportBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.aiComposer{display:flex;align-items:flex-end;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:var(--panel);flex-shrink:0}
-.aiComposer textarea{flex:1;min-height:44px;max-height:140px;resize:none;padding:11px 13px;border-radius:12px;font-size:13.5px;line-height:1.4}
-.aiSendBtn{height:44px;padding:0 18px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;display:inline-flex;align-items:center;gap:7px;flex-shrink:0}
+.aiBubble code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;padding:1px 5px;border-radius:5px;background:var(--panel2);border:1px solid var(--line)}
+.aiTableScroll{overflow-x:auto;margin:8px 0;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.aiBubble table{width:100%;min-width:360px;border-collapse:collapse;font-size:12px}
+.aiBubble th{background:var(--panel2);color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.35px;padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}
+.aiBubble td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
+.aiToolSteps{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.aiToolBadge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:7px;background:var(--panel);border:1px solid var(--line);font-weight:700;color:var(--accent);font-size:10.5px}
+.aiExportBar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.aiComposer{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--panel);flex-shrink:0}
+.aiComposer textarea{flex:1;min-height:40px;max-height:110px;resize:none;padding:9px 11px;border-radius:11px;font-size:13px;line-height:1.35}
+.aiSendBtn{height:40px;padding:0 14px;border-radius:11px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
 .aiSendBtn:hover:not(:disabled){filter:brightness(1.06)}
 html[data-theme="dark"] .aiStatusPill.ok,
 html[data-theme="dark"] .aiSrcTag.on{background:#173325;color:#7de0a8;border-color:#26593e}
 html[data-theme="dark"] .aiStatusPill.warn{background:#382a12;color:#f5c76e;border-color:#61481b}
 html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;border-color:#6b302d}
 @media(max-width:720px){
- .aiChatShell{height:calc(100vh - 96px);min-height:460px;border-radius:12px}
- .aiPromptGrid{grid-template-columns:1fr}
- .aiMsgRow{max-width:100%}
- .aiMsgRow.user{max-width:88%}
- .aiChatMessages{padding:12px}
- .aiComposer{padding:10px 12px}
+ .aiFloatWrap{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}
+ .aiFabBtn{height:44px;padding:0 15px 0 12px;font-size:13px}
+ .aiFloatPanel,.aiFloatPanel.expanded{width:calc(100vw - 24px);height:min(78vh,620px);border-radius:15px}
 }
 </style>
 <script>(function(){try{if(localStorage.getItem('hotelab_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0f171a');}}catch(e){}})();</script>
@@ -1412,11 +1420,6 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    <button type="button" class="drawerSubItem" data-drawer-acgm="acgm">ACGM</button>
    <button type="button" class="drawerSubItem" data-drawer-acgm="solicitud">Solicitudes</button>
   </div>
-
-  <button type="button" class="sideDrawerItem" id="drawerTabAsistente" data-drawer-view="asistente" hidden>
-   <span class="sideDrawerItemLeft"><span>Asistente IA</span></span>
-   <span class="drawerOpenNewTab" data-open-new-tab="asistente" title="Abrir Asistente IA en nueva pestaña">↗</span>
-  </button>
  </nav>
 
  <div class="drawerConnWrap" id="drawerExternalConns" hidden>
@@ -1476,7 +1479,6 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    </button>
    <button class="navTab" id="tabMovimientos" data-view="movimientos">Controles de stock</button>
    <button class="navTab" id="tabCompras" data-view="compras">Compras y gastos Adm.</button>
-   <button class="navTab" id="tabAsistente" data-view="asistente">Asistente IA</button>
   </nav>
 
   <!-- VISTA 1: CATÁLOGO -->
@@ -2667,47 +2669,56 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
       <div class="empty" id="aComprasEmpty" hidden>No se encontraron facturas con los filtros actuales.</div>
     </div>
    </div><!-- /viewCompras -->
-
-   <!-- VISTA 7: ASISTENTE IA (GEMINI) -->
-   <div id="viewAsistente" hidden>
-    <div class="aiChatShell">
-     <div class="aiChatTop">
-      <div class="aiChatTopLeft">
-       <h2 class="aiChatTitle">Asistente IA · Hotelab</h2>
-       <span class="aiStatusPill" id="aiStatusPill">Verificando conexión…</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-       <button type="button" class="secondary sm" id="aiCheckHealthBtn">↻ Verificar estado</button>
-       <button type="button" class="secondary sm" id="aiNewChatBtn">Nueva conversación</button>
-      </div>
-     </div>
-
-     <div class="aiSourcesRow" id="aiSourcesRow">
-      <span style="font-weight:700">Fuentes disponibles:</span>
-      <span class="aiSrcTag on" id="aiSrcSupabase"><span class="aiSrcDot"></span>Hotelab (Supabase)</span>
-      <span class="aiSrcTag" id="aiSrcVestaHms"><span class="aiSrcDot"></span>Vesta HMS</span>
-      <span class="aiSrcTag" id="aiSrcVestaMwr"><span class="aiSrcDot"></span>Vesta MWR</span>
-      <span class="aiSrcTag" id="aiSrcBejerman"><span class="aiSrcDot"></span>Bejerman BSU</span>
-      <span class="aiSrcTag" id="aiSrcAcgm"><span class="aiSrcDot"></span>Compras Adm.</span>
-     </div>
-
-     <div id="aiSetupNotice" class="notice warn" style="margin:12px 16px 0;border-radius:10px" hidden></div>
-
-     <div class="aiChatMessages" id="aiChatMessages"></div>
-
-     <div class="aiComposer">
-      <textarea id="aiChatInput" rows="1" placeholder="Pedime un detalle o consulta… Ej: Armame un detalle de los movimientos de insumos de los últimos 2 días"></textarea>
-      <button type="button" class="aiSendBtn" id="aiChatSendBtn">
-       <span>Enviar</span>
-       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-      </button>
-     </div>
-    </div>
-   </div><!-- /viewAsistente -->
   </div>
  </main>
 
 <footer>Hotelab · Gestión de auditorías operativas</footer>
+
+<!-- ASISTENTE IA FLOTANTE "HOTELAB" (ESQUINA INFERIOR DERECHA) -->
+<div class="aiFloatWrap" id="aiFloatWrap" hidden>
+ <div class="aiFloatPanel" id="aiFloatPanel" role="dialog" aria-label="Asistente Hotelab" hidden>
+  <div class="aiChatTop">
+   <div class="aiChatTopLeft">
+    <h2 class="aiChatTitle">Hotelab</h2>
+    <span class="aiStatusPill" id="aiStatusPill">Verificando…</span>
+   </div>
+   <div class="aiChatTopActs">
+    <button type="button" class="aiIconActBtn" id="aiCheckHealthBtn" title="Verificar conexión">↻</button>
+    <button type="button" class="aiIconActBtn" id="aiNewChatBtn" title="Nueva conversación">+</button>
+    <button type="button" class="aiIconActBtn" id="aiExpandBtn" title="Ampliar / reducir ventana">⤢</button>
+    <button type="button" class="aiIconActBtn" id="aiCloseFloatBtn" title="Minimizar">✕</button>
+   </div>
+  </div>
+
+  <div class="aiSourcesRow" id="aiSourcesRow">
+   <span class="aiSrcTag on" id="aiSrcSupabase"><span class="aiSrcDot"></span>Hotelab</span>
+   <span class="aiSrcTag" id="aiSrcVestaHms"><span class="aiSrcDot"></span>Vesta HMS</span>
+   <span class="aiSrcTag" id="aiSrcVestaMwr"><span class="aiSrcDot"></span>Vesta MWR</span>
+   <span class="aiSrcTag" id="aiSrcBejerman"><span class="aiSrcDot"></span>Bejerman</span>
+   <span class="aiSrcTag" id="aiSrcAcgm"><span class="aiSrcDot"></span>Compras</span>
+  </div>
+
+  <div id="aiSetupNotice" class="notice warn" style="margin:10px 12px 0;padding:9px 11px;font-size:12px;border-radius:9px" hidden></div>
+
+  <div class="aiChatMessages" id="aiChatMessages"></div>
+
+  <div class="aiComposer">
+   <textarea id="aiChatInput" rows="1" placeholder="Consultá a Hotelab… Ej: movimientos de insumos últimos 2 días"></textarea>
+   <button type="button" class="aiSendBtn" id="aiChatSendBtn">
+    <span>Enviar</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+   </button>
+  </div>
+ </div>
+
+ <button type="button" class="aiFabBtn" id="aiFabBtn" title="Abrir asistente IA Hotelab" aria-expanded="false">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>
+  <span>Hotelab</span>
+  <span class="aiFabDot"></span>
+ </button>
+</div>
 
 <div id="modal">
  <div class="detail">
@@ -5063,7 +5074,6 @@ function syncUrlAndTitle(){
   recuentos:'Hotelab · Recuentos físicos',
   prealtas:'Hotelab · Pre-altas',
   compras:'Hotelab · Compras (ACGM)',
-  asistente:'Hotelab · Asistente IA',
   movimientos:sub==='kardexvesta'
    ?'Hotelab · I/P Vesta'
    :(sub==='kardex'
@@ -5091,21 +5101,18 @@ function switchView(view){
  $('tabPlanificacion').classList.toggle('active',view==='planificacion');
  $('tabMovimientos').classList.toggle('active',view==='movimientos');
  $('tabCompras').classList.toggle('active',view==='compras');
- if($('tabAsistente'))$('tabAsistente').classList.toggle('active',view==='asistente');
  $('drawerTabCatalogo').classList.toggle('active',view==='catalogo');
  $('drawerTabRecuentos').classList.toggle('active',view==='recuentos'||view==='prealtas');
  $('drawerTabPrealtas').classList.toggle('active',view==='prealtas');
  $('drawerTabPlanificacion').classList.toggle('active',view==='planificacion');
  $('drawerTabMovimientos').classList.toggle('active',view==='movimientos');
  $('drawerTabCompras').classList.toggle('active',view==='compras');
- if($('drawerTabAsistente'))$('drawerTabAsistente').classList.toggle('active',view==='asistente');
  $('viewCatalogo').hidden=view!=='catalogo';
  $('viewRecuentos').hidden=view!=='recuentos';
  $('viewPrealtas').hidden=view!=='prealtas';
  $('viewPlanificacion').hidden=view!=='planificacion';
  $('viewMovimientos').hidden=view!=='movimientos';
  $('viewCompras').hidden=view!=='compras';
- if($('viewAsistente'))$('viewAsistente').hidden=view!=='asistente';
  closeSideDrawer();
  syncUrlAndTitle();
  if(view==='recuentos')loadRecuentos();
@@ -5113,7 +5120,6 @@ function switchView(view){
  if(view==='planificacion')loadPlannerModule();
  if(view==='movimientos')initMovimientosView();
  if(view==='compras')initAcgmComprasView();
- if(view==='asistente' && typeof initAiAssistantView==='function')initAiAssistantView();
 }
 
 function applyEditorUiState(){
@@ -5123,6 +5129,8 @@ function applyEditorUiState(){
  $('editorAccess').hidden=isEditor;
  $('logout').hidden=!isEditor;
  if($('notifBellWrap'))$('notifBellWrap').hidden=!isEditor;
+ if($('aiFloatWrap'))$('aiFloatWrap').hidden=!canCat;
+ if(!canCat && $('aiFloatPanel'))$('aiFloatPanel').hidden=true;
  if($('drawerLogoutBtn'))$('drawerLogoutBtn').hidden=!isEditor;
  if(isEditor && typeof refreshNotificationsCenter==='function')refreshNotificationsCenter();
  $('viewCatalogo').classList.toggle('editorActive',isEditor);
@@ -5131,13 +5139,11 @@ function applyEditorUiState(){
  $('tabPlanificacion').hidden=!canCat;
  $('tabMovimientos').hidden=!canCat;
  $('tabCompras').hidden=!canCat;
- if($('tabAsistente'))$('tabAsistente').hidden=!canCat;
  $('drawerTabRecuentos').hidden=!isEditor;
  $('drawerTabPrealtas').hidden=!canCat;
  $('drawerTabPlanificacion').hidden=!canCat;
  $('drawerTabMovimientos').hidden=!canCat;
  $('drawerTabCompras').hidden=!canCat;
- if($('drawerTabAsistente'))$('drawerTabAsistente').hidden=!canCat;
  $('drawerExternalConns').hidden=!canCat;
  if($('recSubPrealtasBtn'))$('recSubPrealtasBtn').hidden=!canCat;
  if(canCat){loadVestaSession();loadVestaMwrSession();updateVestaAuthUI();loadAcgmSession();updateAcgmAuthUI();}
@@ -5159,7 +5165,7 @@ function applyEditorUiState(){
   const hr=(INITIAL_HASH_ROUTE && INITIAL_HASH_ROUTE.view)
    ? INITIAL_HASH_ROUTE
    : (getHashRoute().view ? getHashRoute() : (saved||{}));
-  const validViews=['planificacion','catalogo','recuentos','prealtas','movimientos','compras','asistente'];
+  const validViews=['planificacion','catalogo','recuentos','prealtas','movimientos','compras'];
   const targetView=(hr.view && validViews.includes(hr.view))?hr.view:(isAudit?'catalogo':'planificacion');
   if(targetView==='movimientos' && hr.sub && typeof switchMovSubTab==='function'){
    if(hr.sub==='bejerman' && (hr.mode==='movimientos'||hr.mode==='balance')){
@@ -22983,15 +22989,36 @@ async function sendAiChatMessage(rawText){
  }
 }
 
-function initAiAssistantView(){
- aiUpdateSourcesBar();
- renderAiMessages();
- if(!aiHealthChecked)checkAiChatHealth();
- setTimeout(()=>$('aiChatInput')?.focus(),60);
+function toggleAiFloatPanel(forceState){
+ const panel=$('aiFloatPanel');
+ const fab=$('aiFabBtn');
+ if(!panel || !fab)return;
+ const willOpen=(typeof forceState==='boolean')?forceState:panel.hidden;
+ panel.hidden=!willOpen;
+ fab.classList.toggle('open',willOpen);
+ fab.setAttribute('aria-expanded',willOpen?'true':'false');
+ if(willOpen){
+  aiUpdateSourcesBar();
+  renderAiMessages();
+  if(!aiHealthChecked)checkAiChatHealth();
+  setTimeout(()=>$('aiChatInput')?.focus(),50);
+ }
 }
 
-if($('tabAsistente'))$('tabAsistente').addEventListener('click',()=>switchView('asistente'));
-if($('drawerTabAsistente'))$('drawerTabAsistente').addEventListener('click',()=>switchView('asistente'));
+if($('aiFabBtn'))$('aiFabBtn').addEventListener('click',()=>toggleAiFloatPanel());
+if($('aiCloseFloatBtn'))$('aiCloseFloatBtn').addEventListener('click',()=>toggleAiFloatPanel(false));
+if($('aiExpandBtn'))$('aiExpandBtn').addEventListener('click',()=>{
+ const panel=$('aiFloatPanel');
+ if(!panel)return;
+ const isExp=panel.classList.toggle('expanded');
+ $('aiExpandBtn').textContent=isExp?'⤡':'⤢';
+ $('aiExpandBtn').title=isExp?'Reducir ventana':'Ampliar ventana';
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape' && $('aiFloatPanel') && !$('aiFloatPanel').hidden){
+  toggleAiFloatPanel(false);
+ }
+});
 if($('aiCheckHealthBtn'))$('aiCheckHealthBtn').addEventListener('click',checkAiChatHealth);
 if($('aiNewChatBtn'))$('aiNewChatBtn').addEventListener('click',()=>{
  if(aiSending)return;
@@ -23005,7 +23032,7 @@ if($('aiChatInput')){
  $('aiChatInput').addEventListener('input',()=>{
   const el=$('aiChatInput');
   el.style.height='auto';
-  el.style.height=Math.min(140,el.scrollHeight)+'px';
+  el.style.height=Math.min(110,el.scrollHeight)+'px';
  });
  $('aiChatInput').addEventListener('keydown',e=>{
   if(e.key==='Enter' && !e.shiftKey){
