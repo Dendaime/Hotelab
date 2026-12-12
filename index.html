@@ -3408,14 +3408,22 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
       </div>
      </div>
     </details>
-    <div class="acgmAuditObsBox" id="aDetAuditObsBox" style="margin:0">
-     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-      <strong style="font-size:12.5px">Observación auditoría <span style="font-weight:500;color:var(--muted)">(solo Hotelab)</span></strong>
-      <span id="aDetAuditObsSaved" style="font-size:11.5px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
-     </div>
-     <textarea id="aDetAuditObsInput" placeholder="Escribí una observación de auditoría para este registro…"></textarea>
-     <div style="display:flex;justify-content:flex-end;margin-top:8px">
-      <button type="button" class="sm" id="aDetAuditObsSaveBtn">Guardar observación</button>
+    <div class="acgmAuditObsBox" id="aDetAuditObsBox" style="margin:0;padding:8px 11px">
+     <button type="button" class="vDetObsToggle" id="aDetAuditObsToggle" aria-expanded="false">
+      <span class="vDetObsToggleLeft">
+       <span class="vDetObsArrow">▸</span>
+       <strong style="font-size:12.5px">Observación auditoría <span style="font-weight:500;color:var(--muted)">(solo Hotelab)</span></strong>
+      </span>
+      <span style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+       <span id="aDetAuditObsPreview" class="vDetObsPreview" hidden></span>
+       <span id="aDetAuditObsSaved" style="font-size:11.5px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
+      </span>
+     </button>
+     <div id="aDetAuditObsBody" class="vDetObsBody" hidden>
+      <textarea id="aDetAuditObsInput" placeholder="Escribí una observación de auditoría para este registro…"></textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px">
+       <button type="button" class="sm" id="aDetAuditObsSaveBtn">Guardar observación</button>
+      </div>
      </div>
     </div>
    </div>
@@ -16675,8 +16683,18 @@ function renderAcgmFacturaDetailContent(base,det,preserveDoc=false){
   obsBox.textContent='';
  }
 
- $('aDetAuditObsInput').value=acgmAuditMeta[acgmCurrentDetailKey]?.obs||'';
- $('aDetAuditObsSaved').hidden=true;
+ const curAuditObs=String(acgmAuditMeta[acgmCurrentDetailKey]?.obs||'').trim();
+ if($('aDetAuditObsInput'))$('aDetAuditObsInput').value=curAuditObs;
+ if($('aDetAuditObsSaved'))$('aDetAuditObsSaved').hidden=true;
+ if($('aDetAuditObsBody'))$('aDetAuditObsBody').hidden=true;
+ if($('aDetAuditObsToggle')){
+  $('aDetAuditObsToggle').classList.remove('open');
+  $('aDetAuditObsToggle').setAttribute('aria-expanded','false');
+ }
+ if($('aDetAuditObsPreview')){
+  $('aDetAuditObsPreview').textContent=curAuditObs;
+  $('aDetAuditObsPreview').hidden=!curAuditObs;
+ }
 
  const resEntry=acgmResumenMap[acgmCurrentDetailKey]||null;
  if($('aDetResumenInput'))$('aDetResumenInput').value=resEntry?.text||'';
@@ -16931,6 +16949,17 @@ $('acgmCatNameInput').addEventListener('keydown',e=>{
  if(e.key==='Enter')$('acgmCatCreateBtn').click();
 });
 
+if($('aDetAuditObsToggle'))$('aDetAuditObsToggle').addEventListener('click',()=>{
+ const body=$('aDetAuditObsBody');
+ const btn=$('aDetAuditObsToggle');
+ if(!body || !btn)return;
+ const willOpen=body.hidden;
+ body.hidden=!willOpen;
+ btn.classList.toggle('open',willOpen);
+ btn.setAttribute('aria-expanded',willOpen?'true':'false');
+ if(willOpen && $('aDetAuditObsInput'))setTimeout(()=>$('aDetAuditObsInput').focus(),40);
+});
+
 $('aDetAuditObsSaveBtn').addEventListener('click',()=>{
  if(!acgmCurrentDetailKey)return;
  const val=$('aDetAuditObsInput').value.trim();
@@ -16943,6 +16972,10 @@ $('aDetAuditObsSaveBtn').addEventListener('click',()=>{
  }
  saveAcgmAuditMetaLocal();
  syncAcgmRecordMetaToServer(acgmCurrentDetailKey);
+ if($('aDetAuditObsPreview')){
+  $('aDetAuditObsPreview').textContent=val;
+  $('aDetAuditObsPreview').hidden=!val;
+ }
  $('aDetAuditObsSaved').hidden=false;
  setTimeout(()=>{if($('aDetAuditObsSaved'))$('aDetAuditObsSaved').hidden=true;},2000);
  renderAcgmFacturas();
