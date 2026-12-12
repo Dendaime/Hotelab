@@ -1343,6 +1343,125 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
  .aiFabLogo{width:30px;height:30px}
  .aiFloatPanel,.aiFloatPanel.expanded{width:calc(100vw - 24px);height:min(72vh,540px);border-radius:15px}
 }
+/* ===== DASHBOARD TABLERO DE CONTROL ===== */
+.dashHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dashTitleWrap{display:flex;flex-direction:column;gap:4px;min-width:220px}
+.dashTitle{margin:0;font-size:20px;font-weight:800;letter-spacing:-.2px;color:var(--text)}
+.dashSub{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dashConnPills{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dashConnPill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;transition:all .15s}
+.dashConnPill:hover{border-color:var(--accent);color:var(--text)}
+.dashConnPill .dot{width:7px;height:7px;border-radius:50%;background:#b9c4c8}
+.dashConnPill.on{background:var(--panel);color:var(--accent2);border-color:color-mix(in srgb,var(--accent2) 38%,var(--line))}
+.dashConnPill.on .dot{background:var(--accent2)}
+.dashConnPill.off{color:var(--warn)}
+.dashConnPill.off .dot{background:var(--warn)}
+.dashControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dashSeg{display:inline-flex;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.dashSegBtn{border:0!important;background:transparent!important;color:var(--muted)!important;padding:5px 10px!important;font-size:12px!important;font-weight:700!important;border-radius:7px!important;cursor:pointer;white-space:nowrap;min-height:28px!important}
+.dashSegBtn:hover{color:var(--text)!important;background:var(--panel)!important}
+.dashSegBtn.active{background:var(--accent)!important;color:#fff!important;box-shadow:0 1px 4px #10202620}
+.dashPeriodBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.dashPresets{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dashPresetBtn{padding:4px 10px!important;font-size:11.5px!important;font-weight:700!important;border-radius:8px!important;border:1px solid var(--line)!important;background:var(--panel2)!important;color:var(--text)!important;min-height:28px!important;cursor:pointer}
+.dashPresetBtn:hover{border-color:var(--accent)!important;color:var(--accent)!important}
+.dashPresetBtn.active{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+.dashDates{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.dashDates input[type="date"]{padding:4px 8px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);min-height:28px}
+.dashKpiGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.dashKpiCard{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease;position:relative;overflow:hidden}
+.dashKpiCard:hover{transform:translateY(-1px);border-color:var(--accent);box-shadow:0 4px 14px #10202612}
+.dashKpiCard::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);opacity:.85}
+.dashKpiCard.teal::before{background:var(--accent2)}
+.dashKpiCard.amber::before{background:#c58a1b}
+.dashKpiCard.slate::before{background:#526b74}
+.dashKpiLbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.35px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dashKpiVal{font-size:23px;font-weight:800;color:var(--text);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dashKpiSub{font-size:11.5px;color:var(--muted);line-height:1.35;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dashKpiSub strong{color:var(--text);font-weight:700}
+.dashKpiSub .warnTxt{color:var(--warn);font-weight:700}
+.dashKpiSub .dangerTxt{color:var(--danger);font-weight:700}
+.dashKpiSub .okTxt{color:var(--accent2);font-weight:700}
+.dashCompareGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.dashCompareGrid.single{grid-template-columns:1fr}
+.dashHotelCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px;display:flex;flex-direction:column;gap:12px;border-top:4px solid var(--accent2)}
+.dashHotelCard.mwr{border-top-color:#b86b2a}
+.dashHotelHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.dashHotelTitle{display:flex;align-items:center;gap:8px}
+.dashHotelTitle h3{margin:0;font-size:15.5px;font-weight:800;color:var(--text)}
+.dashUnitTag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;letter-spacing:.4px;background:color-mix(in srgb,var(--accent2) 14%,transparent);color:var(--accent2);border:1px solid color-mix(in srgb,var(--accent2) 32%,transparent)}
+.dashHotelCard.mwr .dashUnitTag{background:rgba(184,107,42,.13);color:#b86b2a;border-color:rgba(184,107,42,.35)}
+.dashSecBlock{display:flex;flex-direction:column;gap:7px}
+.dashSecHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.35px;color:var(--muted)}
+.dashMiniGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dashMiniStat{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;min-width:0}
+.dashMiniStat .k{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.dashMiniStat .v{font-size:13.5px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dashMiniStat .v.teal{color:var(--accent2)}
+.dashMiniStat .v.warn{color:var(--warn)}
+.dashMiniStat .v.danger{color:var(--danger)}
+.dashProgWrap{display:flex;flex-direction:column;gap:4px}
+.dashProgTop{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.dashProgTop strong{color:var(--text)}
+.dashProgTrack{height:7px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.dashProgFill{height:100%;border-radius:999px;background:var(--accent2);transition:width .3s ease}
+.dashHotelCard.mwr .dashProgFill{background:#b86b2a}
+.dashProgFill.warn{background:var(--warn)}
+.dashRubroMiniList{display:flex;flex-direction:column;gap:5px}
+.dashRubroMiniRow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;align-items:center;gap:8px;font-size:11.5px}
+.dashRubroMiniName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);font-weight:600}
+.dashRubroMiniBar{height:6px;background:var(--panel2);border-radius:999px;overflow:hidden}
+.dashRubroMiniBar > span{display:block;height:100%;border-radius:999px;background:var(--accent2)}
+.dashHotelCard.mwr .dashRubroMiniBar > span{background:#b86b2a}
+.dashRubroMiniAmt{font-variant-numeric:tabular-nums;font-weight:700;color:var(--text);white-space:nowrap}
+.dashHotelFoot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line);margin-top:auto}
+.dashHotelFoot button{font-size:11.5px!important;padding:4px 10px!important;min-height:28px!important}
+.dashTwoCol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.dashPanel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.dashPanelHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dashPanelHead h3{margin:0;font-size:14px;font-weight:800;color:var(--text)}
+.dashLegend{display:inline-flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);font-weight:600}
+.dashLegend span{display:inline-flex;align-items:center;gap:4px}
+.dashLegend i{display:inline-block;width:9px;height:9px;border-radius:3px}
+.dashBarList{display:flex;flex-direction:column;gap:8px}
+.dashBarRow{display:flex;flex-direction:column;gap:3px}
+.dashBarRowTop{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.dashBarLabel{font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dashBarAmt{font-variant-numeric:tabular-nums;font-weight:700;color:var(--text);white-space:nowrap}
+.dashBarTrack{height:9px;background:var(--panel2);border-radius:999px;overflow:hidden;display:flex}
+.dashBarSegHms{background:var(--accent2);height:100%}
+.dashBarSegMwr{background:#b86b2a;height:100%}
+.dashBarSegOth{background:#7d8f96;height:100%}
+.dashRankTable{width:100%;min-width:0!important;table-layout:fixed;border-collapse:collapse;font-size:12px}
+.dashRankTable th{font-size:10.5px;text-transform:uppercase;color:var(--muted);text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);font-weight:700}
+.dashRankTable td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.dashRankTable tr:last-child td{border-bottom:0}
+.dashRankTable .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dashAlertList{display:flex;flex-direction:column;gap:7px}
+.dashAlertItem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;transition:border-color .14s,background .14s}
+.dashAlertItem:hover{border-color:var(--accent);background:var(--panel)}
+.dashAlertLeft{display:flex;align-items:center;gap:9px;min-width:0}
+.dashAlertBar{width:4px;align-self:stretch;border-radius:4px;background:var(--warn);flex-shrink:0}
+.dashAlertBar.danger{background:var(--danger)}
+.dashAlertBar.info{background:var(--accent)}
+.dashAlertText{min-width:0}
+.dashAlertTitle{font-size:12.5px;font-weight:700;color:var(--text);line-height:1.25}
+.dashAlertSub{font-size:11px;color:var(--muted);margin-top:1px}
+.dashAlertCount{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;padding:3px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--text);flex-shrink:0}
+.dashCatPills{display:flex;flex-wrap:wrap;gap:6px}
+.dashCatPill{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-size:11.5px;font-weight:600;color:var(--text)}
+.dashCatPill .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dashCatPill strong{font-variant-numeric:tabular-nums}
+.dashEmptyNote{font-size:12px;color:var(--muted);padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media(max-width:1050px){
+ .dashKpiGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashCompareGrid,.dashTwoCol{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+ .dashKpiGrid{grid-template-columns:1fr}
+ .dashMiniGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashKpiVal{font-size:20px}
+}
 </style>
 <script>(function(){try{if(localStorage.getItem('hotelab_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0f171a');}}catch(e){}})();</script>
 </head>
@@ -1409,7 +1528,12 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
  </div>
 
  <nav class="sideDrawerNav">
-  <button type="button" class="sideDrawerItem active" id="drawerTabPlanificacion" data-drawer-view="planificacion" hidden>
+  <button type="button" class="sideDrawerItem active" id="drawerTabDashboard" data-drawer-view="dashboard" hidden>
+   <span class="sideDrawerItemLeft"><span>Dashboard</span></span>
+   <span class="drawerOpenNewTab" data-open-new-tab="dashboard" title="Abrir Dashboard en nueva pestaña">↗</span>
+  </button>
+
+  <button type="button" class="sideDrawerItem" id="drawerTabPlanificacion" data-drawer-view="planificacion" hidden>
    <span class="sideDrawerItemLeft"><span>Planificación</span></span>
    <span style="display:inline-flex;align-items:center;gap:4px">
     <span class="badgeCount" id="drawerPlanBadge" hidden>0</span>
@@ -1523,7 +1647,8 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
   </div>
 
   <nav class="navTabs" id="mainNav" hidden>
-   <button class="navTab active" id="tabPlanificacion" data-view="planificacion">
+   <button class="navTab active" id="tabDashboard" data-view="dashboard">Dashboard</button>
+   <button class="navTab" id="tabPlanificacion" data-view="planificacion">
     Planificación <span class="badgeCount" id="planBadge" hidden>0</span>
    </button>
    <button class="navTab" id="tabCatalogo" data-view="catalogo">Catálogo maestro</button>
@@ -1534,6 +1659,89 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    <button class="navTab" id="tabMovimientos" data-view="movimientos">Controles de stock</button>
    <button class="navTab" id="tabCompras" data-view="compras">Compras y gastos Adm.</button>
   </nav>
+
+  <!-- VISTA 0: DASHBOARD -->
+  <div id="viewDashboard" hidden>
+   <div class="dashHeader">
+    <div class="dashTitleWrap">
+     <h2 class="dashTitle">Tablero de control</h2>
+     <div class="dashSub">
+      <span id="dashStatusLabel">Preparando indicadores…</span>
+      <div class="dashConnPills" id="dashConnPills"></div>
+     </div>
+    </div>
+    <div class="dashControls">
+     <div class="dashSeg" id="dashHotelSeg" role="group" aria-label="Filtro de hotel">
+      <button type="button" class="dashSegBtn active" data-dash-hotel="all">Consolidado</button>
+      <button type="button" class="dashSegBtn" data-dash-hotel="HMS">Manantial del Silencio</button>
+      <button type="button" class="dashSegBtn" data-dash-hotel="MWR">Maimará Wine Resort</button>
+     </div>
+     <button type="button" class="secondary sm" id="dashRefreshBtn">Actualizar</button>
+    </div>
+   </div>
+
+   <div class="dashPeriodBar">
+    <div class="dashPresets" id="dashPresets">
+     <button type="button" class="dashPresetBtn active" data-dash-preset="month">Mes actual</button>
+     <button type="button" class="dashPresetBtn" data-dash-preset="prev_month">Mes anterior</button>
+     <button type="button" class="dashPresetBtn" data-dash-preset="last_3m">Últ. 3 meses</button>
+     <button type="button" class="dashPresetBtn" data-dash-preset="year">Año</button>
+     <button type="button" class="dashPresetBtn" data-dash-preset="custom">Personalizado</button>
+    </div>
+    <div class="dashDates">
+     <span>Desde</span>
+     <input type="date" id="dashDesde">
+     <span>Hasta</span>
+     <input type="date" id="dashHasta">
+     <button type="button" class="sm" id="dashApplyDatesBtn">Aplicar</button>
+    </div>
+   </div>
+
+   <div id="dashErrorBanner" class="notice warn" style="margin-bottom:12px" hidden></div>
+
+   <section class="dashKpiGrid" id="dashKpiGrid"></section>
+
+   <section class="dashCompareGrid" id="dashCompareGrid"></section>
+
+   <section class="dashTwoCol">
+    <div class="dashPanel">
+     <div class="dashPanelHead">
+      <h3>Gastos por rubro</h3>
+      <div class="dashLegend" id="dashRubrosLegend">
+       <span><i style="background:var(--accent2)"></i>Manantial del Silencio</span>
+       <span><i style="background:#b86b2a"></i>Maimará Wine Resort</span>
+      </div>
+     </div>
+     <div id="dashRubrosBody"></div>
+    </div>
+
+    <div class="dashPanel">
+     <div class="dashPanelHead">
+      <h3>Top proveedores del período</h3>
+      <span id="dashProvTotalLabel" style="font-size:11.5px;color:var(--muted);font-weight:600"></span>
+     </div>
+     <div id="dashProvBody"></div>
+    </div>
+   </section>
+
+   <section class="dashTwoCol">
+    <div class="dashPanel">
+     <div class="dashPanelHead">
+      <h3>Atención prioritaria</h3>
+      <span style="font-size:11.5px;color:var(--muted)">Clic para ir al módulo</span>
+     </div>
+     <div id="dashAlertsBody"></div>
+    </div>
+
+    <div class="dashPanel">
+     <div class="dashPanelHead">
+      <h3>Salud de auditoría y catálogo</h3>
+      <span id="dashAuditSummaryLabel" style="font-size:11.5px;color:var(--muted)"></span>
+     </div>
+     <div id="dashAuditHealthBody"></div>
+    </div>
+   </section>
+  </div>
 
   <!-- VISTA 1: CATÁLOGO -->
   <div id="viewCatalogo">
@@ -5173,6 +5381,7 @@ function syncUrlAndTitle(){
   sessionStorage.setItem('hotelab_tab_route',JSON.stringify({view:activeView,sub,mode}));
  }catch{}
  const titles={
+  dashboard:'Hotelab · Dashboard',
   planificacion:'Hotelab · Planificación',
   catalogo:'Hotelab · Catálogo maestro',
   recuentos:'Hotelab · Recuentos físicos',
@@ -5199,18 +5408,21 @@ function switchView(view){
  if(!isEditor)view='catalogo';
  else if(isAuditoriaServicios() && view!=='catalogo' && view!=='recuentos')view='catalogo';
  activeView=view;
+ if($('tabDashboard'))$('tabDashboard').classList.toggle('active',view==='dashboard');
  $('tabCatalogo').classList.toggle('active',view==='catalogo');
  $('tabRecuentos').classList.toggle('active',view==='recuentos');
  $('tabPrealtas').classList.toggle('active',view==='prealtas');
  $('tabPlanificacion').classList.toggle('active',view==='planificacion');
  $('tabMovimientos').classList.toggle('active',view==='movimientos');
  $('tabCompras').classList.toggle('active',view==='compras');
+ if($('drawerTabDashboard'))$('drawerTabDashboard').classList.toggle('active',view==='dashboard');
  $('drawerTabCatalogo').classList.toggle('active',view==='catalogo');
  $('drawerTabRecuentos').classList.toggle('active',view==='recuentos'||view==='prealtas');
  $('drawerTabPrealtas').classList.toggle('active',view==='prealtas');
  $('drawerTabPlanificacion').classList.toggle('active',view==='planificacion');
  $('drawerTabMovimientos').classList.toggle('active',view==='movimientos');
  $('drawerTabCompras').classList.toggle('active',view==='compras');
+ if($('viewDashboard'))$('viewDashboard').hidden=view!=='dashboard';
  $('viewCatalogo').hidden=view!=='catalogo';
  $('viewRecuentos').hidden=view!=='recuentos';
  $('viewPrealtas').hidden=view!=='prealtas';
@@ -5219,6 +5431,7 @@ function switchView(view){
  $('viewCompras').hidden=view!=='compras';
  closeSideDrawer();
  syncUrlAndTitle();
+ if(view==='dashboard' && typeof initDashboardView==='function')initDashboardView();
  if(view==='recuentos')loadRecuentos();
  if(view==='prealtas')loadPrealtasInbox();
  if(view==='planificacion')loadPlannerModule();
@@ -5239,10 +5452,12 @@ function applyEditorUiState(){
  if(isEditor && typeof refreshNotificationsCenter==='function')refreshNotificationsCenter();
  $('viewCatalogo').classList.toggle('editorActive',isEditor);
  $('mainNav').hidden=!isEditor;
+ if($('tabDashboard'))$('tabDashboard').hidden=!canCat;
  $('tabPrealtas').hidden=!canCat;
  $('tabPlanificacion').hidden=!canCat;
  $('tabMovimientos').hidden=!canCat;
  $('tabCompras').hidden=!canCat;
+ if($('drawerTabDashboard'))$('drawerTabDashboard').hidden=!canCat;
  $('drawerTabRecuentos').hidden=!isEditor;
  $('drawerTabPrealtas').hidden=!canCat;
  $('drawerTabPlanificacion').hidden=!canCat;
@@ -5269,8 +5484,8 @@ function applyEditorUiState(){
   const hr=(INITIAL_HASH_ROUTE && INITIAL_HASH_ROUTE.view)
    ? INITIAL_HASH_ROUTE
    : (getHashRoute().view ? getHashRoute() : (saved||{}));
-  const validViews=['planificacion','catalogo','recuentos','prealtas','movimientos','compras'];
-  const targetView=(hr.view && validViews.includes(hr.view))?hr.view:(isAudit?'catalogo':'planificacion');
+  const validViews=['dashboard','planificacion','catalogo','recuentos','prealtas','movimientos','compras'];
+  const targetView=(hr.view && validViews.includes(hr.view))?hr.view:(isAudit?'catalogo':'dashboard');
   if(targetView==='movimientos' && hr.sub && typeof switchMovSubTab==='function'){
    if(hr.sub==='bejerman' && (hr.mode==='movimientos'||hr.mode==='balance')){
     bejMode=hr.mode;
@@ -24624,6 +24839,811 @@ if($('aiChatInput')){
   }
  });
 }
+
+// ============================================================================
+// DASHBOARD · TABLERO DE CONTROL (MANANTIAL DEL SILENCIO vs MAIMARÁ WINE RESORT)
+// ============================================================================
+const dashState={
+ initialized:false,
+ loading:false,
+ hotel:'all',       // 'all' | 'HMS' | 'MWR'
+ preset:'month',    // 'month' | 'prev_month' | 'last_3m' | 'year' | 'custom'
+ desde:'',
+ hasta:'',
+ lastLoadedAt:null,
+ lastKey:'',
+ data:{
+  acgmConnected:false,
+  acgmRows:[],
+  acgmError:'',
+  vestaHmsConnected:false,
+  vestaHmsRows:[],
+  vestaHmsError:'',
+  vestaMwrConnected:false,
+  vestaMwrRows:[],
+  vestaMwrError:'',
+  planes:[],
+  tareas:[],
+  recuentos:[],
+  prealtas:[],
+  articulos:[]
+ }
+};
+
+function dashFmtIso(d){
+ const y=d.getFullYear();
+ const m=String(d.getMonth()+1).padStart(2,'0');
+ const day=String(d.getDate()).padStart(2,'0');
+ return `${y}-${m}-${day}`;
+}
+
+function dashComputePresetRange(preset){
+ const now=new Date();
+ const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ if(preset==='month'){
+  return {desde:dashFmtIso(new Date(today.getFullYear(),today.getMonth(),1)),hasta:dashFmtIso(today)};
+ }
+ if(preset==='prev_month'){
+  const first=new Date(today.getFullYear(),today.getMonth()-1,1);
+  const last=new Date(today.getFullYear(),today.getMonth(),0);
+  return {desde:dashFmtIso(first),hasta:dashFmtIso(last)};
+ }
+ if(preset==='last_3m'){
+  const start=new Date(today.getFullYear(),today.getMonth()-2,1);
+  return {desde:dashFmtIso(start),hasta:dashFmtIso(today)};
+ }
+ if(preset==='year'){
+  return {desde:`${today.getFullYear()}-01-01`,hasta:dashFmtIso(today)};
+ }
+ return {
+  desde:$('dashDesde')?.value || dashFmtIso(new Date(today.getFullYear(),today.getMonth(),1)),
+  hasta:$('dashHasta')?.value || dashFmtIso(today)
+ };
+}
+
+function dashNorm(s){
+ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+}
+
+function dashClassifyHotelText(txt){
+ const n=dashNorm(txt);
+ if(!n)return 'OTHER';
+ if(n.includes('silencio') || n.includes('manantial') || /\bhms\b/.test(n) || /\bhpb\b/.test(n))return 'HMS';
+ if(n.includes('maimara') || n.includes('wine') || /\bmwr\b/.test(n) || /\bhmb\b/.test(n))return 'MWR';
+ return 'OTHER';
+}
+
+function dashClassifyAcgm(f){
+ const byEmp=dashClassifyHotelText(f?.nombre_empresa);
+ if(byEmp!=='OTHER')return byEmp;
+ return dashClassifyHotelText(f?.nombre_sucursal||f?.sucursal||'');
+}
+
+function dashClassifyRecuento(r){
+ const u=String(r?.unidad_negocio||'').toUpperCase().trim();
+ if(u==='HMS')return 'HMS';
+ if(u==='MWR')return 'MWR';
+ return dashClassifyHotelText(r?.nombre);
+}
+
+function dashClassifyTask(t,planMap){
+ const planName=planMap[t?.plan_id]||'';
+ const tags=Array.isArray(t?.etiquetas)?t.etiquetas.join(' '):String(t?.etiquetas||'');
+ const combined=`${planName} ${tags} ${t?.titulo||''}`;
+ return dashClassifyHotelText(combined);
+}
+
+function dashFmtMoney(v){
+ const n=Number(v||0);
+ return `$ ${n.toLocaleString('es-AR',{minimumFractionDigits:0,maximumFractionDigits:0})}`;
+}
+
+function dashFmtMoneyCompact(v){
+ const n=Number(v||0);
+ const abs=Math.abs(n);
+ if(abs>=1e9)return `$ ${(n/1e9).toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:2})} B`;
+ if(abs>=1e6)return `$ ${(n/1e6).toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:2})} M`;
+ return `$ ${n.toLocaleString('es-AR',{minimumFractionDigits:0,maximumFractionDigits:0})}`;
+}
+
+function dashInRangeIso(isoStr,desde,hasta){
+ const d=String(isoStr||'').slice(0,10);
+ if(!d || d.length<10)return true;
+ if(desde && d<desde)return false;
+ if(hasta && d>hasta)return false;
+ return true;
+}
+
+function dashOpenConexiones(){
+ if($('drawerOpenConexionesBtn'))$('drawerOpenConexionesBtn').click();
+}
+
+function dashJumpTo(view,opts={}){
+ if(view==='movimientos'){
+  switchView('movimientos');
+  if(opts.unit && typeof switchVestaUnit==='function'){
+   setTimeout(()=>switchVestaUnit(opts.unit),60);
+  }
+  return;
+ }
+ if(view==='compras'){
+  switchView('compras');
+  if(opts.hotel && $('aEmpresa')){
+   setTimeout(()=>{
+    const sel=$('aEmpresa');
+    const target=Array.from(sel.options).find(o=>dashClassifyHotelText(o.value)===opts.hotel);
+    if(target){
+     sel.value=target.value;
+     sel.dispatchEvent(new Event('change'));
+    }
+   },180);
+  }
+  return;
+ }
+ switchView(view);
+}
+
+function dashApplyPreset(preset,shouldLoad=true){
+ dashState.preset=preset;
+ const r=dashComputePresetRange(preset);
+ dashState.desde=r.desde;
+ dashState.hasta=r.hasta;
+ if($('dashDesde'))$('dashDesde').value=r.desde;
+ if($('dashHasta'))$('dashHasta').value=r.hasta;
+ document.querySelectorAll('#dashPresets .dashPresetBtn').forEach(b=>{
+  b.classList.toggle('active',b.dataset.dashPreset===preset);
+ });
+ if(shouldLoad)loadDashboardData(true);
+}
+
+function initDashboardView(){
+ if(!dashState.initialized){
+  dashState.initialized=true;
+  dashApplyPreset('month',false);
+
+  document.querySelectorAll('#dashHotelSeg .dashSegBtn').forEach(btn=>{
+   btn.addEventListener('click',()=>{
+    dashState.hotel=btn.dataset.dashHotel||'all';
+    document.querySelectorAll('#dashHotelSeg .dashSegBtn').forEach(b=>{
+     b.classList.toggle('active',b.dataset.dashHotel===dashState.hotel);
+    });
+    renderDashboard();
+   });
+  });
+
+  document.querySelectorAll('#dashPresets .dashPresetBtn').forEach(btn=>{
+   btn.addEventListener('click',()=>{
+    const p=btn.dataset.dashPreset||'month';
+    if(p==='custom'){
+     dashState.preset='custom';
+     document.querySelectorAll('#dashPresets .dashPresetBtn').forEach(b=>b.classList.toggle('active',b.dataset.dashPreset==='custom'));
+     $('dashDesde')?.focus();
+     return;
+    }
+    dashApplyPreset(p,true);
+   });
+  });
+
+  if($('dashApplyDatesBtn'))$('dashApplyDatesBtn').addEventListener('click',()=>{
+   dashState.preset='custom';
+   dashState.desde=$('dashDesde')?.value||'';
+   dashState.hasta=$('dashHasta')?.value||'';
+   document.querySelectorAll('#dashPresets .dashPresetBtn').forEach(b=>b.classList.toggle('active',b.dataset.dashPreset==='custom'));
+   loadDashboardData(true);
+  });
+
+  if($('dashRefreshBtn'))$('dashRefreshBtn').addEventListener('click',()=>loadDashboardData(true));
+ }
+
+ const cacheKey=`${dashState.desde}|${dashState.hasta}|${Boolean(acgmSession?.cookie||acgmSession?.token)}|${isVestaUnitConnected('HMS')}|${isVestaUnitConnected('MWR')}`;
+ if(dashState.lastKey!==cacheKey || !dashState.lastLoadedAt){
+  loadDashboardData(false);
+ }else{
+  renderDashboard();
+ }
+}
+
+async function dashFetchVestaUnit(unit,desde,hasta){
+ const p=new URLSearchParams({modo:'historial',fechaInicio:desde,fechaFin:hasta,page:'1',limit:'200'});
+ const res=await vestaFetchForUnit(unit,`/planilla-recepcion/historial?${p.toString()}`);
+ const json=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(json.message||json.error||`HTTP ${res.status}`);
+ const payload=json.data||json;
+ const list=Array.isArray(payload)?payload:(payload.historial||payload.items||payload.rows||payload.registros||[]);
+ return Array.isArray(list)?list:[];
+}
+
+async function dashFetchAcgmRange(desde,hasta){
+ const qBase={page:'1',limit:'200'};
+ if(desde)qBase.desde=desde;
+ if(hasta)qBase.hasta=hasta;
+ const [rA,rS]=await Promise.all([
+  acgmProxyGet('/facturas/',{...qBase,tipo:'acgm'}),
+  acgmProxyGet('/facturas/',{...qBase,tipo:'solicitud'})
+ ]);
+ const parseRows=(json,tipo)=>{
+  const d=json?.data||{};
+  const arr=Array.isArray(d.facturas)?d.facturas:(Array.isArray(d)?d:[]);
+  return arr.map(f=>({...f,_tipoOrigen:tipo}));
+ };
+ return [...parseRows(rA,'acgm'),...parseRows(rS,'solicitud')];
+}
+
+async function loadDashboardData(force=false){
+ if(dashState.loading && !force)return;
+ dashState.loading=true;
+ const btn=$('dashRefreshBtn');
+ if(btn){btn.disabled=true;btn.textContent='Actualizando…';}
+ if($('dashStatusLabel'))$('dashStatusLabel').textContent='Consultando indicadores de ambos hoteles…';
+ if($('dashErrorBanner'))$('dashErrorBanner').hidden=true;
+
+ const desde=dashState.desde;
+ const hasta=dashState.hasta;
+ const acgmConn=Boolean(acgmSession?.cookie || acgmSession?.token);
+ const hmsConn=typeof isVestaUnitConnected==='function' && isVestaUnitConnected('HMS');
+ const mwrConn=typeof isVestaUnitConnected==='function' && isVestaUnitConnected('MWR');
+
+ dashState.data.acgmConnected=acgmConn;
+ dashState.data.vestaHmsConnected=hmsConn;
+ dashState.data.vestaMwrConnected=mwrConn;
+ dashState.data.acgmError='';
+ dashState.data.vestaHmsError='';
+ dashState.data.vestaMwrError='';
+
+ const errors=[];
+
+ const pAudit=(typeof loadAcgmAuditState==='function' && !acgmAuditStateLoaded)
+  ? loadAcgmAuditState().catch(()=>{})
+  : Promise.resolve();
+
+ const pSupabase=(async()=>{
+  if(!navigator.onLine || typeof sb==='undefined')return;
+  const [planesRes,tareasRes,recRes,preRes]=await Promise.all([
+   sb.from('planificacion_planes').select('id,nombre,archivado').eq('archivado',false),
+   sb.from('planificacion_tareas').select('id,plan_id,titulo,progreso,prioridad,fecha_vencimiento,etiquetas,creado_en'),
+   sb.from('recuentos').select('id,nombre,tipo,unidad_negocio,estado,creado_en,cerrado_en').order('creado_en',{ascending:false}),
+   sb.from('recuento_prealtas').select('id,recuento_id,descripcion,estado,creado_en')
+  ]);
+  dashState.data.planes=planesRes.data||[];
+  dashState.data.tareas=tareasRes.data||[];
+  dashState.data.recuentos=recRes.data||[];
+  dashState.data.prealtas=preRes.data||[];
+
+  if(Array.isArray(all) && all.length){
+   dashState.data.articulos=all;
+  }else{
+   const artRes=await sb.from('articulos').select('codigo,activo,foto_archivo,verificacion_foto').limit(3000);
+   dashState.data.articulos=artRes.data||[];
+  }
+ })().catch(e=>{
+  errors.push('Supabase: '+(e.message||e));
+ });
+
+ const pAcgm=acgmConn
+  ? dashFetchAcgmRange(desde,hasta)
+     .then(rows=>{dashState.data.acgmRows=rows;})
+     .catch(e=>{dashState.data.acgmRows=[];dashState.data.acgmError=e.message||String(e);errors.push('ACGM: '+dashState.data.acgmError);})
+  : Promise.resolve().then(()=>{dashState.data.acgmRows=[];});
+
+ const pHms=hmsConn
+  ? dashFetchVestaUnit('HMS',desde,hasta)
+     .then(rows=>{dashState.data.vestaHmsRows=rows;})
+     .catch(e=>{dashState.data.vestaHmsRows=[];dashState.data.vestaHmsError=e.message||String(e);errors.push('Vesta HMS: '+dashState.data.vestaHmsError);})
+  : Promise.resolve().then(()=>{dashState.data.vestaHmsRows=[];});
+
+ const pMwr=mwrConn
+  ? dashFetchVestaUnit('MWR',desde,hasta)
+     .then(rows=>{dashState.data.vestaMwrRows=rows;})
+     .catch(e=>{dashState.data.vestaMwrRows=[];dashState.data.vestaMwrError=e.message||String(e);errors.push('Vesta MWR: '+dashState.data.vestaMwrError);})
+  : Promise.resolve().then(()=>{dashState.data.vestaMwrRows=[];});
+
+ await Promise.all([pAudit,pSupabase,pAcgm,pHms,pMwr]);
+
+ dashState.loading=false;
+ dashState.lastLoadedAt=new Date();
+ dashState.lastKey=`${desde}|${hasta}|${acgmConn}|${hmsConn}|${mwrConn}`;
+
+ if(btn){btn.disabled=false;btn.textContent='Actualizar';}
+ if($('dashErrorBanner')){
+  if(errors.length){
+   $('dashErrorBanner').hidden=false;
+   $('dashErrorBanner').textContent='Algunas fuentes presentaron avisos: '+errors.join(' · ');
+  }else{
+   $('dashErrorBanner').hidden=true;
+  }
+ }
+ renderDashboard();
+}
+
+function dashBuildHotelMetrics(unit){
+ const d=dashState.data;
+ const desde=dashState.desde;
+ const hasta=dashState.hasta;
+ const todayIso=dashFmtIso(new Date());
+
+ // 1. ACGM (Compras y gastos)
+ const acgmList=d.acgmRows.filter(f=>unit==='all' ? true : dashClassifyAcgm(f)===unit);
+ let facturado=0, aPagar=0, retencion=0, acgmAudited=0, acgmDifMonto=0, acgmSinPdf=0, acgmUrgentes=0;
+ const rubrosMap={};
+ const provMap={};
+ const acgmCatCounts={};
+
+ acgmList.forEach(f=>{
+  const mf=Number(f.monto_facturado||0);
+  const mp=Number(f.monto_pagar||0);
+  const mr=Number(f.monto_retencion||0);
+  facturado+=mf;
+  aPagar+=mp;
+  retencion+=mr;
+  const an=typeof analyzeAcgmFactura==='function'?analyzeAcgmFactura(f):{difMonto:Math.abs(mf-mp)>0.01,sinPdf:!f.url_factura,urgente:!!f.es_urgente};
+  if(an.difMonto)acgmDifMonto++;
+  if(an.sinPdf)acgmSinPdf++;
+  if(an.urgente)acgmUrgentes++;
+
+  const rKey=typeof getAcgmRecordKey==='function'?getAcgmRecordKey(f):'';
+  const catId=rKey && acgmAuditMeta[rKey]?.catId ? acgmAuditMeta[rKey].catId : '__none__';
+  if(catId!=='__none__')acgmAudited++;
+  acgmCatCounts[catId]=(acgmCatCounts[catId]||0)+1;
+
+  const rubro=String(f.nombre_rubro||'Sin rubro').trim()||'Sin rubro';
+  const hTag=dashClassifyAcgm(f);
+  if(!rubrosMap[rubro])rubrosMap[rubro]={name:rubro,total:0,HMS:0,MWR:0,OTHER:0,count:0};
+  rubrosMap[rubro].total+=mf;
+  rubrosMap[rubro][hTag]=(rubrosMap[rubro][hTag]||0)+mf;
+  rubrosMap[rubro].count++;
+
+  const prov=String(f.nombre_proveedor||'Sin proveedor').trim()||'Sin proveedor';
+  if(!provMap[prov])provMap[prov]={name:prov,total:0,count:0,hotels:new Set()};
+  provMap[prov].total+=mf;
+  provMap[prov].count++;
+  if(hTag!=='OTHER')provMap[prov].hotels.add(hTag);
+ });
+
+ // 2. Vesta (Planillas de recepción)
+ const vestaList=unit==='HMS'
+  ? d.vestaHmsRows.map(r=>({...r,_unit:'HMS'}))
+  : (unit==='MWR'
+   ? d.vestaMwrRows.map(r=>({...r,_unit:'MWR'}))
+   : [...d.vestaHmsRows.map(r=>({...r,_unit:'HMS'})),...d.vestaMwrRows.map(r=>({...r,_unit:'MWR'}))]);
+
+ let vDesvios=0, vSinComp=0, vSinFirma=0, vOk=0;
+ const vestaCatCounts={};
+ vestaList.forEach(r=>{
+  const a=typeof analyzeVestaRecepcion==='function'?analyzeVestaRecepcion(r):{desvios:0,sinComp:false,sinFirma:false};
+  if(a.desvios>0)vDesvios++;
+  if(a.sinComp)vSinComp++;
+  if(a.sinFirma)vSinFirma++;
+  if(!a.desvios && !a.sinComp && !a.sinFirma)vOk++;
+  const rk=typeof getVestaRecordKey==='function'?getVestaRecordKey(r):'';
+  const catId=rk && acgmAuditMeta[rk]?.catId ? acgmAuditMeta[rk].catId : '__none__';
+  vestaCatCounts[catId]=(vestaCatCounts[catId]||0)+1;
+ });
+
+ // 3. Planificación
+ const planMap={};
+ d.planes.forEach(p=>{planMap[p.id]=p.nombre||'';});
+ const activePlanIds=new Set(d.planes.map(p=>p.id));
+ const tareasAll=d.tareas.filter(t=>activePlanIds.has(t.plan_id));
+ const tareasUnit=unit==='all'
+  ? tareasAll
+  : tareasAll.filter(t=>dashClassifyTask(t,planMap)===unit);
+ const tTotal=tareasUnit.length;
+ const tDone=tareasUnit.filter(t=>t.progreso==='completada').length;
+ const tOverdue=tareasUnit.filter(t=>t.progreso!=='completada' && t.fecha_vencimiento && t.fecha_vencimiento<=todayIso).length;
+ const tPending=tTotal-tDone;
+
+ // 4. Recuentos físicos
+ const recAll=d.recuentos.filter(r=>unit==='all'?true:dashClassifyRecuento(r)===unit);
+ const recOpen=recAll.filter(r=>r.estado==='abierto').length;
+ const recInPeriod=recAll.filter(r=>dashInRangeIso(r.creado_en,desde,hasta));
+ const recClosedPeriod=recInPeriod.filter(r=>r.estado==='cerrado').length;
+
+ // 5. Pre-altas
+ const recHotelById={};
+ d.recuentos.forEach(r=>{recHotelById[r.id]=dashClassifyRecuento(r);});
+ const preAll=d.prealtas.filter(p=>unit==='all'?true:recHotelById[p.recuento_id]===unit);
+ const prePending=preAll.filter(p=>p.estado==='pendiente').length;
+
+ // 6. Catálogo (global)
+ const artActive=d.articulos.filter(a=>a.activo!==false);
+ const artWithPhoto=artActive.filter(a=>Boolean(a.foto_archivo || a.verificacion_foto==='con_foto')).length;
+
+ const topRubros=Object.values(rubrosMap).sort((a,b)=>b.total-a.total);
+ const topProvs=Object.values(provMap).sort((a,b)=>b.total-a.total);
+
+ return {
+  unit,
+  acgm:{
+   count:acgmList.length,facturado,aPagar,retencion,
+   audited:acgmAudited,
+   pendingAudit:acgmList.length-acgmAudited,
+   auditPct:acgmList.length?Math.round((acgmAudited/acgmList.length)*100):0,
+   difMonto:acgmDifMonto,sinPdf:acgmSinPdf,urgentes:acgmUrgentes,
+   catCounts:acgmCatCounts,topRubros,topProvs
+  },
+  vesta:{
+   connected:unit==='HMS'?d.vestaHmsConnected:(unit==='MWR'?d.vestaMwrConnected:(d.vestaHmsConnected||d.vestaMwrConnected)),
+   count:vestaList.length,desvios:vDesvios,sinComp:vSinComp,sinFirma:vSinFirma,ok:vOk,
+   okPct:vestaList.length?Math.round((vOk/vestaList.length)*100):0,
+   catCounts:vestaCatCounts
+  },
+  plan:{
+   total:tTotal,done:tDone,pending:tPending,overdue:tOverdue,
+   pct:tTotal?Math.round((tDone/tTotal)*100):0
+  },
+  recuentos:{
+   open:recOpen,
+   inPeriod:recInPeriod.length,
+   closedPeriod:recClosedPeriod
+  },
+  prealtas:{
+   pending:prePending,
+   total:preAll.length
+  },
+  catalogo:{
+   total:artActive.length,
+   withPhoto:artWithPhoto,
+   withoutPhoto:Math.max(0,artActive.length-artWithPhoto),
+   photoPct:artActive.length?Math.round((artWithPhoto/artActive.length)*100):0
+  }
+ };
+}
+
+function renderDashboard(){
+ if(!$('viewDashboard'))return;
+ const d=dashState.data;
+ const scope=dashState.hotel; // 'all' | 'HMS' | 'MWR'
+ const mScope=dashBuildHotelMetrics(scope);
+ const mHms=dashBuildHotelMetrics('HMS');
+ const mMwr=dashBuildHotelMetrics('MWR');
+
+ // Header status & connection pills
+ if($('dashStatusLabel')){
+  const tStr=dashState.lastLoadedAt
+   ? dashState.lastLoadedAt.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})
+   : '—';
+  $('dashStatusLabel').textContent=`Período ${dashState.desde||'—'} al ${dashState.hasta||'—'} · Actualizado ${tStr}`;
+ }
+ if($('dashConnPills')){
+  const pills=[
+   {lbl:'ACGM',on:d.acgmConnected},
+   {lbl:'Vesta HMS',on:d.vestaHmsConnected},
+   {lbl:'Vesta MWR',on:d.vestaMwrConnected}
+  ];
+  $('dashConnPills').innerHTML=pills.map(p=>`
+   <button type="button" class="dashConnPill ${p.on?'on':'off'}" data-dash-conn="1" title="${p.on?'Conectado':'Sin conexión · Clic para conectar'}">
+    <span class="dot"></span>${p.lbl}
+   </button>
+  `).join('');
+  $('dashConnPills').querySelectorAll('[data-dash-conn]').forEach(b=>b.addEventListener('click',dashOpenConexiones));
+ }
+
+ // 1. Executive KPI Strip
+ const kpiEl=$('dashKpiGrid');
+ if(kpiEl){
+  const acgmVal=d.acgmConnected ? dashFmtMoneyCompact(mScope.acgm.facturado) : 'Sin conexión';
+  const acgmSub=d.acgmConnected
+   ? `<span>A pagar <strong>${dashFmtMoneyCompact(mScope.acgm.aPagar)}</strong></span> · <span><strong>${mScope.acgm.count}</strong> comp.</span> · <span class="${mScope.acgm.auditPct>=80?'okTxt':'warnTxt'}">${mScope.acgm.auditPct}% audit.</span>`
+   : `<span class="warnTxt">Conectá ACGM para ver compras y gastos</span>`;
+
+  const vestaVal=mScope.vesta.connected ? String(mScope.vesta.count) : 'Sin conexión';
+  const vestaSub=mScope.vesta.connected
+   ? `<span class="${mScope.vesta.desvios?'dangerTxt':'okTxt'}">${mScope.vesta.desvios} desvíos</span> · <span class="${mScope.vesta.sinComp?'warnTxt':''}">${mScope.vesta.sinComp} sin comp.</span> · <span>${mScope.vesta.okPct}% OK</span>`
+   : `<span class="warnTxt">Conectá Vesta para ver planillas</span>`;
+
+  const planVal=`${mScope.plan.pct}%`;
+  const planSub=`<span><strong>${mScope.plan.done}/${mScope.plan.total}</strong> tareas</span> · <span class="${mScope.plan.overdue?'dangerTxt':'okTxt'}">${mScope.plan.overdue} vencidas</span> · <span><strong>${mScope.recuentos.open}</strong> rec. abiertos</span>`;
+
+  const preVal=String(mScope.prealtas.pending);
+  const preSub=`<span>Catálogo <strong>${mScope.catalogo.total}</strong> art.</span> · <span class="okTxt">${mScope.catalogo.photoPct}% con foto</span>`;
+
+  kpiEl.innerHTML=`
+   <div class="dashKpiCard" data-dash-jump="compras">
+    <div class="dashKpiLbl"><span>Compras y gastos</span><span>ACGM</span></div>
+    <div class="dashKpiVal" title="${d.acgmConnected?dashFmtMoney(mScope.acgm.facturado):''}">${acgmVal}</div>
+    <div class="dashKpiSub">${acgmSub}</div>
+   </div>
+   <div class="dashKpiCard teal" data-dash-jump="movimientos">
+    <div class="dashKpiLbl"><span>Planillas recepción</span><span>Vesta</span></div>
+    <div class="dashKpiVal">${vestaVal}</div>
+    <div class="dashKpiSub">${vestaSub}</div>
+   </div>
+   <div class="dashKpiCard amber" data-dash-jump="planificacion">
+    <div class="dashKpiLbl"><span>Planificación y recuentos</span><span>Interno</span></div>
+    <div class="dashKpiVal">${planVal}</div>
+    <div class="dashKpiSub">${planSub}</div>
+   </div>
+   <div class="dashKpiCard slate" data-dash-jump="prealtas">
+    <div class="dashKpiLbl"><span>Pre-altas pendientes</span><span>Catálogo</span></div>
+    <div class="dashKpiVal">${preVal}</div>
+    <div class="dashKpiSub">${preSub}</div>
+   </div>
+  `;
+  kpiEl.querySelectorAll('[data-dash-jump]').forEach(c=>{
+   c.addEventListener('click',()=>{
+    const target=c.dataset.dashJump;
+    if(target==='compras' && !d.acgmConnected){dashOpenConexiones();return;}
+    if(target==='movimientos' && !mScope.vesta.connected){dashOpenConexiones();return;}
+    dashJumpTo(target,{hotel:scope!=='all'?scope:null,unit:scope!=='all'?scope:null});
+   });
+  });
+ }
+
+ // 2. Side-by-Side Hotel Comparison Cards
+ const cmpEl=$('dashCompareGrid');
+ if(cmpEl){
+  const hotelsToShow=scope==='all'
+   ? [{code:'HMS',name:'Manantial del Silencio',m:mHms,cls:'hms'},{code:'MWR',name:'Maimará Wine Resort',m:mMwr,cls:'mwr'}]
+   : (scope==='HMS'
+    ? [{code:'HMS',name:'Manantial del Silencio',m:mHms,cls:'hms'}]
+    : [{code:'MWR',name:'Maimará Wine Resort',m:mMwr,cls:'mwr'}]);
+
+  cmpEl.classList.toggle('single',hotelsToShow.length===1);
+  cmpEl.innerHTML=hotelsToShow.map(h=>{
+   const m=h.m;
+   const top3=m.acgm.topRubros.slice(0,3);
+   const maxRubro=top3[0]?.total||1;
+
+   const comprasBlock=d.acgmConnected ? `
+    <div class="dashMiniGrid">
+     <div class="dashMiniStat"><div class="k">Facturado</div><div class="v" title="${dashFmtMoney(m.acgm.facturado)}">${dashFmtMoneyCompact(m.acgm.facturado)}</div></div>
+     <div class="dashMiniStat"><div class="k">A pagar</div><div class="v teal" title="${dashFmtMoney(m.acgm.aPagar)}">${dashFmtMoneyCompact(m.acgm.aPagar)}</div></div>
+     <div class="dashMiniStat"><div class="k">Comprobantes</div><div class="v">${m.acgm.count}</div></div>
+     <div class="dashMiniStat"><div class="k">Sin auditar</div><div class="v ${m.acgm.pendingAudit?'warn':'teal'}">${m.acgm.pendingAudit}</div></div>
+    </div>
+    <div class="dashProgWrap">
+     <div class="dashProgTop"><span>Avance auditoría ACGM</span><strong>${m.acgm.audited}/${m.acgm.count} (${m.acgm.auditPct}%)</strong></div>
+     <div class="dashProgTrack"><div class="dashProgFill" style="width:${m.acgm.auditPct}%"></div></div>
+    </div>
+    ${top3.length?`
+     <div class="dashRubroMiniList">
+      ${top3.map(r=>`
+       <div class="dashRubroMiniRow">
+        <span class="dashRubroMiniName" title="${esc(r.name)}">${esc(r.name)}</span>
+        <div class="dashRubroMiniBar"><span style="width:${Math.max(4,Math.round((r.total/maxRubro)*100))}%"></span></div>
+        <span class="dashRubroMiniAmt">${dashFmtMoneyCompact(r.total)}</span>
+       </div>
+      `).join('')}
+     </div>
+    `:`<div style="font-size:11.5px;color:var(--muted)">Sin comprobantes registrados en este período.</div>`}
+   ` : `<div class="dashEmptyNote"><span>ACGM sin sesión activa.</span><button type="button" class="secondary sm" data-dash-conn="1">Conectar</button></div>`;
+
+   const vestaBlock=m.vesta.connected ? `
+    <div class="dashMiniGrid">
+     <div class="dashMiniStat"><div class="k">Planillas</div><div class="v">${m.vesta.count}</div></div>
+     <div class="dashMiniStat"><div class="k">Con desvíos</div><div class="v ${m.vesta.desvios?'danger':'teal'}">${m.vesta.desvios}</div></div>
+     <div class="dashMiniStat"><div class="k">Sin comp.</div><div class="v ${m.vesta.sinComp?'warn':''}">${m.vesta.sinComp}</div></div>
+     <div class="dashMiniStat"><div class="k">Sin firma</div><div class="v ${m.vesta.sinFirma?'warn':''}">${m.vesta.sinFirma}</div></div>
+    </div>
+    <div class="dashProgWrap">
+     <div class="dashProgTop"><span>Planillas sin alertas</span><strong>${m.vesta.ok}/${m.vesta.count} (${m.vesta.okPct}%)</strong></div>
+     <div class="dashProgTrack"><div class="dashProgFill ${m.vesta.okPct<70?'warn':''}" style="width:${m.vesta.okPct}%"></div></div>
+    </div>
+   ` : `<div class="dashEmptyNote"><span>Vesta ${h.code} sin conexión activa.</span><button type="button" class="secondary sm" data-dash-conn="1">Conectar</button></div>`;
+
+   return `
+    <article class="dashHotelCard ${h.cls}">
+     <div class="dashHotelHead">
+      <div class="dashHotelTitle">
+       <h3>${esc(h.name)}</h3>
+       <span class="dashUnitTag">${h.code}</span>
+      </div>
+      <span style="font-size:11px;font-weight:700;color:${m.vesta.connected?'var(--accent2)':'var(--muted)'}">${m.vesta.connected?'Vesta activo':'Vesta desconectado'}</span>
+     </div>
+
+     <div class="dashSecBlock">
+      <div class="dashSecHead"><span>Compras y gastos Adm.</span><span>${m.acgm.difMonto?`${m.acgm.difMonto} dif. monto`:''}</span></div>
+      ${comprasBlock}
+     </div>
+
+     <div class="dashSecBlock">
+      <div class="dashSecHead"><span>Controles de stock · Planillas Vesta</span></div>
+      ${vestaBlock}
+     </div>
+
+     <div class="dashSecBlock">
+      <div class="dashSecHead"><span>Operación interna Hotelab</span></div>
+      <div class="dashMiniGrid">
+       <div class="dashMiniStat"><div class="k">Rec. abiertos</div><div class="v ${m.recuentos.open?'warn':''}">${m.recuentos.open}</div></div>
+       <div class="dashMiniStat"><div class="k">Rec. cerrados</div><div class="v">${m.recuentos.closedPeriod}</div></div>
+       <div class="dashMiniStat"><div class="k">Pre-altas</div><div class="v ${m.prealtas.pending?'warn':'teal'}">${m.prealtas.pending}</div></div>
+       <div class="dashMiniStat"><div class="k">Tareas venc.</div><div class="v ${m.plan.overdue?'danger':'teal'}">${m.plan.overdue}</div></div>
+      </div>
+     </div>
+
+     <div class="dashHotelFoot">
+      <button type="button" class="secondary sm" data-dash-go="compras" data-dash-unit="${h.code}">Ver Compras</button>
+      <button type="button" class="secondary sm" data-dash-go="movimientos" data-dash-unit="${h.code}">Ver Planillas</button>
+      <button type="button" class="secondary sm" data-dash-go="recuentos" data-dash-unit="${h.code}">Ver Recuentos</button>
+     </div>
+    </article>
+   `;
+  }).join('');
+
+  cmpEl.querySelectorAll('[data-dash-conn]').forEach(b=>b.addEventListener('click',dashOpenConexiones));
+  cmpEl.querySelectorAll('[data-dash-go]').forEach(b=>{
+   b.addEventListener('click',()=>{
+    const v=b.dataset.dashGo;
+    const u=b.dataset.dashUnit;
+    dashJumpTo(v,{hotel:u,unit:u});
+   });
+  });
+ }
+
+ // 3. Gastos por rubro (comparative bar chart)
+ const rubEl=$('dashRubrosBody');
+ if(rubEl){
+  if($('dashRubrosLegend'))$('dashRubrosLegend').hidden=(scope!=='all');
+  if(!d.acgmConnected){
+   rubEl.innerHTML='<div class="dashEmptyNote"><span>Conectá ACGM para ver la distribución de gastos por rubro.</span><button type="button" class="secondary sm" data-dash-conn="1">Conectar</button></div>';
+   rubEl.querySelector('[data-dash-conn]')?.addEventListener('click',dashOpenConexiones);
+  }else if(!mScope.acgm.topRubros.length){
+   rubEl.innerHTML='<div class="dashEmptyNote"><span>No hay gastos registrados en el período seleccionado.</span></div>';
+  }else{
+   const list=mScope.acgm.topRubros.slice(0,8);
+   const maxVal=list[0].total||1;
+   rubEl.innerHTML=`
+    <div class="dashBarList">
+     ${list.map(r=>{
+      const pctHms=Math.round((r.HMS/maxVal)*100);
+      const pctMwr=Math.round((r.MWR/maxVal)*100);
+      const pctOth=Math.round((r.OTHER/maxVal)*100);
+      const tip=`HMS: ${dashFmtMoney(r.HMS)} · MWR: ${dashFmtMoney(r.MWR)}${r.OTHER?` · Otros: ${dashFmtMoney(r.OTHER)}`:''}`;
+      return `
+       <div class="dashBarRow" title="${esc(tip)}">
+        <div class="dashBarRowTop">
+         <span class="dashBarLabel">${esc(r.name)} <span style="color:var(--muted);font-weight:500">(${r.count})</span></span>
+         <span class="dashBarAmt">${dashFmtMoney(r.total)}</span>
+        </div>
+        <div class="dashBarTrack">
+         ${pctHms?`<div class="dashBarSegHms" style="width:${pctHms}%"></div>`:''}
+         ${pctMwr?`<div class="dashBarSegMwr" style="width:${pctMwr}%"></div>`:''}
+         ${pctOth?`<div class="dashBarSegOth" style="width:${pctOth}%"></div>`:''}
+        </div>
+       </div>
+      `;
+     }).join('')}
+    </div>
+   `;
+  }
+ }
+
+ // 4. Top proveedores
+ const provEl=$('dashProvBody');
+ if(provEl){
+  if($('dashProvTotalLabel')){
+   $('dashProvTotalLabel').textContent=d.acgmConnected?`${mScope.acgm.topProvs.length} proveedores activos`:'';
+  }
+  if(!d.acgmConnected){
+   provEl.innerHTML='<div class="dashEmptyNote"><span>Conectá ACGM para ver el ranking de proveedores.</span><button type="button" class="secondary sm" data-dash-conn="1">Conectar</button></div>';
+   provEl.querySelector('[data-dash-conn]')?.addEventListener('click',dashOpenConexiones);
+  }else if(!mScope.acgm.topProvs.length){
+   provEl.innerHTML='<div class="dashEmptyNote"><span>No hay proveedores facturados en este período.</span></div>';
+  }else{
+   const list=mScope.acgm.topProvs.slice(0,8);
+   provEl.innerHTML=`
+    <table class="dashRankTable">
+     <colgroup><col style="width:auto"><col style="width:62px"><col style="width:46px"><col style="width:105px"></colgroup>
+     <thead>
+      <tr><th>Proveedor</th><th>Hotel</th><th class="num">Comp.</th><th class="num">Facturado</th></tr>
+     </thead>
+     <tbody>
+      ${list.map(p=>{
+       const hs=[...p.hotels];
+       const hTxt=hs.length===2?'Ambos':(hs[0]||'—');
+       return `
+        <tr>
+         <td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(p.name)}"><strong>${esc(p.name)}</strong></td>
+         <td style="font-size:11px;color:var(--muted);font-weight:700">${esc(hTxt)}</td>
+         <td class="num">${p.count}</td>
+         <td class="num"><strong>${dashFmtMoney(p.total)}</strong></td>
+        </tr>
+       `;
+      }).join('')}
+     </tbody>
+    </table>
+   `;
+  }
+ }
+
+ // 5. Atención prioritaria (Alerts)
+ const alertEl=$('dashAlertsBody');
+ if(alertEl){
+  const alerts=[];
+  if(mScope.plan.overdue>0){
+   alerts.push({sev:'danger',title:'Tareas de planificación vencidas o para hoy',sub:'Revisar tablero de planificación y fechas de vencimiento',count:mScope.plan.overdue,view:'planificacion'});
+  }
+  if(mScope.vesta.desvios>0){
+   alerts.push({sev:'danger',title:'Planillas Vesta con desvíos de cantidad',sub:`HMS: ${mHms.vesta.desvios} · MWR: ${mMwr.vesta.desvios}`,count:mScope.vesta.desvios,view:'movimientos'});
+  }
+  if(mScope.vesta.sinComp>0){
+   alerts.push({sev:'warn',title:'Planillas Vesta sin comprobante adjunto',sub:`HMS: ${mHms.vesta.sinComp} · MWR: ${mMwr.vesta.sinComp}`,count:mScope.vesta.sinComp,view:'movimientos'});
+  }
+  if(mScope.acgm.difMonto>0){
+   alerts.push({sev:'warn',title:'Comprobantes ACGM con diferencia facturado vs a pagar',sub:`HMS: ${mHms.acgm.difMonto} · MWR: ${mMwr.acgm.difMonto}`,count:mScope.acgm.difMonto,view:'compras'});
+  }
+  if(mScope.acgm.sinPdf>0){
+   alerts.push({sev:'warn',title:'Facturas ACGM sin PDF adjunto',sub:`HMS: ${mHms.acgm.sinPdf} · MWR: ${mMwr.acgm.sinPdf}`,count:mScope.acgm.sinPdf,view:'compras'});
+  }
+  if(mScope.acgm.pendingAudit>0){
+   alerts.push({sev:'info',title:'Comprobantes de compras pendientes de categorizar',sub:`${mScope.acgm.auditPct}% auditado en el período`,count:mScope.acgm.pendingAudit,view:'compras'});
+  }
+  if(mScope.prealtas.pending>0){
+   alerts.push({sev:'info',title:'Pre-altas pendientes de revisión',sub:`HMS: ${mHms.prealtas.pending} · MWR: ${mMwr.prealtas.pending}`,count:mScope.prealtas.pending,view:'prealtas'});
+  }
+  if(mScope.recuentos.open>0){
+   alerts.push({sev:'info',title:'Recuentos físicos abiertos actualmente',sub:`HMS: ${mHms.recuentos.open} · MWR: ${mMwr.recuentos.open}`,count:mScope.recuentos.open,view:'recuentos'});
+  }
+
+  if(!alerts.length){
+   alertEl.innerHTML='<div class="dashEmptyNote"><span>Sin alertas prioritarias para el filtro y período seleccionados.</span></div>';
+  }else{
+   alertEl.innerHTML=`
+    <div class="dashAlertList">
+     ${alerts.slice(0,7).map(a=>`
+      <div class="dashAlertItem" data-dash-alert-view="${a.view}">
+       <div class="dashAlertLeft">
+        <div class="dashAlertBar ${a.sev}"></div>
+        <div class="dashAlertText">
+         <div class="dashAlertTitle">${esc(a.title)}</div>
+         <div class="dashAlertSub">${esc(a.sub)}</div>
+        </div>
+       </div>
+       <span class="dashAlertCount">${a.count}</span>
+      </div>
+     `).join('')}
+    </div>
+   `;
+   alertEl.querySelectorAll('[data-dash-alert-view]').forEach(el=>{
+    el.addEventListener('click',()=>dashJumpTo(el.dataset.dashAlertView,{hotel:scope!=='all'?scope:null,unit:scope!=='all'?scope:null}));
+   });
+  }
+ }
+
+ // 6. Salud de auditoría y catálogo
+ const healthEl=$('dashAuditHealthBody');
+ if(healthEl){
+  const renderCatPills=(counts,cats)=>{
+   const mapById={};
+   (cats||[]).forEach(c=>{mapById[c.id]=c;});
+   const entries=Object.entries(counts).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+   if(!entries.length)return '<span style="font-size:11.5px;color:var(--muted)">Sin registros en el período.</span>';
+   return entries.map(([id,n])=>{
+    if(id==='__none__'){
+     return `<span class="dashCatPill"><span class="dot" style="background:var(--line)"></span>Sin categoría <strong>${n}</strong></span>`;
+    }
+    const c=mapById[id];
+    return `<span class="dashCatPill"><span class="dot" style="background:${esc(c?.color||'#6d828a')}"></span>${esc(c?.name||id)} <strong>${n}</strong></span>`;
+   }).join('');
+  };
+
+  const otherAcgmCount=d.acgmRows.filter(f=>dashClassifyAcgm(f)==='OTHER').length;
+  if($('dashAuditSummaryLabel')){
+   $('dashAuditSummaryLabel').textContent=otherAcgmCount && scope==='all' ? `Incluye ${otherAcgmCount} comp. de otras razones sociales` : '';
+  }
+
+  healthEl.innerHTML=`
+   <div class="dashSecBlock">
+    <div class="dashSecHead"><span>Categorías auditoría · Compras (ACGM)</span><span>${mScope.acgm.count} comp.</span></div>
+    <div class="dashCatPills">${d.acgmConnected?renderCatPills(mScope.acgm.catCounts,acgmAuditCats):'<span style="font-size:11.5px;color:var(--muted)">ACGM desconectado.</span>'}</div>
+   </div>
+   <div class="dashSecBlock">
+    <div class="dashSecHead"><span>Categorías auditoría · Planillas (Vesta)</span><span>${mScope.vesta.count} planillas</span></div>
+    <div class="dashCatPills">${mScope.vesta.connected?renderCatPills(mScope.vesta.catCounts,vestaAuditCats):'<span style="font-size:11.5px;color:var(--muted)">Vesta desconectado.</span>'}</div>
+   </div>
+   <div class="dashSecBlock">
+    <div class="dashSecHead"><span>Cobertura fotográfica · Catálogo maestro</span><span>${mScope.catalogo.withPhoto}/${mScope.catalogo.total}</span></div>
+    <div class="dashProgWrap">
+     <div class="dashProgTrack"><div class="dashProgFill" style="width:${mScope.catalogo.photoPct}%"></div></div>
+     <div class="dashProgTop"><span>${mScope.catalogo.photoPct}% con fotografía</span><span>${mScope.catalogo.withoutPhoto} sin foto</span></div>
+    </div>
+   </div>
+  `;
+ }
+}
+
+if($('tabDashboard'))$('tabDashboard').addEventListener('click',()=>switchView('dashboard'));
+if($('drawerTabDashboard'))$('drawerTabDashboard').addEventListener('click',()=>switchView('dashboard'));
 
 cfgLoad();
 </script>
