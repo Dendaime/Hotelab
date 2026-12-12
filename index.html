@@ -1222,6 +1222,65 @@ html[data-theme="dark"] .vDetItemRow.markOrange td:first-child{box-shadow:inset 
 .vDetMarkDot{display:inline-block;width:9px;height:9px;border-radius:3px;vertical-align:middle;margin-right:4px}
 .vDetMarkDot.g{background:#2e8b57}
 .vDetMarkDot.o{background:#d97706}
+/* =========================================================
+   MÓDULO ASISTENTE IA (GEMINI + FUNCTION CALLING)
+   ========================================================= */
+.aiChatShell{display:flex;flex-direction:column;height:calc(100vh - 138px);min-height:520px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 4px 18px #26363d0c}
+.aiChatTop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel2);flex-shrink:0}
+.aiChatTopLeft{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.aiChatTitle{font:800 15.5px Manrope;color:var(--text);margin:0}
+.aiStatusPill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.aiStatusPill.ok{background:#e5f4e9;color:#236c41;border-color:#bfe3c8}
+.aiStatusPill.warn{background:#fff3dc;color:#8e5806;border-color:#efd6a7}
+.aiStatusPill.err{background:#fbe9e8;color:#9a3833;border-color:#efc2bf}
+.aiSourcesRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel);font-size:11px;color:var(--muted);flex-shrink:0}
+.aiSrcTag{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);font-weight:700;color:var(--muted)}
+.aiSrcTag.on{border-color:#bfe3c8;background:#e8f6ec;color:#236c41}
+.aiSrcDot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.aiChatMessages{flex:1;overflow-y:auto;padding:18px 18px 12px;display:flex;flex-direction:column;gap:14px;background:var(--bg)}
+.aiWelcomeBox{margin:auto;max-width:720px;width:100%;text-align:center;padding:18px 10px;display:grid;gap:14px}
+.aiWelcomeBox h3{font:800 20px Manrope;margin:0;color:var(--text)}
+.aiWelcomeBox p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.aiPromptGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;text-align:left;margin-top:4px}
+.aiPromptChip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--text);font-size:12.5px;font-weight:600;line-height:1.35;cursor:pointer;text-align:left;transition:border-color .14s,background .14s,box-shadow .14s}
+.aiPromptChip:hover{border-color:var(--hover-border);background:var(--hover-bg);box-shadow:0 3px 10px #26363d0e}
+.aiPromptChip small{display:block;margin-top:3px;font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.35px}
+.aiMsgRow{display:flex;flex-direction:column;gap:5px;max-width:92%}
+.aiMsgRow.user{align-self:flex-end;align-items:flex-end;max-width:78%}
+.aiMsgRow.assistant{align-self:flex-start;align-items:flex-start;width:min(960px,100%)}
+.aiBubble{padding:12px 15px;border-radius:14px;font-size:13.5px;line-height:1.5;word-break:break-word;box-shadow:0 2px 8px #26363d0a}
+.aiMsgRow.user .aiBubble{background:var(--accent);color:#ffffff;border-bottom-right-radius:4px;font-weight:500}
+.aiMsgRow.assistant .aiBubble{background:var(--panel);color:var(--text);border:1px solid var(--line);border-bottom-left-radius:4px;width:100%}
+.aiBubble h2,.aiBubble h3,.aiBubble h4{font-family:Manrope,sans-serif;margin:10px 0 6px;color:var(--text);line-height:1.25}
+.aiBubble h2{font-size:16px}.aiBubble h3{font-size:14.5px}.aiBubble h4{font-size:13.5px}
+.aiBubble p{margin:0 0 8px}
+.aiBubble p:last-child{margin-bottom:0}
+.aiBubble ul,.aiBubble ol{margin:4px 0 10px;padding-left:20px}
+.aiBubble li{margin-bottom:3px}
+.aiBubble code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:1px 5px;border-radius:5px;background:var(--panel2);border:1px solid var(--line)}
+.aiTableScroll{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.aiBubble table{width:100%;min-width:460px;border-collapse:collapse;font-size:12.5px}
+.aiBubble th{background:var(--panel2);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+.aiBubble td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}
+.aiToolSteps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.aiToolBadge{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-weight:700;color:var(--accent);font-size:11px}
+.aiExportBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.aiComposer{display:flex;align-items:flex-end;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:var(--panel);flex-shrink:0}
+.aiComposer textarea{flex:1;min-height:44px;max-height:140px;resize:none;padding:11px 13px;border-radius:12px;font-size:13.5px;line-height:1.4}
+.aiSendBtn{height:44px;padding:0 18px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;display:inline-flex;align-items:center;gap:7px;flex-shrink:0}
+.aiSendBtn:hover:not(:disabled){filter:brightness(1.06)}
+html[data-theme="dark"] .aiStatusPill.ok,
+html[data-theme="dark"] .aiSrcTag.on{background:#173325;color:#7de0a8;border-color:#26593e}
+html[data-theme="dark"] .aiStatusPill.warn{background:#382a12;color:#f5c76e;border-color:#61481b}
+html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;border-color:#6b302d}
+@media(max-width:720px){
+ .aiChatShell{height:calc(100vh - 96px);min-height:460px;border-radius:12px}
+ .aiPromptGrid{grid-template-columns:1fr}
+ .aiMsgRow{max-width:100%}
+ .aiMsgRow.user{max-width:88%}
+ .aiChatMessages{padding:12px}
+ .aiComposer{padding:10px 12px}
+}
 </style>
 <script>(function(){try{if(localStorage.getItem('hotelab_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0f171a');}}catch(e){}})();</script>
 </head>
@@ -1353,6 +1412,11 @@ html[data-theme="dark"] .vDetItemRow.markOrange td:first-child{box-shadow:inset 
    <button type="button" class="drawerSubItem" data-drawer-acgm="acgm">ACGM</button>
    <button type="button" class="drawerSubItem" data-drawer-acgm="solicitud">Solicitudes</button>
   </div>
+
+  <button type="button" class="sideDrawerItem" id="drawerTabAsistente" data-drawer-view="asistente" hidden>
+   <span class="sideDrawerItemLeft"><span>Asistente IA</span></span>
+   <span class="drawerOpenNewTab" data-open-new-tab="asistente" title="Abrir Asistente IA en nueva pestaña">↗</span>
+  </button>
  </nav>
 
  <div class="drawerConnWrap" id="drawerExternalConns" hidden>
@@ -1412,6 +1476,7 @@ html[data-theme="dark"] .vDetItemRow.markOrange td:first-child{box-shadow:inset 
    </button>
    <button class="navTab" id="tabMovimientos" data-view="movimientos">Controles de stock</button>
    <button class="navTab" id="tabCompras" data-view="compras">Compras y gastos Adm.</button>
+   <button class="navTab" id="tabAsistente" data-view="asistente">Asistente IA</button>
   </nav>
 
   <!-- VISTA 1: CATÁLOGO -->
@@ -2602,6 +2667,43 @@ html[data-theme="dark"] .vDetItemRow.markOrange td:first-child{box-shadow:inset 
       <div class="empty" id="aComprasEmpty" hidden>No se encontraron facturas con los filtros actuales.</div>
     </div>
    </div><!-- /viewCompras -->
+
+   <!-- VISTA 7: ASISTENTE IA (GEMINI) -->
+   <div id="viewAsistente" hidden>
+    <div class="aiChatShell">
+     <div class="aiChatTop">
+      <div class="aiChatTopLeft">
+       <h2 class="aiChatTitle">Asistente IA · Hotelab</h2>
+       <span class="aiStatusPill" id="aiStatusPill">Verificando conexión…</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+       <button type="button" class="secondary sm" id="aiCheckHealthBtn">↻ Verificar estado</button>
+       <button type="button" class="secondary sm" id="aiNewChatBtn">Nueva conversación</button>
+      </div>
+     </div>
+
+     <div class="aiSourcesRow" id="aiSourcesRow">
+      <span style="font-weight:700">Fuentes disponibles:</span>
+      <span class="aiSrcTag on" id="aiSrcSupabase"><span class="aiSrcDot"></span>Hotelab (Supabase)</span>
+      <span class="aiSrcTag" id="aiSrcVestaHms"><span class="aiSrcDot"></span>Vesta HMS</span>
+      <span class="aiSrcTag" id="aiSrcVestaMwr"><span class="aiSrcDot"></span>Vesta MWR</span>
+      <span class="aiSrcTag" id="aiSrcBejerman"><span class="aiSrcDot"></span>Bejerman BSU</span>
+      <span class="aiSrcTag" id="aiSrcAcgm"><span class="aiSrcDot"></span>Compras Adm.</span>
+     </div>
+
+     <div id="aiSetupNotice" class="notice warn" style="margin:12px 16px 0;border-radius:10px" hidden></div>
+
+     <div class="aiChatMessages" id="aiChatMessages"></div>
+
+     <div class="aiComposer">
+      <textarea id="aiChatInput" rows="1" placeholder="Pedime un detalle o consulta… Ej: Armame un detalle de los movimientos de insumos de los últimos 2 días"></textarea>
+      <button type="button" class="aiSendBtn" id="aiChatSendBtn">
+       <span>Enviar</span>
+       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+     </div>
+    </div>
+   </div><!-- /viewAsistente -->
   </div>
  </main>
 
@@ -4961,6 +5063,7 @@ function syncUrlAndTitle(){
   recuentos:'Hotelab · Recuentos físicos',
   prealtas:'Hotelab · Pre-altas',
   compras:'Hotelab · Compras (ACGM)',
+  asistente:'Hotelab · Asistente IA',
   movimientos:sub==='kardexvesta'
    ?'Hotelab · I/P Vesta'
    :(sub==='kardex'
@@ -4988,18 +5091,21 @@ function switchView(view){
  $('tabPlanificacion').classList.toggle('active',view==='planificacion');
  $('tabMovimientos').classList.toggle('active',view==='movimientos');
  $('tabCompras').classList.toggle('active',view==='compras');
+ if($('tabAsistente'))$('tabAsistente').classList.toggle('active',view==='asistente');
  $('drawerTabCatalogo').classList.toggle('active',view==='catalogo');
  $('drawerTabRecuentos').classList.toggle('active',view==='recuentos'||view==='prealtas');
  $('drawerTabPrealtas').classList.toggle('active',view==='prealtas');
  $('drawerTabPlanificacion').classList.toggle('active',view==='planificacion');
  $('drawerTabMovimientos').classList.toggle('active',view==='movimientos');
  $('drawerTabCompras').classList.toggle('active',view==='compras');
+ if($('drawerTabAsistente'))$('drawerTabAsistente').classList.toggle('active',view==='asistente');
  $('viewCatalogo').hidden=view!=='catalogo';
  $('viewRecuentos').hidden=view!=='recuentos';
  $('viewPrealtas').hidden=view!=='prealtas';
  $('viewPlanificacion').hidden=view!=='planificacion';
  $('viewMovimientos').hidden=view!=='movimientos';
  $('viewCompras').hidden=view!=='compras';
+ if($('viewAsistente'))$('viewAsistente').hidden=view!=='asistente';
  closeSideDrawer();
  syncUrlAndTitle();
  if(view==='recuentos')loadRecuentos();
@@ -5007,6 +5113,7 @@ function switchView(view){
  if(view==='planificacion')loadPlannerModule();
  if(view==='movimientos')initMovimientosView();
  if(view==='compras')initAcgmComprasView();
+ if(view==='asistente' && typeof initAiAssistantView==='function')initAiAssistantView();
 }
 
 function applyEditorUiState(){
@@ -5024,11 +5131,13 @@ function applyEditorUiState(){
  $('tabPlanificacion').hidden=!canCat;
  $('tabMovimientos').hidden=!canCat;
  $('tabCompras').hidden=!canCat;
+ if($('tabAsistente'))$('tabAsistente').hidden=!canCat;
  $('drawerTabRecuentos').hidden=!isEditor;
  $('drawerTabPrealtas').hidden=!canCat;
  $('drawerTabPlanificacion').hidden=!canCat;
  $('drawerTabMovimientos').hidden=!canCat;
  $('drawerTabCompras').hidden=!canCat;
+ if($('drawerTabAsistente'))$('drawerTabAsistente').hidden=!canCat;
  $('drawerExternalConns').hidden=!canCat;
  if($('recSubPrealtasBtn'))$('recSubPrealtasBtn').hidden=!canCat;
  if(canCat){loadVestaSession();loadVestaMwrSession();updateVestaAuthUI();loadAcgmSession();updateAcgmAuthUI();}
@@ -5050,7 +5159,7 @@ function applyEditorUiState(){
   const hr=(INITIAL_HASH_ROUTE && INITIAL_HASH_ROUTE.view)
    ? INITIAL_HASH_ROUTE
    : (getHashRoute().view ? getHashRoute() : (saved||{}));
-  const validViews=['planificacion','catalogo','recuentos','prealtas','movimientos','compras'];
+  const validViews=['planificacion','catalogo','recuentos','prealtas','movimientos','compras','asistente'];
   const targetView=(hr.view && validViews.includes(hr.view))?hr.view:(isAudit?'catalogo':'planificacion');
   if(targetView==='movimientos' && hr.sub && typeof switchMovSubTab==='function'){
    if(hr.sub==='bejerman' && (hr.mode==='movimientos'||hr.mode==='balance')){
@@ -22024,6 +22133,887 @@ document.querySelectorAll('#themeToggleGroup [data-theme-choice]').forEach(btn=>
  btn.addEventListener('click',()=>applyHotelabTheme(btn.dataset.themeChoice));
 });
 applyHotelabTheme((()=>{try{return localStorage.getItem('hotelab_theme')==='dark'?'dark':'light';}catch{return 'light';}})());
+
+/* =========================================================
+   MÓDULO ASISTENTE IA (GEMINI VÍA SUPABASE EDGE FUNCTION)
+   ========================================================= */
+const AI_CHAT_PROXY_URL='https://dhcwsqgnbkcoxlrlatey.supabase.co/functions/v1/hotelab-ai-chat';
+let aiConversation=[]; // Gemini contents[]
+let aiUiMessages=[];   // [{role:'user'|'assistant', text, tools:[], datasets:[], error:boolean}]
+let aiSending=false;
+let aiHealthChecked=false;
+
+const AI_QUICK_PROMPTS=[
+ {cat:'Insumos · Vesta', text:'Armame un detalle de los movimientos de insumos de los últimos 2 días'},
+ {cat:'Planillas · Vesta', text:'Mostrame las planillas de recepción sin auditar y si alguna tiene diferencias de cantidad'},
+ {cat:'Compras Adm.', text:'Resumime los comprobantes de Compras y Gastos Adm. pendientes de auditar con totales'},
+ {cat:'Stock I/P · Vesta', text:'Mostrame el stock actual de pre-elaborados en Vesta'},
+ {cat:'BSU · Bejerman', text:'Detallame los movimientos de Bienes de Uso en Bejerman de los últimos 7 días'},
+ {cat:'Planificación / Recuentos', text:'¿Qué tareas vencidas o críticas (C1) tengo y cuántas pre-altas pendientes hay?'}
+];
+
+function aiLocalDateStr(offsetDays=0){
+ const d=new Date();
+ d.setDate(d.getDate()+offsetDays);
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function aiResolveDateRange(args){
+ let desde=String(args?.desde||'').trim().slice(0,10);
+ let hasta=String(args?.hasta||'').trim().slice(0,10);
+ const dias=Number(args?.dias);
+ if(!desde && Number.isFinite(dias) && dias>0){
+  desde=aiLocalDateStr(-Math.max(0,Math.floor(dias)-1));
+  if(!hasta)hasta=aiLocalDateStr(0);
+ }
+ return {desde,hasta};
+}
+
+function aiInDateRange(rawDate,desde,hasta){
+ if(!desde && !hasta)return true;
+ const d=String(rawDate||'').trim().slice(0,10);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;
+ if(desde && d<desde)return false;
+ if(hasta && d>hasta)return false;
+ return true;
+}
+
+function aiResolveUnits(unitArg){
+ const u=String(unitArg||'AMBAS').trim().toUpperCase();
+ if(u==='HMS' || u==='MWR')return [u];
+ const connected=['HMS','MWR'].filter(x=>typeof isVestaUnitConnected==='function' && isVestaUnitConnected(x));
+ return connected.length?connected:['HMS'];
+}
+
+function aiUpdateSourcesBar(){
+ const setOn=(id,ok)=>{const el=$(id);if(el)el.classList.toggle('on',!!ok);};
+ setOn('aiSrcSupabase',typeof sb!=='undefined' && !!sb && navigator.onLine);
+ setOn('aiSrcVestaHms',typeof isVestaUnitConnected==='function' && isVestaUnitConnected('HMS'));
+ setOn('aiSrcVestaMwr',typeof isVestaUnitConnected==='function' && isVestaUnitConnected('MWR'));
+ setOn('aiSrcBejerman',typeof bejConnOk!=='undefined' && !!bejConnOk);
+ setOn('aiSrcAcgm',typeof acgmSession==='object' && !!(acgmSession?.cookie || acgmSession?.token));
+}
+
+async function aiCallEdge(payload){
+ if(!sb)throw new Error('Supabase no inicializado.');
+ const {data:{session}}=await sb.auth.getSession();
+ const token=session?.access_token||'';
+ const anonKey=$('supabaseKey')?.value?.trim()||'';
+ if(!token)throw new Error('Tu sesión expiró. Volvé a iniciar sesión como editor.');
+ const res=await fetch(AI_CHAT_PROXY_URL,{
+  method:'POST',
+  headers:{
+   'Content-Type':'application/json',
+   'Authorization':`Bearer ${token}`,
+   ...(anonKey?{'apikey':anonKey}:{})
+  },
+  body:JSON.stringify(payload)
+ });
+ const json=await res.json().catch(()=>({}));
+ if(!res.ok || !json.ok){
+  const err=new Error(json.error||`Error HTTP ${res.status} al contactar el Asistente IA`);
+  err.status=res.status;
+  err.code=json.code||'';
+  throw err;
+ }
+ return json;
+}
+
+async function checkAiChatHealth(){
+ aiUpdateSourcesBar();
+ const pill=$('aiStatusPill');
+ const notice=$('aiSetupNotice');
+ if(pill){pill.className='aiStatusPill';pill.textContent='Verificando…';}
+ try{
+  const res=await aiCallEdge({action:'health'});
+  aiHealthChecked=true;
+  if(pill){
+   pill.className='aiStatusPill ok';
+   pill.textContent=`● Conectado · ${res.model||'Gemini'}`;
+  }
+  if(notice){notice.hidden=true;notice.innerHTML='';}
+ }catch(err){
+  aiHealthChecked=true;
+  const isNotDeployed=err.status===404 || /Failed to fetch|NetworkError/i.test(err.message||'');
+  if(pill){
+   pill.className='aiStatusPill warn';
+   pill.textContent=isNotDeployed?'● Pendiente de despliegue':'● Falta configurar API key';
+  }
+  if(notice){
+   notice.hidden=false;
+   notice.innerHTML=`<strong>Configuración pendiente del Asistente IA:</strong> ${esc(err.message||'No se pudo conectar con hotelab-ai-chat')}.<br><span style="font-size:12px">Desplegá la Edge Function <code>supabase/functions/hotelab-ai-chat</code> y cargá el secret <code>GEMINI_API_KEY</code> en Supabase (ver <code>docs/Asistente-IA-Setup.md</code>).</span>`;
+  }
+ }
+}
+
+function aiRenderInlineMd(text){
+ let s=esc(text);
+ s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+ s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+ s=s.replace(/\*([^*]+)\*/g,'<em>$1</em>');
+ return s;
+}
+
+function aiRenderMarkdown(md){
+ const lines=String(md||'').replace(/\r\n/g,'\n').split('\n');
+ const out=[];
+ let i=0;
+ while(i<lines.length){
+  const line=lines[i];
+  const trimmed=line.trim();
+  if(!trimmed){i++;continue;}
+
+  // Tabla Markdown (| col | col | seguido de | --- | --- |)
+  if(trimmed.includes('|') && i+1<lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i+1])){
+   const parseRow=r=>r.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>c.trim());
+   const headers=parseRow(lines[i]);
+   i+=2;
+   const rows=[];
+   while(i<lines.length && lines[i].trim() && lines[i].includes('|')){
+    rows.push(parseRow(lines[i]));
+    i++;
+   }
+   out.push(
+    `<div class="aiTableScroll"><table><thead><tr>${headers.map(h=>`<th>${aiRenderInlineMd(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${headers.map((_,idx)=>`<td>${aiRenderInlineMd(r[idx]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+   );
+   continue;
+  }
+
+  // Encabezados
+  const hMatch=trimmed.match(/^(#{1,4})\s+(.+)$/);
+  if(hMatch){
+   const lvl=Math.min(4,Math.max(2,hMatch[1].length+1));
+   out.push(`<h${lvl}>${aiRenderInlineMd(hMatch[2])}</h${lvl}>`);
+   i++;
+   continue;
+  }
+
+  // Lista con viñetas
+  if(/^[-*•]\s+/.test(trimmed)){
+   const items=[];
+   while(i<lines.length && /^[-*•]\s+/.test(lines[i].trim())){
+    items.push(`<li>${aiRenderInlineMd(lines[i].trim().replace(/^[-*•]\s+/,''))}</li>`);
+    i++;
+   }
+   out.push(`<ul>${items.join('')}</ul>`);
+   continue;
+  }
+
+  // Lista numerada
+  if(/^\d+\.\s+/.test(trimmed)){
+   const items=[];
+   while(i<lines.length && /^\d+\.\s+/.test(lines[i].trim())){
+    items.push(`<li>${aiRenderInlineMd(lines[i].trim().replace(/^\d+\.\s+/,''))}</li>`);
+    i++;
+   }
+   out.push(`<ol>${items.join('')}</ol>`);
+   continue;
+  }
+
+  // Párrafo normal
+  const pLines=[];
+  while(i<lines.length){
+   const t=lines[i].trim();
+   if(!t || /^#{1,4}\s+/.test(t) || /^[-*•]\s+/.test(t) || /^\d+\.\s+/.test(t) || (t.includes('|') && i+1<lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i+1])))break;
+   pLines.push(aiRenderInlineMd(t));
+   i++;
+  }
+  out.push(`<p>${pLines.join('<br>')}</p>`);
+ }
+ return out.join('');
+}
+
+function aiExportDatasetExcel(dataset){
+ if(!window.XLSX){alert('No se encontró la librería SheetJS (XLSX).');return;}
+ if(!dataset || !Array.isArray(dataset.rows) || !dataset.rows.length){
+  alert('No hay filas disponibles para exportar.');
+  return;
+ }
+ const ws=XLSX.utils.json_to_sheet(dataset.rows);
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,ws,String(dataset.sheetName||'Detalle').slice(0,31));
+ const safeFile=String(dataset.excelName||'Detalle_Asistente_IA').replace(/[^A-Za-z0-9_\-]+/g,'_');
+ XLSX.writeFile(wb,`${safeFile}_${aiLocalDateStr(0)}.xlsx`);
+}
+
+function renderAiMessages(){
+ const box=$('aiChatMessages');
+ if(!box)return;
+ if(!aiUiMessages.length){
+  box.innerHTML=`
+   <div class="aiWelcomeBox">
+    <h3>¿Qué necesitás auditar o armar hoy?</h3>
+    <p>Puedo cruzar información en vivo de <strong>Vesta (HMS y MWR)</strong>, <strong>Bejerman BSU</strong>, <strong>Compras Adm.</strong>, <strong>Planificación</strong> y <strong>Recuentos físicos</strong>, armar tablas resumidas y generar Excel descargables.</p>
+    <div class="aiPromptGrid">
+     ${AI_QUICK_PROMPTS.map((p,idx)=>`
+      <button type="button" class="aiPromptChip" data-ai-quick="${idx}">
+       ${esc(p.text)}
+       <small>${esc(p.cat)}</small>
+      </button>
+     `).join('')}
+    </div>
+   </div>
+  `;
+  box.querySelectorAll('[data-ai-quick]').forEach(btn=>{
+   btn.onclick=()=>{
+    const p=AI_QUICK_PROMPTS[Number(btn.dataset.aiQuick)];
+    if(p)sendAiChatMessage(p.text);
+   };
+  });
+  return;
+ }
+
+ box.innerHTML=aiUiMessages.map((m,mIdx)=>{
+  if(m.role==='user'){
+   return `<div class="aiMsgRow user"><div class="aiBubble">${esc(m.text).replace(/\n/g,'<br>')}</div></div>`;
+  }
+  const toolsHtml=(Array.isArray(m.tools) && m.tools.length)
+   ? `<div class="aiToolSteps">${m.tools.map(t=>`<span class="aiToolBadge">↳ ${esc(t)}</span>`).join('')}</div>`
+   : '';
+  const bodyHtml=m.pending
+   ? `<div style="color:var(--muted);font-style:italic">${esc(m.statusText||'Analizando consulta…')}</div>`
+   : (m.error
+      ? `<div style="color:var(--danger);font-weight:600">${esc(m.text)}</div>`
+      : aiRenderMarkdown(m.text));
+  const datasets=(Array.isArray(m.datasets)?m.datasets:[]).filter(d=>d && Array.isArray(d.rows) && d.rows.length);
+  const expHtml=datasets.length
+   ? `<div class="aiExportBar">${datasets.map((d,dIdx)=>`<button type="button" class="secondary sm" data-ai-export="${mIdx}:${dIdx}">↓ Exportar Excel: ${esc(d.label||d.sheetName||'Detalle')} (${d.rows.length})</button>`).join('')}</div>`
+   : '';
+  return `
+   <div class="aiMsgRow assistant">
+    ${toolsHtml}
+    <div class="aiBubble">
+     ${bodyHtml}
+     ${expHtml}
+    </div>
+   </div>
+  `;
+ }).join('');
+
+ box.querySelectorAll('[data-ai-export]').forEach(btn=>{
+  btn.onclick=()=>{
+   const [mIdx,dIdx]=btn.dataset.aiExport.split(':').map(Number);
+   const ds=aiUiMessages[mIdx]?.datasets?.[dIdx];
+   if(ds)aiExportDatasetExcel(ds);
+  };
+ });
+
+ box.scrollTop=box.scrollHeight;
+}
+
+// =========================================================
+// EJECUTORES DE HERRAMIENTAS EN VIVO PARA GEMINI
+// =========================================================
+async function aiExecuteTool(name,args={}){
+ const qLow=String(args?.busqueda||'').trim().toLocaleLowerCase('es');
+ const {desde,hasta}=aiResolveDateRange(args);
+
+ // 1. Movimientos de insumos en Vesta
+ if(name==='consultar_movimientos_insumos_vesta'){
+  const units=aiResolveUnits(args?.unidad);
+  const rows=[];
+  const warnings=[];
+  for(const unit of units){
+   if(!isVestaUnitConnected(unit)){
+    warnings.push(`Vesta ${unit} no está conectado en este navegador.`);
+    continue;
+   }
+   let gotAudit=false;
+   // Intentar auditoría de stock directa (/stocks/auditoria-stock)
+   try{
+    const res=await vestaFetchForUnit(unit,'/stocks/auditoria-stock?page=1&limit=200');
+    const json=await res.json().catch(()=>({}));
+    if(res.ok){
+     const payload=json.data||json;
+     const list=Array.isArray(payload)?payload:(payload.items||payload.rows||payload.movimientos||payload.registros||[]);
+     if(Array.isArray(list) && list.length){
+      gotAudit=true;
+      list.forEach(m=>{
+       const fechaRaw=m.fecha||m.fecha_movimiento||m.created_at||m.fecha_creacion||'';
+       if(!aiInDateRange(fechaRaw,desde,hasta))return;
+       const ins=String(m.nombre_insumo||m.insumo||m.nombre||'').trim();
+       const cod=String(m.codigo||m.codigo_insumo||'').trim();
+       const tipo=String(m.tipo_movimiento||m.tipo||m.operacion||'Movimiento').trim();
+       const motivo=String(m.motivo||m.observacion||m.descripcion||m.referencia||'').trim();
+       const usr=String(m.usuario||m.nombre_usuario||m.responsable||'').trim();
+       if(qLow && !`${cod} ${ins} ${tipo} ${motivo} ${usr}`.toLocaleLowerCase('es').includes(qLow))return;
+       rows.push({
+        Unidad:unit,
+        Fecha:String(fechaRaw).slice(0,16).replace('T',' '),
+        Origen:'Auditoría stock',
+        Tipo:tipo,
+        Código:cod,
+        Insumo:ins,
+        UnidadMed:String(m.unidad||m.unidad_medida||''),
+        Cantidad:Number(m.cantidad??m.diferencia??0),
+        StockAnterior:m.stock_anterior!=null?Number(m.stock_anterior):'',
+        StockNuevo:m.stock_nuevo!=null?Number(m.stock_nuevo):'',
+        Motivo:motivo,
+        Usuario:usr
+       });
+      });
+     }
+    }
+   }catch{}
+
+   // Complementar con Planillas de recepción + Consumo de Producción si no vino auditoría o para completitud
+   if(!gotAudit){
+    try{
+     const [recRes,prodRes]=await Promise.all([
+      vestaFetchForUnit(unit,'/planilla-recepcion/historial?page=1&limit=200'),
+      vestaFetchForUnit(unit,'/producciones?pagina=1&tamanoPagina=200')
+     ]);
+     const recJson=await recRes.json().catch(()=>({}));
+     const prodJson=await prodRes.json().catch(()=>({}));
+     const recPayload=recJson.data||recJson;
+     const recList=Array.isArray(recPayload)?recPayload:(recPayload.historial||recPayload.items||recPayload.rows||[]);
+     (Array.isArray(recList)?recList:[]).forEach(r=>{
+      const fechaRaw=r.fecha_recepcion||r.fecha_documento||'';
+      if(!aiInDateRange(fechaRaw,desde,hasta))return;
+      const prov=String(r.proveedor_nombre||r.nombre_proveedor||'').trim();
+      const doc=String(r.numero_documento||'').trim();
+      const usr=String(r.recepcionista||r.aclaracion_recepcion||'').trim();
+      (Array.isArray(r.items)?r.items:[]).forEach(it=>{
+       const ins=String(it.nombre_insumo||it.insumo||'').trim();
+       if(qLow && !`${ins} ${prov} ${doc} ${usr}`.toLocaleLowerCase('es').includes(qLow))return;
+       rows.push({
+        Unidad:unit,
+        Fecha:String(fechaRaw).slice(0,16).replace('T',' '),
+        Origen:'Planilla recepción',
+        Tipo:'Ingreso',
+        Código:String(it.codigo||''),
+        Insumo:ins,
+        UnidadMed:String(it.unidad_medida||it.unidad||''),
+        Cantidad:Number(it.cantidad_real??it.cantidad??0),
+        StockAnterior:'',
+        StockNuevo:'',
+        Motivo:`${prov}${doc?' · '+doc:''}`,
+        Usuario:usr
+       });
+      });
+     });
+
+     const prodList=Array.isArray(prodJson.data)?prodJson.data:(Array.isArray(prodJson.data?.items)?prodJson.data.items:[]);
+     prodList.forEach(p=>{
+      const fechaRaw=p.fecha_produccion||p.fecha||'';
+      if(!aiInDateRange(fechaRaw,desde,hasta))return;
+      const preName=String(p.nombre_preelaborado||p.nombre||'Producción').trim();
+      const usr=String(p.responsable||p.usuario||'').trim();
+      (Array.isArray(p.insumos)?p.insumos:[]).forEach(ins=>{
+       const name=String(ins.nombre_insumo||ins.nombre||'').trim();
+       if(qLow && !`${name} ${preName} ${usr}`.toLocaleLowerCase('es').includes(qLow))return;
+       rows.push({
+        Unidad:unit,
+        Fecha:String(fechaRaw).slice(0,16).replace('T',' '),
+        Origen:'Consumo producción',
+        Tipo:'Salida',
+        Código:String(ins.codigo||''),
+        Insumo:name,
+        UnidadMed:String(ins.unidad_medida||ins.unidad||''),
+        Cantidad:-Math.abs(Number(ins.cantidad??ins.cantidad_usada??0)),
+        StockAnterior:'',
+        StockNuevo:'',
+        Motivo:`Producción: ${preName}`,
+        Usuario:usr
+       });
+      });
+     });
+    }catch(e){warnings.push(`Error en ${unit}: ${e.message||e}`);}
+   }
+  }
+  rows.sort((a,b)=>String(b.Fecha).localeCompare(String(a.Fecha)));
+  return {
+   label:`Mov. insumos (${units.join('+')})`,
+   sheetName:'Mov_Insumos',
+   excelName:`Movimientos_Insumos_${units.join('_')}`,
+   rows,
+   modelPayload:{rango:{desde:desde||'todos',hasta:hasta||'hoy'},unidades:units,total_registros:rows.length,advertencias:warnings,muestra_registros:rows.slice(0,120)}
+  };
+ }
+
+ // 2. Planillas de recepción
+ if(name==='consultar_planillas_recepcion'){
+  if(typeof loadAcgmAuditState==='function')await loadAcgmAuditState().catch(()=>{});
+  const auditMap=(typeof acgmAuditMeta==='object' && acgmAuditMeta)?acgmAuditMeta:{};
+  const units=aiResolveUnits(args?.unidad);
+  const provQ=String(args?.proveedor||'').trim().toLocaleLowerCase('es');
+  const insQ=String(args?.insumo||'').trim().toLocaleLowerCase('es');
+  const onlyUncat=!!args?.solo_sin_auditar;
+  const rows=[];
+  const warnings=[];
+  for(const unit of units){
+   if(!isVestaUnitConnected(unit)){warnings.push(`Vesta ${unit} desconectado.`);continue;}
+   try{
+    const res=await vestaFetchForUnit(unit,'/planilla-recepcion/historial?page=1&limit=200');
+    const json=await res.json().catch(()=>({}));
+    if(!res.ok)continue;
+    const payload=json.data||json;
+    const list=Array.isArray(payload)?payload:(payload.historial||payload.items||payload.rows||payload.registros||[]);
+    (Array.isArray(list)?list:[]).forEach(r=>{
+     const fRaw=r.fecha_recepcion||r.fecha_documento||'';
+     if(!aiInDateRange(fRaw,desde,hasta))return;
+     const key=getVestaRecordKey(r);
+     const meta=auditMap[key]||{};
+     const catName=meta.catId?(getVestaCatById(meta.catId)?.name||meta.catId):'';
+     if(onlyUncat && catName)return;
+     const prov=String(r.proveedor_nombre||r.nombre_proveedor||'').trim();
+     if(provQ && !prov.toLocaleLowerCase('es').includes(provQ))return;
+     const items=Array.isArray(r.items)?r.items:[];
+     if(insQ && !items.some(it=>String(it.nombre_insumo||it.insumo||'').toLocaleLowerCase('es').includes(insQ)))return;
+     const diffs=items.filter(it=>it.cantidad_real!=null && Number(it.cantidad)!==Number(it.cantidad_real));
+     rows.push({
+      Unidad:unit,
+      FechaRecepcion:String(fRaw).slice(0,10),
+      Tipo:String(r.tipo_ingreso||''),
+      Documento:String(r.numero_documento||''),
+      Proveedor:prov,
+      Items:items.length,
+      ConDiferencia:diffs.length,
+      DetalleItems:items.map(it=>`${it.nombre_insumo||it.insumo}: ${it.cantidad_real??it.cantidad} ${it.unidad_medida||''}`).join(' | ').slice(0,220),
+      CategoriaAuditoria:catName||'Sin categorizar',
+      Observacion:meta.obs||''
+     });
+    });
+   }catch(e){warnings.push(`Error en ${unit}: ${e.message||e}`);}
+  }
+  return {
+   label:`Planillas recepción (${units.join('+')})`,
+   sheetName:'Planillas_Recepcion',
+   excelName:`Planillas_Recepcion_${units.join('_')}`,
+   rows,
+   modelPayload:{rango:{desde:desde||'todos',hasta:hasta||'hoy'},unidades:units,total_planillas:rows.length,con_diferencias:rows.filter(r=>r.ConDiferencia>0).length,advertencias:warnings,planillas:rows.slice(0,100)}
+  };
+ }
+
+ // 3. Movimientos de Pre-Elaborados
+ if(name==='consultar_movimientos_preelaborados'){
+  if(typeof loadAcgmAuditState==='function')await loadAcgmAuditState().catch(()=>{});
+  const auditMap=(typeof acgmAuditMeta==='object' && acgmAuditMeta)?acgmAuditMeta:{};
+  const units=aiResolveUnits(args?.unidad);
+  const onlyUncat=!!args?.solo_sin_auditar;
+  const rows=[];
+  const warnings=[];
+  for(const unit of units){
+   if(!isVestaUnitConnected(unit)){warnings.push(`Vesta ${unit} desconectado.`);continue;}
+   try{
+    const res=await vestaFetchForUnit(unit,'/producciones/movimientoStock?pagina=1&tamanoPagina=200');
+    const json=await res.json().catch(()=>({}));
+    if(!res.ok)continue;
+    const list=Array.isArray(json.data)?json.data:(Array.isArray(json.data?.items)?json.data.items:[]);
+    list.forEach(r=>{
+     const fRaw=r.fecha||'';
+     if(!aiInDateRange(fRaw,desde,hasta))return;
+     const meta=auditMap[getVpeKey(r)]||{};
+     const catName=meta.catId?(getVestaCatById(meta.catId)?.name||meta.catId):'';
+     if(onlyUncat && catName)return;
+     const hay=`${r.codigo||''} ${r.nombre||''} ${r.tipo_movimiento||''} ${r.usuario||''} ${r.observacion||''}`.toLocaleLowerCase('es');
+     if(qLow && !hay.includes(qLow))return;
+     rows.push({
+      Unidad:unit,
+      Fecha:String(fRaw).slice(0,16).replace('T',' '),
+      Código:String(r.codigo||''),
+      PreElaborado:String(r.nombre||''),
+      Tipo:String(r.tipo_movimiento||r.tipo||''),
+      Cantidad:Number(r.cantidad??0),
+      StockResultante:r.stock_actual!=null?Number(r.stock_actual):'',
+      Usuario:String(r.usuario||''),
+      CategoriaAuditoria:catName||'Sin categorizar',
+      Observacion:String(r.observacion||meta.obs||'')
+     });
+    });
+   }catch(e){warnings.push(`Error en ${unit}: ${e.message||e}`);}
+  }
+  return {
+   label:`Mov. Pre-Elaborados (${units.join('+')})`,
+   sheetName:'Mov_PreElaborados',
+   excelName:`Movimientos_PreElaborados_${units.join('_')}`,
+   rows,
+   modelPayload:{rango:{desde:desde||'todos',hasta:hasta||'hoy'},unidades:units,total_registros:rows.length,advertencias:warnings,registros:rows.slice(0,120)}
+  };
+ }
+
+ // 4. Stock Vesta I/P
+ if(name==='consultar_stock_vesta_ip'){
+  const units=aiResolveUnits(args?.unidad);
+  const tipo=String(args?.tipo||'todos').toLowerCase();
+  const soloPos=args?.solo_con_stock!==false;
+  const rows=[];
+  const warnings=[];
+  for(const unit of units){
+   if(!isVestaUnitConnected(unit)){warnings.push(`Vesta ${unit} desconectado.`);continue;}
+   try{
+    const cached=vestaCatalogByUnit[unit]||[];
+    if(!cached.length || !cached.some(x=>x.stock_actual!==undefined)){
+     await loadVestaRecuentoCatalog(true,unit);
+    }
+    (vestaCatalogByUnit[unit]||[]).forEach(it=>{
+     const qty=Number(it.stock_actual??0);
+     if(soloPos && Math.abs(qty)<0.0001)return;
+     if(tipo==='insumo' && it._vestaSource!=='insumo')return;
+     if(tipo==='preelaborado' && it._vestaSource!=='preelaborado')return;
+     if(qLow && !`${it.codigo||''} ${it.descripcion||''} ${it.familia||''} ${it.grupo||''}`.toLocaleLowerCase('es').includes(qLow))return;
+     rows.push({
+      Unidad:unit,
+      Código:it.codigo||'',
+      Artículo:it.descripcion||'',
+      Tipo:it._vestaSource==='preelaborado'?'Pre-Elaborado':'Insumo',
+      Familia:it.familia||'',
+      Grupo:it.grupo||'',
+      UnidadMed:it.unidad_medida||'',
+      StockActual:qty
+     });
+    });
+   }catch(e){warnings.push(`Error stock ${unit}: ${e.message||e}`);}
+  }
+  return {
+   label:`Stock I/P Vesta (${units.join('+')})`,
+   sheetName:'Stock_IP_Vesta',
+   excelName:`Stock_IP_Vesta_${units.join('_')}`,
+   rows,
+   modelPayload:{unidades:units,tipo,total_items:rows.length,advertencias:warnings,items:rows.slice(0,120)}
+  };
+ }
+
+ // 5. Bejerman BSU (movimientos o stock)
+ if(name==='consultar_bejerman_bsu'){
+  if(!bejLoaded && typeof loadBejermanMovimientos==='function'){
+   await loadBejermanMovimientos();
+  }
+  const modo=String(args?.modo||'movimientos').toLowerCase();
+  const depFilter=String(args?.deposito||'').trim().toUpperCase();
+  if(modo==='stock'){
+   const rows=(bejStockRaw||[]).filter(r=>{
+    const qty=Number(r.cantidad_um1||0);
+    if(Math.abs(qty)<0.0001)return false;
+    if(depFilter && String(r.deposito||'').trim().toUpperCase()!==depFilter)return false;
+    if(qLow && !`${r.articulo_codigo||''} ${r.articulo_descripcion||''} ${r.deposito||''}`.toLocaleLowerCase('es').includes(qLow))return false;
+    return true;
+   }).map(r=>({
+    Código:r.articulo_codigo||'',
+    Descripción:r.articulo_descripcion||'',
+    Depósito:r.deposito||'',
+    StockActual:Number(r.cantidad_um1||0),
+    Comprometido:Number(r.comprometido_um1||0),
+    UltModif:r.fecha_modificacion?String(r.fecha_modificacion).slice(0,10):''
+   }));
+   return {
+    label:`Stock BSU Bejerman${depFilter?' ('+depFilter+')':''}`,
+    sheetName:'Stock_BSU',
+    excelName:`Stock_BSU_Bejerman${depFilter?'_'+depFilter:''}`,
+    rows,
+    modelPayload:{modo:'stock',deposito:depFilter||'todos',total_registros:rows.length,items:rows.slice(0,120)}
+   };
+  }
+  const rows=(bejMovimientosRaw||[]).filter(r=>{
+   const fRaw=r.fecha_movimiento||r.fecha_comprobante||'';
+   if(!aiInDateRange(fRaw,desde,hasta))return false;
+   if(depFilter && String(r.deposito||'').trim().toUpperCase()!==depFilter)return false;
+   if(qLow && !`${r.articulo_codigo||''} ${r.articulo_descripcion||''} ${r.tipo_comprobante||''} ${r.causa||''} ${r.usuario||''}`.toLocaleLowerCase('es').includes(qLow))return false;
+   return true;
+  }).map(r=>({
+   Fecha:String(r.fecha_movimiento||r.fecha_comprobante||'').slice(0,10),
+   Depósito:r.deposito||'',
+   Código:r.articulo_codigo||'',
+   Descripción:r.articulo_descripcion||'',
+   TipoComp:r.tipo_comprobante||'',
+   Comprobante:r.numero_comprobante||'',
+   Causa:r.causa||'',
+   Cantidad:Number(r.cantidad_stock??r.cantidad_comprobante??0),
+   CostoTotal:Number(r.costo_total||0),
+   Usuario:r.usuario||''
+  }));
+  return {
+   label:`Mov. BSU Bejerman${depFilter?' ('+depFilter+')':''}`,
+   sheetName:'Mov_BSU_Bejerman',
+   excelName:`Movimientos_BSU_Bejerman${depFilter?'_'+depFilter:''}`,
+   rows,
+   modelPayload:{modo:'movimientos',deposito:depFilter||'todos',rango:{desde:desde||'todos',hasta:hasta||'hoy'},total_registros:rows.length,movimientos:rows.slice(0,120)}
+  };
+ }
+
+ // 6. Compras y Gastos Adm. (ACGM)
+ if(name==='consultar_compras_gastos_adm'){
+  if(!(typeof acgmSession==='object' && (acgmSession?.cookie || acgmSession?.token))){
+   return {label:'Compras Adm.',sheetName:'Compras_Adm',excelName:'Compras_Adm',rows:[],modelPayload:{error:'Compras y Gastos Adm. (ACGM) no está conectado en este navegador. Conectalo desde el menú Conexiones.'}};
+  }
+  if(typeof loadAcgmAuditState==='function')await loadAcgmAuditState().catch(()=>{});
+  const auditMap=(typeof acgmAuditMeta==='object' && acgmAuditMeta)?acgmAuditMeta:{};
+  const tipo=String(args?.tipo||'ambas').toLowerCase();
+  const provQ=String(args?.proveedor||'').trim().toLocaleLowerCase('es');
+  const empQ=String(args?.empresa||'').trim().toLocaleLowerCase('es');
+  const minMonto=Number(args?.monto_minimo||0);
+  const onlyUncat=!!args?.solo_sin_auditar;
+  const fetchList=async t=>{
+   const j=await acgmProxyGet('/facturas/',{page:'1',limit:'200',tipo:t}).catch(()=>null);
+   if(!j)return [];
+   const d=j.data||{};
+   const arr=Array.isArray(d.facturas)?d.facturas:(Array.isArray(d)?d:[]);
+   return arr.map(f=>({...f,_tipoOrigen:t}));
+  };
+  let allFacts=[];
+  if(tipo==='acgm')allFacts=await fetchList('acgm');
+  else if(tipo==='solicitud')allFacts=await fetchList('solicitud');
+  else{
+   const [a,s]=await Promise.all([fetchList('acgm'),fetchList('solicitud')]);
+   allFacts=[...a,...s];
+  }
+  const rows=allFacts.filter(f=>{
+   const fRaw=f.fecha_creacion||f.fecha_factura||'';
+   if(!aiInDateRange(fRaw,desde,hasta))return false;
+   const meta=auditMap[getAcgmRecordKey(f)]||{};
+   const catName=meta.catId?(getAcgmCatById(meta.catId)?.name||meta.catId):'';
+   if(onlyUncat && catName)return false;
+   const prov=String(f.razon_social||f.proveedor||'').trim();
+   const emp=String(f.nombre_empresa||'').trim();
+   if(provQ && !prov.toLocaleLowerCase('es').includes(provQ))return false;
+   if(empQ && !emp.toLocaleLowerCase('es').includes(empQ))return false;
+   const monto=Number(f.monto_pagar||f.monto_facturado||0);
+   if(minMonto>0 && monto<minMonto)return false;
+   return true;
+  }).map(f=>{
+   const meta=auditMap[getAcgmRecordKey(f)]||{};
+   const catName=meta.catId?(getAcgmCatById(meta.catId)?.name||meta.catId):'';
+   return {
+    Fecha:String(f.fecha_creacion||'').slice(0,10),
+    Origen:f._tipoOrigen==='solicitud'?'Solicitud':'ACGM',
+    Empresa:String(f.nombre_empresa||''),
+    Factura:String(f.nro_factura||''),
+    Proveedor:String(f.razon_social||f.proveedor||''),
+    Rubro:String(f.rubro||f.categoria||''),
+    MontoFacturado:Number(f.monto_facturado||0),
+    MontoAPagar:Number(f.monto_pagar||0),
+    EstadoPago:String(f.estado_pago||f.estado||''),
+    Urgente:f.es_urgente?'Sí':'No',
+    CategoriaAuditoria:catName||'Sin categorizar',
+    ObsAuditoria:meta.obs||''
+   };
+  });
+  const totalPagar=rows.reduce((s,r)=>s+Number(r.MontoAPagar||0),0);
+  return {
+   label:'Compras y Gastos Adm.',
+   sheetName:'Compras_Adm',
+   excelName:'Compras_Gastos_Adm',
+   rows,
+   modelPayload:{total_comprobantes:rows.length,suma_monto_a_pagar:Math.round(totalPagar*100)/100,comprobantes:rows.slice(0,100)}
+  };
+ }
+
+ // 7. Planificación / Matriz de Eisenhower
+ if(name==='consultar_planificacion_tareas'){
+  const {data}=await sb
+   .from('planificacion_tareas')
+   .select('id,titulo,notas,progreso,prioridad,fecha_inicio,fecha_vencimiento,etiquetas,checklist,creado_en')
+   .order('creado_en',{ascending:false})
+   .limit(300);
+  const today=aiLocalDateStr(0);
+  const est=String(args?.estado||'activas').toLowerCase();
+  const quad=String(args?.cuadrante||'todos').toLowerCase();
+  const rows=(data||[]).filter(t=>{
+   const due=String(t.fecha_vencimiento||'').slice(0,10);
+   const isOver=t.progreso!=='completada' && /^\d{4}-\d{2}-\d{2}$/.test(due) && due<today;
+   if(est==='activas' && t.progreso==='completada')return false;
+   if(est==='vencidas' && !isOver)return false;
+   if(est==='completadas' && t.progreso!=='completada')return false;
+   const q=typeof getTaskQuadrant==='function'?getTaskQuadrant(t):'q2';
+   if(quad!=='todos' && q!==quad)return false;
+   if(qLow && !`${t.titulo||''} ${t.notas||''}`.toLocaleLowerCase('es').includes(qLow))return false;
+   return true;
+  }).map(t=>{
+   const q=typeof getTaskQuadrant==='function'?getTaskQuadrant(t):'q2';
+   const qMeta=EIS_QUADRANTS[q]||EIS_QUADRANTS.q2;
+   const due=String(t.fecha_vencimiento||'').slice(0,10);
+   const isOver=t.progreso!=='completada' && /^\d{4}-\d{2}-\d{2}$/.test(due) && due<today;
+   return {
+    Cuadrante:`${qMeta.code} · ${qMeta.short}`,
+    Tarea:t.titulo||'',
+    Progreso:t.progreso||'',
+    Vencimiento:due||'Sin fecha',
+    Vencida:isOver?'Sí':'No',
+    Notas:String(t.notas||'').slice(0,140)
+   };
+  });
+  return {
+   label:'Tareas Planificación',
+   sheetName:'Planificacion',
+   excelName:'Tareas_Planificacion',
+   rows,
+   modelPayload:{fecha_hoy:today,total_tareas:rows.length,tareas:rows.slice(0,120)}
+  };
+ }
+
+ // 8. Recuentos físicos y Pre-altas pendientes
+ if(name==='consultar_recuentos_y_prealtas'){
+  const [{data:recsData},{data:preData}]=await Promise.all([
+   sb.from('recuentos').select('id,nombre,responsable,estado,tipo,unidad_negocio,creado_en,cerrado_en').order('creado_en',{ascending:false}).limit(80),
+   sb.from('recuento_prealtas').select('id,recuento_id,descripcion,categoria,estado,creado_en').eq('estado','pendiente').order('creado_en',{ascending:false}).limit(500),
+   typeof loadPrealtasVistasFromServer==='function'?loadPrealtasVistasFromServer():Promise.resolve()
+  ]);
+  const estF=String(args?.estado_recuento||'todos').toLowerCase();
+  const nameQ=String(args?.recuento_nombre||'').trim().toLocaleLowerCase('es');
+  const consIds=new Set((recsData||[]).filter(r=>r.estado==='consolidado').map(r=>r.id));
+  const recs=(recsData||[]).filter(r=>{
+   if(r.estado==='consolidado')return false;
+   if(estF==='abierto' && r.estado!=='abierto')return false;
+   if(estF==='cerrado' && r.estado!=='cerrado')return false;
+   const nm=typeof cleanRecuentoNombre==='function'?cleanRecuentoNombre(r.nombre):r.nombre;
+   if(nameQ && !String(nm||'').toLocaleLowerCase('es').includes(nameQ))return false;
+   return true;
+  }).map(r=>({
+   Nombre:typeof cleanRecuentoNombre==='function'?cleanRecuentoNombre(r.nombre):r.nombre,
+   Tipo:r.tipo||'bienes_uso',
+   Unidad:r.unidad_negocio||'—',
+   Estado:r.estado||'',
+   Responsable:r.responsable||'',
+   Fecha:String(r.creado_en||'').slice(0,10)
+  }));
+  const pendingPre=(preData||[]).filter(pa=>{
+   const c=String(pa.categoria||'');
+   if(c.startsWith('[DESCARTADA]') || c.startsWith('[VISTA]'))return false;
+   if(typeof prealtasVistasSet!=='undefined' && prealtasVistasSet.has(pa.id))return false;
+   if(consIds.has(pa.recuento_id))return false;
+   return true;
+  });
+  return {
+   label:'Recuentos físicos',
+   sheetName:'Recuentos',
+   excelName:'Recuentos_Hotelab',
+   rows:recs,
+   modelPayload:{
+    total_recuentos:recs.length,
+    recuentos:recs.slice(0,50),
+    prealtas_pendientes_sin_ver:pendingPre.length,
+    muestra_prealtas:pendingPre.slice(0,25).map(p=>({descripcion:p.descripcion,categoria:p.categoria,fecha:String(p.creado_en||'').slice(0,10)}))
+   }
+  };
+ }
+
+ return {label:name,sheetName:'Datos',excelName:'Datos',rows:[],modelPayload:{error:`Herramienta desconocida: ${name}`}};
+}
+
+const AI_TOOL_LABELS={
+ consultar_movimientos_insumos_vesta:'Mov. de insumos (Vesta)',
+ consultar_planillas_recepcion:'Planillas de recepción (Vesta)',
+ consultar_movimientos_preelaborados:'Mov. Pre-Elaborados (Vesta)',
+ consultar_stock_vesta_ip:'Stock I/P (Vesta)',
+ consultar_bejerman_bsu:'BSU (Bejerman)',
+ consultar_compras_gastos_adm:'Compras y Gastos Adm.',
+ consultar_planificacion_tareas:'Planificación / Eisenhower',
+ consultar_recuentos_y_prealtas:'Recuentos y Pre-altas'
+};
+
+async function sendAiChatMessage(rawText){
+ const text=String(rawText??$('aiChatInput')?.value??'').trim();
+ if(!text || aiSending)return;
+ if($('aiChatInput')){$('aiChatInput').value='';$('aiChatInput').style.height='auto';}
+ aiSending=true;
+ if($('aiChatSendBtn'))$('aiChatSendBtn').disabled=true;
+ aiUpdateSourcesBar();
+
+ aiUiMessages.push({role:'user',text});
+ const pendingMsg={role:'assistant',pending:true,statusText:'Pensando…',tools:[],datasets:[]};
+ aiUiMessages.push(pendingMsg);
+ aiConversation.push({role:'user',parts:[{text}]});
+ renderAiMessages();
+
+ try{
+  const context={
+   todayAr:aiLocalDateStr(0),
+   activeVestaUnit:typeof activeVestaUnit==='string'?activeVestaUnit:'HMS',
+   connections:{
+    vesta_hms:typeof isVestaUnitConnected==='function' && isVestaUnitConnected('HMS'),
+    vesta_mwr:typeof isVestaUnitConnected==='function' && isVestaUnitConnected('MWR'),
+    bejerman:typeof bejConnOk!=='undefined' && !!bejConnOk,
+    compras_acgm:typeof acgmSession==='object' && !!(acgmSession?.cookie || acgmSession?.token)
+   }
+  };
+
+  let finalAnswer='';
+  for(let round=0;round<5;round++){
+   const resp=await aiCallEdge({action:'chat',contents:aiConversation,context});
+   if(resp.content)aiConversation.push(resp.content);
+
+   const calls=Array.isArray(resp.functionCalls)?resp.functionCalls:[];
+   if(!calls.length){
+    finalAnswer=resp.text||'No obtuve una respuesta de texto.';
+    break;
+   }
+
+   const callLabels=calls.map(c=>AI_TOOL_LABELS[c.name]||c.name);
+   pendingMsg.tools=[...new Set([...pendingMsg.tools,...callLabels])];
+   pendingMsg.statusText=`Consultando ${callLabels.join(', ')}…`;
+   renderAiMessages();
+
+   const fnResponses=[];
+   for(const c of calls){
+    const result=await aiExecuteTool(c.name,c.args||{});
+    if(result?.rows?.length){
+     pendingMsg.datasets.push({
+      label:result.label||c.name,
+      sheetName:result.sheetName||'Detalle',
+      excelName:result.excelName||'Detalle_IA',
+      rows:result.rows
+     });
+    }
+    fnResponses.push({
+     functionResponse:{
+      name:c.name,
+      response:{result:result?.modelPayload||{}}
+     }
+    });
+   }
+   aiConversation.push({role:'user',parts:fnResponses});
+   pendingMsg.statusText='Armando respuesta y resumen…';
+   renderAiMessages();
+  }
+
+  pendingMsg.pending=false;
+  pendingMsg.text=finalAnswer||'Completé la consulta pero no se generó texto de respuesta.';
+ }catch(err){
+  pendingMsg.pending=false;
+  pendingMsg.error=true;
+  pendingMsg.text=`No se pudo completar el pedido: ${err.message||String(err)}`;
+  if(aiConversation.length && aiConversation[aiConversation.length-1]?.role==='user'){
+   aiConversation.pop();
+  }
+ }finally{
+  aiSending=false;
+  if($('aiChatSendBtn'))$('aiChatSendBtn').disabled=false;
+  renderAiMessages();
+  $('aiChatInput')?.focus();
+ }
+}
+
+function initAiAssistantView(){
+ aiUpdateSourcesBar();
+ renderAiMessages();
+ if(!aiHealthChecked)checkAiChatHealth();
+ setTimeout(()=>$('aiChatInput')?.focus(),60);
+}
+
+if($('tabAsistente'))$('tabAsistente').addEventListener('click',()=>switchView('asistente'));
+if($('drawerTabAsistente'))$('drawerTabAsistente').addEventListener('click',()=>switchView('asistente'));
+if($('aiCheckHealthBtn'))$('aiCheckHealthBtn').addEventListener('click',checkAiChatHealth);
+if($('aiNewChatBtn'))$('aiNewChatBtn').addEventListener('click',()=>{
+ if(aiSending)return;
+ aiConversation=[];
+ aiUiMessages=[];
+ renderAiMessages();
+ $('aiChatInput')?.focus();
+});
+if($('aiChatSendBtn'))$('aiChatSendBtn').addEventListener('click',()=>sendAiChatMessage());
+if($('aiChatInput')){
+ $('aiChatInput').addEventListener('input',()=>{
+  const el=$('aiChatInput');
+  el.style.height='auto';
+  el.style.height=Math.min(140,el.scrollHeight)+'px';
+ });
+ $('aiChatInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter' && !e.shiftKey){
+   e.preventDefault();
+   sendAiChatMessage();
+  }
+ });
+}
 
 cfgLoad();
 </script>
