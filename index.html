@@ -1227,13 +1227,13 @@ html[data-theme="dark"] .vDetItemRow.markOrange td:first-child{box-shadow:inset 
    ========================================================= */
 .aiFloatWrap{position:fixed;right:20px;bottom:20px;z-index:55;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
 .aiFloatWrap > *{pointer-events:auto}
-.aiFabBtn{height:48px;padding:0 18px 0 14px;border-radius:999px;background:var(--accent);color:#ffffff;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(15,44,46,.32);display:inline-flex;align-items:center;gap:9px;font:800 14px Manrope;letter-spacing:-.1px;cursor:pointer;transition:transform .14s,box-shadow .15s,filter .15s}
+.aiFabBtn{height:48px;padding:0 14px 0 8px;border-radius:999px;background:var(--accent);color:#ffffff;border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 24px rgba(15,44,46,.32);display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:transform .14s,box-shadow .15s,filter .15s}
 .aiFabBtn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,44,46,.38);filter:brightness(1.06)}
 .aiFabBtn.open{background:#1c6d6f}
-.aiFabDot{width:8px;height:8px;border-radius:50%;background:#a4b951;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
-.aiFloatPanel{width:min(460px,calc(100vw - 28px));height:min(640px,calc(100vh - 104px));background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 48px rgba(14,32,36,.28);display:flex;flex-direction:column;overflow:hidden;transition:width .18s ease,height .18s ease}
-.aiFloatPanel.expanded{width:min(900px,calc(100vw - 36px));height:min(760px,calc(100vh - 96px))}
-.aiChatTop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line);background:var(--panel2);flex-shrink:0}
+.aiFabLogo{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#ffffff;padding:2px;box-shadow:0 1px 4px rgba(0,0,0,.18);display:block;flex-shrink:0}
+.aiFloatPanel{width:min(380px,calc(100vw - 28px));height:min(500px,calc(100vh - 104px));background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 48px rgba(14,32,36,.26);display:flex;flex-direction:column;overflow:hidden;transition:width .18s ease,height .18s ease}
+.aiFloatPanel.expanded{width:min(860px,calc(100vw - 36px));height:min(720px,calc(100vh - 96px))}
+.aiChatTop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--panel2);flex-shrink:0}
 .aiChatTopLeft{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
 .aiChatTitle{font:800 14.5px Manrope;color:var(--text);margin:0}
 .aiChatTopActs{display:flex;align-items:center;gap:5px;flex-shrink:0}
@@ -1243,23 +1243,23 @@ html[data-theme="dark"] .vDetItemRow.markOrange td:first-child{box-shadow:inset 
 .aiStatusPill.ok{background:#e5f4e9;color:#236c41;border-color:#bfe3c8}
 .aiStatusPill.warn{background:#fff3dc;color:#8e5806;border-color:#efd6a7}
 .aiStatusPill.err{background:#fbe9e8;color:#9a3833;border-color:#efc2bf}
-.aiSourcesRow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px 13px;border-bottom:1px solid var(--line);background:var(--panel);font-size:10.5px;color:var(--muted);flex-shrink:0}
+.aiSourcesRow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:6px 12px;border-bottom:1px solid var(--line);background:var(--panel);font-size:10.5px;color:var(--muted);flex-shrink:0}
 .aiSrcTag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);font-weight:700;color:var(--muted)}
 .aiSrcTag.on{border-color:#bfe3c8;background:#e8f6ec;color:#236c41}
 .aiSrcDot{width:6px;height:6px;border-radius:50%;background:currentColor}
-.aiChatMessages{flex:1;overflow-y:auto;padding:13px 13px 10px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
-.aiWelcomeBox{margin:auto;width:100%;text-align:center;padding:8px 4px;display:grid;gap:10px}
-.aiWelcomeBox h3{font:800 16.5px Manrope;margin:0;color:var(--text)}
-.aiWelcomeBox p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.4}
-.aiPromptGrid{display:grid;grid-template-columns:1fr;gap:7px;text-align:left;margin-top:2px}
+.aiChatMessages{flex:1;overflow-y:auto;padding:12px 12px 10px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.aiWelcomeBox{margin:auto;width:100%;text-align:center;padding:6px 4px;display:grid;gap:10px}
+.aiWelcomeBox h3{font:800 15.5px Manrope;margin:0;color:var(--text)}
+.aiWelcomeBox p{margin:0;font-size:12px;color:var(--muted);line-height:1.4}
+.aiPromptGrid{display:grid;grid-template-columns:1fr;gap:6px;text-align:left;margin-top:2px}
 .aiFloatPanel.expanded .aiPromptGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.aiPromptChip{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:var(--text);font-size:12px;font-weight:600;line-height:1.35;cursor:pointer;text-align:left;transition:border-color .14s,background .14s}
+.aiPromptChip{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--text);font-size:12px;font-weight:600;line-height:1.3;cursor:pointer;text-align:left;transition:border-color .14s,background .14s}
 .aiPromptChip:hover{border-color:var(--hover-border);background:var(--hover-bg)}
 .aiPromptChip small{display:block;margin-top:2px;font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.35px}
 .aiMsgRow{display:flex;flex-direction:column;gap:4px;max-width:96%}
 .aiMsgRow.user{align-self:flex-end;align-items:flex-end;max-width:85%}
 .aiMsgRow.assistant{align-self:flex-start;align-items:flex-start;width:100%}
-.aiBubble{padding:10px 13px;border-radius:13px;font-size:13px;line-height:1.45;word-break:break-word;box-shadow:0 2px 7px #26363d0a}
+.aiBubble{padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.45;word-break:break-word;box-shadow:0 2px 7px #26363d0a}
 .aiMsgRow.user .aiBubble{background:var(--accent);color:#ffffff;border-bottom-right-radius:4px;font-weight:500}
 .aiMsgRow.assistant .aiBubble{background:var(--panel);color:var(--text);border:1px solid var(--line);border-bottom-left-radius:4px;width:100%}
 .aiBubble h2,.aiBubble h3,.aiBubble h4{font-family:Manrope,sans-serif;margin:8px 0 5px;color:var(--text);line-height:1.25}
@@ -1270,14 +1270,14 @@ html[data-theme="dark"] .vDetItemRow.markOrange td:first-child{box-shadow:inset 
 .aiBubble li{margin-bottom:3px}
 .aiBubble code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;padding:1px 5px;border-radius:5px;background:var(--panel2);border:1px solid var(--line)}
 .aiTableScroll{overflow-x:auto;margin:8px 0;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
-.aiBubble table{width:100%;min-width:360px;border-collapse:collapse;font-size:12px}
+.aiBubble table{width:100%;min-width:320px;border-collapse:collapse;font-size:12px}
 .aiBubble th{background:var(--panel2);color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.35px;padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}
 .aiBubble td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
 .aiToolSteps{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
 .aiToolBadge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:7px;background:var(--panel);border:1px solid var(--line);font-weight:700;color:var(--accent);font-size:10.5px}
 .aiExportBar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.aiComposer{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--panel);flex-shrink:0}
-.aiComposer textarea{flex:1;min-height:40px;max-height:110px;resize:none;padding:9px 11px;border-radius:11px;font-size:13px;line-height:1.35}
+.aiComposer{display:flex;align-items:flex-end;gap:8px;padding:9px 11px;border-top:1px solid var(--line);background:var(--panel);flex-shrink:0}
+.aiComposer textarea{flex:1;height:40px;min-height:40px;max-height:110px;resize:none;overflow-y:auto;padding:9px 11px;border-radius:11px;font-size:13px;line-height:1.35}
 .aiSendBtn{height:40px;padding:0 14px;border-radius:11px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
 .aiSendBtn:hover:not(:disabled){filter:brightness(1.06)}
 html[data-theme="dark"] .aiStatusPill.ok,
@@ -1286,8 +1286,9 @@ html[data-theme="dark"] .aiStatusPill.warn{background:#382a12;color:#f5c76e;bord
 html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;border-color:#6b302d}
 @media(max-width:720px){
  .aiFloatWrap{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}
- .aiFabBtn{height:44px;padding:0 15px 0 12px;font-size:13px}
- .aiFloatPanel,.aiFloatPanel.expanded{width:calc(100vw - 24px);height:min(78vh,620px);border-radius:15px}
+ .aiFabBtn{height:44px;padding:0 12px 0 6px}
+ .aiFabLogo{width:30px;height:30px}
+ .aiFloatPanel,.aiFloatPanel.expanded{width:calc(100vw - 24px);height:min(72vh,540px);border-radius:15px}
 }
 </style>
 <script>(function(){try{if(localStorage.getItem('hotelab_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0f171a');}}catch(e){}})();</script>
@@ -2703,7 +2704,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
   <div class="aiChatMessages" id="aiChatMessages"></div>
 
   <div class="aiComposer">
-   <textarea id="aiChatInput" rows="1" placeholder="Consultá a Hotelab… Ej: movimientos de insumos últimos 2 días"></textarea>
+   <textarea id="aiChatInput" rows="1" placeholder="Consultá a Hotelab"></textarea>
    <button type="button" class="aiSendBtn" id="aiChatSendBtn">
     <span>Enviar</span>
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
@@ -2711,12 +2712,11 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
   </div>
  </div>
 
- <button type="button" class="aiFabBtn" id="aiFabBtn" title="Abrir asistente IA Hotelab" aria-expanded="false">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+ <button type="button" class="aiFabBtn" id="aiFabBtn" title="Consultá a Hotelab" aria-label="Consultá a Hotelab" aria-expanded="false">
+  <img src="./icon-192.png" alt="H" class="aiFabLogo">
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
   </svg>
-  <span>Hotelab</span>
-  <span class="aiFabDot"></span>
  </button>
 </div>
 
@@ -22150,12 +22150,8 @@ let aiSending=false;
 let aiHealthChecked=false;
 
 const AI_QUICK_PROMPTS=[
- {cat:'Insumos · Vesta', text:'Armame un detalle de los movimientos de insumos de los últimos 2 días'},
- {cat:'Planillas · Vesta', text:'Mostrame las planillas de recepción sin auditar y si alguna tiene diferencias de cantidad'},
- {cat:'Compras Adm.', text:'Resumime los comprobantes de Compras y Gastos Adm. pendientes de auditar con totales'},
- {cat:'Stock I/P · Vesta', text:'Mostrame el stock actual de pre-elaborados en Vesta'},
- {cat:'BSU · Bejerman', text:'Detallame los movimientos de Bienes de Uso en Bejerman de los últimos 7 días'},
- {cat:'Planificación / Recuentos', text:'¿Qué tareas vencidas o críticas (C1) tengo y cuántas pre-altas pendientes hay?'}
+ {cat:'Insumos · Vesta', text:'Movimientos de insumos de los últimos 2 días'},
+ {cat:'Compras Adm.', text:'Comprobantes de Compras pendientes de auditar'}
 ];
 
 function aiLocalDateStr(offsetDays=0){
@@ -22348,8 +22344,8 @@ function renderAiMessages(){
  if(!aiUiMessages.length){
   box.innerHTML=`
    <div class="aiWelcomeBox">
-    <h3>¿Qué necesitás auditar o armar hoy?</h3>
-    <p>Puedo cruzar información en vivo de <strong>Vesta (HMS y MWR)</strong>, <strong>Bejerman BSU</strong>, <strong>Compras Adm.</strong>, <strong>Planificación</strong> y <strong>Recuentos físicos</strong>, armar tablas resumidas y generar Excel descargables.</p>
+    <h3>¿En qué te ayudo hoy?</h3>
+    <p>Consultá stock, movimientos, compras, recuentos o tareas.</p>
     <div class="aiPromptGrid">
      ${AI_QUICK_PROMPTS.map((p,idx)=>`
       <button type="button" class="aiPromptChip" data-ai-quick="${idx}">
