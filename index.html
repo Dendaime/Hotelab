@@ -14010,11 +14010,21 @@ function vestaRecordHasExpiredSignedUrl(r){
 }
 
 const VESTA_ITEM_MARKS_LS_KEY='hotelab_vesta_item_marks_v1';
+const VESTA_RECON_EXTRA_LS_KEY='hotelab_vesta_recon_extra_v1';
 let vestaItemMarksMap=(()=>{try{return JSON.parse(localStorage.getItem(VESTA_ITEM_MARKS_LS_KEY)||'{}')||{};}catch{return {};}})();
-let vestaReconExtraMap={};
+let vestaReconExtraMap=(()=>{try{return JSON.parse(localStorage.getItem(VESTA_RECON_EXTRA_LS_KEY)||'{}')||{};}catch{return {};}})();
 
 function saveVestaItemMarksLocal(){
  try{localStorage.setItem(VESTA_ITEM_MARKS_LS_KEY,JSON.stringify(vestaItemMarksMap));}catch{}
+}
+
+function saveVestaReconExtraLocal(){
+ try{localStorage.setItem(VESTA_RECON_EXTRA_LS_KEY,JSON.stringify(vestaReconExtraMap));}catch{}
+}
+
+function getVestaFaltantesDbKey(planillaKey,unitOverride=null){
+ const unit=(unitOverride || (typeof activeVestaUnit==='string' && activeVestaUnit) || 'HMS').toUpperCase();
+ return `vesta_item_mark:${unit}:${planillaKey}:__faltantes__`;
 }
 
 function parseVestaItemMark(raw){
@@ -14066,7 +14076,10 @@ function updateVDetReconBanner(r){
  const banner=$('vDetReconBanner');
  if(!banner)return;
  const key=r?getVestaRecordKey(r):'';
- const extras=key?(vestaReconExtraMap[key]||[]):[];
+ const extraKey=key?getVestaFaltantesDbKey(key):'';
+ const extras=(extraKey && Array.isArray(vestaReconExtraMap[extraKey]))
+  ? vestaReconExtraMap[extraKey]
+  : (key && Array.isArray(vestaReconExtraMap[key]) ? vestaReconExtraMap[key] : []);
  if(extras.length){
   banner.className='vDetReconBanner warn';
   banner.innerHTML=`<span><strong>Hotelab IA:</strong> En el comprobante figuran ítems no cargados en la planilla: ${esc(extras.join(', '))}</span>`;
@@ -14081,6 +14094,7 @@ async function loadVestaItemMarksForPlanilla(planillaKey){
  if(!planillaKey || !navigator.onLine || typeof sb==='undefined' || !sb)return;
  const unit=(typeof activeVestaUnit==='string' && activeVestaUnit)?activeVestaUnit:'HMS';
  const prefix=`vesta_item_mark:${unit}:${planillaKey}:`;
+ const faltKey=getVestaFaltantesDbKey(planillaKey,unit);
  try{
   let res=await sb
    .from('acgm_auditoria_registros')
@@ -14099,7 +14113,21 @@ async function loadVestaItemMarksForPlanilla(planillaKey){
   Object.keys(vestaItemMarksMap).forEach(k=>{
    if(k.startsWith(prefix))delete vestaItemMarksMap[k];
   });
+  delete vestaReconExtraMap[faltKey];
   data.forEach(r=>{
+   if(r.registro_key===faltKey){
+    let arr=[];
+    if(r.snapshot && Array.isArray(r.snapshot.faltantes)){
+     arr=r.snapshot.faltantes.filter(Boolean);
+    }else if(r.observacion){
+     try{
+      const p=JSON.parse(r.observacion);
+      if(Array.isArray(p))arr=p.filter(Boolean);
+     }catch{}
+    }
+    if(arr.length)vestaReconExtraMap[faltKey]=arr;
+    return;
+   }
    const parsed=parseVestaItemMark(r.observacion);
    if(parsed.color){
     const snapReason=(r.snapshot && typeof r.snapshot==='object' && r.snapshot.reason)?String(r.snapshot.reason):'';
@@ -14112,8 +14140,10 @@ async function loadVestaItemMarksForPlanilla(planillaKey){
    }
   });
   saveVestaItemMarksLocal();
+  saveVestaReconExtraLocal();
   if(vestaCurrentDetailKey===planillaKey){
    applyVestaItemMarksToDom($('vDetItemsRows'));
+   updateVDetReconBanner(vDetViewer?.currentRec);
   }
  }catch(err){
   console.warn('No se pudieron cargar marcas de ítems de planilla:',err);
@@ -15516,11 +15546,33 @@ async function reconcileSingleVestaRecepcion(r,{force=false,unit=null}={}){
  }
 
  const faltantes=Array.isArray(res?.faltantes_en_planilla)?res.faltantes_en_planilla.filter(Boolean):[];
+ const faltKey=getVestaFaltantesDbKey(planillaKey,u);
  if(faltantes.length){
-  vestaReconExtraMap[planillaKey]=faltantes;
+  vestaReconExtraMap[faltKey]=faltantes;
   allItemsOk=false;
  }else{
-  delete vestaReconExtraMap[planillaKey];
+  delete vestaReconExtraMap[faltKey];
+ }
+ saveVestaReconExtraLocal();
+ if(navigator.onLine && typeof sb!=='undefined' && sb){
+  try{
+   if(faltantes.length){
+    const fPayload={
+     registro_key:faltKey,
+     categoria_id:null,
+     observacion:JSON.stringify(faltantes),
+     snapshot:{source:'ai',faltantes},
+     updated_at:nowIso
+    };
+    const fRes=await sb.from('acgm_auditoria_registros').upsert(fPayload,{onConflict:'registro_key'});
+    if(fRes.error){
+     delete fPayload.snapshot;
+     await sb.from('acgm_auditoria_registros').upsert(fPayload,{onConflict:'registro_key'});
+    }
+   }else{
+    await sb.from('acgm_auditoria_registros').delete().eq('registro_key',faltKey);
+   }
+  }catch{}
  }
 
  const finalAllOk=allItemsOk && res?.all_ok!==false;
