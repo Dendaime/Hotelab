@@ -22847,31 +22847,51 @@ async function aiExecuteTool(name,args={}){
   };
  }
 
- // 8. Recuentos físicos y Pre-altas pendientes
+ // 8. Recuentos físicos (con detalle de artículos/ítems) y Pre-altas pendientes
  if(name==='consultar_recuentos_y_prealtas'){
+  const normTxt=s=>String(s||'').trim().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const [{data:recsData},{data:preData}]=await Promise.all([
-   sb.from('recuentos').select('id,nombre,responsable,estado,tipo,unidad_negocio,creado_en,cerrado_en').order('creado_en',{ascending:false}).limit(80),
+   sb.from('recuentos').select('id,nombre,responsable,estado,tipo,unidad_negocio,creado_en,cerrado_en').order('creado_en',{ascending:false}).limit(100),
    sb.from('recuento_prealtas').select('id,recuento_id,descripcion,categoria,estado,creado_en').eq('estado','pendiente').order('creado_en',{ascending:false}).limit(500),
    typeof loadPrealtasVistasFromServer==='function'?loadPrealtasVistasFromServer():Promise.resolve()
   ]);
   const estF=String(args?.estado_recuento||'todos').toLowerCase();
-  const nameQ=String(args?.recuento_nombre||'').trim().toLocaleLowerCase('es');
+  const tipoArg=normTxt(args?.tipo_recuento||'todos');
+  const unitArg=String(args?.unidad||'').trim().toUpperCase();
+  const nameQ=normTxt(args?.recuento_nombre||'');
+  const catQ=normTxt(args?.categoria||'');
+  const wantItems=!!args?.incluir_detalle_items || !!catQ || !!qLow || (tipoArg && tipoArg!=='todos') || !!nameQ;
+
   const consIds=new Set((recsData||[]).filter(r=>r.estado==='consolidado').map(r=>r.id));
-  const recs=(recsData||[]).filter(r=>{
+  const rawFiltered=(recsData||[]).filter(r=>{
    if(r.estado==='consolidado')return false;
    if(estF==='abierto' && r.estado!=='abierto')return false;
    if(estF==='cerrado' && r.estado!=='cerrado')return false;
-   const nm=typeof cleanRecuentoNombre==='function'?cleanRecuentoNombre(r.nombre):r.nombre;
-   if(nameQ && !String(nm||'').toLocaleLowerCase('es').includes(nameQ))return false;
+   const rTipo=typeof normalizeRecTipo==='function'?normalizeRecTipo(r.tipo):(r.tipo||'bienes_uso');
+   if(tipoArg && tipoArg!=='todos'){
+    if(tipoArg.includes('decomiso') && rTipo!=='decomiso_bienes_uso')return false;
+    else if((tipoArg==='bienes_uso' || tipoArg==='bsu') && rTipo!=='bienes_uso')return false;
+    else if((tipoArg.includes('insumo') || tipoArg.includes('preelab') || tipoArg==='i/p') && rTipo!=='insumos_preelaborados')return false;
+   }
+   if(unitArg && String(r.unidad_negocio||'').trim().toUpperCase()!==unitArg)return false;
+   const nm=normTxt(typeof cleanRecuentoNombre==='function'?cleanRecuentoNombre(r.nombre):r.nombre);
+   if(nameQ){
+    const matchesDecomiso=nameQ.includes('decomiso') && rTipo==='decomiso_bienes_uso';
+    if(!nm.includes(nameQ) && !matchesDecomiso)return false;
+   }
    return true;
-  }).map(r=>({
+  });
+
+  const recs=rawFiltered.map(r=>({
+   id:r.id,
    Nombre:typeof cleanRecuentoNombre==='function'?cleanRecuentoNombre(r.nombre):r.nombre,
-   Tipo:r.tipo||'bienes_uso',
+   Tipo:typeof normalizeRecTipo==='function'?normalizeRecTipo(r.tipo):(r.tipo||'bienes_uso'),
    Unidad:r.unidad_negocio||'—',
    Estado:r.estado||'',
    Responsable:r.responsable||'',
    Fecha:String(r.creado_en||'').slice(0,10)
   }));
+
   const pendingPre=(preData||[]).filter(pa=>{
    const c=String(pa.categoria||'');
    if(c.startsWith('[DESCARTADA]') || c.startsWith('[VISTA]'))return false;
@@ -22879,14 +22899,62 @@ async function aiExecuteTool(name,args={}){
    if(consIds.has(pa.recuento_id))return false;
    return true;
   });
+
+  // Si se pide detalle de ítems (ej. último decomiso de BSU filtrado por categoría cristalería)
+  if(wantItems && rawFiltered.length && typeof fetchFullRecuentoDetails==='function'){
+   const target=rawFiltered[0];
+   const targetName=typeof cleanRecuentoNombre==='function'?cleanRecuentoNombre(target.nombre):target.nombre;
+   const det=await fetchFullRecuentoDetails(target.id);
+   const allItems=Array.isArray(det?.items)?det.items:[];
+   const filteredItems=allItems.filter(it=>{
+    if(catQ && !normTxt(it.categoria||'').includes(catQ))return false;
+    if(qLow && !normTxt(`${it.codigo||''} ${it.descripcion||''} ${it.categoria||''}`).includes(normTxt(qLow)))return false;
+    return true;
+   });
+   const itemRows=filteredItems.map(it=>({
+    Recuento:targetName,
+    Código:it.codigo||'PRE-ALTA',
+    Descripción:it.descripcion||'—',
+    Categoría:it.categoria||'Sin categoría',
+    Cantidad:Number(it.total||0),
+    PreAlta:it.esPrealta||'No'
+   }));
+   const totalCant=itemRows.reduce((s,x)=>s+Number(x.Cantidad||0),0);
+   const categoriasDisponibles=[...new Set(allItems.map(it=>it.categoria||'Sin categoría'))].sort((a,b)=>a.localeCompare(b,'es'));
+   return {
+    label:`${targetName}${args?.categoria?' · '+args.categoria:''}`,
+    sheetName:'Detalle_Recuento',
+    excelName:`Detalle_${targetName}${args?.categoria?'_'+args.categoria:''}`,
+    rows:itemRows,
+    modelPayload:{
+     recuento_consultado:{
+      nombre:targetName,
+      tipo:typeof normalizeRecTipo==='function'?normalizeRecTipo(target.tipo):(target.tipo||'bienes_uso'),
+      unidad:target.unidad_negocio||'—',
+      estado:target.estado,
+      responsable:target.responsable||'',
+      fecha:String(target.creado_en||'').slice(0,10)
+     },
+     filtro_categoria:args?.categoria||'todas',
+     total_articulos_recuento:allItems.length,
+     total_articulos_filtrados:itemRows.length,
+     suma_cantidades:Math.round(totalCant*1000)/1000,
+     categorias_disponibles_en_recuento:categoriasDisponibles,
+     articulos:itemRows.slice(0,150),
+     otros_recuentos_coincidentes:recs.slice(1,10).map(({id,...rest})=>rest),
+     prealtas_pendientes_sin_ver:pendingPre.length
+    }
+   };
+  }
+
   return {
    label:'Recuentos físicos',
    sheetName:'Recuentos',
    excelName:'Recuentos_Hotelab',
-   rows:recs,
+   rows:recs.map(({id,...rest})=>rest),
    modelPayload:{
     total_recuentos:recs.length,
-    recuentos:recs.slice(0,50),
+    recuentos:recs.slice(0,50).map(({id,...rest})=>rest),
     prealtas_pendientes_sin_ver:pendingPre.length,
     muestra_prealtas:pendingPre.slice(0,25).map(p=>({descripcion:p.descripcion,categoria:p.categoria,fecha:String(p.creado_en||'').slice(0,10)}))
    }

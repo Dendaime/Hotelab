@@ -13,7 +13,7 @@ El módulo **Asistente IA** de Hotelab utiliza una **Supabase Edge Function** (`
 2. En **Edge Functions → Secrets**, agregá un nuevo secret:
    - **Name:** `GEMINI_API_KEY`
    - **Value:** tu clave de Google AI Studio (`AIza...`)
-   - *(Opcional)* `GEMINI_MODEL` = `gemini-2.5-flash` (es el modelo por defecto).
+   - *(Opcional)* `GEMINI_MODEL` = `gemini-3.5-flash-lite` (es el modelo por defecto).
 3. En **Edge Functions → Deploy a new function → Via Editor**, creá una función llamada exactamente:
    `hotelab-ai-chat`
 4. Pegá el contenido completo de `supabase/functions/hotelab-ai-chat/index.ts` y hacé clic en **Deploy function**.

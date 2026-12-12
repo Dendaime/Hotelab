@@ -139,12 +139,29 @@ const TOOL_DECLARATIONS = [
   {
     name: "consultar_recuentos_y_prealtas",
     description:
-      "Consulta recuentos físicos (BSU, Insumos/Pre-elaborados, Decomiso BSU), sus totales y las pre-altas pendientes de revisión.",
+      "Consulta recuentos físicos (BSU, Decomiso de Bienes de Uso, Insumos/Pre-elaborados), permite traer el detalle completo de artículos/ítems contados de un recuento (filtrable por categoría o búsqueda, ej. cristalería del último decomiso de BSU) y también las pre-altas pendientes.",
     parameters: {
       type: "OBJECT",
       properties: {
         estado_recuento: { type: "STRING", description: "'todos', 'abierto' o 'cerrado'." },
-        recuento_nombre: { type: "STRING", description: "Filtro opcional por nombre de recuento para traer el detalle de sus ítems." },
+        tipo_recuento: {
+          type: "STRING",
+          description: "'todos', 'bienes_uso', 'decomiso_bienes_uso' o 'insumos_preelaborados'.",
+        },
+        unidad: { type: "STRING", description: "Unidad de negocio opcional: 'HMS', 'MWR' o 'CM'." },
+        recuento_nombre: { type: "STRING", description: "Filtro opcional por nombre de recuento." },
+        incluir_detalle_items: {
+          type: "BOOLEAN",
+          description: "Si es true, trae la tabla detallada de artículos (código, descripción, categoría, cantidad) del recuento coincidente más reciente.",
+        },
+        categoria: {
+          type: "STRING",
+          description: "Filtro opcional por categoría de artículo dentro del detalle del recuento (ej. 'cristalería', 'vajilla', 'blanquería').",
+        },
+        busqueda: {
+          type: "STRING",
+          description: "Filtro opcional por código o descripción de artículo dentro del recuento.",
+        },
         incluir_prealtas: { type: "BOOLEAN", description: "Si es true, incluye resumen de pre-altas pendientes." },
       },
     },
@@ -227,7 +244,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const geminiKey = Deno.env.get("GEMINI_API_KEY") || "";
-    const geminiModel = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
+    const geminiModel = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
     const body = await req.json().catch(() => ({}));
     const action = String(body?.action || "chat");
 
