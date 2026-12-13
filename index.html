@@ -1368,7 +1368,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 .dashPresetBtn.active{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
 .dashDates{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .dashDates input[type="date"]{padding:4px 8px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);min-height:28px}
-.dashKpiGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.dashKpiGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .dashKpiCard{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease;position:relative;overflow:hidden}
 .dashKpiCard:hover{transform:translateY(-1px);border-color:var(--accent);box-shadow:0 4px 14px #10202612}
 .dashKpiCard::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);opacity:.85}
@@ -1453,6 +1453,9 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 .dashCatPill .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .dashCatPill strong{font-variant-numeric:tabular-nums}
 .dashEmptyNote{font-size:12px;color:var(--muted);padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media(max-width:1280px){
+ .dashKpiGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media(max-width:1050px){
  .dashKpiGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .dashCompareGrid,.dashTwoCol{grid-template-columns:1fr}
@@ -25148,6 +25151,10 @@ const dashState={
   vestaMwrConnected:false,
   vestaMwrRows:[],
   vestaMwrError:'',
+  cajaHmsMovs:[],
+  cajaHmsCierres:[],
+  cajaMwrMovs:[],
+  cajaMwrCierres:[],
   planes:[],
   tareas:[],
   recuentos:[],
@@ -25245,6 +25252,16 @@ function dashOpenConexiones(){
 }
 
 function dashJumpTo(view,opts={}){
+ if(view==='caja'){
+  if(opts.unit && typeof cajaState!=='undefined'){
+   cajaState.unit=opts.unit;
+  }
+  switchView('caja');
+  if(opts.sub && typeof switchCajaSub==='function'){
+   setTimeout(()=>switchCajaSub(opts.sub),40);
+  }
+  return;
+ }
  if(view==='movimientos'){
   switchView('movimientos');
   if(opts.unit && typeof switchVestaUnit==='function'){
@@ -25339,6 +25356,43 @@ async function dashFetchVestaUnit(unit,desde,hasta){
  return Array.isArray(list)?list:[];
 }
 
+async function dashFetchCajaUnit(unit,desde,hasta){
+ const parseList=j=>Array.isArray(j)?j:(Array.isArray(j?.data)?j.data:(Array.isArray(j?.rows)?j.rows:[]));
+ const fetchEp=async(basePath,mwrD,mwrH)=>{
+  if(unit==='MWR'){
+   const q=new URLSearchParams();
+   if(desde)q.set(mwrD,desde);
+   if(hasta)q.set(mwrH,hasta);
+   const r=await vestaFetchForUnit(unit,`${basePath}?${q.toString()}`);
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error(j.message||j.error||`HTTP ${r.status}`);
+   return parseList(j);
+  }
+  const out=[];
+  let page=1, totalPages=1;
+  while(page<=totalPages && page<=5){
+   const q=new URLSearchParams({pagina:String(page),tamanoPagina:'200'});
+   if(desde)q.set('fechaDesde',desde);
+   if(hasta)q.set('fechaHasta',hasta);
+   const r=await vestaFetchForUnit(unit,`${basePath}?${q.toString()}`);
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error(j.message||j.error||`HTTP ${r.status}`);
+   const batch=parseList(j);
+   out.push(...batch);
+   const tp=Number(j?.paginacion?.totalPagina||1);
+   totalPages=Number.isFinite(tp)&&tp>0?tp:1;
+   if(!batch.length)break;
+   page++;
+  }
+  return out;
+ };
+ const [movs,cierres]=await Promise.all([
+  fetchEp('/movimientos-caja/movimientos','fechaDesdeMovimientos','fechaHastaMovimientos').catch(()=>[]),
+  fetchEp('/movimientos-caja/caja/cierres','fechaDesdeCajas','fechaHastaCajas').catch(()=>[])
+ ]);
+ return {movs,cierres};
+}
+
 async function dashFetchAcgmRange(desde,hasta){
  const qBase={page:'1',limit:'200'};
  if(desde)qBase.desde=desde;
@@ -25423,7 +25477,19 @@ async function loadDashboardData(force=false){
      .catch(e=>{dashState.data.vestaMwrRows=[];dashState.data.vestaMwrError=e.message||String(e);errors.push('Vesta MWR: '+dashState.data.vestaMwrError);})
   : Promise.resolve().then(()=>{dashState.data.vestaMwrRows=[];});
 
- await Promise.all([pAudit,pSupabase,pAcgm,pHms,pMwr]);
+ const pCajaHms=hmsConn
+  ? dashFetchCajaUnit('HMS',desde,hasta)
+     .then(res=>{dashState.data.cajaHmsMovs=res.movs;dashState.data.cajaHmsCierres=res.cierres;})
+     .catch(()=>{dashState.data.cajaHmsMovs=[];dashState.data.cajaHmsCierres=[];})
+  : Promise.resolve().then(()=>{dashState.data.cajaHmsMovs=[];dashState.data.cajaHmsCierres=[];});
+
+ const pCajaMwr=mwrConn
+  ? dashFetchCajaUnit('MWR',desde,hasta)
+     .then(res=>{dashState.data.cajaMwrMovs=res.movs;dashState.data.cajaMwrCierres=res.cierres;})
+     .catch(()=>{dashState.data.cajaMwrMovs=[];dashState.data.cajaMwrCierres=[];})
+  : Promise.resolve().then(()=>{dashState.data.cajaMwrMovs=[];dashState.data.cajaMwrCierres=[];});
+
+ await Promise.all([pAudit,pSupabase,pAcgm,pHms,pMwr,pCajaHms,pCajaMwr]);
 
  dashState.loading=false;
  dashState.lastLoadedAt=new Date();
@@ -25534,6 +25600,30 @@ function dashBuildHotelMetrics(unit){
  const artActive=d.articulos.filter(a=>a.activo!==false);
  const artWithPhoto=artActive.filter(a=>Boolean(a.foto_archivo || a.verificacion_foto==='con_foto')).length;
 
+ // 7. Caja (Vesta HMS / MWR)
+ const cajaMovs=unit==='HMS'
+  ? d.cajaHmsMovs
+  : (unit==='MWR' ? d.cajaMwrMovs : [...d.cajaHmsMovs,...d.cajaMwrMovs]);
+ const cajaCierres=unit==='HMS'
+  ? d.cajaHmsCierres
+  : (unit==='MWR' ? d.cajaMwrCierres : [...d.cajaHmsCierres,...d.cajaMwrCierres]);
+ let cIng=0, cEgr=0, cEdit=0;
+ cajaMovs.forEach(m=>{
+  const amt=Number(m.monto||0);
+  const t=String(m?.tipo_movimiento||'').toLowerCase();
+  if(t.includes('egreso')||t.includes('retiro')||t.includes('gasto'))cEgr+=amt;
+  else cIng+=amt;
+  if(Number(m?.cantidad_ediciones||0)>0)cEdit++;
+ });
+ let cDifNeta=0, cConDif=0;
+ const sortedCie=[...cajaCierres].sort((a,b)=>String(b.fecha_apertura||'').localeCompare(String(a.fecha_apertura||'')));
+ sortedCie.forEach(c=>{
+  const dif=Number(c.diferencia||0);
+  cDifNeta+=dif;
+  if(Math.abs(dif)>0.009)cConDif++;
+ });
+ const cUltimoSaldo=sortedCie.length?Number(sortedCie[0].saldo_cierre||0):null;
+
  const topRubros=Object.values(rubrosMap).sort((a,b)=>b.total-a.total);
  const topProvs=Object.values(provMap).sort((a,b)=>b.total-a.total);
 
@@ -25552,6 +25642,12 @@ function dashBuildHotelMetrics(unit){
    count:vestaList.length,desvios:vDesvios,sinComp:vSinComp,sinFirma:vSinFirma,ok:vOk,
    okPct:vestaList.length?Math.round((vOk/vestaList.length)*100):0,
    catCounts:vestaCatCounts
+  },
+  caja:{
+   connected:unit==='HMS'?d.vestaHmsConnected:(unit==='MWR'?d.vestaMwrConnected:(d.vestaHmsConnected||d.vestaMwrConnected)),
+   movCount:cajaMovs.length,ingresos:cIng,egresos:cEgr,neto:cIng-cEgr,
+   cierresCount:cajaCierres.length,difNeta:cDifNeta,conDif:cConDif,
+   ultimoSaldo:cUltimoSaldo,editados:cEdit
   },
   plan:{
    total:tTotal,done:tDone,pending:tPending,overdue:tOverdue,
@@ -25612,6 +25708,11 @@ function renderDashboard(){
    ? `<span>A pagar <strong>${dashFmtMoneyCompact(mScope.acgm.aPagar)}</strong></span> · <span><strong>${mScope.acgm.count}</strong> comp.</span> · <span class="${mScope.acgm.auditPct>=80?'okTxt':'warnTxt'}">${mScope.acgm.auditPct}% audit.</span>`
    : `<span class="warnTxt">Conectá ACGM para ver compras y gastos</span>`;
 
+  const cajaVal=mScope.caja.connected ? dashFmtMoneyCompact(mScope.caja.neto) : 'Sin conexión';
+  const cajaSub=mScope.caja.connected
+   ? `<span class="okTxt">Ing. ${dashFmtMoneyCompact(mScope.caja.ingresos)}</span> · <span class="dangerTxt">Egr. ${dashFmtMoneyCompact(mScope.caja.egresos)}</span> · <span class="${mScope.caja.conDif?'warnTxt':''}">${mScope.caja.conDif} c/dif.</span>`
+   : `<span class="warnTxt">Conectá Vesta para ver Caja</span>`;
+
   const vestaVal=mScope.vesta.connected ? String(mScope.vesta.count) : 'Sin conexión';
   const vestaSub=mScope.vesta.connected
    ? `<span class="${mScope.vesta.desvios?'dangerTxt':'okTxt'}">${mScope.vesta.desvios} desvíos</span> · <span class="${mScope.vesta.sinComp?'warnTxt':''}">${mScope.vesta.sinComp} sin comp.</span> · <span>${mScope.vesta.okPct}% OK</span>`
@@ -25629,6 +25730,11 @@ function renderDashboard(){
     <div class="dashKpiVal" title="${d.acgmConnected?dashFmtMoney(mScope.acgm.facturado):''}">${acgmVal}</div>
     <div class="dashKpiSub">${acgmSub}</div>
    </div>
+   <div class="dashKpiCard teal" data-dash-jump="caja">
+    <div class="dashKpiLbl"><span>Caja (neto)</span><span>Vesta</span></div>
+    <div class="dashKpiVal" style="${mScope.caja.connected && mScope.caja.neto<0?'color:var(--danger)':''}" title="${mScope.caja.connected?dashFmtMoney(mScope.caja.neto):''}">${cajaVal}</div>
+    <div class="dashKpiSub">${cajaSub}</div>
+   </div>
    <div class="dashKpiCard teal" data-dash-jump="movimientos">
     <div class="dashKpiLbl"><span>Planillas recepción</span><span>Vesta</span></div>
     <div class="dashKpiVal">${vestaVal}</div>
@@ -25640,7 +25746,7 @@ function renderDashboard(){
     <div class="dashKpiSub">${planSub}</div>
    </div>
    <div class="dashKpiCard slate" data-dash-jump="prealtas">
-    <div class="dashKpiLbl"><span>Pre-altas pendientes</span><span>Catálogo</span></div>
+    <div class="dashKpiLbl"><span>Pre-altas pendientes</span><span>Maestro BSU</span></div>
     <div class="dashKpiVal">${preVal}</div>
     <div class="dashKpiSub">${preSub}</div>
    </div>
@@ -25649,7 +25755,7 @@ function renderDashboard(){
    c.addEventListener('click',()=>{
     const target=c.dataset.dashJump;
     if(target==='compras' && !d.acgmConnected){dashOpenConexiones();return;}
-    if(target==='movimientos' && !mScope.vesta.connected){dashOpenConexiones();return;}
+    if((target==='movimientos'||target==='caja') && !mScope.vesta.connected){dashOpenConexiones();return;}
     dashJumpTo(target,{hotel:scope!=='all'?scope:null,unit:scope!=='all'?scope:null});
    });
   });
@@ -25707,6 +25813,15 @@ function renderDashboard(){
     </div>
    ` : `<div class="dashEmptyNote"><span>Vesta ${h.code} sin conexión activa.</span><button type="button" class="secondary sm" data-dash-conn="1">Conectar</button></div>`;
 
+   const cajaBlock=m.caja.connected ? `
+    <div class="dashMiniGrid">
+     <div class="dashMiniStat"><div class="k">Ingresos</div><div class="v teal" title="${dashFmtMoney(m.caja.ingresos)}">${dashFmtMoneyCompact(m.caja.ingresos)}</div></div>
+     <div class="dashMiniStat"><div class="k">Egresos</div><div class="v danger" title="${dashFmtMoney(m.caja.egresos)}">${dashFmtMoneyCompact(m.caja.egresos)}</div></div>
+     <div class="dashMiniStat"><div class="k">Últ. cierre</div><div class="v" title="${m.caja.ultimoSaldo!=null?dashFmtMoney(m.caja.ultimoSaldo):'Sin cierres'}">${m.caja.ultimoSaldo!=null?dashFmtMoneyCompact(m.caja.ultimoSaldo):'—'}</div></div>
+     <div class="dashMiniStat"><div class="k">Dif. arqueo</div><div class="v ${Math.abs(m.caja.difNeta)<0.01?'teal':(m.caja.difNeta>0?'warn':'danger')}" title="${dashFmtMoney(m.caja.difNeta)} (${m.caja.conDif} turno/s con dif.)">${dashFmtMoneyCompact(m.caja.difNeta)}</div></div>
+    </div>
+   ` : `<div class="dashEmptyNote"><span>Vesta ${h.code} sin conexión activa.</span><button type="button" class="secondary sm" data-dash-conn="1">Conectar</button></div>`;
+
    return `
     <article class="dashHotelCard ${h.cls}">
      <div class="dashHotelHead">
@@ -25720,6 +25835,11 @@ function renderDashboard(){
      <div class="dashSecBlock">
       <div class="dashSecHead"><span>Compras y gastos Adm.</span><span>${m.acgm.difMonto?`${m.acgm.difMonto} dif. monto`:''}</span></div>
       ${comprasBlock}
+     </div>
+
+     <div class="dashSecBlock">
+      <div class="dashSecHead"><span>Caja · Movimientos y Cierres</span><span>${m.caja.connected?`${m.caja.movCount} movs · ${m.caja.cierresCount} cierres`:''}</span></div>
+      ${cajaBlock}
      </div>
 
      <div class="dashSecBlock">
@@ -25738,6 +25858,7 @@ function renderDashboard(){
      </div>
 
      <div class="dashHotelFoot">
+      <button type="button" class="secondary sm" data-dash-go="caja" data-dash-unit="${h.code}">Ver Caja</button>
       <button type="button" class="secondary sm" data-dash-go="compras" data-dash-unit="${h.code}">Ver Compras</button>
       <button type="button" class="secondary sm" data-dash-go="movimientos" data-dash-unit="${h.code}">Ver Planillas</button>
       <button type="button" class="secondary sm" data-dash-go="recuentos" data-dash-unit="${h.code}">Ver Recuentos</button>
@@ -25839,6 +25960,12 @@ function renderDashboard(){
   if(mScope.plan.overdue>0){
    alerts.push({sev:'danger',title:'Tareas de planificación vencidas o para hoy',sub:'Revisar tablero de planificación y fechas de vencimiento',count:mScope.plan.overdue,view:'planificacion'});
   }
+  if(mScope.caja.conDif>0){
+   alerts.push({sev:mScope.caja.difNeta<0?'danger':'warn',title:'Cierres de caja con diferencia de arqueo',sub:`HMS: ${mHms.caja.conDif} (${dashFmtMoney(mHms.caja.difNeta)}) · MWR: ${mMwr.caja.conDif} (${dashFmtMoney(mMwr.caja.difNeta)})`,count:mScope.caja.conDif,view:'caja',subTab:'cierres'});
+  }
+  if(mScope.caja.editados>0){
+   alerts.push({sev:'warn',title:'Movimientos de caja editados',sub:`HMS: ${mHms.caja.editados} · MWR: ${mMwr.caja.editados}`,count:mScope.caja.editados,view:'caja',subTab:'movimientos'});
+  }
   if(mScope.vesta.desvios>0){
    alerts.push({sev:'danger',title:'Planillas Vesta con desvíos de cantidad',sub:`HMS: ${mHms.vesta.desvios} · MWR: ${mMwr.vesta.desvios}`,count:mScope.vesta.desvios,view:'movimientos'});
   }
@@ -25866,8 +25993,8 @@ function renderDashboard(){
   }else{
    alertEl.innerHTML=`
     <div class="dashAlertList">
-     ${alerts.slice(0,7).map(a=>`
-      <div class="dashAlertItem" data-dash-alert-view="${a.view}">
+     ${alerts.slice(0,8).map(a=>`
+      <div class="dashAlertItem" data-dash-alert-view="${a.view}" data-dash-alert-sub="${a.subTab||''}">
        <div class="dashAlertLeft">
         <div class="dashAlertBar ${a.sev}"></div>
         <div class="dashAlertText">
@@ -25881,7 +26008,7 @@ function renderDashboard(){
     </div>
    `;
    alertEl.querySelectorAll('[data-dash-alert-view]').forEach(el=>{
-    el.addEventListener('click',()=>dashJumpTo(el.dataset.dashAlertView,{hotel:scope!=='all'?scope:null,unit:scope!=='all'?scope:null}));
+    el.addEventListener('click',()=>dashJumpTo(el.dataset.dashAlertView,{hotel:scope!=='all'?scope:null,unit:scope!=='all'?scope:null,sub:el.dataset.dashAlertSub||null}));
    });
   }
  }
