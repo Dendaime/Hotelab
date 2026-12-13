@@ -1465,6 +1465,14 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
  .dashMiniGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .dashKpiVal{font-size:20px}
 }
+.dashFullPanel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.dashFullGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dashHotelCard .dashSecBlock.symCaja{min-height:76px}
+.dashHotelCard .dashSecBlock.symVesta{min-height:114px}
+.dashHotelCard .dashSecBlock.symAcgm{min-height:114px}
+.dashHotelCard .dashSecBlock.symOps{min-height:76px}
+@media(max-width:1050px){.dashFullGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.dashFullGrid{grid-template-columns:1fr}}
 /* ===== MÓDULO CAJA (VESTA HMS / MWR) ===== */
 .cajaPill{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap;text-transform:capitalize;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
 .cajaPill.venta,.cajaPill.ingreso,.cajaPill.ok,.cajaPill.cerrada{background:color-mix(in srgb,var(--accent2) 13%,transparent);color:var(--accent2);border-color:color-mix(in srgb,var(--accent2) 32%,transparent)}
@@ -1481,10 +1489,37 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 #viewCaja .metric .v{font-size:18px;margin-top:2px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #viewCaja .tablewrap{overflow-x:hidden}
 #viewCaja .tablewrap table{width:100%;min-width:0!important;table-layout:fixed;font-size:11.5px}
-#viewCaja .tablewrap th{padding:7px 6px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#viewCaja .tablewrap td{padding:6px 6px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis}
+#viewCaja .tablewrap th{padding:6px 5px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewCaja .tablewrap td{padding:6px 5px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis}
 #viewCaja .cajaCellEllip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #viewCaja .cajaTurnoChip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-size:11px;font-weight:700;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);cursor:pointer;margin-left:8px}
+.cajaThBtn{all:unset;display:inline-flex;align-items:center;gap:3px;max-width:100%;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;user-select:none}
+.cajaThBtn:hover{color:var(--accent)}
+.cajaThBtn.filtered,.cajaThBtn.sorted{color:var(--accent)}
+.cajaThBtn .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cajaThBtn .ico{font-size:9px;opacity:.65;flex-shrink:0}
+.cajaThBtn.filtered .ico,.cajaThBtn.sorted .ico{opacity:1;color:var(--accent)}
+.cajaColPop{position:fixed;z-index:1200;width:252px;max-width:calc(100vw - 20px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0c191f2e;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--text)}
+.cajaColPop[hidden]{display:none!important}
+.cajaColPopSort{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.cajaColPopSort button{padding:5px 7px!important;font-size:11px!important;min-height:28px!important;justify-content:center}
+.cajaColPopSort button.active{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+.cajaColPop input[type="text"]{width:100%;padding:6px 8px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+.cajaColPopList{max-height:190px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:4px;display:flex;flex-direction:column;gap:2px}
+.cajaColPopOpt{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:11.5px}
+.cajaColPopOpt:hover{background:var(--panel)}
+.cajaColPopOpt span.txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cajaColPopOpt span.cnt{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cajaColPopFoot{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:4px;border-top:1px solid var(--line)}
+.cajaDetDialog{max-width:560px!important;width:calc(100vw - 28px);padding:18px 20px!important}
+.cajaDetHero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.cajaDetHero .k{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.35px;color:var(--muted);margin-bottom:3px}
+.cajaDetHero .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.cajaDetGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cajaDetItem{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0}
+.cajaDetItem.full{grid-column:1 / -1}
+.cajaDetItem .k{font-size:10px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.cajaDetItem .v{font-size:12.5px;font-weight:600;color:var(--text);word-break:break-word;line-height:1.3}
 @media(max-width:900px){
  #viewCaja .cajaToolbar{flex-wrap:wrap}
  #viewCaja .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1750,6 +1785,8 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    <section class="dashKpiGrid" id="dashKpiGrid"></section>
 
    <section class="dashCompareGrid" id="dashCompareGrid"></section>
+
+   <section id="dashTransversalSection"></section>
 
    <section class="dashTwoCol">
     <div class="dashPanel">
@@ -2638,16 +2675,17 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
     <div class="status" style="margin-bottom:8px">
      <span id="cajaMovCountLabel">Seleccioná una unidad conectada y consultá el período.</span>
      <button type="button" class="cajaTurnoChip" id="cajaTurnoActiveChip" hidden title="Quitar filtro de turno"></button>
+     <button type="button" class="cajaTurnoChip" id="cajaClearColFiltersBtn" hidden title="Quitar todos los filtros y orden de columnas">Limpiar filtros ✕</button>
     </div>
 
     <div class="tablewrap">
      <table id="cajaMovTable">
       <colgroup>
-       <col style="width:10%">
+       <col style="width:8%">
        <col style="width:6%">
        <col style="width:9%">
-       <col style="width:11%">
-       <col style="width:14%">
+       <col style="width:12%">
+       <col style="width:15%">
        <col style="width:14%">
        <col style="width:10%">
        <col style="width:9%">
@@ -2656,16 +2694,16 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
       </colgroup>
       <thead>
        <tr>
-        <th>Fecha / Hora</th>
-        <th>Turno</th>
-        <th>Tipo</th>
-        <th>Comprobante</th>
-        <th>Concepto / Flujo</th>
-        <th>Detalle / Puesto</th>
-        <th>Medio / Agrup.</th>
-        <th>Usuario</th>
-        <th style="text-align:right">Monto</th>
-        <th style="text-align:right">Saldo</th>
+        <th><button type="button" class="cajaThBtn" data-caja-tbl="mov" data-caja-col="fecha"><span class="lbl">Fecha</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-caja-tbl="mov" data-caja-col="turno"><span class="lbl">Turno</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-caja-tbl="mov" data-caja-col="tipo"><span class="lbl">Tipo</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-caja-tbl="mov" data-caja-col="comprobante"><span class="lbl">Comprobante</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-caja-tbl="mov" data-caja-col="concepto"><span class="lbl">Concepto / Flujo</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-caja-tbl="mov" data-caja-col="detalle"><span class="lbl">Detalle / Puesto</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-caja-tbl="mov" data-caja-col="medio"><span class="lbl">Medio / Agrup.</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-caja-tbl="mov" data-caja-col="usuario"><span class="lbl">Usuario</span><span class="ico">▾</span></button></th>
+        <th style="text-align:right"><button type="button" class="cajaThBtn" data-caja-tbl="mov" data-caja-col="monto"><span class="lbl">Monto</span><span class="ico">▾</span></button></th>
+        <th style="text-align:right"><button type="button" class="cajaThBtn" data-caja-tbl="mov" data-caja-col="saldo"><span class="lbl">Saldo</span><span class="ico">▾</span></button></th>
        </tr>
       </thead>
       <tbody id="cajaMovRows"></tbody>
@@ -2685,15 +2723,16 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 
     <div class="status" style="margin-bottom:8px">
      <span id="cajaCieCountLabel">Consultando cierres de caja…</span>
+     <button type="button" class="cajaTurnoChip" id="cajaCieClearColFiltersBtn" hidden title="Quitar todos los filtros y orden de columnas">Limpiar filtros ✕</button>
     </div>
 
     <div class="tablewrap">
      <table id="cajaCierresTable">
       <colgroup>
        <col style="width:6%">
-       <col style="width:10%">
-       <col style="width:10%">
-       <col style="width:11%">
+       <col style="width:9%">
+       <col style="width:9%">
+       <col style="width:13%">
        <col style="width:10%">
        <col style="width:10%">
        <col style="width:10%">
@@ -2704,16 +2743,16 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
       </colgroup>
       <thead>
        <tr>
-        <th>Turno</th>
-        <th>Apertura</th>
-        <th>Cierre</th>
-        <th>Usuario</th>
-        <th style="text-align:right">Saldo ap.</th>
-        <th style="text-align:right">Saldo cierre</th>
-        <th style="text-align:right">Calculado</th>
-        <th style="text-align:right">Diferencia</th>
-        <th>Ajuste</th>
-        <th>Estado</th>
+        <th><button type="button" class="cajaThBtn" data-caja-tbl="cie" data-caja-col="turno"><span class="lbl">Turno</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-caja-tbl="cie" data-caja-col="apertura"><span class="lbl">Apertura</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-caja-tbl="cie" data-caja-col="cierre"><span class="lbl">Cierre</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-caja-tbl="cie" data-caja-col="usuario"><span class="lbl">Usuario</span><span class="ico">▾</span></button></th>
+        <th style="text-align:right"><button type="button" class="cajaThBtn" data-caja-tbl="cie" data-caja-col="saldo_ap"><span class="lbl">Saldo ap.</span><span class="ico">▾</span></button></th>
+        <th style="text-align:right"><button type="button" class="cajaThBtn" data-caja-tbl="cie" data-caja-col="saldo_cie"><span class="lbl">Saldo cierre</span><span class="ico">▾</span></button></th>
+        <th style="text-align:right"><button type="button" class="cajaThBtn" data-caja-tbl="cie" data-caja-col="calculado"><span class="lbl">Calculado</span><span class="ico">▾</span></button></th>
+        <th style="text-align:right"><button type="button" class="cajaThBtn" data-caja-tbl="cie" data-caja-col="diferencia"><span class="lbl">Diferencia</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-caja-tbl="cie" data-caja-col="ajuste"><span class="lbl">Ajuste</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-caja-tbl="cie" data-caja-col="estado"><span class="lbl">Estado</span><span class="ico">▾</span></button></th>
         <th>Acción</th>
        </tr>
       </thead>
@@ -2724,16 +2763,22 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    </div>
   </div><!-- /viewCaja -->
 
+  <div id="cajaColPop" class="cajaColPop" hidden></div>
+
   <div id="cajaMovDetailModal" class="overlay">
-   <div class="modal" style="max-width:560px">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
-     <div>
-      <h2 id="cajaDetTitle" style="margin:0;font-size:16px">Detalle de movimiento</h2>
-      <div id="cajaDetSub" style="font-size:12px;color:var(--muted);margin-top:2px"></div>
+   <div class="dialog cajaDetDialog">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)">
+     <div style="min-width:0">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+       <h2 id="cajaDetTitle" style="margin:0;font-size:16.5px;line-height:1.25">Detalle de movimiento</h2>
+       <span id="cajaDetTipoBadge" class="cajaPill"></span>
+      </div>
+      <div id="cajaDetSub" style="font-size:12px;color:var(--muted);margin-top:4px"></div>
      </div>
      <button type="button" class="secondary sm" data-close="cajaMovDetailModal">Cerrar</button>
     </div>
-    <div id="cajaDetBody" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;font-size:12.5px"></div>
+    <div id="cajaDetHero" class="cajaDetHero"></div>
+    <div id="cajaDetBody" class="cajaDetGrid"></div>
    </div>
   </div>
 
@@ -25794,7 +25839,7 @@ function renderDashboard(){
   });
  }
 
- // 2. Side-by-Side Hotel Comparison Cards
+ // 2. Side-by-Side Hotel Comparison Cards (100% symmetric heights: Caja -> Planillas Vesta -> Recuentos)
  const cmpEl=$('dashCompareGrid');
  if(cmpEl){
   const hotelsToShow=scope==='all'
@@ -25806,32 +25851,15 @@ function renderDashboard(){
   cmpEl.classList.toggle('single',hotelsToShow.length===1);
   cmpEl.innerHTML=hotelsToShow.map(h=>{
    const m=h.m;
-   const top3=m.acgm.topRubros.slice(0,3);
-   const maxRubro=top3[0]?.total||1;
 
-   const comprasBlock=d.acgmConnected ? `
+   const cajaBlock=m.caja.connected ? `
     <div class="dashMiniGrid">
-     <div class="dashMiniStat"><div class="k">Facturado</div><div class="v" title="${dashFmtMoney(m.acgm.facturado)}">${dashFmtMoneyCompact(m.acgm.facturado)}</div></div>
-     <div class="dashMiniStat"><div class="k">A pagar</div><div class="v teal" title="${dashFmtMoney(m.acgm.aPagar)}">${dashFmtMoneyCompact(m.acgm.aPagar)}</div></div>
-     <div class="dashMiniStat"><div class="k">Comprobantes</div><div class="v">${m.acgm.count}</div></div>
-     <div class="dashMiniStat"><div class="k">Sin auditar</div><div class="v ${m.acgm.pendingAudit?'warn':'teal'}">${m.acgm.pendingAudit}</div></div>
+     <div class="dashMiniStat"><div class="k">Ingresos</div><div class="v teal" title="${dashFmtMoney(m.caja.ingresos)}">${dashFmtMoneyCompact(m.caja.ingresos)}</div></div>
+     <div class="dashMiniStat"><div class="k">Egresos</div><div class="v danger" title="${dashFmtMoney(m.caja.egresos)}">${dashFmtMoneyCompact(m.caja.egresos)}</div></div>
+     <div class="dashMiniStat"><div class="k">Últ. cierre</div><div class="v" title="${m.caja.ultimoSaldo!=null?dashFmtMoney(m.caja.ultimoSaldo):'Sin cierres'}">${m.caja.ultimoSaldo!=null?dashFmtMoneyCompact(m.caja.ultimoSaldo):'—'}</div></div>
+     <div class="dashMiniStat"><div class="k">Dif. arqueo</div><div class="v ${Math.abs(m.caja.difNeta)<0.01?'teal':(m.caja.difNeta>0?'warn':'danger')}" title="${dashFmtMoney(m.caja.difNeta)} (${m.caja.conDif} turno/s con dif.)">${dashFmtMoneyCompact(m.caja.difNeta)}</div></div>
     </div>
-    <div class="dashProgWrap">
-     <div class="dashProgTop"><span>Avance auditoría ACGM</span><strong>${m.acgm.audited}/${m.acgm.count} (${m.acgm.auditPct}%)</strong></div>
-     <div class="dashProgTrack"><div class="dashProgFill" style="width:${m.acgm.auditPct}%"></div></div>
-    </div>
-    ${top3.length?`
-     <div class="dashRubroMiniList">
-      ${top3.map(r=>`
-       <div class="dashRubroMiniRow">
-        <span class="dashRubroMiniName" title="${esc(r.name)}">${esc(r.name)}</span>
-        <div class="dashRubroMiniBar"><span style="width:${Math.max(4,Math.round((r.total/maxRubro)*100))}%"></span></div>
-        <span class="dashRubroMiniAmt">${dashFmtMoneyCompact(r.total)}</span>
-       </div>
-      `).join('')}
-     </div>
-    `:`<div style="font-size:11.5px;color:var(--muted)">Sin comprobantes registrados en este período.</div>`}
-   ` : `<div class="dashEmptyNote"><span>ACGM sin sesión activa.</span><button type="button" class="secondary sm" data-dash-conn="1">Conectar</button></div>`;
+   ` : `<div class="dashEmptyNote"><span>Vesta ${h.code} sin conexión activa.</span><button type="button" class="secondary sm" data-dash-conn="1">Conectar</button></div>`;
 
    const vestaBlock=m.vesta.connected ? `
     <div class="dashMiniGrid">
@@ -25846,15 +25874,6 @@ function renderDashboard(){
     </div>
    ` : `<div class="dashEmptyNote"><span>Vesta ${h.code} sin conexión activa.</span><button type="button" class="secondary sm" data-dash-conn="1">Conectar</button></div>`;
 
-   const cajaBlock=m.caja.connected ? `
-    <div class="dashMiniGrid">
-     <div class="dashMiniStat"><div class="k">Ingresos</div><div class="v teal" title="${dashFmtMoney(m.caja.ingresos)}">${dashFmtMoneyCompact(m.caja.ingresos)}</div></div>
-     <div class="dashMiniStat"><div class="k">Egresos</div><div class="v danger" title="${dashFmtMoney(m.caja.egresos)}">${dashFmtMoneyCompact(m.caja.egresos)}</div></div>
-     <div class="dashMiniStat"><div class="k">Últ. cierre</div><div class="v" title="${m.caja.ultimoSaldo!=null?dashFmtMoney(m.caja.ultimoSaldo):'Sin cierres'}">${m.caja.ultimoSaldo!=null?dashFmtMoneyCompact(m.caja.ultimoSaldo):'—'}</div></div>
-     <div class="dashMiniStat"><div class="k">Dif. arqueo</div><div class="v ${Math.abs(m.caja.difNeta)<0.01?'teal':(m.caja.difNeta>0?'warn':'danger')}" title="${dashFmtMoney(m.caja.difNeta)} (${m.caja.conDif} turno/s con dif.)">${dashFmtMoneyCompact(m.caja.difNeta)}</div></div>
-    </div>
-   ` : `<div class="dashEmptyNote"><span>Vesta ${h.code} sin conexión activa.</span><button type="button" class="secondary sm" data-dash-conn="1">Conectar</button></div>`;
-
    return `
     <article class="dashHotelCard ${h.cls}">
      <div class="dashHotelHead">
@@ -25865,34 +25884,28 @@ function renderDashboard(){
       <span style="font-size:11px;font-weight:700;color:${m.vesta.connected?'var(--accent2)':'var(--muted)'}">${m.vesta.connected?'Vesta activo':'Vesta desconectado'}</span>
      </div>
 
-     <div class="dashSecBlock">
-      <div class="dashSecHead"><span>Compras y gastos Adm.</span><span>${m.acgm.difMonto?`${m.acgm.difMonto} dif. monto`:''}</span></div>
-      ${comprasBlock}
-     </div>
-
-     <div class="dashSecBlock">
+     <div class="dashSecBlock symCaja">
       <div class="dashSecHead"><span>Caja · Movimientos y Cierres</span><span>${m.caja.connected?`${m.caja.movCount} movs · ${m.caja.cierresCount} cierres`:''}</span></div>
       ${cajaBlock}
      </div>
 
-     <div class="dashSecBlock">
+     <div class="dashSecBlock symVesta">
       <div class="dashSecHead"><span>Insumos, Mercadería y Pre-elaborados · Vesta</span></div>
       ${vestaBlock}
      </div>
 
-     <div class="dashSecBlock">
-      <div class="dashSecHead"><span>Operación interna Hotelab</span></div>
+     <div class="dashSecBlock symOps">
+      <div class="dashSecHead"><span>Recuentos y Pre-altas · ${h.code}</span></div>
       <div class="dashMiniGrid">
        <div class="dashMiniStat"><div class="k">Rec. abiertos</div><div class="v ${m.recuentos.open?'warn':''}">${m.recuentos.open}</div></div>
        <div class="dashMiniStat"><div class="k">Rec. cerrados</div><div class="v">${m.recuentos.closedPeriod}</div></div>
        <div class="dashMiniStat"><div class="k">Pre-altas</div><div class="v ${m.prealtas.pending?'warn':'teal'}">${m.prealtas.pending}</div></div>
-       <div class="dashMiniStat"><div class="k">Tareas venc.</div><div class="v ${m.plan.overdue?'danger':'teal'}">${m.plan.overdue}</div></div>
+       <div class="dashMiniStat"><div class="k">Compras ID</div><div class="v" title="${dashFmtMoney(m.acgm.facturado)}">${d.acgmConnected?dashFmtMoneyCompact(m.acgm.facturado):'—'}</div></div>
       </div>
      </div>
 
      <div class="dashHotelFoot">
       <button type="button" class="secondary sm" data-dash-go="caja" data-dash-unit="${h.code}">Ver Caja</button>
-      <button type="button" class="secondary sm" data-dash-go="compras" data-dash-unit="${h.code}">Ver Compras</button>
       <button type="button" class="secondary sm" data-dash-go="movimientos" data-dash-unit="${h.code}">Ver Planillas</button>
       <button type="button" class="secondary sm" data-dash-go="recuentos" data-dash-unit="${h.code}">Ver Recuentos</button>
      </div>
@@ -25908,6 +25921,71 @@ function renderDashboard(){
     dashJumpTo(v,{hotel:u,unit:u});
    });
   });
+ }
+
+ // 2B. Bloques Transversales a Ancho Completo (Compras/Gastos Adm. + Operación interna Hotelab)
+ const transEl=$('dashTransversalSection');
+ if(transEl){
+  const mAll=dashBuildHotelMetrics('all');
+  const mAcgm=mScope.acgm;
+  const comprasFullBody=d.acgmConnected ? `
+   <div class="dashFullGrid">
+    <div class="dashMiniStat"><div class="k">Total facturado</div><div class="v" title="${dashFmtMoney(mAcgm.facturado)}">${dashFmtMoney(mAcgm.facturado)}</div></div>
+    <div class="dashMiniStat"><div class="k">Total a pagar</div><div class="v teal" title="${dashFmtMoney(mAcgm.aPagar)}">${dashFmtMoney(mAcgm.aPagar)}</div></div>
+    <div class="dashMiniStat"><div class="k">Comprobantes</div><div class="v">${mAcgm.count} <span style="font-size:11px;font-weight:600;color:var(--muted)">(${mAcgm.difMonto} dif. monto · ${mAcgm.sinPdf} sin PDF)</span></div></div>
+    <div class="dashMiniStat"><div class="k">Pendientes de auditar</div><div class="v ${mAcgm.pendingAudit?'warn':'teal'}">${mAcgm.pendingAudit} <span style="font-size:11px;font-weight:600;color:var(--muted)">(${mAcgm.auditPct}% auditado)</span></div></div>
+   </div>
+   <div class="dashProgWrap">
+    <div class="dashProgTop"><span>Avance de auditoría ACGM (${scope==='all'?'Consolidado':scope})</span><strong>${mAcgm.audited}/${mAcgm.count} (${mAcgm.auditPct}%)</strong></div>
+    <div class="dashProgTrack"><div class="dashProgFill" style="width:${mAcgm.auditPct}%"></div></div>
+   </div>
+  ` : `<div class="dashEmptyNote"><span>ACGM sin sesión activa. Conectá para ver Compras y gastos Adm.</span><button type="button" class="secondary sm" data-dash-conn="1">Conectar</button></div>`;
+
+  transEl.innerHTML=`
+   <div class="dashFullPanel">
+    <div class="dashPanelHead">
+     <h3>Compras y gastos Adm. (ACGM)</h3>
+     <button type="button" class="secondary sm" data-dash-go="compras">Abrir Compras y gastos Adm.</button>
+    </div>
+    ${comprasFullBody}
+   </div>
+
+   <div class="dashFullPanel">
+    <div class="dashPanelHead">
+     <h3>Operación interna de Hotelab (General)</h3>
+     <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="secondary sm" data-dash-go="planificacion">Planificación</button>
+      <button type="button" class="secondary sm" data-dash-go="recuentos">Recuentos</button>
+      <button type="button" class="secondary sm" data-dash-go="prealtas">Pre-altas</button>
+      <button type="button" class="secondary sm" data-dash-go="catalogo">Maestro BSU</button>
+     </div>
+    </div>
+    <div class="dashFullGrid">
+     <div class="dashMiniStat">
+      <div class="k">Planificación (General)</div>
+      <div class="v">${mAll.plan.done}/${mAll.plan.total} <span style="font-size:11.5px;color:var(--muted)">(${mAll.plan.pct}%)</span></div>
+      <div class="cajaSubNote" style="margin-top:2px">${mAll.plan.pending} pendientes · <span style="color:${mAll.plan.overdue?'var(--danger)':'var(--accent2)'};font-weight:700">${mAll.plan.overdue} vencidas</span></div>
+     </div>
+     <div class="dashMiniStat">
+      <div class="k">Recuentos físicos</div>
+      <div class="v ${mAll.recuentos.open?'warn':''}">${mAll.recuentos.open} abiertos</div>
+      <div class="cajaSubNote" style="margin-top:2px">${mAll.recuentos.closedPeriod} cerrados en el período</div>
+     </div>
+     <div class="dashMiniStat">
+      <div class="k">Pre-altas pendientes</div>
+      <div class="v ${mAll.prealtas.pending?'warn':'teal'}">${mAll.prealtas.pending}</div>
+      <div class="cajaSubNote" style="margin-top:2px">De ${mAll.prealtas.total} pre-altas totales</div>
+     </div>
+     <div class="dashMiniStat">
+      <div class="k">Maestro BSU (Catálogo)</div>
+      <div class="v">${mAll.catalogo.total} art.</div>
+      <div class="cajaSubNote" style="margin-top:2px">${mAll.catalogo.photoPct}% con foto (${mAll.catalogo.withoutPhoto} sin foto)</div>
+     </div>
+    </div>
+   </div>
+  `;
+  transEl.querySelectorAll('[data-dash-conn]').forEach(b=>b.addEventListener('click',dashOpenConexiones));
+  transEl.querySelectorAll('[data-dash-go]').forEach(b=>b.addEventListener('click',()=>dashJumpTo(b.dataset.dashGo,{hotel:scope!=='all'?scope:null})));
  }
 
  // 3. Gastos por rubro (comparative bar chart)
@@ -26100,9 +26178,12 @@ const cajaState={
  unit:'HMS',         // 'HMS' | 'MWR'
  sub:'movimientos',  // 'movimientos' | 'cierres'
  preset:'month',
+ turnoFilter:'',
  movRows:[],
  cieRows:[],
- lastKey:''
+ lastKey:'',
+ colFilters:{mov:{},cie:{}}, // { [col]: { text:'', selected:Set|null } }
+ sort:{mov:null,cie:null}    // { col, dir:'asc'|'desc' } | null
 };
 
 function cajaFmtMoney(v,moneda='ars'){
@@ -26111,6 +26192,13 @@ function cajaFmtMoney(v,moneda='ars'){
  const m=String(moneda||'ars').toLowerCase();
  const sym=(m==='usd'||m==='u$s'||m==='dolar'||m==='dólar')?'US$':'$';
  return `${sym} ${n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+}
+
+function cajaFmtDate(iso){
+ if(!iso)return '—';
+ const d=new Date(iso);
+ if(Number.isNaN(d.getTime()))return String(iso).slice(0,10);
+ return d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'2-digit'});
 }
 
 function cajaFmtDateTime(iso){
@@ -26329,20 +26417,100 @@ async function loadCajaData(force=false){
  renderCajaCierres();
 }
 
-function cajaPopulateFilters(){
- const chip=$('cajaTurnoActiveChip');
- if(chip){
-  if(cajaState.turnoFilter){
-   chip.hidden=false;
-   chip.textContent=`Turno #${cajaState.turnoFilter} ✕`;
-  }else{
-   chip.hidden=true;
-   chip.textContent='';
-  }
+function cajaGetColMeta(tbl,col){
+ if(tbl==='mov'){
+  const map={
+   fecha:{lbl:'Fecha',num:false,disp:m=>cajaFmtDate(m.fecha_creacion),sort:m=>String(m.fecha_creacion||'')},
+   turno:{lbl:'Turno',num:false,disp:m=>m.id_turno_caja?`#${m.id_turno_caja}`:'—',sort:m=>String(m.id_turno_caja||'')},
+   tipo:{lbl:'Tipo',num:false,disp:m=>String(m.tipo_movimiento||'—').trim(),sort:m=>dashNorm(m.tipo_movimiento)},
+   comprobante:{lbl:'Comprobante',num:false,disp:m=>String(m.codigo_factura||'—').trim(),sort:m=>dashNorm(m.codigo_factura)},
+   concepto:{lbl:'Concepto / Flujo',num:false,disp:m=>String(m.conceptos||m.detalle_flujo||'—').trim(),sort:m=>dashNorm(`${m.conceptos||''} ${m.detalle_flujo||''}`)},
+   detalle:{lbl:'Detalle / Puesto',num:false,disp:m=>{const a=m.detalle&&m.detalle!=='Sin detalle'?m.detalle:'';const b=m.puesto||m.proveedor||m.razon_social||'';return (a&&b?`${a} · ${b}`:(a||b||'—')).trim();},sort:m=>dashNorm(`${m.detalle||''} ${m.puesto||''} ${m.proveedor||''}`)},
+   medio:{lbl:'Medio / Agrup.',num:false,disp:m=>`${m.tipo||'—'}${m.agrupacion?` (${m.agrupacion})`:''}`,sort:m=>dashNorm(`${m.tipo||''} ${m.agrupacion||''}`)},
+   usuario:{lbl:'Usuario',num:false,disp:m=>String(m.nombre_usuario||'—').trim(),sort:m=>dashNorm(m.nombre_usuario)},
+   monto:{lbl:'Monto',num:true,disp:m=>cajaFmtMoney(m.monto,m.moneda),sort:m=>Number(m.monto||0)*(cajaIsEgreso(m)?-1:1)},
+   saldo:{lbl:'Saldo',num:true,disp:m=>cajaFmtMoney(m.saldo,m.moneda),sort:m=>Number(m.saldo||0)}
+  };
+  return map[col]||null;
  }
+ const map={
+  turno:{lbl:'Turno',num:false,disp:c=>c.id_turno_caja?`#${c.id_turno_caja}`:'—',sort:c=>String(c.id_turno_caja||'')},
+  apertura:{lbl:'Apertura',num:false,disp:c=>cajaFmtDate(c.fecha_apertura),sort:c=>String(c.fecha_apertura||'')},
+  cierre:{lbl:'Cierre',num:false,disp:c=>cajaFmtDate(c.fecha_cierre),sort:c=>String(c.fecha_cierre||'')},
+  usuario:{lbl:'Usuario',num:false,disp:c=>String(c.nombre_usuario||'—').trim(),sort:c=>dashNorm(c.nombre_usuario)},
+  saldo_ap:{lbl:'Saldo ap.',num:true,disp:c=>cajaFmtMoney(c.saldo_apertura),sort:c=>Number(c.saldo_apertura||0)},
+  saldo_cie:{lbl:'Saldo cierre',num:true,disp:c=>cajaFmtMoney(c.saldo_cierre),sort:c=>Number(c.saldo_cierre||0)},
+  calculado:{lbl:'Calculado',num:true,disp:c=>cajaFmtMoney(c.saldo_calculado),sort:c=>Number(c.saldo_calculado||0)},
+  diferencia:{lbl:'Diferencia',num:true,disp:c=>cajaFmtMoney(c.diferencia),sort:c=>Number(c.diferencia||0)},
+  ajuste:{lbl:'Ajuste',num:false,disp:c=>String(c.estado_ajuste||'OK').trim(),sort:c=>dashNorm(c.estado_ajuste||'ok')},
+  estado:{lbl:'Estado',num:false,disp:c=>String(c.estado||'—').trim(),sort:c=>dashNorm(c.estado)}
+ };
+ return map[col]||null;
 }
 
-function getFilteredCajaMovs(){
+function cajaIsColFiltered(tbl,col){
+ const f=cajaState.colFilters[tbl]?.[col];
+ if(!f)return false;
+ return Boolean((f.text && f.text.trim()) || (f.selected instanceof Set));
+}
+
+function cajaHasAnyColFilterOrSort(tbl){
+ const hasF=Object.keys(cajaState.colFilters[tbl]||{}).some(c=>cajaIsColFiltered(tbl,c));
+ return hasF || Boolean(cajaState.sort[tbl]);
+}
+
+function cajaUpdateThBadges(tbl){
+ document.querySelectorAll(`.cajaThBtn[data-caja-tbl="${tbl}"]`).forEach(btn=>{
+  const col=btn.dataset.cajaCol;
+  const isF=cajaIsColFiltered(tbl,col);
+  const s=cajaState.sort[tbl];
+  const isS=Boolean(s && s.col===col);
+  btn.classList.toggle('filtered',isF);
+  btn.classList.toggle('sorted',isS);
+  const ico=btn.querySelector('.ico');
+  if(ico){
+   if(isS)ico.textContent=s.dir==='asc'?'▲':'▼';
+   else if(isF)ico.textContent='●';
+   else ico.textContent='▾';
+  }
+ });
+ const clearBtn=$(tbl==='mov'?'cajaClearColFiltersBtn':'cajaCieClearColFiltersBtn');
+ if(clearBtn)clearBtn.hidden=!cajaHasAnyColFilterOrSort(tbl);
+}
+
+function cajaFilterRows(tbl,baseRows,excludeCol=null){
+ const filters=cajaState.colFilters[tbl]||{};
+ let out=baseRows.filter(row=>{
+  for(const [col,f] of Object.entries(filters)){
+   if(col===excludeCol || !f)continue;
+   const meta=cajaGetColMeta(tbl,col);
+   if(!meta)continue;
+   const disp=meta.disp(row);
+   if(f.text && f.text.trim()){
+    if(!dashNorm(disp).includes(dashNorm(f.text)))return false;
+   }
+   if(f.selected instanceof Set){
+    if(!f.selected.has(disp))return false;
+   }
+  }
+  return true;
+ });
+ const s=cajaState.sort[tbl];
+ if(!excludeCol && s && s.col){
+  const meta=cajaGetColMeta(tbl,s.col);
+  if(meta){
+   const dir=s.dir==='asc'?1:-1;
+   out=[...out].sort((a,b)=>{
+    const va=meta.sort(a), vb=meta.sort(b);
+    if(meta.num)return (Number(va)-Number(vb))*dir;
+    return String(va).localeCompare(String(vb),'es',{numeric:true})*dir;
+   });
+  }
+ }
+ return out;
+}
+
+function cajaBaseMovRows(){
  const q=dashNorm($('cajaSearch')?.value||'');
  const fTurno=String(cajaState.turnoFilter||'').trim();
  return cajaState.movRows.filter(m=>{
@@ -26359,7 +26527,7 @@ function getFilteredCajaMovs(){
  });
 }
 
-function getFilteredCajaCierres(){
+function cajaBaseCieRows(){
  const q=dashNorm($('cajaSearch')?.value||'');
  return cajaState.cieRows.filter(c=>{
   if(q){
@@ -26370,33 +26538,211 @@ function getFilteredCajaCierres(){
  });
 }
 
+function getFilteredCajaMovs(){
+ return cajaFilterRows('mov',cajaBaseMovRows());
+}
+
+function getFilteredCajaCierres(){
+ return cajaFilterRows('cie',cajaBaseCieRows());
+}
+
+let cajaPopCtx=null;
+function closeCajaColPop(){
+ const pop=$('cajaColPop');
+ if(pop)pop.hidden=true;
+ cajaPopCtx=null;
+}
+
+function openCajaColPop(tbl,col,anchorEl){
+ const pop=$('cajaColPop');
+ const meta=cajaGetColMeta(tbl,col);
+ if(!pop || !meta)return;
+ if(!pop.hidden && cajaPopCtx && cajaPopCtx.tbl===tbl && cajaPopCtx.col===col){
+  closeCajaColPop();
+  return;
+ }
+ cajaPopCtx={tbl,col};
+ const base=tbl==='mov'?cajaBaseMovRows():cajaBaseCieRows();
+ // Opciones existentes en la visualización actual (excluyendo el filtro de esta propia columna)
+ const visRows=cajaFilterRows(tbl,base,col);
+ const counts=new Map();
+ visRows.forEach(r=>{
+  const v=meta.disp(r);
+  counts.set(v,(counts.get(v)||0)+1);
+ });
+ const allVals=[...counts.keys()].sort((a,b)=>{
+  if(meta.num){
+   const na=parseFloat(a.replace(/[^0-9,-]/g,'').replace(',','.'))||0;
+   const nb=parseFloat(b.replace(/[^0-9,-]/g,'').replace(',','.'))||0;
+   return na-nb;
+  }
+  return a.localeCompare(b,'es',{numeric:true});
+ });
+
+ const curF=cajaState.colFilters[tbl]?.[col]||{text:'',selected:null};
+ const curSort=cajaState.sort[tbl];
+ const isAsc=curSort && curSort.col===col && curSort.dir==='asc';
+ const isDesc=curSort && curSort.col===col && curSort.dir==='desc';
+ const tempSel=new Set(curF.selected instanceof Set ? curF.selected : allVals);
+
+ pop.innerHTML=`
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+   <strong style="font-size:12px">${esc(meta.lbl)}</strong>
+   <button type="button" class="secondary sm" id="cajaPopCloseBtn" style="padding:1px 7px;min-height:22px;font-size:11px">✕</button>
+  </div>
+  <div class="cajaColPopSort">
+   <button type="button" class="secondary sm ${isAsc?'active':''}" id="cajaPopSortAsc">${meta.num?'Menor → Mayor':'Orden A → Z'}</button>
+   <button type="button" class="secondary sm ${isDesc?'active':''}" id="cajaPopSortDesc">${meta.num?'Mayor → Menor':'Orden Z → A'}</button>
+  </div>
+  <input type="text" id="cajaPopTextInput" placeholder="Filtrar texto en ${esc(meta.lbl)}…" value="${esc(curF.text||'')}">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px">
+   <span style="color:var(--muted)">Opciones en vista (${allVals.length})</span>
+   <span style="display:inline-flex;gap:6px">
+    <a href="#" id="cajaPopSelAll" style="color:var(--accent);font-weight:700;text-decoration:none">Todas</a>
+    <a href="#" id="cajaPopSelNone" style="color:var(--muted);font-weight:700;text-decoration:none">Ninguna</a>
+   </span>
+  </div>
+  <div class="cajaColPopList" id="cajaPopOptsList"></div>
+  <div class="cajaColPopFoot">
+   <button type="button" class="secondary sm" id="cajaPopClearBtn">Limpiar</button>
+   <button type="button" class="sm" id="cajaPopApplyBtn">Aplicar</button>
+  </div>
+ `;
+
+ const renderOpts=()=>{
+  const q=dashNorm($('cajaPopTextInput')?.value||'');
+  const shown=q?allVals.filter(v=>dashNorm(v).includes(q)):allVals;
+  const box=$('cajaPopOptsList');
+  if(!box)return;
+  if(!shown.length){
+   box.innerHTML='<div style="padding:8px;font-size:11.5px;color:var(--muted);text-align:center">Sin coincidencias</div>';
+   return;
+  }
+  box.innerHTML=shown.map((v,idx)=>`
+   <label class="cajaColPopOpt" title="${esc(v)}">
+    <input type="checkbox" data-pop-val="${idx}" ${tempSel.has(v)?'checked':''}>
+    <span class="txt">${esc(v)}</span>
+    <span class="cnt">(${counts.get(v)})</span>
+   </label>
+  `).join('');
+  box.querySelectorAll('input[data-pop-val]').forEach(cb=>{
+   cb.addEventListener('change',()=>{
+    const v=shown[Number(cb.dataset.popVal)];
+    if(cb.checked)tempSel.add(v);
+    else tempSel.delete(v);
+   });
+  });
+ };
+ renderOpts();
+
+ const applyAndRender=()=>{
+  const txt=($('cajaPopTextInput')?.value||'').trim();
+  const allChecked=allVals.every(v=>tempSel.has(v));
+  if(!txt && allChecked){
+   delete cajaState.colFilters[tbl][col];
+  }else{
+   cajaState.colFilters[tbl][col]={text:txt,selected:allChecked?null:new Set(tempSel)};
+  }
+  if(tbl==='mov')renderCajaMovimientos();
+  else renderCajaCierres();
+  closeCajaColPop();
+ };
+
+ $('cajaPopCloseBtn')?.addEventListener('click',closeCajaColPop);
+ $('cajaPopTextInput')?.addEventListener('input',renderOpts);
+ $('cajaPopTextInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyAndRender();}});
+ $('cajaPopSelAll')?.addEventListener('click',e=>{e.preventDefault();allVals.forEach(v=>tempSel.add(v));renderOpts();});
+ $('cajaPopSelNone')?.addEventListener('click',e=>{e.preventDefault();tempSel.clear();renderOpts();});
+ $('cajaPopSortAsc')?.addEventListener('click',()=>{
+  cajaState.sort[tbl]=(isAsc?null:{col,dir:'asc'});
+  if(tbl==='mov')renderCajaMovimientos();else renderCajaCierres();
+  closeCajaColPop();
+ });
+ $('cajaPopSortDesc')?.addEventListener('click',()=>{
+  cajaState.sort[tbl]=(isDesc?null:{col,dir:'desc'});
+  if(tbl==='mov')renderCajaMovimientos();else renderCajaCierres();
+  closeCajaColPop();
+ });
+ $('cajaPopClearBtn')?.addEventListener('click',()=>{
+  delete cajaState.colFilters[tbl][col];
+  if(cajaState.sort[tbl]?.col===col)cajaState.sort[tbl]=null;
+  if(tbl==='mov')renderCajaMovimientos();else renderCajaCierres();
+  closeCajaColPop();
+ });
+ $('cajaPopApplyBtn')?.addEventListener('click',applyAndRender);
+
+ // Posicionar popover junto al encabezado
+ pop.hidden=false;
+ const rect=anchorEl.getBoundingClientRect();
+ const popW=256;
+ let left=rect.left;
+ if(left+popW>window.innerWidth-12)left=Math.max(10,window.innerWidth-popW-12);
+ let top=rect.bottom+4;
+ if(top+340>window.innerHeight-10)top=Math.max(10,window.innerHeight-350);
+ pop.style.left=`${Math.round(left)}px`;
+ pop.style.top=`${Math.round(top)}px`;
+ setTimeout(()=>$('cajaPopTextInput')?.focus(),30);
+}
+
+function cajaPopulateFilters(){
+ const chip=$('cajaTurnoActiveChip');
+ if(chip){
+  if(cajaState.turnoFilter){
+   chip.hidden=false;
+   chip.textContent=`Turno #${cajaState.turnoFilter} ✕`;
+  }else{
+   chip.hidden=true;
+   chip.textContent='';
+  }
+ }
+}
+
 function openCajaMovDetail(m){
  if(!m)return;
+ const isEg=cajaIsEgreso(m);
+ const tipoCls=isEg?'egreso':(String(m.tipo_movimiento||'').toLowerCase().includes('venta')?'venta':'ingreso');
  $('cajaDetTitle').textContent=`Movimiento #${m.id_movimiento_caja??'—'} · ${m.codigo_factura||'Sin comprobante'}`;
- $('cajaDetSub').textContent=`Turno ${m.id_turno_caja||'—'} · ${cajaFmtDateTime(m.fecha_creacion)} · ${m.nombre_usuario||'—'}`;
+ const badge=$('cajaDetTipoBadge');
+ if(badge){
+  badge.className=`cajaPill ${tipoCls}`;
+  badge.textContent=m.tipo_movimiento||'—';
+ }
+ $('cajaDetSub').textContent=`Turno #${m.id_turno_caja||'—'} · ${cajaFmtDateTime(m.fecha_creacion)} · ${m.nombre_usuario||'—'}`;
+
+ const hero=$('cajaDetHero');
+ if(hero){
+  hero.innerHTML=`
+   <div>
+    <div class="k">Monto (${esc(String(m.moneda||'ars').toUpperCase())})</div>
+    <div class="v" style="color:${isEg?'var(--danger)':'var(--accent2)'}">${isEg?'− ':''}${esc(cajaFmtMoney(m.monto,m.moneda))}</div>
+   </div>
+   <div>
+    <div class="k">Saldo resultante</div>
+    <div class="v">${esc(cajaFmtMoney(m.saldo,m.moneda))}</div>
+   </div>
+  `;
+ }
+
  const fields=[
-  ['Tipo de movimiento',m.tipo_movimiento||'—'],
-  ['Código / Rubro',`${m.tipo_codigo||''}${m.descripcion_codigo?` · ${m.descripcion_codigo}`:''}`||'—'],
-  ['Monto',`${cajaFmtMoney(m.monto,m.moneda)} (${String(m.moneda||'ars').toUpperCase()})`],
-  ['Saldo resultante',cajaFmtMoney(m.saldo,m.moneda)],
-  ['Medio de pago',m.tipo||'—'],
-  ['Agrupación',m.agrupacion||'—'],
   ['Concepto',m.conceptos||'—'],
   ['Flujo',m.detalle_flujo||'—'],
-  ['Detalle',m.detalle||'—'],
-  ['Puesto / Persona',m.puesto||'—'],
-  ['Proveedor / Razón social',m.proveedor||m.razon_social||'—'],
-  ['CUIT',m.cuit||'—'],
-  ['Vuelto',Number(m.vuelto||0)?cajaFmtMoney(m.vuelto,m.moneda):'—'],
-  ['Ediciones',String(m.cantidad_ediciones??0)]
+  ['Medio de pago',m.tipo||'—'],
+  ['Agrupación',m.agrupacion||'—'],
+  ['Código / Rubro',`${m.tipo_codigo||''}${m.descripcion_codigo?` · ${m.descripcion_codigo}`:''}`||'—'],
+  ['Ediciones',Number(m.cantidad_ediciones||0)>0?`Editado ${m.cantidad_ediciones} vez/veces`:'Sin ediciones']
  ];
+ if(m.detalle && m.detalle!=='Sin detalle')fields.push(['Detalle',m.detalle,true]);
+ if(m.puesto)fields.push(['Puesto / Persona',m.puesto]);
+ if(m.proveedor || m.razon_social)fields.push(['Proveedor / Razón social',m.proveedor||m.razon_social]);
+ if(m.cuit)fields.push(['CUIT',m.cuit]);
+ if(Number(m.vuelto||0)>0)fields.push(['Vuelto',cajaFmtMoney(m.vuelto,m.moneda)]);
  if(m.cantidad_billetes!=null || m.tipo_cambio!=null){
-  fields.push(['Detalle moneda extranjera',`${m.cantidad_billetes??'—'} billetes × ${m.denominacion??'—'} (TC: ${m.tipo_cambio??'—'})`]);
+  fields.push(['Moneda extranjera',`${m.cantidad_billetes??'—'} billetes × ${m.denominacion??'—'} (TC: ${m.tipo_cambio??'—'})`,true]);
  }
- $('cajaDetBody').innerHTML=fields.map(([k,v])=>`
-  <div style="background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 10px">
-   <div style="font-size:10px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:2px">${esc(k)}</div>
-   <div style="font-weight:600;color:var(--text);word-break:break-word">${esc(String(v))}</div>
+ $('cajaDetBody').innerHTML=fields.map(([k,v,full])=>`
+  <div class="cajaDetItem ${full?'full':''}">
+   <div class="k">${esc(k)}</div>
+   <div class="v">${esc(String(v))}</div>
   </div>
  `).join('');
  show('cajaMovDetailModal');
@@ -26404,6 +26750,7 @@ function openCajaMovDetail(m){
 
 function renderCajaMovimientos(){
  cajaPopulateFilters();
+ cajaUpdateThBadges('mov');
  const rows=getFilteredCajaMovs();
  let ingSum=0, ingCnt=0, egrSum=0, egrCnt=0, cajaCnt=0, bancoCnt=0;
  rows.forEach(m=>{
@@ -26448,7 +26795,7 @@ function renderCajaMovimientos(){
   const detSub=m.puesto || m.proveedor || m.razon_social || '';
   return `
    <tr data-caja-mov-idx="${i}" style="cursor:pointer">
-    <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(m.fecha_creacion))}">${esc(cajaFmtDateTime(m.fecha_creacion))}</td>
+    <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(m.fecha_creacion))}">${esc(cajaFmtDate(m.fecha_creacion))}</td>
     <td class="cajaCellEllip"><span class="code">#${esc(m.id_turno_caja||'—')}</span></td>
     <td>
      <span class="cajaPill ${tipoCls}">${esc(m.tipo_movimiento||'—')}</span>
@@ -26482,6 +26829,7 @@ function renderCajaMovimientos(){
 }
 
 function renderCajaCierres(){
+ cajaUpdateThBadges('cie');
  const rows=getFilteredCajaCierres();
  let cerradas=0, abiertas=0, difNet=0, sobrantes=0, faltantes=0;
  rows.forEach(c=>{
@@ -26533,8 +26881,8 @@ function renderCajaCierres(){
   return `
    <tr>
     <td class="cajaCellEllip"><span class="code">#${esc(c.id_turno_caja||'—')}</span></td>
-    <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(c.fecha_apertura))}">${esc(cajaFmtDateTime(c.fecha_apertura))}</td>
-    <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(c.fecha_cierre))}">${esc(cajaFmtDateTime(c.fecha_cierre))}</td>
+    <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(c.fecha_apertura))}">${esc(cajaFmtDate(c.fecha_apertura))}</td>
+    <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(c.fecha_cierre))}">${esc(cajaFmtDate(c.fecha_cierre))}</td>
     <td class="cajaCellEllip" style="text-transform:capitalize" title="${esc(c.nombre_usuario||'—')}">${esc(c.nombre_usuario||'—')}</td>
     <td class="cajaCellEllip" style="text-align:right;font-variant-numeric:tabular-nums" title="${esc(cajaFmtMoney(c.saldo_apertura))}">${esc(cajaFmtMoney(c.saldo_apertura))}</td>
     <td class="cajaCellEllip" style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums" title="${esc(cajaFmtMoney(c.saldo_cierre))}">${esc(cajaFmtMoney(c.saldo_cierre))}</td>
@@ -26553,6 +26901,31 @@ function renderCajaCierres(){
   });
  });
 }
+
+document.querySelectorAll('.cajaThBtn[data-caja-tbl]').forEach(btn=>{
+ btn.addEventListener('click',e=>{
+  e.stopPropagation();
+  openCajaColPop(btn.dataset.cajaTbl,btn.dataset.cajaCol,btn);
+ });
+});
+if($('cajaClearColFiltersBtn'))$('cajaClearColFiltersBtn').addEventListener('click',()=>{
+ cajaState.colFilters.mov={};
+ cajaState.sort.mov=null;
+ renderCajaMovimientos();
+});
+if($('cajaCieClearColFiltersBtn'))$('cajaCieClearColFiltersBtn').addEventListener('click',()=>{
+ cajaState.colFilters.cie={};
+ cajaState.sort.cie=null;
+ renderCajaCierres();
+});
+document.addEventListener('click',e=>{
+ const pop=$('cajaColPop');
+ if(!pop || pop.hidden)return;
+ if(!pop.contains(e.target) && !e.target.closest('.cajaThBtn'))closeCajaColPop();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')closeCajaColPop();
+});
 
 function exportCajaExcel(){
  if(typeof XLSX==='undefined'){alert('Librería Excel no disponible.');return;}
