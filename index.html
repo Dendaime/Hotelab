@@ -26113,13 +26113,6 @@ async function loadCajaData(force=false){
  if($('cajaMovCountLabel'))$('cajaMovCountLabel').textContent=`Consultando movimientos de caja en ${uLabel}…`;
  if($('cajaCieCountLabel'))$('cajaCieCountLabel').textContent=`Consultando cierres de caja en ${uLabel}…`;
 
- const qMov=new URLSearchParams();
- if(desde)qMov.set('fechaDesdeMovimientos',desde);
- if(hasta)qMov.set('fechaHastaMovimientos',hasta);
- const qCie=new URLSearchParams();
- if(desde)qCie.set('fechaDesdeCajas',desde);
- if(hasta)qCie.set('fechaHastaCajas',hasta);
-
  const parseList=json=>{
   if(Array.isArray(json))return json;
   if(Array.isArray(json?.data))return json.data;
@@ -26127,13 +26120,41 @@ async function loadCajaData(force=false){
   return [];
  };
 
+ const fetchCajaEndpoint=async(basePath,mwrDesdeKey,mwrHastaKey)=>{
+  if(u==='MWR'){
+   const q=new URLSearchParams();
+   if(desde)q.set(mwrDesdeKey,desde);
+   if(hasta)q.set(mwrHastaKey,hasta);
+   const r=await vestaFetchForUnit(u,`${basePath}?${q.toString()}`);
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error(j.message||j.error||`HTTP ${r.status}`);
+   return parseList(j);
+  }
+  // Vesta HMS usa pagina, tamanoPagina, fechaDesde, fechaHasta
+  const allRows=[];
+  let page=1, totalPages=1;
+  while(page<=totalPages && page<=5){
+   const q=new URLSearchParams({pagina:String(page),tamanoPagina:'200'});
+   if(desde)q.set('fechaDesde',desde);
+   if(hasta)q.set('fechaHasta',hasta);
+   const r=await vestaFetchForUnit(u,`${basePath}?${q.toString()}`);
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error(j.message||j.error||`HTTP ${r.status}`);
+   const batch=parseList(j);
+   allRows.push(...batch);
+   const tp=Number(j?.paginacion?.totalPagina||1);
+   totalPages=Number.isFinite(tp)&&tp>0?tp:1;
+   if(!batch.length)break;
+   page++;
+  }
+  return allRows;
+ };
+
  const errs=[];
  const [movRes,cieRes]=await Promise.all([
-  vestaFetchForUnit(u,`/movimientos-caja/movimientos?${qMov.toString()}`)
-   .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||`HTTP ${r.status}`);return parseList(j);})
+  fetchCajaEndpoint('/movimientos-caja/movimientos','fechaDesdeMovimientos','fechaHastaMovimientos')
    .catch(e=>{errs.push('Movimientos: '+(e.message||e));return [];}),
-  vestaFetchForUnit(u,`/movimientos-caja/caja/cierres?${qCie.toString()}`)
-   .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||`HTTP ${r.status}`);return parseList(j);})
+  fetchCajaEndpoint('/movimientos-caja/caja/cierres','fechaDesdeCajas','fechaHastaCajas')
    .catch(e=>{errs.push('Cierres: '+(e.message||e));return [];})
  ]);
 
