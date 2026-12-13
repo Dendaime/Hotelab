@@ -1466,12 +1466,31 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
  .dashKpiVal{font-size:20px}
 }
 /* ===== MÓDULO CAJA (VESTA HMS / MWR) ===== */
-.cajaPill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;text-transform:capitalize;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+.cajaPill{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap;text-transform:capitalize;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
 .cajaPill.venta,.cajaPill.ingreso,.cajaPill.ok,.cajaPill.cerrada{background:color-mix(in srgb,var(--accent2) 13%,transparent);color:var(--accent2);border-color:color-mix(in srgb,var(--accent2) 32%,transparent)}
 .cajaPill.egreso,.cajaPill.faltante{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger);border-color:color-mix(in srgb,var(--danger) 32%,transparent)}
 .cajaPill.sobrante,.cajaPill.abierta,.cajaPill.editado{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 34%,transparent)}
-.cajaSubNote{font-size:11px;color:var(--muted);line-height:1.25}
-#viewCaja .tablewrap table{min-width:860px}
+.cajaSubNote{font-size:10.5px;color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewCaja .cajaToolbar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-bottom:10px;padding:8px 10px}
+#viewCaja .cajaToolbar input[type="date"]{width:136px;flex:0 0 auto;padding:6px 8px;font-size:12px}
+#viewCaja .cajaToolbar #cajaSearch{flex:1 1 auto;min-width:140px;padding:6px 10px;font-size:12.5px}
+#viewCaja .cajaToolbar button{flex:0 0 auto;white-space:nowrap}
+#viewCaja .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+#viewCaja .metric{padding:8px 12px;border-radius:11px}
+#viewCaja .metric .k{font-size:10.5px;line-height:1.15}
+#viewCaja .metric .v{font-size:18px;margin-top:2px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewCaja .tablewrap{overflow-x:hidden}
+#viewCaja .tablewrap table{width:100%;min-width:0!important;table-layout:fixed;font-size:11.5px}
+#viewCaja .tablewrap th{padding:7px 6px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewCaja .tablewrap td{padding:6px 6px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis}
+#viewCaja .cajaCellEllip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewCaja .cajaTurnoChip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-size:11px;font-weight:700;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);cursor:pointer;margin-left:8px}
+@media(max-width:900px){
+ #viewCaja .cajaToolbar{flex-wrap:wrap}
+ #viewCaja .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #viewCaja .tablewrap{overflow-x:auto}
+ #viewCaja .tablewrap table{min-width:780px!important}
+}
 </style>
 <script>(function(){try{if(localStorage.getItem('hotelab_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0f171a');}}catch(e){}})();</script>
 </head>
@@ -2599,29 +2618,17 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 
    <div id="cajaErrorBox" class="notice warn" style="margin-bottom:10px" hidden></div>
 
-   <div class="toolbar" style="margin-bottom:10px">
+   <div class="toolbar cajaToolbar">
     <input type="date" id="cajaDesde" title="Fecha desde">
     <input type="date" id="cajaHasta" title="Fecha hasta">
-    <input id="cajaSearch" style="flex:1;min-width:190px" placeholder="Buscar por comprobante, concepto, detalle, usuario, puesto o turno…">
-    <select id="cajaTipoFilter" title="Filtrar por tipo de movimiento">
-     <option value="">Todos los tipos</option>
-    </select>
-    <select id="cajaPagoFilter" title="Filtrar por medio de pago">
-     <option value="">Todos los medios</option>
-    </select>
-    <select id="cajaAgrupFilter" title="Filtrar por agrupación">
-     <option value="">Todas las agrup.</option>
-    </select>
-    <select id="cajaTurnoFilter" title="Filtrar por turno de caja">
-     <option value="">Todos los turnos</option>
-    </select>
+    <input id="cajaSearch" placeholder="Buscar por comprobante, concepto, detalle, medio, usuario, puesto o turno…">
     <button type="button" class="sm" id="cajaBuscarBtn">Buscar</button>
     <button type="button" class="secondary sm" id="cajaExportBtn">Exportar Excel</button>
    </div>
 
    <!-- SUB-VISTA A: MOVIMIENTOS DE CAJA -->
    <div id="cajaSubMovimientos">
-    <section class="metrics" style="margin-bottom:10px">
+    <section class="metrics">
      <div class="metric"><div class="k">Ingresos / Ventas</div><div class="v teal" id="cajaMetIngresos">$ 0</div><div class="cajaSubNote" id="cajaMetIngresosSub">0 movs.</div></div>
      <div class="metric"><div class="k">Egresos</div><div class="v" style="color:var(--danger)" id="cajaMetEgresos">$ 0</div><div class="cajaSubNote" id="cajaMetEgresosSub">0 movs.</div></div>
      <div class="metric"><div class="k">Resultado neto</div><div class="v" id="cajaMetNeto">$ 0</div><div class="cajaSubNote" id="cajaMetNetoSub">Ingresos − Egresos</div></div>
@@ -2630,10 +2637,23 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 
     <div class="status" style="margin-bottom:8px">
      <span id="cajaMovCountLabel">Seleccioná una unidad conectada y consultá el período.</span>
+     <button type="button" class="cajaTurnoChip" id="cajaTurnoActiveChip" hidden title="Quitar filtro de turno"></button>
     </div>
 
     <div class="tablewrap">
      <table id="cajaMovTable">
+      <colgroup>
+       <col style="width:10%">
+       <col style="width:6%">
+       <col style="width:9%">
+       <col style="width:11%">
+       <col style="width:14%">
+       <col style="width:14%">
+       <col style="width:10%">
+       <col style="width:9%">
+       <col style="width:9%">
+       <col style="width:8%">
+      </colgroup>
       <thead>
        <tr>
         <th>Fecha / Hora</th>
@@ -2656,7 +2676,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 
    <!-- SUB-VISTA B: CIERRES DE CAJA -->
    <div id="cajaSubCierres" hidden>
-    <section class="metrics" style="margin-bottom:10px">
+    <section class="metrics">
      <div class="metric"><div class="k">Turnos en vista</div><div class="v" id="cajaCieMetTotal">0</div><div class="cajaSubNote" id="cajaCieMetTotalSub">0 cerradas · 0 abiertas</div></div>
      <div class="metric"><div class="k">Diferencia neta</div><div class="v" id="cajaCieMetDif">$ 0</div><div class="cajaSubNote" id="cajaCieMetDifSub">Suma de diferencias</div></div>
      <div class="metric"><div class="k">Turnos con diferencia</div><div class="v" id="cajaCieMetConDif">0</div><div class="cajaSubNote" id="cajaCieMetConDifSub">0 sobrantes · 0 faltantes</div></div>
@@ -2669,15 +2689,28 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 
     <div class="tablewrap">
      <table id="cajaCierresTable">
+      <colgroup>
+       <col style="width:6%">
+       <col style="width:10%">
+       <col style="width:10%">
+       <col style="width:11%">
+       <col style="width:10%">
+       <col style="width:10%">
+       <col style="width:10%">
+       <col style="width:9%">
+       <col style="width:8%">
+       <col style="width:8%">
+       <col style="width:8%">
+      </colgroup>
       <thead>
        <tr>
         <th>Turno</th>
         <th>Apertura</th>
         <th>Cierre</th>
         <th>Usuario</th>
-        <th style="text-align:right">Saldo apertura</th>
+        <th style="text-align:right">Saldo ap.</th>
         <th style="text-align:right">Saldo cierre</th>
-        <th style="text-align:right">Saldo calculado</th>
+        <th style="text-align:right">Calculado</th>
         <th style="text-align:right">Diferencia</th>
         <th>Ajuste</th>
         <th>Estado</th>
@@ -26195,14 +26228,13 @@ function initCajaView(){
   });
   if($('cajaBuscarBtn'))$('cajaBuscarBtn').addEventListener('click',()=>loadCajaData(true));
   if($('cajaExportBtn'))$('cajaExportBtn').addEventListener('click',exportCajaExcel);
-  ['cajaSearch','cajaTipoFilter','cajaPagoFilter','cajaAgrupFilter','cajaTurnoFilter'].forEach(id=>{
-   const el=$(id);
-   if(!el)return;
-   const ev=id==='cajaSearch'?'input':'change';
-   el.addEventListener(ev,()=>{
-    if(cajaState.sub==='cierres')renderCajaCierres();
-    else renderCajaMovimientos();
-   });
+  if($('cajaTurnoActiveChip'))$('cajaTurnoActiveChip').addEventListener('click',()=>{
+   cajaState.turnoFilter='';
+   renderCajaMovimientos();
+  });
+  if($('cajaSearch'))$('cajaSearch').addEventListener('input',()=>{
+   if(cajaState.sub==='cierres')renderCajaCierres();
+   else renderCajaMovimientos();
   });
   const detModal=$('cajaMovDetailModal');
   if(detModal){
@@ -26298,33 +26330,22 @@ async function loadCajaData(force=false){
 }
 
 function cajaPopulateFilters(){
- const fill=(selId,allLabel,values)=>{
-  const sel=$(selId);
-  if(!sel)return;
-  const cur=sel.value;
-  const uniq=[...new Set(values.filter(Boolean).map(v=>String(v).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
-  sel.innerHTML=`<option value="">${allLabel}</option>`+uniq.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
-  if(uniq.includes(cur))sel.value=cur;
- };
- fill('cajaTipoFilter','Todos los tipos',cajaState.movRows.map(m=>m.tipo_movimiento));
- fill('cajaPagoFilter','Todos los medios',cajaState.movRows.map(m=>m.tipo));
- fill('cajaAgrupFilter','Todas las agrup.',cajaState.movRows.map(m=>m.agrupacion));
- fill('cajaTurnoFilter','Todos los turnos',[
-  ...cajaState.movRows.map(m=>m.id_turno_caja),
-  ...cajaState.cieRows.map(c=>c.id_turno_caja)
- ]);
+ const chip=$('cajaTurnoActiveChip');
+ if(chip){
+  if(cajaState.turnoFilter){
+   chip.hidden=false;
+   chip.textContent=`Turno #${cajaState.turnoFilter} ✕`;
+  }else{
+   chip.hidden=true;
+   chip.textContent='';
+  }
+ }
 }
 
 function getFilteredCajaMovs(){
  const q=dashNorm($('cajaSearch')?.value||'');
- const fTipo=$('cajaTipoFilter')?.value||'';
- const fPago=$('cajaPagoFilter')?.value||'';
- const fAgrup=$('cajaAgrupFilter')?.value||'';
- const fTurno=$('cajaTurnoFilter')?.value||'';
+ const fTurno=String(cajaState.turnoFilter||'').trim();
  return cajaState.movRows.filter(m=>{
-  if(fTipo && String(m.tipo_movimiento||'').trim()!==fTipo)return false;
-  if(fPago && String(m.tipo||'').trim()!==fPago)return false;
-  if(fAgrup && String(m.agrupacion||'').trim()!==fAgrup)return false;
   if(fTurno && String(m.id_turno_caja||'').trim()!==fTurno)return false;
   if(q){
    const hay=dashNorm([
@@ -26340,9 +26361,7 @@ function getFilteredCajaMovs(){
 
 function getFilteredCajaCierres(){
  const q=dashNorm($('cajaSearch')?.value||'');
- const fTurno=$('cajaTurnoFilter')?.value||'';
  return cajaState.cieRows.filter(c=>{
-  if(fTurno && String(c.id_turno_caja||'').trim()!==fTurno)return false;
   if(q){
    const hay=dashNorm([c.id_turno_caja,c.nombre_usuario,c.estado,c.estado_ajuste].join(' '));
    if(!hay.includes(q))return false;
@@ -26384,6 +26403,7 @@ function openCajaMovDetail(m){
 }
 
 function renderCajaMovimientos(){
+ cajaPopulateFilters();
  const rows=getFilteredCajaMovs();
  let ingSum=0, ingCnt=0, egrSum=0, egrCnt=0, cajaCnt=0, bancoCnt=0;
  rows.forEach(m=>{
@@ -26396,9 +26416,9 @@ function renderCajaMovimientos(){
  });
  const neto=ingSum-egrSum;
  if($('cajaMetIngresos'))$('cajaMetIngresos').textContent=cajaFmtMoney(ingSum);
- if($('cajaMetIngresosSub'))$('cajaMetIngresosSub').textContent=`${ingCnt} movimiento(s)`;
+ if($('cajaMetIngresosSub'))$('cajaMetIngresosSub').textContent=`${ingCnt} movs.`;
  if($('cajaMetEgresos'))$('cajaMetEgresos').textContent=cajaFmtMoney(egrSum);
- if($('cajaMetEgresosSub'))$('cajaMetEgresosSub').textContent=`${egrCnt} movimiento(s)`;
+ if($('cajaMetEgresosSub'))$('cajaMetEgresosSub').textContent=`${egrCnt} movs.`;
  if($('cajaMetNeto')){
   $('cajaMetNeto').textContent=cajaFmtMoney(neto);
   $('cajaMetNeto').style.color=neto>=0?'var(--accent2)':'var(--danger)';
@@ -26428,28 +26448,28 @@ function renderCajaMovimientos(){
   const detSub=m.puesto || m.proveedor || m.razon_social || '';
   return `
    <tr data-caja-mov-idx="${i}" style="cursor:pointer">
-    <td style="white-space:nowrap">${esc(cajaFmtDateTime(m.fecha_creacion))}</td>
-    <td style="white-space:nowrap"><span class="code">#${esc(m.id_turno_caja||'—')}</span></td>
+    <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(m.fecha_creacion))}">${esc(cajaFmtDateTime(m.fecha_creacion))}</td>
+    <td class="cajaCellEllip"><span class="code">#${esc(m.id_turno_caja||'—')}</span></td>
     <td>
      <span class="cajaPill ${tipoCls}">${esc(m.tipo_movimiento||'—')}</span>
-     ${edits>0?`<span class="cajaPill editado" style="margin-left:3px" title="Movimiento editado ${edits} vez/veces">Ed. ×${edits}</span>`:''}
+     ${edits>0?`<span class="cajaPill editado" style="margin-left:2px" title="Movimiento editado ${edits} vez/veces">×${edits}</span>`:''}
     </td>
-    <td style="white-space:nowrap"><span class="code">${esc(m.codigo_factura||'—')}</span></td>
-    <td>
-     <div style="font-weight:600">${esc(m.conceptos||'—')}</div>
+    <td class="cajaCellEllip" title="${esc(m.codigo_factura||'—')}"><span class="code">${esc(m.codigo_factura||'—')}</span></td>
+    <td title="${esc(`${m.conceptos||''}${m.detalle_flujo?' · '+m.detalle_flujo:''}`)}">
+     <div class="cajaCellEllip" style="font-weight:600">${esc(m.conceptos||'—')}</div>
      ${m.detalle_flujo?`<div class="cajaSubNote">${esc(m.detalle_flujo)}</div>`:''}
     </td>
-    <td>
-     <div>${esc(detMain||'—')}</div>
+    <td title="${esc(`${detMain||''}${detSub?' · '+detSub:''}`)}">
+     <div class="cajaCellEllip">${esc(detMain||'—')}</div>
      ${detSub?`<div class="cajaSubNote">${esc(detSub)}</div>`:''}
     </td>
-    <td>
-     <div style="text-transform:capitalize">${esc(m.tipo||'—')}</div>
+    <td title="${esc(`${m.tipo||''}${m.agrupacion?' · '+m.agrupacion:''}`)}">
+     <div class="cajaCellEllip" style="text-transform:capitalize">${esc(m.tipo||'—')}</div>
      ${m.agrupacion?`<div class="cajaSubNote" style="text-transform:capitalize">${esc(m.agrupacion)}</div>`:''}
     </td>
-    <td style="text-transform:capitalize;white-space:nowrap">${esc(m.nombre_usuario||'—')}</td>
-    <td style="text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;color:${isEg?'var(--danger)':'var(--accent2)'}">${isEg?'− ':''}${esc(cajaFmtMoney(m.monto,m.moneda))}</td>
-    <td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(m.saldo,m.moneda))}</td>
+    <td class="cajaCellEllip" style="text-transform:capitalize" title="${esc(m.nombre_usuario||'—')}">${esc(m.nombre_usuario||'—')}</td>
+    <td class="cajaCellEllip" style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:${isEg?'var(--danger)':'var(--accent2)'}" title="${esc(cajaFmtMoney(m.monto,m.moneda))}">${isEg?'− ':''}${esc(cajaFmtMoney(m.monto,m.moneda))}</td>
+    <td class="cajaCellEllip" style="text-align:right;font-variant-numeric:tabular-nums" title="${esc(cajaFmtMoney(m.saldo,m.moneda))}">${esc(cajaFmtMoney(m.saldo,m.moneda))}</td>
    </tr>
   `;
  }).join('');
@@ -26512,24 +26532,23 @@ function renderCajaCierres(){
   const estCls=est.includes('abiert')?'abierta':'cerrada';
   return `
    <tr>
-    <td style="white-space:nowrap"><span class="code">#${esc(c.id_turno_caja||'—')}</span></td>
-    <td style="white-space:nowrap">${esc(cajaFmtDateTime(c.fecha_apertura))}</td>
-    <td style="white-space:nowrap">${esc(cajaFmtDateTime(c.fecha_cierre))}</td>
-    <td style="text-transform:capitalize;white-space:nowrap">${esc(c.nombre_usuario||'—')}</td>
-    <td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(c.saldo_apertura))}</td>
-    <td style="text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(c.saldo_cierre))}</td>
-    <td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(c.saldo_calculado))}</td>
-    <td style="text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;color:${Math.abs(dif)<0.01?'var(--accent2)':(dif>0?'var(--warn)':'var(--danger)')}">${esc(cajaFmtMoney(dif))}</td>
+    <td class="cajaCellEllip"><span class="code">#${esc(c.id_turno_caja||'—')}</span></td>
+    <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(c.fecha_apertura))}">${esc(cajaFmtDateTime(c.fecha_apertura))}</td>
+    <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(c.fecha_cierre))}">${esc(cajaFmtDateTime(c.fecha_cierre))}</td>
+    <td class="cajaCellEllip" style="text-transform:capitalize" title="${esc(c.nombre_usuario||'—')}">${esc(c.nombre_usuario||'—')}</td>
+    <td class="cajaCellEllip" style="text-align:right;font-variant-numeric:tabular-nums" title="${esc(cajaFmtMoney(c.saldo_apertura))}">${esc(cajaFmtMoney(c.saldo_apertura))}</td>
+    <td class="cajaCellEllip" style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums" title="${esc(cajaFmtMoney(c.saldo_cierre))}">${esc(cajaFmtMoney(c.saldo_cierre))}</td>
+    <td class="cajaCellEllip" style="text-align:right;font-variant-numeric:tabular-nums" title="${esc(cajaFmtMoney(c.saldo_calculado))}">${esc(cajaFmtMoney(c.saldo_calculado))}</td>
+    <td class="cajaCellEllip" style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:${Math.abs(dif)<0.01?'var(--accent2)':(dif>0?'var(--warn)':'var(--danger)')}" title="${esc(cajaFmtMoney(dif))}">${esc(cajaFmtMoney(dif))}</td>
     <td><span class="cajaPill ${ajCls}">${esc(c.estado_ajuste||'OK')}</span></td>
     <td><span class="cajaPill ${estCls}">${esc(c.estado||'—')}</span></td>
-    <td><button type="button" class="secondary sm" data-caja-ver-turno="${esc(c.id_turno_caja||'')}">Ver movs.</button></td>
+    <td><button type="button" class="secondary sm" style="padding:3px 7px;font-size:11px" data-caja-ver-turno="${esc(c.id_turno_caja||'')}">Ver movs.</button></td>
    </tr>
   `;
  }).join('');
  tbody.querySelectorAll('[data-caja-ver-turno]').forEach(btn=>{
   btn.addEventListener('click',()=>{
-   const t=btn.dataset.cajaVerTurno;
-   if($('cajaTurnoFilter'))$('cajaTurnoFilter').value=t;
+   cajaState.turnoFilter=btn.dataset.cajaVerTurno||'';
    switchCajaSub('movimientos');
   });
  });
