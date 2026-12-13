@@ -1547,11 +1547,6 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    <button type="button" class="drawerSubItem" data-drawer-plan="list">Vista lista / agenda</button>
   </div>
 
-  <button type="button" class="sideDrawerItem" id="drawerTabCatalogo" data-drawer-view="catalogo">
-   <span class="sideDrawerItemLeft"><span>Catálogo maestro</span></span>
-   <span class="drawerOpenNewTab" data-open-new-tab="catalogo" title="Abrir Catálogo en nueva pestaña">↗</span>
-  </button>
-
   <button type="button" class="sideDrawerItem" id="drawerTabRecuentos" data-drawer-view="recuentos" hidden>
    <span class="sideDrawerItemLeft"><span>Recuentos físicos</span></span>
    <span style="display:inline-flex;align-items:center;gap:4px">
@@ -1561,8 +1556,9 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    </span>
   </button>
   <div class="drawerSubList" id="drawerSubRecuentos" hidden>
-   <button type="button" class="drawerSubItem" data-drawer-rec="list">Recuentos físicos</button>
-   <button type="button" class="drawerSubItem" id="drawerSubPrealtasItem" data-drawer-rec="prealtas">Pre-altas pendientes</button>
+   <button type="button" class="drawerSubItem" data-drawer-rec="list"><span>Recuentos físicos</span><span class="drawerOpenNewTab" data-open-new-tab="recuentos" title="Abrir en nueva pestaña">↗</span></button>
+   <button type="button" class="drawerSubItem" id="drawerSubCruceItem" data-drawer-rec="cruce"><span>Cruce Mov. vs Recuentos</span><span class="drawerOpenNewTab" data-open-new-tab="cruce" title="Abrir en nueva pestaña">↗</span></button>
+   <button type="button" class="drawerSubItem" id="drawerSubPrealtasItem" data-drawer-rec="prealtas"><span>Pre-altas pendientes</span><span class="drawerOpenNewTab" data-open-new-tab="prealtas" title="Abrir en nueva pestaña">↗</span></button>
   </div>
 
   <button type="button" class="sideDrawerItem" id="drawerTabPrealtas" data-drawer-view="prealtas" hidden style="display:none!important">
@@ -1570,10 +1566,10 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
   </button>
 
   <button type="button" class="sideDrawerItem" id="drawerTabMovimientos" data-drawer-view="movimientos" hidden>
-   <span class="sideDrawerItemLeft"><span>Controles de stock</span></span>
+   <span class="sideDrawerItemLeft"><span>Insumos, Mercadería y Pre-elaborados</span></span>
    <span style="display:inline-flex;align-items:center;gap:4px">
-    <span class="drawerExpandBtn" data-drawer-toggle="drawerSubMovimientos" title="Desplegar pestañas de Controles de stock">▸</span>
-    <span class="drawerOpenNewTab" data-open-new-tab="movimientos" title="Abrir Controles de stock en nueva pestaña">↗</span>
+    <span class="drawerExpandBtn" data-drawer-toggle="drawerSubMovimientos" title="Desplegar submódulos de Insumos, Mercadería y Pre-elaborados">▸</span>
+    <span class="drawerOpenNewTab" data-open-new-tab="movimientos" title="Abrir en nueva pestaña">↗</span>
    </span>
   </button>
   <div class="drawerSubList" id="drawerSubMovimientos" hidden>
@@ -1581,9 +1577,19 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    <button type="button" class="drawerSubItem" data-drawer-mov-sub="preelab"><span>Mov. Pre-Elaborados</span><span class="drawerOpenNewTab" data-open-new-tab="movimientos" data-open-new-sub="preelab" title="Abrir en nueva pestaña">↗</span></button>
    <button type="button" class="drawerSubItem" data-drawer-mov-sub="produccion"><span>Mov. Producción</span><span class="drawerOpenNewTab" data-open-new-tab="movimientos" data-open-new-sub="produccion" title="Abrir en nueva pestaña">↗</span></button>
    <button type="button" class="drawerSubItem" data-drawer-mov-sub="kardexvesta"><span>I/M/P Vesta</span><span class="drawerOpenNewTab" data-open-new-tab="movimientos" data-open-new-sub="kardexvesta" title="Abrir en nueva pestaña">↗</span></button>
-   <button type="button" class="drawerSubItem" data-drawer-mov-sub="bejerman"><span>Bienes de Uso (Bejerman)</span><span class="drawerOpenNewTab" data-open-new-tab="movimientos" data-open-new-sub="bejerman" title="Abrir en nueva pestaña">↗</span></button>
-   <button type="button" class="drawerSubItem" data-drawer-mov-sub="cruce"><span>Cruce Mov. vs Recuentos</span><span class="drawerOpenNewTab" data-open-new-tab="movimientos" data-open-new-sub="cruce" title="Abrir en nueva pestaña">↗</span></button>
-   <button type="button" class="drawerSubItem" data-drawer-mov-sub="kardex"><span>BSU Bejerman</span><span class="drawerOpenNewTab" data-open-new-tab="movimientos" data-open-new-sub="kardex" title="Abrir en nueva pestaña">↗</span></button>
+  </div>
+
+  <button type="button" class="sideDrawerItem" id="drawerTabCatalogo" data-drawer-view="catalogo">
+   <span class="sideDrawerItemLeft"><span>Bienes de uso</span></span>
+   <span style="display:inline-flex;align-items:center;gap:4px">
+    <span class="drawerExpandBtn" id="drawerExpandBsu" data-drawer-toggle="drawerSubBsu" title="Desplegar submódulos de Bienes de uso" hidden>▸</span>
+    <span class="drawerOpenNewTab" data-open-new-tab="catalogo" title="Abrir Bienes de uso en nueva pestaña">↗</span>
+   </span>
+  </button>
+  <div class="drawerSubList" id="drawerSubBsu" hidden>
+   <button type="button" class="drawerSubItem" data-drawer-bsu="catalogo"><span>Maestro BSU</span><span class="drawerOpenNewTab" data-open-new-tab="catalogo" title="Abrir en nueva pestaña">↗</span></button>
+   <button type="button" class="drawerSubItem" data-drawer-bsu="bsu_bejerman"><span>Bienes de uso (Bejerman)</span><span class="drawerOpenNewTab" data-open-new-tab="bsu_bejerman" title="Abrir en nueva pestaña">↗</span></button>
+   <button type="button" class="drawerSubItem" data-drawer-bsu="bsu_kardex"><span>BSU Bejerman</span><span class="drawerOpenNewTab" data-open-new-tab="bsu_kardex" title="Abrir en nueva pestaña">↗</span></button>
   </div>
 
   <button type="button" class="sideDrawerItem" id="drawerTabCompras" data-drawer-view="compras" hidden>
@@ -1651,12 +1657,12 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    <button class="navTab" id="tabPlanificacion" data-view="planificacion">
     Planificación <span class="badgeCount" id="planBadge" hidden>0</span>
    </button>
-   <button class="navTab" id="tabCatalogo" data-view="catalogo">Catálogo maestro</button>
    <button class="navTab" id="tabRecuentos" data-view="recuentos">Recuentos físicos</button>
    <button class="navTab" id="tabPrealtas" data-view="prealtas">
     Pre-altas pendientes <span class="badgeCount" id="prealtasBadge" hidden>0</span>
    </button>
-   <button class="navTab" id="tabMovimientos" data-view="movimientos">Controles de stock</button>
+   <button class="navTab" id="tabMovimientos" data-view="movimientos">Insumos, Mercadería y Pre-elaborados</button>
+   <button class="navTab" id="tabCatalogo" data-view="catalogo">Bienes de uso</button>
    <button class="navTab" id="tabCompras" data-view="compras">Compras y gastos Adm.</button>
   </nav>
 
@@ -1743,8 +1749,13 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    </section>
   </div>
 
-  <!-- VISTA 1: CATÁLOGO -->
+  <!-- VISTA 1: BIENES DE USO · MAESTRO BSU -->
   <div id="viewCatalogo">
+   <div class="bsuSubNavBar" id="bsuSubNavCatalogo" style="display:flex;justify-content:flex-start;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap" hidden>
+    <button type="button" class="subNavTab active" data-bsu-sub="catalogo">Maestro BSU</button>
+    <button type="button" class="subNavTab" data-bsu-sub="bsu_bejerman">Bienes de uso (Bejerman)</button>
+    <button type="button" class="subNavTab" data-bsu-sub="bsu_kardex">BSU Bejerman</button>
+   </div>
    <section class="metrics">
     <div class="metric"><div class="k">Artículos activos</div><div class="v" id="total">—</div></div>
     <div class="metric"><div class="k">Con fotografía disponible</div><div class="v teal" id="withPhoto">—</div></div>
@@ -1823,11 +1834,254 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    </div>
   </div>
 
+
+  <!-- VISTA 1B: BIENES DE USO · BEJERMAN -->
+  <div id="viewBsuBejerman" hidden>
+   <div class="bsuSubNavBar" style="display:flex;justify-content:flex-start;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+    <button type="button" class="subNavTab" data-bsu-sub="catalogo">Maestro BSU</button>
+    <button type="button" class="subNavTab active" data-bsu-sub="bsu_bejerman">Bienes de uso (Bejerman)</button>
+    <button type="button" class="subNavTab" data-bsu-sub="bsu_kardex">BSU Bejerman</button>
+   </div>
+   <!-- SUB-VISTA D: BIENES DE USO (BEJERMAN e-FLEXWARE) -->
+   <div id="movSubBejerman">
+    <div class="bejSyncBar">
+     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span><strong>Bejerman e-Flexware · Bienes de Uso (BSU)</strong></span>
+      <span id="bejLastSyncLabel" style="color:var(--muted)">Última sincronización: —</span>
+     </div>
+     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <div class="acgmTipoSwitch" id="bejModeSwitch" style="margin-bottom:0">
+       <button type="button" class="acgmTipoBtn active" data-bej-mode="movimientos">Movimientos</button>
+       <button type="button" class="acgmTipoBtn" data-bej-mode="balance">Stock por Depósito a fecha</button>
+      </div>
+      <button type="button" class="sm" id="bejSyncNowBtn" title="Solicitar sincronización inmediata al servidor Bejerman">Sincronizar ahora</button>
+      <button type="button" class="secondary sm" id="bejRefreshBtn">↻ Actualizar</button>
+     </div>
+    </div>
+
+    <div id="bejErrorBox" class="notice warn" hidden></div>
+
+    <section class="metrics" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+     <div class="metric"><div class="k">Total movimientos</div><div class="v" id="bejMetTotal">0</div></div>
+     <div class="metric"><div class="k">Ingresos (ENT)</div><div class="v teal" id="bejMetEnt">0</div></div>
+     <div class="metric"><div class="k">Transferencias (TRS/TRA)</div><div class="v" id="bejMetTrs">0</div></div>
+     <div class="metric"><div class="k">Ajustes (AJS)</div><div class="v" id="bejMetAjs" style="color:var(--warn)">0</div></div>
+     <div class="metric"><div class="k">Sin catalogar en Hotelab</div><div class="v" id="bejMetSinCat" style="color:var(--danger)">0</div></div>
+    </section>
+
+    <!-- MODO 1: LISTADO DE MOVIMIENTOS -->
+    <div id="bejMovimientosArea">
+     <div class="toolbar">
+      <input id="bejDesde" type="date" title="Fecha emisión desde">
+      <input id="bejHasta" type="date" title="Fecha emisión hasta">
+      <select id="bejTipo" title="Tipo de comprobante">
+       <option value="">Todos los tipos</option>
+       <option value="ENT">ENT (Ingreso)</option>
+       <option value="TRS">TRS (Transferencia sal.)</option>
+       <option value="TRA">TRA (Transferencia)</option>
+       <option value="CON">CON (Consumo)</option>
+       <option value="RLL">RLL (Remito / Llegada)</option>
+       <option value="AJS">AJS (Ajuste)</option>
+      </select>
+      <select id="bejDeposito" title="Depósito"><option value="">Todos los depósitos</option></select>
+      <select id="bejUsuario" title="Usuario Bejerman"><option value="">Todos los usuarios</option></select>
+      <input id="bejSearch" placeholder="Buscar código, descripción, N° comprobante o causa…" style="flex:1;min-width:200px">
+      <button type="button" class="auditChipBtn" id="bejOnlyMissingCatBtn" title="Mostrar solo movimientos de bienes que no existen en el Catálogo maestro de Hotelab">No existe en Catálogo Hotelab</button>
+      <button type="button" class="secondary" id="bejExportMovBtn">↓ Exportar Excel</button>
+     </div>
+
+     <div class="meta">
+      <span id="bejMovCountLabel">Cargando movimientos BSU…</span>
+      <span>Cruce automático contra Catálogo maestro de Hotelab · Tocá un código catalogado para abrir su ficha</span>
+     </div>
+
+     <div class="tablewrap">
+      <table>
+       <thead>
+        <tr>
+         <th>Fecha</th>
+         <th>Comprobante</th>
+         <th>Bien de Uso (Bejerman)</th>
+         <th>Catálogo Hotelab</th>
+         <th>Depósito / Sector</th>
+         <th style="text-align:right">Cant. Stock</th>
+         <th style="text-align:right">Costo total</th>
+         <th>Usuario</th>
+        </tr>
+       </thead>
+       <tbody id="bejMovRows"></tbody>
+      </table>
+      <div class="empty" id="bejMovEmpty" hidden>No se encontraron movimientos BSU con los filtros seleccionados.</div>
+     </div>
+    </div>
+
+    <!-- MODO 2: STOCK POR DEPÓSITO A FECHA DETERMINADA (CRUCE CON RECUENTOS) -->
+    <div id="bejBalanceArea" hidden>
+     <div class="toolbar">
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)">
+       Stock al:
+       <input id="bejBalFechaCorte" type="date" title="Calcular stock acumulado hasta esta fecha inclusive">
+      </label>
+      <select id="bejBalDeposito" title="Filtrar por depósito"><option value="">Todos los depósitos</option></select>
+      <select id="bejBalRecuento" title="Comparar contra recuento físico de Hotelab" style="min-width:220px">
+       <option value="">Sin comparar con recuento físico…</option>
+      </select>
+      <input id="bejBalSearch" placeholder="Buscar código o descripción…" style="flex:1;min-width:170px">
+      <select id="bejBalStockMode" title="Mostrar solo artículos con stock o stock completo incluyendo cantidad 0">
+       <option value="nonzero">Solo con stock (≠ 0)</option>
+       <option value="all">Stock completo (incluye 0)</option>
+      </select>
+      <button type="button" class="auditChipBtn" id="bejBalOnlyDiffBtn" title="Mostrar solo filas con diferencia entre Bejerman y el Recuento físico">≠ Solo con diferencias</button>
+      <button type="button" class="auditChipBtn" id="bejBalOnlyMissingBtn" title="Mostrar solo bienes que no existen en el Catálogo maestro">Sin catalogar</button>
+      <button type="button" class="secondary" id="bejExportBalBtn">↓ Exportar Stock Excel</button>
+     </div>
+
+     <div class="meta">
+      <span id="bejBalCountLabel">Balance agrupado por artículo y depósito</span>
+      <span id="bejBalRecInfo">Seleccioná un recuento físico para cruzar SUM(cantidad_stock) contra el conteo real</span>
+     </div>
+
+     <div class="tablewrap">
+      <table>
+       <thead>
+        <tr>
+         <th>Código / Descripción</th>
+         <th>Catálogo Hotelab</th>
+         <th>Depósito</th>
+         <th style="text-align:right">Movs.</th>
+         <th style="text-align:right">Stock Bejerman</th>
+         <th style="text-align:right">Recuento físico</th>
+         <th style="text-align:right">Diferencia</th>
+         <th>Último mov.</th>
+        </tr>
+       </thead>
+       <tbody id="bejBalRows"></tbody>
+      </table>
+      <div class="empty" id="bejBalEmpty" hidden>No hay registros de balance para los filtros actuales.</div>
+     </div>
+    </div>
+   </div><!-- /movSubBejerman -->
+  </div><!-- /viewBsuBejerman -->
+
+  <!-- VISTA 1C: BIENES DE USO · BSU BEJERMAN (KARDEX + STOCK BSU) -->
+  <div id="viewBsuKardex" hidden>
+   <div class="bsuSubNavBar" style="display:flex;justify-content:flex-start;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+    <button type="button" class="subNavTab" data-bsu-sub="catalogo">Maestro BSU</button>
+    <button type="button" class="subNavTab" data-bsu-sub="bsu_bejerman">Bienes de uso (Bejerman)</button>
+    <button type="button" class="subNavTab active" data-bsu-sub="bsu_kardex">BSU Bejerman</button>
+   </div>
+   <!-- SUB-VISTA F: BSU BEJERMAN (KARDEX + STOCK BSU) -->
+   <div id="movSubKardex">
+    <div class="bejSyncBar">
+     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span><strong>BSU Bejerman</strong></span>
+      <div class="bejModeSwitch" id="kbModeSwitch" style="display:inline-flex;gap:4px">
+       <button type="button" class="secondary sm active" data-kb-mode="kardex">Kardex</button>
+       <button type="button" class="secondary sm" data-kb-mode="stock">Stock BSU</button>
+      </div>
+      <span id="kardexArtTitle" style="color:var(--muted)">Seleccioná un artículo para ver su mayor cronológico con saldo acumulado</span>
+     </div>
+     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="secondary sm" id="kardexRefreshBtn">↻ Actualizar</button>
+      <button type="button" class="secondary sm" id="kardexExportBtn">↓ Exportar Excel</button>
+     </div>
+    </div>
+
+    <div id="kardexErrorBox" class="notice warn" hidden></div>
+
+    <!-- MODO 1: KARDEX BSU -->
+    <div id="kbKardexArea">
+     <section class="metrics" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+      <div class="metric"><div class="k">Saldo inicial</div><div class="v" id="kardexMetIni">—</div></div>
+      <div class="metric"><div class="k">Entradas período</div><div class="v teal" id="kardexMetEnt">—</div></div>
+      <div class="metric"><div class="k">Salidas período</div><div class="v" id="kardexMetSal" style="color:var(--danger)">—</div></div>
+      <div class="metric"><div class="k">Saldo final Kardex</div><div class="v" id="kardexMetFin">—</div></div>
+      <div class="metric"><div class="k">Stock actual (dbo.Stock)</div><div class="v" id="kardexMetStockOficial">—</div></div>
+     </section>
+
+     <div class="toolbar">
+      <div class="kardexSearchWrap">
+       <input id="kardexArtSearch" placeholder="Buscar y elegir artículo por código o descripción…" autocomplete="off" style="width:100%">
+       <div id="kardexSuggestBox" class="kardexSuggest" hidden></div>
+      </div>
+      <select id="kardexDeposito" title="Filtrar Kardex por depósito"><option value="">Todos los depósitos</option></select>
+      <input id="kardexDesde" type="date" title="Fecha desde (calcula saldo inicial anterior)">
+      <input id="kardexHasta" type="date" title="Fecha hasta inclusive">
+      <button type="button" class="secondary sm" id="kardexOpenCatBtn" hidden>Ver ficha catálogo</button>
+     </div>
+
+     <div class="meta">
+      <span id="kardexCountLabel">Elegí un Bien de Uso para generar su Kardex</span>
+      <span>Orden cronológico (más antiguo → más reciente) · Saldo acumulado tras cada movimiento</span>
+     </div>
+
+     <div class="tablewrap">
+      <table>
+       <thead>
+        <tr>
+         <th>Fecha</th>
+         <th>Comprobante / Causa</th>
+         <th>Depósito / Sector</th>
+         <th>Usuario</th>
+         <th style="text-align:right">Costo total</th>
+         <th style="text-align:right">Entrada</th>
+         <th style="text-align:right">Salida</th>
+         <th style="text-align:right">Saldo Final</th>
+        </tr>
+       </thead>
+       <tbody id="kardexRows"></tbody>
+      </table>
+      <div class="empty" id="kardexEmpty">Buscá y seleccioná un artículo arriba para ver su Kardex completo.</div>
+     </div>
+    </div>
+
+    <!-- MODO 2: STOCK BSU BEJERMAN -->
+    <div id="kbStockArea" hidden>
+     <section class="metrics" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="metric"><div class="k">Artículos BSU en vista</div><div class="v" id="kbStockMetItems">0</div></div>
+      <div class="metric"><div class="k">Con stock positivo</div><div class="v teal" id="kbStockMetPos">0</div></div>
+      <div class="metric"><div class="k">Unidades totales</div><div class="v" id="kbStockMetTotal">0</div></div>
+     </section>
+
+     <div class="toolbar">
+      <input id="kbStockSearch" placeholder="Buscar por código, descripción o depósito…" style="flex:1;min-width:220px">
+      <select id="kbStockDepFilter" title="Filtrar Stock BSU por depósito"><option value="">Todos los depósitos</option></select>
+      <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12.5px;color:var(--text);cursor:pointer">
+       <input type="checkbox" id="kbStockOnlyPos" checked> Solo stock &ne; 0
+      </label>
+     </div>
+
+     <div class="meta">
+      <span id="kbStockCountLabel">Stock oficial Bejerman (dbo.Stock)</span>
+      <span>Tocá un artículo para abrir su Kardex cronológico</span>
+     </div>
+
+     <div class="tablewrap">
+      <table>
+       <thead>
+        <tr>
+         <th>Código</th>
+         <th>Descripción</th>
+         <th>Depósito</th>
+         <th style="text-align:right">Stock actual</th>
+         <th style="text-align:right">Comprometido</th>
+         <th>Últ. modif.</th>
+        </tr>
+       </thead>
+       <tbody id="kbStockRows"></tbody>
+      </table>
+      <div class="empty" id="kbStockEmpty" hidden>No hay registros de stock BSU que coincidan con los filtros.</div>
+     </div>
+    </div>
+   </div><!-- /movSubKardex -->
+  </div><!-- /viewBsuKardex -->
+
   <!-- VISTA 2: RECUENTOS FÍSICOS -->
   <div id="viewRecuentos" hidden>
    <div class="recSubNavBar" style="display:flex;justify-content:flex-start;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-    <button type="button" class="subNavTab active" id="recSubListBtn">Recuentos físicos</button>
-    <button type="button" class="subNavTab" id="recSubPrealtasBtn" style="display:inline-flex;align-items:center;gap:6px">
+    <button type="button" class="subNavTab active" id="recSubListBtn" data-rec-sub="recuentos">Recuentos físicos</button>
+    <button type="button" class="subNavTab" id="recSubCruceBtn" data-rec-sub="cruce">Cruce Mov. vs Recuentos</button>
+    <button type="button" class="subNavTab" id="recSubPrealtasBtn" data-rec-sub="prealtas" style="display:inline-flex;align-items:center;gap:6px">
      Pre-altas pendientes <span class="badgeCount" id="recPrealtasBadge" hidden>0</span>
     </button>
    </div>
@@ -2072,11 +2326,170 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    </div>
   </div>
 
+
+  <!-- VISTA 2B: CRUCE MOV. VS RECUENTOS (SUB-VISTA DE RECUENTOS) -->
+  <div id="viewCruce" hidden>
+   <div class="recSubNavBar" style="display:flex;justify-content:flex-start;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+    <button type="button" class="subNavTab" data-rec-sub="recuentos">Recuentos físicos</button>
+    <button type="button" class="subNavTab active" data-rec-sub="cruce">Cruce Mov. vs Recuentos</button>
+    <button type="button" class="subNavTab" data-rec-sub="prealtas" style="display:inline-flex;align-items:center;gap:6px">
+     Pre-altas pendientes <span class="badgeCount" id="recPrealtasBadge3" hidden>0</span>
+    </button>
+   </div>
+   <!-- SUB-VISTA E: CRUCE DE MOVIMIENTOS VS RECUENTOS (HASTA 3 DEPÓSITOS × HASTA 3 RECUENTOS) -->
+   <div id="movSubCruce">
+    <div class="bejSyncBar">
+     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span><strong>Cruce de Movimientos BSU vs Recuentos Físicos</strong></span>
+      <span id="cruceSyncLabel" style="color:var(--muted)">Compará entradas, salidas y saldo de hasta 3 depósitos contra hasta 3 recuentos</span>
+     </div>
+     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="secondary sm" id="cruceVerCrucesBtn">⇄ Ver cruces</button>
+      <button type="button" class="secondary sm" id="cruceRefreshBtn">↻ Actualizar datos</button>
+      <div class="cruceMultiWrap" id="cruceExportWrap">
+       <button type="button" class="secondary sm" id="cruceExportBtn">↓ Exportar ▾</button>
+       <div class="cruceMultiPop" id="cruceExportMenu" hidden style="left:auto;right:0;min-width:190px;padding:6px;gap:4px">
+        <button type="button" class="acgmCtxItem" id="cruceExportExcelBtn">Excel (.xlsx)</button>
+        <button type="button" class="acgmCtxItem" id="cruceExportHtmlBtn">HTML interactivo (.html)</button>
+       </div>
+      </div>
+     </div>
+    </div>
+
+    <div id="cruceErrorBox" class="notice warn" hidden></div>
+
+    <section class="metrics" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+     <div class="metric"><div class="k">Artículos en vista</div><div class="v" id="cruceMetArts">0</div></div>
+     <div class="metric"><div class="k">Saldo Bejerman</div><div class="v" id="cruceMetSaldo">0</div></div>
+     <div class="metric"><div class="k">Total Recuentos</div><div class="v" id="cruceMetRec">0</div></div>
+     <div class="metric"><div class="k">Diferencia Real</div><div class="v" id="cruceMetDiff" style="color:var(--danger)">0</div></div>
+    </section>
+
+    <div class="cruceFilterCard">
+     <div class="cruceRow">
+      <label>Desde: <input id="cruceDesde" type="date" title="Fecha emisión desde (opcional)"></label>
+      <label>Hasta (corte): <input id="cruceHasta" type="date" title="Fecha emisión hasta inclusive"></label>
+      <div class="cruceMultiWrap" id="cruceDepWrap">
+       <button type="button" class="cruceMultiBtn" id="cruceDepMultiBtn">Depósitos: Todos (0/3) ▾</button>
+       <div class="cruceMultiPop" id="cruceDepMultiPop" hidden>
+        <input id="cruceDepSearch" class="cruceMultiSearch" placeholder="Buscar depósito…" autocomplete="off">
+        <div class="cruceMultiList" id="cruceDepMultiList"></div>
+        <div class="cruceMultiFoot">
+         <span id="cruceDepFootLabel">0/3 seleccionados</span>
+         <button type="button" class="secondary sm" id="cruceDepClearBtn">Limpiar</button>
+        </div>
+       </div>
+      </div>
+      <div class="cruceMultiWrap" id="cruceRecWrap">
+       <button type="button" class="cruceMultiBtn" id="cruceRecMultiBtn">Recuentos (0/3) ▾</button>
+       <div class="cruceMultiPop" id="cruceRecMultiPop" hidden style="min-width:330px">
+        <input id="cruceRecSearch" class="cruceMultiSearch" placeholder="Buscar recuento por nombre o fecha…" autocomplete="off">
+        <div class="cruceMultiList" id="cruceRecMultiList"></div>
+        <div class="cruceMultiFoot">
+         <span id="cruceRecFootLabel">0/3 seleccionados</span>
+         <button type="button" class="secondary sm" id="cruceRecClearBtn">Limpiar</button>
+        </div>
+       </div>
+      </div>
+      <input id="cruceSearch" placeholder="Buscar código o descripción…" style="flex:1;min-width:190px">
+     </div>
+    </div>
+
+    <div class="meta">
+     <span id="cruceCountLabel">Listo para analizar</span>
+     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="secondary sm" id="cruceClearColFltsBtn" hidden>✕ Limpiar filtros de columna</button>
+      <span id="cruceHintLabel">Tocá una fila para desplegar sus movimientos individuales (+ / −) · Diferencia Real = Total Recuentos − Saldo Bejerman</span>
+     </div>
+    </div>
+
+    <div id="cruceBulkBar" class="cruceBulkBar" hidden>
+     <span id="cruceBulkCount"><strong>0</strong> artículos seleccionados</span>
+     <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="sm" id="cruceBulkObsBtn" style="background:var(--accent);color:#fff;border-color:var(--accent)">Asignar observación…</button>
+      <button type="button" class="secondary sm" id="cruceBulkClearBtn">Limpiar selección</button>
+     </div>
+    </div>
+
+    <div class="tablewrap">
+     <table class="cruceMainTable">
+      <thead>
+       <tr>
+        <th><span class="cruceThInner"><input type="checkbox" id="cruceSelAllChk" class="cruceRowChk" title="Seleccionar todos los artículos visibles" aria-label="Seleccionar todos"><span>Bien de Uso</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="bien" title="Filtrar u ordenar Bien de Uso" aria-label="Filtrar Bien de Uso"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
+        <th style="text-align:right"><span class="cruceThInner cruceThRight"><span>Saldo Bejerman</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="saldo" title="Filtrar u ordenar Saldo Bejerman" aria-label="Filtrar Saldo Bejerman"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
+        <th id="cruceThRec1" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="cruceThRec1Label">Recuento 1</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="r1" title="Filtrar u ordenar Recuento 1" aria-label="Filtrar Recuento 1"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
+        <th id="cruceThRec2" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="cruceThRec2Label">Recuento 2</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="r2" title="Filtrar u ordenar Recuento 2" aria-label="Filtrar Recuento 2"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
+        <th id="cruceThRec3" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="cruceThRec3Label">Recuento 3</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="r3" title="Filtrar u ordenar Recuento 3" aria-label="Filtrar Recuento 3"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
+        <th style="text-align:right"><span class="cruceThInner cruceThRight"><span>Total Recuentos</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="totalRec" title="Filtrar u ordenar Total Recuentos" aria-label="Filtrar Total Recuentos"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
+        <th style="text-align:right"><span class="cruceThInner cruceThRight"><span>Diferencia Real</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="diff" title="Filtrar u ordenar Diferencia Real" aria-label="Filtrar Diferencia Real"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
+       </tr>
+      </thead>
+      <tbody id="cruceRows"></tbody>
+     </table>
+     <div class="empty" id="cruceEmpty" hidden>No hay artículos para los filtros seleccionados.</div>
+    </div>
+    <div id="cruceColPop" class="cruceColPop" hidden></div>
+    <div id="cruceLinksModal" class="cruceLinkModal" hidden>
+     <div class="cruceLinkDialog" role="dialog" aria-modal="true" aria-label="Ver cruces">
+      <div class="cruceLinkHead">
+       <div>
+        <h3>Ver cruces · Compensación de Sobrantes y Faltantes</h3>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Tildá uno o más artículos con sobrante y uno o más con faltante para calcular la diferencia resultante y vincular el cruce</div>
+       </div>
+       <button type="button" class="secondary sm" id="cruceLinksCloseBtn" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="cruceLinkTabs">
+       <button type="button" class="cruceLinkTab active" id="cruceLinkTabBuild">Armar cruce</button>
+       <button type="button" class="cruceLinkTab" id="cruceLinkTabSaved">Cruces vinculados (0)</button>
+      </div>
+      <div class="cruceLinkBody" id="cruceLinkBuildPane">
+       <div class="cruceLinkSuggest" id="cruceLinkSuggestBar" hidden></div>
+       <div class="cruceLinkTools">
+        <select id="cruceLinkCatFilter" style="min-width:190px"><option value="">Todas las categorías</option></select>
+        <input id="cruceLinkSobSearch" placeholder="Buscar sobrantes (+)…" style="flex:1;min-width:160px">
+        <input id="cruceLinkFalSearch" placeholder="Buscar faltantes (−)…" style="flex:1;min-width:160px">
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap">
+         <input type="checkbox" id="cruceLinkHideLinked" checked> Ocultar ya vinculados
+        </label>
+       </div>
+       <div class="cruceLinkGrid">
+        <div class="cruceLinkCol">
+         <div class="cruceLinkColHead">
+          <span>Sobrantes (+)</span>
+          <span id="cruceLinkSobCount" style="color:var(--muted);font-weight:600">0</span>
+         </div>
+         <div class="cruceLinkList" id="cruceLinkSobList"></div>
+        </div>
+        <div class="cruceLinkCol">
+         <div class="cruceLinkColHead">
+          <span>Faltantes (−)</span>
+          <span id="cruceLinkFalCount" style="color:var(--muted);font-weight:600">0</span>
+         </div>
+         <div class="cruceLinkList" id="cruceLinkFalList"></div>
+        </div>
+       </div>
+      </div>
+      <div class="cruceLinkBody" id="cruceLinkSavedPane" hidden>
+       <div id="cruceLinkSavedList" style="display:grid;gap:10px"></div>
+      </div>
+      <div class="cruceLinkFoot" id="cruceLinkFoot">
+       <div class="cruceLinkSummary" id="cruceLinkSummary">Seleccioná al menos 1 sobrante y 1 faltante para evaluar el cruce.</div>
+       <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="secondary sm" id="cruceLinkClearSelBtn">Limpiar selección</button>
+        <button type="button" class="sm" id="cruceLinkConfirmBtn" disabled style="background:var(--accent);color:#fff;border-color:var(--accent)">Vincular cruce</button>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- /movSubCruce -->
+  </div><!-- /viewCruce -->
+
   <!-- VISTA 3: BANDEJA DE PRE-ALTAS PENDIENTES (SUB-VISTA DE RECUENTOS) -->
   <div id="viewPrealtas" hidden>
    <div class="recSubNavBar" style="display:flex;justify-content:flex-start;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-    <button type="button" class="subNavTab" id="prealtasBackRecBtn">Recuentos físicos</button>
-    <button type="button" class="subNavTab active" style="display:inline-flex;align-items:center;gap:6px">
+    <button type="button" class="subNavTab" id="prealtasBackRecBtn" data-rec-sub="recuentos">Recuentos físicos</button>
+    <button type="button" class="subNavTab" id="prealtasToCruceBtn" data-rec-sub="cruce">Cruce Mov. vs Recuentos</button>
+    <button type="button" class="subNavTab active" data-rec-sub="prealtas" style="display:inline-flex;align-items:center;gap:6px">
      Pre-altas pendientes <span class="badgeCount" id="recPrealtasBadge2" hidden>0</span>
     </button>
    </div>
@@ -2204,7 +2617,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    </div>
   </div>
 
-  <!-- VISTA 5: CONTROL DE MOVIMIENTOS (VESTA) -->
+  <!-- VISTA 5: INSUMOS, MERCADERÍA Y PRE-ELABORADOS (VESTA) -->
   <div id="viewMovimientos" hidden>
    <div class="movDesktopSubNav" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
     <div class="subNavTabs" style="margin-bottom:0">
@@ -2212,21 +2625,15 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
      <button type="button" class="subNavTab" data-mov-sub="preelab">Mov. Pre-Elaborados</button>
      <button type="button" class="subNavTab" data-mov-sub="produccion">Mov. Producción</button>
      <button type="button" class="subNavTab" data-mov-sub="kardexvesta">I/M/P Vesta</button>
-     <button type="button" class="subNavTab" data-mov-sub="bejerman">Bienes de Uso (Bejerman)</button>
-     <button type="button" class="subNavTab" data-mov-sub="cruce">Cruce Mov. vs Recuentos</button>
-     <button type="button" class="subNavTab" data-mov-sub="kardex">BSU Bejerman</button>
     </div>
    </div>
 
    <div id="movMobileNavBar" class="movMobileNavBar">
-    <select id="movSubSelect" class="movSubSelect" aria-label="Sub-módulo de Movimientos de stock">
+    <select id="movSubSelect" class="movSubSelect" aria-label="Sub-módulo de Insumos, Mercadería y Pre-elaborados">
      <option value="recepciones">Planillas de recepción</option>
      <option value="preelab">Mov. Pre-Elaborados</option>
      <option value="produccion">Mov. Producción</option>
      <option value="kardexvesta">I/M/P Vesta</option>
-     <option value="bejerman">Bienes de Uso (Bejerman)</option>
-     <option value="cruce">Cruce Mov. vs Recuentos</option>
-     <option value="kardex">BSU Bejerman</option>
     </select>
     <div id="movUnitToggle" class="movUnitSeg" role="group" aria-label="Unidad de negocio Vesta">
      <button type="button" class="movUnitSegBtn active" data-vesta-unit="HMS"><span class="movUnitDot"></span>HMS</button>
@@ -2386,377 +2793,11 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
     </div>
    </div><!-- /movSubProduccion -->
 
-   <!-- SUB-VISTA D: BIENES DE USO (BEJERMAN e-FLEXWARE) -->
-   <div id="movSubBejerman" hidden>
-    <div class="bejSyncBar">
-     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span><strong>Bejerman e-Flexware · Bienes de Uso (BSU)</strong></span>
-      <span id="bejLastSyncLabel" style="color:var(--muted)">Última sincronización: —</span>
-     </div>
-     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <div class="acgmTipoSwitch" id="bejModeSwitch" style="margin-bottom:0">
-       <button type="button" class="acgmTipoBtn active" data-bej-mode="movimientos">Movimientos</button>
-       <button type="button" class="acgmTipoBtn" data-bej-mode="balance">Stock por Depósito a fecha</button>
-      </div>
-      <button type="button" class="sm" id="bejSyncNowBtn" title="Solicitar sincronización inmediata al servidor Bejerman">Sincronizar ahora</button>
-      <button type="button" class="secondary sm" id="bejRefreshBtn">↻ Actualizar</button>
-     </div>
-    </div>
 
-    <div id="bejErrorBox" class="notice warn" hidden></div>
 
-    <section class="metrics" style="grid-template-columns:repeat(5,minmax(0,1fr))">
-     <div class="metric"><div class="k">Total movimientos</div><div class="v" id="bejMetTotal">0</div></div>
-     <div class="metric"><div class="k">Ingresos (ENT)</div><div class="v teal" id="bejMetEnt">0</div></div>
-     <div class="metric"><div class="k">Transferencias (TRS/TRA)</div><div class="v" id="bejMetTrs">0</div></div>
-     <div class="metric"><div class="k">Ajustes (AJS)</div><div class="v" id="bejMetAjs" style="color:var(--warn)">0</div></div>
-     <div class="metric"><div class="k">Sin catalogar en Hotelab</div><div class="v" id="bejMetSinCat" style="color:var(--danger)">0</div></div>
-    </section>
 
-    <!-- MODO 1: LISTADO DE MOVIMIENTOS -->
-    <div id="bejMovimientosArea">
-     <div class="toolbar">
-      <input id="bejDesde" type="date" title="Fecha emisión desde">
-      <input id="bejHasta" type="date" title="Fecha emisión hasta">
-      <select id="bejTipo" title="Tipo de comprobante">
-       <option value="">Todos los tipos</option>
-       <option value="ENT">ENT (Ingreso)</option>
-       <option value="TRS">TRS (Transferencia sal.)</option>
-       <option value="TRA">TRA (Transferencia)</option>
-       <option value="CON">CON (Consumo)</option>
-       <option value="RLL">RLL (Remito / Llegada)</option>
-       <option value="AJS">AJS (Ajuste)</option>
-      </select>
-      <select id="bejDeposito" title="Depósito"><option value="">Todos los depósitos</option></select>
-      <select id="bejUsuario" title="Usuario Bejerman"><option value="">Todos los usuarios</option></select>
-      <input id="bejSearch" placeholder="Buscar código, descripción, N° comprobante o causa…" style="flex:1;min-width:200px">
-      <button type="button" class="auditChipBtn" id="bejOnlyMissingCatBtn" title="Mostrar solo movimientos de bienes que no existen en el Catálogo maestro de Hotelab">No existe en Catálogo Hotelab</button>
-      <button type="button" class="secondary" id="bejExportMovBtn">↓ Exportar Excel</button>
-     </div>
 
-     <div class="meta">
-      <span id="bejMovCountLabel">Cargando movimientos BSU…</span>
-      <span>Cruce automático contra Catálogo maestro de Hotelab · Tocá un código catalogado para abrir su ficha</span>
-     </div>
 
-     <div class="tablewrap">
-      <table>
-       <thead>
-        <tr>
-         <th>Fecha</th>
-         <th>Comprobante</th>
-         <th>Bien de Uso (Bejerman)</th>
-         <th>Catálogo Hotelab</th>
-         <th>Depósito / Sector</th>
-         <th style="text-align:right">Cant. Stock</th>
-         <th style="text-align:right">Costo total</th>
-         <th>Usuario</th>
-        </tr>
-       </thead>
-       <tbody id="bejMovRows"></tbody>
-      </table>
-      <div class="empty" id="bejMovEmpty" hidden>No se encontraron movimientos BSU con los filtros seleccionados.</div>
-     </div>
-    </div>
-
-    <!-- MODO 2: STOCK POR DEPÓSITO A FECHA DETERMINADA (CRUCE CON RECUENTOS) -->
-    <div id="bejBalanceArea" hidden>
-     <div class="toolbar">
-      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)">
-       Stock al:
-       <input id="bejBalFechaCorte" type="date" title="Calcular stock acumulado hasta esta fecha inclusive">
-      </label>
-      <select id="bejBalDeposito" title="Filtrar por depósito"><option value="">Todos los depósitos</option></select>
-      <select id="bejBalRecuento" title="Comparar contra recuento físico de Hotelab" style="min-width:220px">
-       <option value="">Sin comparar con recuento físico…</option>
-      </select>
-      <input id="bejBalSearch" placeholder="Buscar código o descripción…" style="flex:1;min-width:170px">
-      <select id="bejBalStockMode" title="Mostrar solo artículos con stock o stock completo incluyendo cantidad 0">
-       <option value="nonzero">Solo con stock (≠ 0)</option>
-       <option value="all">Stock completo (incluye 0)</option>
-      </select>
-      <button type="button" class="auditChipBtn" id="bejBalOnlyDiffBtn" title="Mostrar solo filas con diferencia entre Bejerman y el Recuento físico">≠ Solo con diferencias</button>
-      <button type="button" class="auditChipBtn" id="bejBalOnlyMissingBtn" title="Mostrar solo bienes que no existen en el Catálogo maestro">Sin catalogar</button>
-      <button type="button" class="secondary" id="bejExportBalBtn">↓ Exportar Stock Excel</button>
-     </div>
-
-     <div class="meta">
-      <span id="bejBalCountLabel">Balance agrupado por artículo y depósito</span>
-      <span id="bejBalRecInfo">Seleccioná un recuento físico para cruzar SUM(cantidad_stock) contra el conteo real</span>
-     </div>
-
-     <div class="tablewrap">
-      <table>
-       <thead>
-        <tr>
-         <th>Código / Descripción</th>
-         <th>Catálogo Hotelab</th>
-         <th>Depósito</th>
-         <th style="text-align:right">Movs.</th>
-         <th style="text-align:right">Stock Bejerman</th>
-         <th style="text-align:right">Recuento físico</th>
-         <th style="text-align:right">Diferencia</th>
-         <th>Último mov.</th>
-        </tr>
-       </thead>
-       <tbody id="bejBalRows"></tbody>
-      </table>
-      <div class="empty" id="bejBalEmpty" hidden>No hay registros de balance para los filtros actuales.</div>
-     </div>
-    </div>
-   </div><!-- /movSubBejerman -->
-
-   <!-- SUB-VISTA E: CRUCE DE MOVIMIENTOS VS RECUENTOS (HASTA 3 DEPÓSITOS × HASTA 3 RECUENTOS) -->
-   <div id="movSubCruce" hidden>
-    <div class="bejSyncBar">
-     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span><strong>Cruce de Movimientos BSU vs Recuentos Físicos</strong></span>
-      <span id="cruceSyncLabel" style="color:var(--muted)">Compará entradas, salidas y saldo de hasta 3 depósitos contra hasta 3 recuentos</span>
-     </div>
-     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <button type="button" class="secondary sm" id="cruceVerCrucesBtn">⇄ Ver cruces</button>
-      <button type="button" class="secondary sm" id="cruceRefreshBtn">↻ Actualizar datos</button>
-      <div class="cruceMultiWrap" id="cruceExportWrap">
-       <button type="button" class="secondary sm" id="cruceExportBtn">↓ Exportar ▾</button>
-       <div class="cruceMultiPop" id="cruceExportMenu" hidden style="left:auto;right:0;min-width:190px;padding:6px;gap:4px">
-        <button type="button" class="acgmCtxItem" id="cruceExportExcelBtn">Excel (.xlsx)</button>
-        <button type="button" class="acgmCtxItem" id="cruceExportHtmlBtn">HTML interactivo (.html)</button>
-       </div>
-      </div>
-     </div>
-    </div>
-
-    <div id="cruceErrorBox" class="notice warn" hidden></div>
-
-    <section class="metrics" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-     <div class="metric"><div class="k">Artículos en vista</div><div class="v" id="cruceMetArts">0</div></div>
-     <div class="metric"><div class="k">Saldo Bejerman</div><div class="v" id="cruceMetSaldo">0</div></div>
-     <div class="metric"><div class="k">Total Recuentos</div><div class="v" id="cruceMetRec">0</div></div>
-     <div class="metric"><div class="k">Diferencia Real</div><div class="v" id="cruceMetDiff" style="color:var(--danger)">0</div></div>
-    </section>
-
-    <div class="cruceFilterCard">
-     <div class="cruceRow">
-      <label>Desde: <input id="cruceDesde" type="date" title="Fecha emisión desde (opcional)"></label>
-      <label>Hasta (corte): <input id="cruceHasta" type="date" title="Fecha emisión hasta inclusive"></label>
-      <div class="cruceMultiWrap" id="cruceDepWrap">
-       <button type="button" class="cruceMultiBtn" id="cruceDepMultiBtn">Depósitos: Todos (0/3) ▾</button>
-       <div class="cruceMultiPop" id="cruceDepMultiPop" hidden>
-        <input id="cruceDepSearch" class="cruceMultiSearch" placeholder="Buscar depósito…" autocomplete="off">
-        <div class="cruceMultiList" id="cruceDepMultiList"></div>
-        <div class="cruceMultiFoot">
-         <span id="cruceDepFootLabel">0/3 seleccionados</span>
-         <button type="button" class="secondary sm" id="cruceDepClearBtn">Limpiar</button>
-        </div>
-       </div>
-      </div>
-      <div class="cruceMultiWrap" id="cruceRecWrap">
-       <button type="button" class="cruceMultiBtn" id="cruceRecMultiBtn">Recuentos (0/3) ▾</button>
-       <div class="cruceMultiPop" id="cruceRecMultiPop" hidden style="min-width:330px">
-        <input id="cruceRecSearch" class="cruceMultiSearch" placeholder="Buscar recuento por nombre o fecha…" autocomplete="off">
-        <div class="cruceMultiList" id="cruceRecMultiList"></div>
-        <div class="cruceMultiFoot">
-         <span id="cruceRecFootLabel">0/3 seleccionados</span>
-         <button type="button" class="secondary sm" id="cruceRecClearBtn">Limpiar</button>
-        </div>
-       </div>
-      </div>
-      <input id="cruceSearch" placeholder="Buscar código o descripción…" style="flex:1;min-width:190px">
-     </div>
-    </div>
-
-    <div class="meta">
-     <span id="cruceCountLabel">Listo para analizar</span>
-     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <button type="button" class="secondary sm" id="cruceClearColFltsBtn" hidden>✕ Limpiar filtros de columna</button>
-      <span id="cruceHintLabel">Tocá una fila para desplegar sus movimientos individuales (+ / −) · Diferencia Real = Total Recuentos − Saldo Bejerman</span>
-     </div>
-    </div>
-
-    <div id="cruceBulkBar" class="cruceBulkBar" hidden>
-     <span id="cruceBulkCount"><strong>0</strong> artículos seleccionados</span>
-     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button type="button" class="sm" id="cruceBulkObsBtn" style="background:var(--accent);color:#fff;border-color:var(--accent)">Asignar observación…</button>
-      <button type="button" class="secondary sm" id="cruceBulkClearBtn">Limpiar selección</button>
-     </div>
-    </div>
-
-    <div class="tablewrap">
-     <table class="cruceMainTable">
-      <thead>
-       <tr>
-        <th><span class="cruceThInner"><input type="checkbox" id="cruceSelAllChk" class="cruceRowChk" title="Seleccionar todos los artículos visibles" aria-label="Seleccionar todos"><span>Bien de Uso</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="bien" title="Filtrar u ordenar Bien de Uso" aria-label="Filtrar Bien de Uso"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
-        <th style="text-align:right"><span class="cruceThInner cruceThRight"><span>Saldo Bejerman</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="saldo" title="Filtrar u ordenar Saldo Bejerman" aria-label="Filtrar Saldo Bejerman"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
-        <th id="cruceThRec1" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="cruceThRec1Label">Recuento 1</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="r1" title="Filtrar u ordenar Recuento 1" aria-label="Filtrar Recuento 1"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
-        <th id="cruceThRec2" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="cruceThRec2Label">Recuento 2</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="r2" title="Filtrar u ordenar Recuento 2" aria-label="Filtrar Recuento 2"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
-        <th id="cruceThRec3" style="text-align:right" hidden><span class="cruceThInner cruceThRight"><span id="cruceThRec3Label">Recuento 3</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="r3" title="Filtrar u ordenar Recuento 3" aria-label="Filtrar Recuento 3"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
-        <th style="text-align:right"><span class="cruceThInner cruceThRight"><span>Total Recuentos</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="totalRec" title="Filtrar u ordenar Total Recuentos" aria-label="Filtrar Total Recuentos"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
-        <th style="text-align:right"><span class="cruceThInner cruceThRight"><span>Diferencia Real</span><button type="button" class="cruceColFltBtn" data-cruce-col-flt="diff" title="Filtrar u ordenar Diferencia Real" aria-label="Filtrar Diferencia Real"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.6V13l-3 1.5V8.1l-5-5.6z"/></svg></button></span></th>
-       </tr>
-      </thead>
-      <tbody id="cruceRows"></tbody>
-     </table>
-     <div class="empty" id="cruceEmpty" hidden>No hay artículos para los filtros seleccionados.</div>
-    </div>
-    <div id="cruceColPop" class="cruceColPop" hidden></div>
-    <div id="cruceLinksModal" class="cruceLinkModal" hidden>
-     <div class="cruceLinkDialog" role="dialog" aria-modal="true" aria-label="Ver cruces">
-      <div class="cruceLinkHead">
-       <div>
-        <h3>Ver cruces · Compensación de Sobrantes y Faltantes</h3>
-        <div style="font-size:12px;color:var(--muted);margin-top:2px">Tildá uno o más artículos con sobrante y uno o más con faltante para calcular la diferencia resultante y vincular el cruce</div>
-       </div>
-       <button type="button" class="secondary sm" id="cruceLinksCloseBtn" aria-label="Cerrar">✕</button>
-      </div>
-      <div class="cruceLinkTabs">
-       <button type="button" class="cruceLinkTab active" id="cruceLinkTabBuild">Armar cruce</button>
-       <button type="button" class="cruceLinkTab" id="cruceLinkTabSaved">Cruces vinculados (0)</button>
-      </div>
-      <div class="cruceLinkBody" id="cruceLinkBuildPane">
-       <div class="cruceLinkSuggest" id="cruceLinkSuggestBar" hidden></div>
-       <div class="cruceLinkTools">
-        <select id="cruceLinkCatFilter" style="min-width:190px"><option value="">Todas las categorías</option></select>
-        <input id="cruceLinkSobSearch" placeholder="Buscar sobrantes (+)…" style="flex:1;min-width:160px">
-        <input id="cruceLinkFalSearch" placeholder="Buscar faltantes (−)…" style="flex:1;min-width:160px">
-        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap">
-         <input type="checkbox" id="cruceLinkHideLinked" checked> Ocultar ya vinculados
-        </label>
-       </div>
-       <div class="cruceLinkGrid">
-        <div class="cruceLinkCol">
-         <div class="cruceLinkColHead">
-          <span>Sobrantes (+)</span>
-          <span id="cruceLinkSobCount" style="color:var(--muted);font-weight:600">0</span>
-         </div>
-         <div class="cruceLinkList" id="cruceLinkSobList"></div>
-        </div>
-        <div class="cruceLinkCol">
-         <div class="cruceLinkColHead">
-          <span>Faltantes (−)</span>
-          <span id="cruceLinkFalCount" style="color:var(--muted);font-weight:600">0</span>
-         </div>
-         <div class="cruceLinkList" id="cruceLinkFalList"></div>
-        </div>
-       </div>
-      </div>
-      <div class="cruceLinkBody" id="cruceLinkSavedPane" hidden>
-       <div id="cruceLinkSavedList" style="display:grid;gap:10px"></div>
-      </div>
-      <div class="cruceLinkFoot" id="cruceLinkFoot">
-       <div class="cruceLinkSummary" id="cruceLinkSummary">Seleccioná al menos 1 sobrante y 1 faltante para evaluar el cruce.</div>
-       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="secondary sm" id="cruceLinkClearSelBtn">Limpiar selección</button>
-        <button type="button" class="sm" id="cruceLinkConfirmBtn" disabled style="background:var(--accent);color:#fff;border-color:var(--accent)">Vincular cruce</button>
-       </div>
-      </div>
-     </div>
-    </div>
-   </div><!-- /movSubCruce -->
-
-   <!-- SUB-VISTA F: BSU BEJERMAN (KARDEX + STOCK BSU) -->
-   <div id="movSubKardex" hidden>
-    <div class="bejSyncBar">
-     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span><strong>BSU Bejerman</strong></span>
-      <div class="bejModeSwitch" id="kbModeSwitch" style="display:inline-flex;gap:4px">
-       <button type="button" class="secondary sm active" data-kb-mode="kardex">Kardex</button>
-       <button type="button" class="secondary sm" data-kb-mode="stock">Stock BSU</button>
-      </div>
-      <span id="kardexArtTitle" style="color:var(--muted)">Seleccioná un artículo para ver su mayor cronológico con saldo acumulado</span>
-     </div>
-     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <button type="button" class="secondary sm" id="kardexRefreshBtn">↻ Actualizar</button>
-      <button type="button" class="secondary sm" id="kardexExportBtn">↓ Exportar Excel</button>
-     </div>
-    </div>
-
-    <div id="kardexErrorBox" class="notice warn" hidden></div>
-
-    <!-- MODO 1: KARDEX BSU -->
-    <div id="kbKardexArea">
-     <section class="metrics" style="grid-template-columns:repeat(5,minmax(0,1fr))">
-      <div class="metric"><div class="k">Saldo inicial</div><div class="v" id="kardexMetIni">—</div></div>
-      <div class="metric"><div class="k">Entradas período</div><div class="v teal" id="kardexMetEnt">—</div></div>
-      <div class="metric"><div class="k">Salidas período</div><div class="v" id="kardexMetSal" style="color:var(--danger)">—</div></div>
-      <div class="metric"><div class="k">Saldo final Kardex</div><div class="v" id="kardexMetFin">—</div></div>
-      <div class="metric"><div class="k">Stock actual (dbo.Stock)</div><div class="v" id="kardexMetStockOficial">—</div></div>
-     </section>
-
-     <div class="toolbar">
-      <div class="kardexSearchWrap">
-       <input id="kardexArtSearch" placeholder="Buscar y elegir artículo por código o descripción…" autocomplete="off" style="width:100%">
-       <div id="kardexSuggestBox" class="kardexSuggest" hidden></div>
-      </div>
-      <select id="kardexDeposito" title="Filtrar Kardex por depósito"><option value="">Todos los depósitos</option></select>
-      <input id="kardexDesde" type="date" title="Fecha desde (calcula saldo inicial anterior)">
-      <input id="kardexHasta" type="date" title="Fecha hasta inclusive">
-      <button type="button" class="secondary sm" id="kardexOpenCatBtn" hidden>Ver ficha catálogo</button>
-     </div>
-
-     <div class="meta">
-      <span id="kardexCountLabel">Elegí un Bien de Uso para generar su Kardex</span>
-      <span>Orden cronológico (más antiguo → más reciente) · Saldo acumulado tras cada movimiento</span>
-     </div>
-
-     <div class="tablewrap">
-      <table>
-       <thead>
-        <tr>
-         <th>Fecha</th>
-         <th>Comprobante / Causa</th>
-         <th>Depósito / Sector</th>
-         <th>Usuario</th>
-         <th style="text-align:right">Costo total</th>
-         <th style="text-align:right">Entrada</th>
-         <th style="text-align:right">Salida</th>
-         <th style="text-align:right">Saldo Final</th>
-        </tr>
-       </thead>
-       <tbody id="kardexRows"></tbody>
-      </table>
-      <div class="empty" id="kardexEmpty">Buscá y seleccioná un artículo arriba para ver su Kardex completo.</div>
-     </div>
-    </div>
-
-    <!-- MODO 2: STOCK BSU BEJERMAN -->
-    <div id="kbStockArea" hidden>
-     <section class="metrics" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-      <div class="metric"><div class="k">Artículos BSU en vista</div><div class="v" id="kbStockMetItems">0</div></div>
-      <div class="metric"><div class="k">Con stock positivo</div><div class="v teal" id="kbStockMetPos">0</div></div>
-      <div class="metric"><div class="k">Unidades totales</div><div class="v" id="kbStockMetTotal">0</div></div>
-     </section>
-
-     <div class="toolbar">
-      <input id="kbStockSearch" placeholder="Buscar por código, descripción o depósito…" style="flex:1;min-width:220px">
-      <select id="kbStockDepFilter" title="Filtrar Stock BSU por depósito"><option value="">Todos los depósitos</option></select>
-      <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12.5px;color:var(--text);cursor:pointer">
-       <input type="checkbox" id="kbStockOnlyPos" checked> Solo stock &ne; 0
-      </label>
-     </div>
-
-     <div class="meta">
-      <span id="kbStockCountLabel">Stock oficial Bejerman (dbo.Stock)</span>
-      <span>Tocá un artículo para abrir su Kardex cronológico</span>
-     </div>
-
-     <div class="tablewrap">
-      <table>
-       <thead>
-        <tr>
-         <th>Código</th>
-         <th>Descripción</th>
-         <th>Depósito</th>
-         <th style="text-align:right">Stock actual</th>
-         <th style="text-align:right">Comprometido</th>
-         <th>Últ. modif.</th>
-        </tr>
-       </thead>
-       <tbody id="kbStockRows"></tbody>
-      </table>
-      <div class="empty" id="kbStockEmpty" hidden>No hay registros de stock BSU que coincidan con los filtros.</div>
-     </div>
-    </div>
-   </div><!-- /movSubKardex -->
 
    <!-- SUB-VISTA G: I/M/P VESTA (KARDEX + STOCK INSUMOS, MERCADERÍA Y PRE-ELABORADOS) -->
    <div id="movSubKardexVesta" hidden>
@@ -5363,7 +5404,7 @@ function buildHashUrl(view,sub,mode){
  const p=new URLSearchParams();
  if(view)p.set('view',view);
  if(view==='movimientos' && sub)p.set('sub',sub);
- if(view==='movimientos' && sub==='bejerman' && mode)p.set('mode',mode);
+ if((view==='bsu_bejerman' || (view==='movimientos' && sub==='bejerman')) && mode)p.set('mode',mode);
  const base=location.href.split('#')[0];
  return `${base}#${p.toString()}`;
 }
@@ -5372,7 +5413,7 @@ function syncUrlAndTitle(){
  // No sobrescribir el hash ni la ruta guardada durante el arranque antes de resolver sesión editor
  if(!isEditor && !hasInitialEditorLanding)return;
  const sub=(activeView==='movimientos' && typeof activeMovSub!=='undefined')?activeMovSub:'';
- const mode=(sub==='bejerman' && typeof bejMode!=='undefined')?bejMode:'';
+ const mode=(activeView==='bsu_bejerman' && typeof bejMode!=='undefined')?bejMode:'';
  try{
   const newHash=buildHashUrl(activeView,sub,mode).split('#')[1]||'';
   if(location.hash.replace(/^#/,'')!==newHash){
@@ -5383,19 +5424,16 @@ function syncUrlAndTitle(){
  const titles={
   dashboard:'Hotelab · Dashboard',
   planificacion:'Hotelab · Planificación',
-  catalogo:'Hotelab · Catálogo maestro',
+  catalogo:'Hotelab · Maestro BSU',
+  bsu_bejerman:mode==='balance'?'Hotelab · Stock BSU (Bejerman)':'Hotelab · Bienes de uso (Bejerman)',
+  bsu_kardex:'Hotelab · BSU Bejerman',
   recuentos:'Hotelab · Recuentos físicos',
+  cruce:'Hotelab · Cruce Mov. vs Recuentos',
   prealtas:'Hotelab · Pre-altas',
   compras:'Hotelab · Compras (ACGM)',
   movimientos:sub==='kardexvesta'
    ?'Hotelab · I/M/P Vesta'
-   :(sub==='kardex'
-    ?'Hotelab · BSU Bejerman'
-    :(sub==='cruce'
-     ?'Hotelab · Cruce Mov. vs Recuentos'
-     :(sub==='bejerman'
-      ?(mode==='balance'?'Hotelab · Stock BSU (Bejerman)':'Hotelab · Bienes de Uso (Bejerman)')
-      :(sub==='preelab'?'Hotelab · Pre-Elaborados':(sub==='produccion'?'Hotelab · Producción':'Hotelab · Planillas de recepción')))))
+   :(sub==='preelab'?'Hotelab · Mov. Pre-Elaborados':(sub==='produccion'?'Hotelab · Mov. Producción':'Hotelab · Planillas de recepción'))
  };
  document.title=titles[activeView]||'Hotelab';
 }
@@ -5408,32 +5446,48 @@ function switchView(view){
  if(!isEditor)view='catalogo';
  else if(isAuditoriaServicios() && view!=='catalogo' && view!=='recuentos')view='catalogo';
  activeView=view;
+ const isBsuGroup=(view==='catalogo'||view==='bsu_bejerman'||view==='bsu_kardex');
+ const isRecGroup=(view==='recuentos'||view==='cruce'||view==='prealtas');
  if($('tabDashboard'))$('tabDashboard').classList.toggle('active',view==='dashboard');
- $('tabCatalogo').classList.toggle('active',view==='catalogo');
- $('tabRecuentos').classList.toggle('active',view==='recuentos');
+ $('tabCatalogo').classList.toggle('active',isBsuGroup);
+ $('tabRecuentos').classList.toggle('active',isRecGroup);
  $('tabPrealtas').classList.toggle('active',view==='prealtas');
  $('tabPlanificacion').classList.toggle('active',view==='planificacion');
  $('tabMovimientos').classList.toggle('active',view==='movimientos');
  $('tabCompras').classList.toggle('active',view==='compras');
  if($('drawerTabDashboard'))$('drawerTabDashboard').classList.toggle('active',view==='dashboard');
- $('drawerTabCatalogo').classList.toggle('active',view==='catalogo');
- $('drawerTabRecuentos').classList.toggle('active',view==='recuentos'||view==='prealtas');
+ $('drawerTabCatalogo').classList.toggle('active',isBsuGroup);
+ $('drawerTabRecuentos').classList.toggle('active',isRecGroup);
  $('drawerTabPrealtas').classList.toggle('active',view==='prealtas');
  $('drawerTabPlanificacion').classList.toggle('active',view==='planificacion');
  $('drawerTabMovimientos').classList.toggle('active',view==='movimientos');
  $('drawerTabCompras').classList.toggle('active',view==='compras');
+ document.querySelectorAll('[data-drawer-bsu]').forEach(b=>b.classList.toggle('active',b.dataset.drawerBsu===view));
+ document.querySelectorAll('[data-drawer-rec]').forEach(b=>{
+  const k=b.dataset.drawerRec==='list'?'recuentos':b.dataset.drawerRec;
+  b.classList.toggle('active',k===view);
+ });
  if($('viewDashboard'))$('viewDashboard').hidden=view!=='dashboard';
  $('viewCatalogo').hidden=view!=='catalogo';
+ if($('viewBsuBejerman'))$('viewBsuBejerman').hidden=view!=='bsu_bejerman';
+ if($('viewBsuKardex'))$('viewBsuKardex').hidden=view!=='bsu_kardex';
  $('viewRecuentos').hidden=view!=='recuentos';
+ if($('viewCruce'))$('viewCruce').hidden=view!=='cruce';
  $('viewPrealtas').hidden=view!=='prealtas';
  $('viewPlanificacion').hidden=view!=='planificacion';
  $('viewMovimientos').hidden=view!=='movimientos';
  $('viewCompras').hidden=view!=='compras';
+ if(view==='cruce' && $('movSubCruce'))$('movSubCruce').hidden=false;
+ if(view==='bsu_bejerman' && $('movSubBejerman'))$('movSubBejerman').hidden=false;
+ if(view==='bsu_kardex' && $('movSubKardex'))$('movSubKardex').hidden=false;
  closeSideDrawer();
  syncUrlAndTitle();
  if(view==='dashboard' && typeof initDashboardView==='function')initDashboardView();
  if(view==='recuentos')loadRecuentos();
+ if(view==='cruce' && typeof initCruceMovRecuentosSub==='function')initCruceMovRecuentosSub();
  if(view==='prealtas')loadPrealtasInbox();
+ if(view==='bsu_bejerman' && typeof initBejermanSub==='function')initBejermanSub();
+ if(view==='bsu_kardex' && typeof initKardexBejermanSub==='function')initKardexBejermanSub();
  if(view==='planificacion')loadPlannerModule();
  if(view==='movimientos')initMovimientosView();
  if(view==='compras')initAcgmComprasView();
@@ -5464,7 +5518,11 @@ function applyEditorUiState(){
  $('drawerTabMovimientos').hidden=!canCat;
  $('drawerTabCompras').hidden=!canCat;
  $('drawerExternalConns').hidden=!canCat;
+ if($('drawerExpandBsu'))$('drawerExpandBsu').hidden=!canCat;
+ if($('bsuSubNavCatalogo'))$('bsuSubNavCatalogo').hidden=!canCat;
+ if($('recSubCruceBtn'))$('recSubCruceBtn').hidden=!canCat;
  if($('recSubPrealtasBtn'))$('recSubPrealtasBtn').hidden=!canCat;
+ if($('prealtasToCruceBtn'))$('prealtasToCruceBtn').hidden=!canCat;
  if(canCat){loadVestaSession();loadVestaMwrSession();updateVestaAuthUI();loadAcgmSession();updateAcgmAuthUI();}
  $('drawerModeLabel').textContent=isAudit
   ?'Auditoría de servicios'
@@ -5484,15 +5542,21 @@ function applyEditorUiState(){
   const hr=(INITIAL_HASH_ROUTE && INITIAL_HASH_ROUTE.view)
    ? INITIAL_HASH_ROUTE
    : (getHashRoute().view ? getHashRoute() : (saved||{}));
-  const validViews=['dashboard','planificacion','catalogo','recuentos','prealtas','movimientos','compras'];
-  const targetView=(hr.view && validViews.includes(hr.view))?hr.view:(isAudit?'catalogo':'dashboard');
+  const validViews=['dashboard','planificacion','catalogo','bsu_bejerman','bsu_kardex','recuentos','cruce','prealtas','movimientos','compras'];
+  let targetView=(hr.view && validViews.includes(hr.view))?hr.view:(isAudit?'catalogo':'dashboard');
+  // Compatibilidad con URLs antiguas de movimientos&sub=bejerman|cruce|kardex
+  if(targetView==='movimientos' && (hr.sub==='bejerman'||hr.sub==='cruce'||hr.sub==='kardex')){
+   if(hr.sub==='bejerman')targetView='bsu_bejerman';
+   else if(hr.sub==='kardex')targetView='bsu_kardex';
+   else if(hr.sub==='cruce')targetView='cruce';
+  }
+  if(targetView==='bsu_bejerman' && (hr.mode==='movimientos'||hr.mode==='balance')){
+   bejMode=hr.mode;
+   document.querySelectorAll('#bejModeSwitch [data-bej-mode]').forEach(b=>b.classList.toggle('active',b.dataset.bejMode===bejMode));
+   if($('bejMovimientosArea'))$('bejMovimientosArea').hidden=bejMode!=='movimientos';
+   if($('bejBalanceArea'))$('bejBalanceArea').hidden=bejMode!=='balance';
+  }
   if(targetView==='movimientos' && hr.sub && typeof switchMovSubTab==='function'){
-   if(hr.sub==='bejerman' && (hr.mode==='movimientos'||hr.mode==='balance')){
-    bejMode=hr.mode;
-    document.querySelectorAll('#bejModeSwitch [data-bej-mode]').forEach(b=>b.classList.toggle('active',b.dataset.bejMode===bejMode));
-    if($('bejMovimientosArea'))$('bejMovimientosArea').hidden=bejMode!=='movimientos';
-    if($('bejBalanceArea'))$('bejBalanceArea').hidden=bejMode!=='balance';
-   }
    switchView('movimientos');
    switchMovSubTab(hr.sub);
   }else{
@@ -6790,7 +6854,7 @@ async function refreshPendingPrealtasBadge(){
    $('drawerPrealtasBadge').textContent=n;
    $('drawerPrealtasBadge').hidden=n===0;
   }
-  ['recPrealtasBadge','recPrealtasBadge2'].forEach(id=>{
+  ['recPrealtasBadge','recPrealtasBadge2','recPrealtasBadge3'].forEach(id=>{
    if($(id)){$(id).textContent=n;$(id).hidden=n===0;}
   });
  }catch{}
@@ -14741,6 +14805,10 @@ let acgmTotalServer=0;
 let acgmAuditFilter='all';
 
 function switchMovSubTab(sub){
+ if(sub==='cruce'){switchView('cruce');return;}
+ if(sub==='bejerman'){switchView('bsu_bejerman');return;}
+ if(sub==='kardex'){switchView('bsu_kardex');return;}
+ if(!['recepciones','preelab','produccion','kardexvesta'].includes(sub))sub='recepciones';
  activeMovSub=sub;
  document.querySelectorAll('#viewMovimientos [data-mov-sub]').forEach(b=>{
   b.classList.toggle('active',b.dataset.movSub===sub);
@@ -14748,9 +14816,6 @@ function switchMovSubTab(sub){
  if($('movSubRecepciones'))$('movSubRecepciones').hidden=sub!=='recepciones';
  if($('movSubPreelab'))$('movSubPreelab').hidden=sub!=='preelab';
  if($('movSubProduccion'))$('movSubProduccion').hidden=sub!=='produccion';
- if($('movSubBejerman'))$('movSubBejerman').hidden=sub!=='bejerman';
- if($('movSubCruce'))$('movSubCruce').hidden=sub!=='cruce';
- if($('movSubKardex'))$('movSubKardex').hidden=sub!=='kardex';
  if($('movSubKardexVesta'))$('movSubKardexVesta').hidden=sub!=='kardexvesta';
  const catBar=$('vCatBar');
  if(catBar){
@@ -14762,16 +14827,12 @@ function switchMovSubTab(sub){
    catBar.hidden=true;
   }
  }
- const hideUnit=(sub==='bejerman' || sub==='cruce' || sub==='kardex');
- if($('vestaUnitBar'))$('vestaUnitBar').hidden=hideUnit;
- if($('movUnitToggle'))$('movUnitToggle').hidden=hideUnit;
+ if($('vestaUnitBar'))$('vestaUnitBar').hidden=false;
+ if($('movUnitToggle'))$('movUnitToggle').hidden=false;
  if($('movSubSelect') && $('movSubSelect').value!==sub)$('movSubSelect').value=sub;
  updateVestaUnitBarUI();
  if(sub==='preelab' && typeof initVestaPreelabSub==='function')initVestaPreelabSub();
  if(sub==='produccion' && typeof initVestaProduccionSub==='function')initVestaProduccionSub();
- if(sub==='bejerman' && typeof initBejermanSub==='function')initBejermanSub();
- if(sub==='cruce' && typeof initCruceMovRecuentosSub==='function')initCruceMovRecuentosSub();
- if(sub==='kardex' && typeof initKardexBejermanSub==='function')initKardexBejermanSub();
  if(sub==='kardexvesta' && typeof initKardexVestaSub==='function')initKardexVestaSub();
  syncUrlAndTitle();
 }
@@ -16074,7 +16135,7 @@ function renderAcgmCatFilterUI(){
 function renderAcgmCatManageList(){
  const isVesta=catModalScope==='vesta';
  const titleEl=$('acgmCatModal')?.querySelector('h2');
- if(titleEl)titleEl.textContent=isVesta?'Categorías · Controles de stock':'Categorías · Compras y gastos Adm.';
+ if(titleEl)titleEl.textContent=isVesta?'Categorías · Insumos, Mercadería y Pre-elaborados':'Categorías · Compras y gastos Adm.';
  const list=isVesta?vestaAuditCats:acgmAuditCats;
  const box=$('acgmCatManageList');
  if(!list.length){
@@ -23093,8 +23154,9 @@ document.querySelectorAll('[data-drawer-toggle]').forEach(tog=>{
   const willOpen=list.hidden;
   list.hidden=!willOpen;
   tog.classList.toggle('open',willOpen);
-  if(targetId==='drawerSubRecuentos' && $('drawerSubPrealtasItem')){
-   $('drawerSubPrealtasItem').hidden=!canManageCatalog();
+  if(targetId==='drawerSubRecuentos'){
+   if($('drawerSubCruceItem'))$('drawerSubCruceItem').hidden=!canManageCatalog();
+   if($('drawerSubPrealtasItem'))$('drawerSubPrealtasItem').hidden=!canManageCatalog();
   }
  });
 });
@@ -23111,11 +23173,65 @@ document.querySelectorAll('[data-drawer-plan]').forEach(btn=>{
 });
 
 document.querySelectorAll('[data-drawer-rec]').forEach(btn=>{
- btn.addEventListener('click',()=>{
+ btn.addEventListener('click',e=>{
+  if(e.target.closest('[data-open-new-tab]'))return;
   const sub=btn.dataset.drawerRec;
-  if(sub==='prealtas')switchView('prealtas');
-  else switchView('recuentos');
+  const targetView=sub==='prealtas'?'prealtas':(sub==='cruce'?'cruce':'recuentos');
+  if(e.ctrlKey||e.metaKey){
+   e.preventDefault();
+   openHotelitoNewTab(targetView);
+   closeSideDrawer();
+   return;
+  }
+  switchView(targetView);
   closeSideDrawer();
+ });
+});
+
+document.querySelectorAll('[data-drawer-bsu]').forEach(btn=>{
+ btn.addEventListener('click',e=>{
+  if(e.target.closest('[data-open-new-tab]'))return;
+  const targetView=btn.dataset.drawerBsu||'catalogo';
+  if(e.ctrlKey||e.metaKey){
+   e.preventDefault();
+   openHotelitoNewTab(targetView);
+   closeSideDrawer();
+   return;
+  }
+  switchView(targetView);
+  closeSideDrawer();
+ });
+});
+
+document.querySelectorAll('[data-rec-sub]').forEach(btn=>{
+ const targetView=btn.dataset.recSub;
+ btn.title='Ctrl+Clic o clic medio: abrir en nueva pestaña';
+ btn.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey){
+   e.preventDefault();
+   openHotelitoNewTab(targetView);
+   return;
+  }
+  switchView(targetView);
+ });
+ btn.addEventListener('auxclick',e=>{
+  if(e.button===1){e.preventDefault();openHotelitoNewTab(targetView);}
+ });
+});
+
+document.querySelectorAll('[data-bsu-sub]').forEach(btn=>{
+ const targetView=btn.dataset.bsuSub;
+ btn.title='Ctrl+Clic o clic medio: abrir en nueva pestaña';
+ btn.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey){
+   e.preventDefault();
+   openHotelitoNewTab(targetView);
+   return;
+  }
+  switchView(targetView);
+ });
+ btn.addEventListener('auxclick',e=>{
+  if(e.button===1){e.preventDefault();openHotelitoNewTab(targetView);}
  });
 });
 
@@ -25437,7 +25553,7 @@ function renderDashboard(){
      </div>
 
      <div class="dashSecBlock">
-      <div class="dashSecHead"><span>Controles de stock · Planillas Vesta</span></div>
+      <div class="dashSecHead"><span>Insumos, Mercadería y Pre-elaborados · Vesta</span></div>
       ${vestaBlock}
      </div>
 
@@ -25632,7 +25748,7 @@ function renderDashboard(){
     <div class="dashCatPills">${mScope.vesta.connected?renderCatPills(mScope.vesta.catCounts,vestaAuditCats):'<span style="font-size:11.5px;color:var(--muted)">Vesta desconectado.</span>'}</div>
    </div>
    <div class="dashSecBlock">
-    <div class="dashSecHead"><span>Cobertura fotográfica · Catálogo maestro</span><span>${mScope.catalogo.withPhoto}/${mScope.catalogo.total}</span></div>
+    <div class="dashSecHead"><span>Cobertura fotográfica · Maestro BSU</span><span>${mScope.catalogo.withPhoto}/${mScope.catalogo.total}</span></div>
     <div class="dashProgWrap">
      <div class="dashProgTrack"><div class="dashProgFill" style="width:${mScope.catalogo.photoPct}%"></div></div>
      <div class="dashProgTop"><span>${mScope.catalogo.photoPct}% con fotografía</span><span>${mScope.catalogo.withoutPhoto} sin foto</span></div>
