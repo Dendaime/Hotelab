@@ -25370,8 +25370,8 @@ async function dashFetchCajaUnit(unit,desde,hasta){
   }
   const out=[];
   let page=1, totalPages=1;
-  while(page<=totalPages && page<=5){
-   const q=new URLSearchParams({pagina:String(page),tamanoPagina:'200'});
+  while(page<=totalPages && page<=10){
+   const q=new URLSearchParams({pagina:String(page),tamanoPagina:'100'});
    if(desde)q.set('fechaDesde',desde);
    if(hasta)q.set('fechaHasta',hasta);
    const r=await vestaFetchForUnit(unit,`${basePath}?${q.toString()}`);
@@ -26260,8 +26260,8 @@ async function loadCajaData(force=false){
   // Vesta HMS usa pagina, tamanoPagina, fechaDesde, fechaHasta
   const allRows=[];
   let page=1, totalPages=1;
-  while(page<=totalPages && page<=5){
-   const q=new URLSearchParams({pagina:String(page),tamanoPagina:'200'});
+  while(page<=totalPages && page<=10){
+   const q=new URLSearchParams({pagina:String(page),tamanoPagina:'100'});
    if(desde)q.set('fechaDesde',desde);
    if(hasta)q.set('fechaHasta',hasta);
    const r=await vestaFetchForUnit(u,`${basePath}?${q.toString()}`);

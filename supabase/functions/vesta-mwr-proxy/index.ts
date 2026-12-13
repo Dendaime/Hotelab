@@ -20,6 +20,7 @@ const ALLOWED_PREFIXES = [
   "/planilla-recepcion",
   "/producciones",
   "/stocks",
+  "/movimientos-caja",
 ];
 
 function extractCookies(res: Response): string {
