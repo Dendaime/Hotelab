@@ -77,7 +77,7 @@ const TOOL_DECLARATIONS = [
   {
     name: "consultar_stock_vesta_ip",
     description:
-      "Consulta el stock actual en vivo de Insumos y Pre-Elaborados (I/P) en Vesta (HMS, MWR o AMBAS).",
+      "Consulta el stock actual en vivo de Insumos, mercadería y pre-elaborados (I/M/P) en Vesta (HMS, MWR o AMBAS).",
     parameters: {
       type: "OBJECT",
       properties: {
@@ -141,7 +141,7 @@ const TOOL_DECLARATIONS = [
   {
     name: "consultar_recuentos_y_prealtas",
     description:
-      "Consulta recuentos físicos (BSU, Decomiso de Bienes de Uso, Insumos/Pre-elaborados), permite traer el detalle completo de artículos/ítems contados de un recuento (filtrable por categoría o búsqueda, ej. cristalería del último decomiso de BSU) y también las pre-altas pendientes.",
+      "Consulta recuentos físicos (BSU, Decomiso de Bienes de Uso, Insumos, mercadería y pre-elaborados (I/M/P)), permite traer el detalle completo de artículos/ítems contados de un recuento (filtrable por categoría o búsqueda, ej. cristalería del último decomiso de BSU) y también las pre-altas pendientes.",
     parameters: {
       type: "OBJECT",
       properties: {

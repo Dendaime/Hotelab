@@ -1580,7 +1580,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    <button type="button" class="drawerSubItem" data-drawer-mov-sub="recepciones"><span>Planillas de recepción</span><span class="drawerOpenNewTab" data-open-new-tab="movimientos" data-open-new-sub="recepciones" title="Abrir en nueva pestaña">↗</span></button>
    <button type="button" class="drawerSubItem" data-drawer-mov-sub="preelab"><span>Mov. Pre-Elaborados</span><span class="drawerOpenNewTab" data-open-new-tab="movimientos" data-open-new-sub="preelab" title="Abrir en nueva pestaña">↗</span></button>
    <button type="button" class="drawerSubItem" data-drawer-mov-sub="produccion"><span>Mov. Producción</span><span class="drawerOpenNewTab" data-open-new-tab="movimientos" data-open-new-sub="produccion" title="Abrir en nueva pestaña">↗</span></button>
-   <button type="button" class="drawerSubItem" data-drawer-mov-sub="kardexvesta"><span>I/P Vesta</span><span class="drawerOpenNewTab" data-open-new-tab="movimientos" data-open-new-sub="kardexvesta" title="Abrir en nueva pestaña">↗</span></button>
+   <button type="button" class="drawerSubItem" data-drawer-mov-sub="kardexvesta"><span>I/M/P Vesta</span><span class="drawerOpenNewTab" data-open-new-tab="movimientos" data-open-new-sub="kardexvesta" title="Abrir en nueva pestaña">↗</span></button>
    <button type="button" class="drawerSubItem" data-drawer-mov-sub="bejerman"><span>Bienes de Uso (Bejerman)</span><span class="drawerOpenNewTab" data-open-new-tab="movimientos" data-open-new-sub="bejerman" title="Abrir en nueva pestaña">↗</span></button>
    <button type="button" class="drawerSubItem" data-drawer-mov-sub="cruce"><span>Cruce Mov. vs Recuentos</span><span class="drawerOpenNewTab" data-open-new-tab="movimientos" data-open-new-sub="cruce" title="Abrir en nueva pestaña">↗</span></button>
    <button type="button" class="drawerSubItem" data-drawer-mov-sub="kardex"><span>BSU Bejerman</span><span class="drawerOpenNewTab" data-open-new-tab="movimientos" data-open-new-sub="kardex" title="Abrir en nueva pestaña">↗</span></button>
@@ -1838,7 +1838,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
       <option value="">Todos los tipos</option>
       <option value="bienes_uso">Bienes de uso</option>
       <option value="decomiso_bienes_uso">Decomiso Bienes de uso</option>
-      <option value="insumos_preelaborados">Insumos / Pre-elaborados</option>
+      <option value="insumos_preelaborados">Insumos, mercadería y pre-elaborados (I/M/P)</option>
      </select>
      <select id="recEstadoFilter">
       <option value="">Todos los estados</option>
@@ -2211,7 +2211,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
      <button type="button" class="subNavTab active" data-mov-sub="recepciones">Planillas de recepción</button>
      <button type="button" class="subNavTab" data-mov-sub="preelab">Mov. Pre-Elaborados</button>
      <button type="button" class="subNavTab" data-mov-sub="produccion">Mov. Producción</button>
-     <button type="button" class="subNavTab" data-mov-sub="kardexvesta">I/P Vesta</button>
+     <button type="button" class="subNavTab" data-mov-sub="kardexvesta">I/M/P Vesta</button>
      <button type="button" class="subNavTab" data-mov-sub="bejerman">Bienes de Uso (Bejerman)</button>
      <button type="button" class="subNavTab" data-mov-sub="cruce">Cruce Mov. vs Recuentos</button>
      <button type="button" class="subNavTab" data-mov-sub="kardex">BSU Bejerman</button>
@@ -2223,7 +2223,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
      <option value="recepciones">Planillas de recepción</option>
      <option value="preelab">Mov. Pre-Elaborados</option>
      <option value="produccion">Mov. Producción</option>
-     <option value="kardexvesta">I/P Vesta</option>
+     <option value="kardexvesta">I/M/P Vesta</option>
      <option value="bejerman">Bienes de Uso (Bejerman)</option>
      <option value="cruce">Cruce Mov. vs Recuentos</option>
      <option value="kardex">BSU Bejerman</option>
@@ -2758,16 +2758,16 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
     </div>
    </div><!-- /movSubKardex -->
 
-   <!-- SUB-VISTA G: I/P VESTA (KARDEX + STOCK INSUMOS Y PRE-ELABORADOS) -->
+   <!-- SUB-VISTA G: I/M/P VESTA (KARDEX + STOCK INSUMOS, MERCADERÍA Y PRE-ELABORADOS) -->
    <div id="movSubKardexVesta" hidden>
     <div class="bejSyncBar">
      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <span><strong>I/P Vesta</strong></span>
+      <span><strong>I/M/P Vesta</strong></span>
       <div class="bejModeSwitch" id="kvModeSwitch" style="display:inline-flex;gap:4px">
        <button type="button" class="secondary sm active" data-kv-mode="kardex">Kardex</button>
-       <button type="button" class="secondary sm" data-kv-mode="stock">Stock I/P</button>
+       <button type="button" class="secondary sm" data-kv-mode="stock">Stock I/M/P</button>
       </div>
-      <span id="kvArtTitle" style="color:var(--muted)">Seleccioná un insumo o pre-elaborado para ver su mayor cronológico con saldo acumulado</span>
+      <span id="kvArtTitle" style="color:var(--muted)">Seleccioná un insumo, mercadería o pre-elaborado para ver su mayor cronológico con saldo acumulado</span>
      </div>
      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
       <button type="button" class="secondary sm" id="kvRefreshBtn">↻ Actualizar Vesta</button>
@@ -2777,7 +2777,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 
     <div id="kvErrorBox" class="notice warn" hidden></div>
 
-    <!-- MODO 1: KARDEX I/P VESTA -->
+    <!-- MODO 1: KARDEX I/M/P VESTA -->
     <div id="kvKardexArea">
      <section class="metrics" style="grid-template-columns:repeat(5,minmax(0,1fr))">
       <div class="metric"><div class="k">Saldo inicial</div><div class="v" id="kvMetIni">—</div></div>
@@ -2789,7 +2789,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 
      <div class="toolbar">
       <div class="kardexSearchWrap" id="kvSearchWrap">
-       <input id="kvArtSearch" placeholder="Buscar y elegir insumo o pre-elaborado por nombre o código…" autocomplete="off" style="width:100%">
+       <input id="kvArtSearch" placeholder="Buscar y elegir insumo, mercadería o pre-elaborado por nombre o código…" autocomplete="off" style="width:100%">
        <div id="kvSuggestBox" class="kardexSuggest" hidden></div>
       </div>
       <select id="kvOrigen" title="Filtrar por origen del movimiento en Vesta">
@@ -2803,7 +2803,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
      </div>
 
      <div class="meta">
-      <span id="kvCountLabel">Elegí un insumo o pre-elaborado para generar su Kardex</span>
+      <span id="kvCountLabel">Elegí un insumo, mercadería o pre-elaborado para generar su Kardex</span>
       <span>Orden cronológico (más antiguo → más reciente) · Última columna: Saldo Final al cierre del período</span>
      </div>
 
@@ -2823,22 +2823,22 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
        </thead>
        <tbody id="kvRows"></tbody>
       </table>
-      <div class="empty" id="kvEmpty">Buscá y seleccioná un insumo o pre-elaborado arriba para ver su Kardex de Vesta.</div>
+      <div class="empty" id="kvEmpty">Buscá y seleccioná un insumo, mercadería o pre-elaborado arriba para ver su Kardex de Vesta.</div>
      </div>
     </div>
 
-    <!-- MODO 2: STOCK I/P VESTA -->
+    <!-- MODO 2: STOCK I/M/P VESTA -->
     <div id="kvStockArea" hidden>
      <section class="metrics" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-      <div class="metric"><div class="k">Ítems I/P en vista</div><div class="v" id="kvStockMetItems">0</div></div>
+      <div class="metric"><div class="k">Ítems I/M/P en vista</div><div class="v" id="kvStockMetItems">0</div></div>
       <div class="metric"><div class="k">Insumos</div><div class="v teal" id="kvStockMetIns">0</div></div>
       <div class="metric"><div class="k">Pre-Elaborados</div><div class="v" id="kvStockMetPre">0</div></div>
      </section>
 
      <div class="toolbar">
       <input id="kvStockSearch" placeholder="Buscar por código, descripción, familia o grupo…" style="flex:1;min-width:220px">
-      <select id="kvStockTipoFilter" title="Filtrar por tipo de artículo I/P">
-       <option value="">Todos (Insumos y Pre-Elaborados)</option>
+      <select id="kvStockTipoFilter" title="Filtrar por tipo de artículo I/M/P">
+       <option value="">Todos (Insumos, mercadería y pre-elaborados)</option>
        <option value="insumo">Solo Insumos</option>
        <option value="preelaborado">Solo Pre-Elaborados</option>
       </select>
@@ -2848,7 +2848,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
      </div>
 
      <div class="meta">
-      <span id="kvStockCountLabel">Stock en vivo de Vesta (Insumos y Pre-Elaborados)</span>
+      <span id="kvStockCountLabel">Stock en vivo de Vesta (Insumos, mercadería y pre-elaborados)</span>
       <span>Tocá un artículo para abrir su Kardex cronológico</span>
      </div>
 
@@ -2866,7 +2866,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
        </thead>
        <tbody id="kvStockRows"></tbody>
       </table>
-      <div class="empty" id="kvStockEmpty" hidden>No hay insumos ni pre-elaborados que coincidan con los filtros.</div>
+      <div class="empty" id="kvStockEmpty" hidden>No hay insumos, mercadería ni pre-elaborados que coincidan con los filtros.</div>
      </div>
     </div>
    </div><!-- /movSubKardexVesta -->
@@ -3839,7 +3839,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
     <select id="recTipo">
      <option value="bienes_uso">Bienes de uso</option>
      <option value="decomiso_bienes_uso">Decomiso Bienes de uso</option>
-     <option value="insumos_preelaborados">Insumos / Pre-elaborados</option>
+     <option value="insumos_preelaborados">Insumos, mercadería y pre-elaborados (I/M/P)</option>
     </select>
    </div>
    <div id="recUnidadWrap">
@@ -3884,7 +3884,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
     <select id="impRecTipo">
      <option value="bienes_uso">Bienes de uso</option>
      <option value="decomiso_bienes_uso">Decomiso Bienes de uso</option>
-     <option value="insumos_preelaborados">Insumos / Pre-elaborados</option>
+     <option value="insumos_preelaborados">Insumos, mercadería y pre-elaborados (I/M/P)</option>
     </select>
    </div>
    <div id="impRecUnidadWrap">
@@ -4213,7 +4213,7 @@ function recTipoPill(tipo,unidad){
  const t=normalizeRecTipo(tipo);
  if(t==='insumos_preelaborados'){
   const uv=normalizeVestaUnit(u);
-  return `<span class="pill consolidado" style="white-space:nowrap" title="Insumos / Pre-elaborados · ${uv}">I/P · ${uv}</span>`;
+  return `<span class="pill consolidado" style="white-space:nowrap" title="Insumos, mercadería y pre-elaborados · ${uv}">I/M/P · ${uv}</span>`;
  }
  if(t==='decomiso_bienes_uso'){
   return `<span class="pill no" style="white-space:nowrap" title="Decomiso Bienes de uso · ${u}">Dec. BSU · ${u}</span>`;
@@ -4270,14 +4270,14 @@ async function loadVestaRecuentoCatalog(forceRefresh=false,unitArg=null){
  if(typeof loadVestaSession==='function' && !vestaSession?.accessToken)loadVestaSession();
  if(typeof loadVestaMwrSession==='function' && !vestaMwrSession?.cookie && !vestaMwrSession?.accessToken)loadVestaMwrSession();
  if(typeof isVestaUnitConnected==='function' && !isVestaUnitConnected(unit)){
-  updateStatus(`Conectá tu cuenta de ${uLabel} en Conexiones externas para cargar insumos y pre-elaborados.`,'var(--warn)');
+  updateStatus(`Conectá tu cuenta de ${uLabel} en Conexiones externas para cargar insumos, mercadería y pre-elaborados.`,'var(--warn)');
   return vestaCatalogByUnit[unit];
  }
 
  if(vestaCatalogLoadingByUnit[unit])return vestaCatalogByUnit[unit];
  vestaCatalogLoadingByUnit[unit]=true;
  if(btn)btn.disabled=true;
- updateStatus(`Sincronizando insumos y pre-elaborados desde ${uLabel}…`,'var(--muted)');
+ updateStatus(`Sincronizando insumos, mercadería y pre-elaborados desde ${uLabel}…`,'var(--muted)');
 
  try{
   const byCode=new Map();
@@ -5388,7 +5388,7 @@ function syncUrlAndTitle(){
   prealtas:'Hotelab · Pre-altas',
   compras:'Hotelab · Compras (ACGM)',
   movimientos:sub==='kardexvesta'
-   ?'Hotelab · I/P Vesta'
+   ?'Hotelab · I/M/P Vesta'
    :(sub==='kardex'
     ?'Hotelab · BSU Bejerman'
     :(sub==='cruce'
@@ -7396,7 +7396,7 @@ function openConsolidateModal(){
  }
  const tiposSel=[...new Set(selectedOpen.map(r=>normalizeRecTipo(r.tipo)))];
  if(tiposSel.length>1){
-  alert('No se pueden consolidar recuentos de distinto tipo (Bienes de uso, Decomiso Bienes de uso e Insumos / Pre-elaborados).');
+  alert('No se pueden consolidar recuentos de distinto tipo (Bienes de uso, Decomiso Bienes de uso e Insumos, mercadería y pre-elaborados).');
   return;
  }
  const unidadesSel=[...new Set(selectedOpen.map(r=>getRecuentoUnidad(r)))];
@@ -7497,7 +7497,7 @@ async function openRecuentoWork(r){
  if($('workVestaSyncToast'))$('workVestaSyncToast').hidden=true;
  if($('recArtSearch')){
   $('recArtSearch').placeholder=isVesta
-   ?'Buscar insumo o pre-elaborado de Vesta por código, nombre o grupo…'
+   ?'Buscar insumo, mercadería o pre-elaborado de Vesta por código, nombre o grupo…'
    :'Buscar por código, descripción o categoría…';
  }
 
@@ -22524,7 +22524,7 @@ if($('kardexOpenCatBtn'))$('kardexOpenCatBtn').addEventListener('click',()=>{
 });
 
 // ============================================================================
-// KARDEX VESTA (FICHA CRONOLÓGICA DE INSUMOS Y PRE-ELABORADOS)
+// KARDEX VESTA (FICHA CRONOLÓGICA DE INSUMOS, MERCADERÍA Y PRE-ELABORADOS)
 // ============================================================================
 let kvSelectedKey='';
 let kvArticlesIndex=[]; // [{ key, code, name, kind, movCount }]
@@ -22689,7 +22689,7 @@ async function initKardexVestaSub(forceReload=false){
  }
  renderKardexVesta();
  if(typeof kvMode!=='undefined' && kvMode==='stock'){
-  if($('kvArtTitle'))$('kvArtTitle').textContent=`Stock actual de Insumos y Pre-Elaborados en ${vestaUnitShortLabel(activeVestaUnit)}`;
+  if($('kvArtTitle'))$('kvArtTitle').textContent=`Stock actual de Insumos, mercadería y pre-elaborados en ${vestaUnitShortLabel(activeVestaUnit)}`;
   await loadVestaStockTab(forceReload);
  }
 }
@@ -22704,7 +22704,7 @@ function renderKardexVestaSuggestions(){
   : kvArticlesIndex.slice(0,40);
 
  if(!matches.length){
-  box.innerHTML='<div style="padding:10px 12px;font-size:12.5px;color:var(--muted)">No se encontraron insumos ni pre-elaborados con ese texto.</div>';
+  box.innerHTML='<div style="padding:10px 12px;font-size:12.5px;color:var(--muted)">No se encontraron insumos, mercadería ni pre-elaborados con ese texto.</div>';
   box.hidden=false;
   return;
  }
@@ -22785,11 +22785,11 @@ function renderKardexVesta(){
  const empty=$('kvEmpty');
 
  if(!data){
-  if($('kvArtTitle'))$('kvArtTitle').textContent='Seleccioná un insumo o pre-elaborado para ver su mayor cronológico con saldo acumulado';
+  if($('kvArtTitle'))$('kvArtTitle').textContent='Seleccioná un insumo, mercadería o pre-elaborado para ver su mayor cronológico con saldo acumulado';
   ['kvMetIni','kvMetEnt','kvMetSal','kvMetFin','kvMetStockVesta'].forEach(id=>{if($(id))$(id).textContent='—';});
   if($('kvCountLabel'))$('kvCountLabel').textContent=`${kvArticlesIndex.length} artículo(s) disponibles en Vesta · Elegí uno para generar su Kardex`;
   if(tbody)tbody.innerHTML='';
-  if(empty){empty.hidden=false;empty.textContent='Buscá y seleccioná un insumo o pre-elaborado arriba para ver su Kardex de Vesta.';}
+  if(empty){empty.hidden=false;empty.textContent='Buscá y seleccioná un insumo, mercadería o pre-elaborado arriba para ver su Kardex de Vesta.';}
   return;
  }
 
@@ -22858,7 +22858,7 @@ function renderKardexVesta(){
 
 function exportKardexVestaExcel(){
  const data=getKardexVestaData();
- if(!data){alert('Seleccioná primero un insumo o pre-elaborado para exportar su Kardex.');return;}
+ if(!data){alert('Seleccioná primero un insumo, mercadería o pre-elaborado para exportar su Kardex.');return;}
  const rows=[];
  if(data.desde || Math.abs(data.saldoInicial)>0.0001){
   rows.push({
@@ -22947,7 +22947,7 @@ function renderVestaStockTab(){
  if($('kvStockMetIns'))$('kvStockMetIns').textContent=insCnt.toLocaleString('es-AR');
  if($('kvStockMetPre'))$('kvStockMetPre').textContent=preCnt.toLocaleString('es-AR');
  if($('kvStockCountLabel')){
-  $('kvStockCountLabel').textContent=`${rows.length.toLocaleString('es-AR')} ítem(s) I/P en ${uLabel} (${insCnt} insumos · ${preCnt} pre-elaborados)`;
+  $('kvStockCountLabel').textContent=`${rows.length.toLocaleString('es-AR')} ítem(s) I/M/P en ${uLabel} (${insCnt} insumos · ${preCnt} pre-elaborados)`;
  }
 
  const tbody=$('kvStockRows');
@@ -23016,12 +23016,12 @@ async function loadVestaStockTab(forceRefresh=false){
  }
  if(kvStockLoading)return;
  kvStockLoading=true;
- if($('kvStockCountLabel'))$('kvStockCountLabel').textContent=`Consultando stock I/P en vivo de ${uLabel}…`;
+ if($('kvStockCountLabel'))$('kvStockCountLabel').textContent=`Consultando stock I/M/P en vivo de ${uLabel}…`;
  try{
   await loadVestaRecuentoCatalog(true,unit);
   renderVestaStockTab();
  }catch(e){
-  kvShowError(`Error consultando Stock I/P (${uLabel}): `+(e.message||e));
+  kvShowError(`Error consultando Stock I/M/P (${uLabel}): `+(e.message||e));
  }finally{
   kvStockLoading=false;
  }
@@ -23030,7 +23030,7 @@ async function loadVestaStockTab(forceRefresh=false){
 function exportVestaStockExcel(){
  if(!window.XLSX){alert('No se encontró la librería SheetJS (XLSX).');return;}
  const rows=getFilteredVestaStock();
- if(!rows.length){alert('No hay registros de Stock I/P en vista para exportar.');return;}
+ if(!rows.length){alert('No hay registros de Stock I/M/P en vista para exportar.');return;}
  const unit=normalizeVestaUnit(activeVestaUnit);
  const data=rows.map(it=>({
   'Unidad':unit,
@@ -23046,7 +23046,7 @@ function exportVestaStockExcel(){
  ws['!cols']=[{wch:8},{wch:14},{wch:42},{wch:15},{wch:18},{wch:22},{wch:10},{wch:14}];
  const wb=XLSX.utils.book_new();
  XLSX.utils.book_append_sheet(wb,ws,`Stock IP ${unit}`);
- XLSX.writeFile(wb,`Stock_IP_Vesta_${unit}_${new Date().toISOString().slice(0,10)}.xlsx`);
+ XLSX.writeFile(wb,`Stock_IMP_Vesta_${unit}_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
 
 async function switchKvMode(mode){
@@ -23056,8 +23056,8 @@ async function switchKvMode(mode){
  if($('kvStockArea'))$('kvStockArea').hidden=kvMode!=='stock';
  if($('kvArtTitle')){
   $('kvArtTitle').textContent=kvMode==='stock'
-   ? `Stock actual de Insumos y Pre-Elaborados en ${vestaUnitShortLabel(activeVestaUnit)}`
-   : 'Seleccioná un insumo o pre-elaborado para ver su mayor cronológico con saldo acumulado';
+   ? `Stock actual de Insumos, mercadería y pre-elaborados en ${vestaUnitShortLabel(activeVestaUnit)}`
+   : 'Seleccioná un insumo, mercadería o pre-elaborado para ver su mayor cronológico con saldo acumulado';
  }
  if(kvMode==='stock'){
   await loadVestaStockTab(false);
@@ -24349,7 +24349,7 @@ async function aiExecuteTool(name,args={}){
   };
  }
 
- // 4. Stock Vesta I/P
+ // 4. Stock Vesta I/M/P
  if(name==='consultar_stock_vesta_ip'){
   const units=aiResolveUnits(args?.unidad);
   const tipo=String(args?.tipo||'todos').toLowerCase();
@@ -24383,9 +24383,9 @@ async function aiExecuteTool(name,args={}){
    }catch(e){warnings.push(`Error stock ${unit}: ${e.message||e}`);}
   }
   return {
-   label:`Stock I/P Vesta (${units.join('+')})`,
-   sheetName:'Stock_IP_Vesta',
-   excelName:`Stock_IP_Vesta_${units.join('_')}`,
+   label:`Stock I/M/P Vesta (${units.join('+')})`,
+   sheetName:'Stock_IMP_Vesta',
+   excelName:`Stock_IMP_Vesta_${units.join('_')}`,
    rows,
    modelPayload:{unidades:units,tipo,total_items:rows.length,advertencias:warnings,items:rows.slice(0,120)}
   };
@@ -24601,7 +24601,7 @@ async function aiExecuteTool(name,args={}){
    if(tipoArg && tipoArg!=='todos'){
     if(tipoArg.includes('decomiso') && rTipo!=='decomiso_bienes_uso')return false;
     else if((tipoArg==='bienes_uso' || tipoArg==='bsu') && rTipo!=='bienes_uso')return false;
-    else if((tipoArg.includes('insumo') || tipoArg.includes('preelab') || tipoArg==='i/p') && rTipo!=='insumos_preelaborados')return false;
+    else if((tipoArg.includes('insumo') || tipoArg.includes('preelab') || tipoArg==='i/p' || tipoArg==='i/m/p' || tipoArg.includes('mercader')) && rTipo!=='insumos_preelaborados')return false;
    }
    if(unitArg && String(r.unidad_negocio||'').trim().toUpperCase()!==unitArg)return false;
    const nm=normTxt(typeof cleanRecuentoNombre==='function'?cleanRecuentoNombre(r.nombre):r.nombre);
@@ -24698,7 +24698,7 @@ const AI_TOOL_LABELS={
  consultar_movimientos_insumos_vesta:'Mov. de insumos (Vesta)',
  consultar_planillas_recepcion:'Planillas de recepción (Vesta)',
  consultar_movimientos_preelaborados:'Mov. Pre-Elaborados (Vesta)',
- consultar_stock_vesta_ip:'Stock I/P (Vesta)',
+ consultar_stock_vesta_ip:'Stock I/M/P (Vesta)',
  consultar_bejerman_bsu:'BSU (Bejerman)',
  consultar_compras_gastos_adm:'Compras y Gastos Adm.',
  consultar_planificacion_tareas:'Planificación / Eisenhower',

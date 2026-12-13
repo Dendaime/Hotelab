@@ -60,7 +60,7 @@ BEGIN
     FROM public.recuentos
     WHERE id = ANY(p_recuento_ids)
   ) > 1 THEN
-    RAISE EXCEPTION 'No se pueden consolidar recuentos de distinto tipo (Bienes de uso vs Insumos / Pre-elaborados)';
+    RAISE EXCEPTION 'No se pueden consolidar recuentos de distinto tipo (Bienes de uso vs Insumos, mercadería y pre-elaborados)';
   END IF;
 
   SELECT
