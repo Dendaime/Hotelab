@@ -1462,6 +1462,13 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
  .dashMiniGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .dashKpiVal{font-size:20px}
 }
+/* ===== MÓDULO CAJA (VESTA HMS / MWR) ===== */
+.cajaPill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;text-transform:capitalize;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+.cajaPill.venta,.cajaPill.ingreso,.cajaPill.ok,.cajaPill.cerrada{background:color-mix(in srgb,var(--accent2) 13%,transparent);color:var(--accent2);border-color:color-mix(in srgb,var(--accent2) 32%,transparent)}
+.cajaPill.egreso,.cajaPill.faltante{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger);border-color:color-mix(in srgb,var(--danger) 32%,transparent)}
+.cajaPill.sobrante,.cajaPill.abierta,.cajaPill.editado{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 34%,transparent)}
+.cajaSubNote{font-size:11px;color:var(--muted);line-height:1.25}
+#viewCaja .tablewrap table{min-width:860px}
 </style>
 <script>(function(){try{if(localStorage.getItem('hotelab_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0f171a');}}catch(e){}})();</script>
 </head>
@@ -1565,6 +1572,18 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    <span class="sideDrawerItemLeft"><span>Pre-altas pendientes</span></span>
   </button>
 
+  <button type="button" class="sideDrawerItem" id="drawerTabCaja" data-drawer-view="caja" hidden>
+   <span class="sideDrawerItemLeft"><span>Caja</span></span>
+   <span style="display:inline-flex;align-items:center;gap:4px">
+    <span class="drawerExpandBtn" data-drawer-toggle="drawerSubCaja" title="Desplegar submódulos de Caja">▸</span>
+    <span class="drawerOpenNewTab" data-open-new-tab="caja" title="Abrir Caja en nueva pestaña">↗</span>
+   </span>
+  </button>
+  <div class="drawerSubList" id="drawerSubCaja" hidden>
+   <button type="button" class="drawerSubItem" data-drawer-caja="movimientos"><span>Movimientos de caja</span><span class="drawerOpenNewTab" data-open-new-tab="caja" data-open-new-sub="movimientos" title="Abrir en nueva pestaña">↗</span></button>
+   <button type="button" class="drawerSubItem" data-drawer-caja="cierres"><span>Cierres de caja</span><span class="drawerOpenNewTab" data-open-new-tab="caja" data-open-new-sub="cierres" title="Abrir en nueva pestaña">↗</span></button>
+  </div>
+
   <button type="button" class="sideDrawerItem" id="drawerTabMovimientos" data-drawer-view="movimientos" hidden>
    <span class="sideDrawerItemLeft"><span>Insumos, Mercadería y Pre-elaborados</span></span>
    <span style="display:inline-flex;align-items:center;gap:4px">
@@ -1661,6 +1680,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    <button class="navTab" id="tabPrealtas" data-view="prealtas">
     Pre-altas pendientes <span class="badgeCount" id="prealtasBadge" hidden>0</span>
    </button>
+   <button class="navTab" id="tabCaja" data-view="caja">Caja</button>
    <button class="navTab" id="tabMovimientos" data-view="movimientos">Insumos, Mercadería y Pre-elaborados</button>
    <button class="navTab" id="tabCatalogo" data-view="catalogo">Bienes de uso</button>
    <button class="navTab" id="tabCompras" data-view="compras">Compras y gastos Adm.</button>
@@ -2543,6 +2563,144 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
   </div>
 
   <!-- VISTA 4: PLANIFICACIÓN (ESTILO MICROSOFT PLANNER) -->
+  <!-- VISTA CAJA (VESTA HMS / MWR) -->
+  <div id="viewCaja" hidden>
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+    <div class="subNavTabs" style="margin-bottom:0">
+     <button type="button" class="subNavTab active" data-caja-sub="movimientos">Movimientos de caja</button>
+     <button type="button" class="subNavTab" data-caja-sub="cierres">Cierres de caja</button>
+    </div>
+    <div class="dashPresets" id="cajaPresets">
+     <button type="button" class="dashPresetBtn" data-caja-preset="today">Hoy</button>
+     <button type="button" class="dashPresetBtn" data-caja-preset="7d">Últ. 7 días</button>
+     <button type="button" class="dashPresetBtn active" data-caja-preset="month">Mes actual</button>
+     <button type="button" class="dashPresetBtn" data-caja-preset="prev_month">Mes anterior</button>
+    </div>
+   </div>
+
+   <div id="cajaUnitBar" class="bejSyncBar" style="margin-bottom:12px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+     <span style="font-size:12.5px;color:var(--muted);font-weight:700">Unidad de negocio:</span>
+     <div style="display:inline-flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="auditChipBtn active" data-caja-unit="HMS">Vesta HMS · Manantial</button>
+      <button type="button" class="auditChipBtn" data-caja-unit="MWR">Vesta MWR · Maimará</button>
+     </div>
+    </div>
+    <span id="cajaUnitStatusBadge" style="font-size:12px;color:var(--muted)"></span>
+   </div>
+
+   <div id="cajaDisconnectedNotice" class="notice info" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap" hidden>
+    <span id="cajaDisconnectedText">Conectá tu cuenta de Vesta en <strong>Conexiones</strong> para consultar Caja.</span>
+    <button type="button" class="sm" id="cajaOpenConnBtn">Ir a Conexiones</button>
+   </div>
+
+   <div id="cajaErrorBox" class="notice warn" style="margin-bottom:10px" hidden></div>
+
+   <div class="toolbar" style="margin-bottom:10px">
+    <input type="date" id="cajaDesde" title="Fecha desde">
+    <input type="date" id="cajaHasta" title="Fecha hasta">
+    <input id="cajaSearch" style="flex:1;min-width:190px" placeholder="Buscar por comprobante, concepto, detalle, usuario, puesto o turno…">
+    <select id="cajaTipoFilter" title="Filtrar por tipo de movimiento">
+     <option value="">Todos los tipos</option>
+    </select>
+    <select id="cajaPagoFilter" title="Filtrar por medio de pago">
+     <option value="">Todos los medios</option>
+    </select>
+    <select id="cajaAgrupFilter" title="Filtrar por agrupación">
+     <option value="">Todas las agrup.</option>
+    </select>
+    <select id="cajaTurnoFilter" title="Filtrar por turno de caja">
+     <option value="">Todos los turnos</option>
+    </select>
+    <button type="button" class="sm" id="cajaBuscarBtn">Buscar</button>
+    <button type="button" class="secondary sm" id="cajaExportBtn">Exportar Excel</button>
+   </div>
+
+   <!-- SUB-VISTA A: MOVIMIENTOS DE CAJA -->
+   <div id="cajaSubMovimientos">
+    <section class="metrics" style="margin-bottom:10px">
+     <div class="metric"><div class="k">Ingresos / Ventas</div><div class="v teal" id="cajaMetIngresos">$ 0</div><div class="cajaSubNote" id="cajaMetIngresosSub">0 movs.</div></div>
+     <div class="metric"><div class="k">Egresos</div><div class="v" style="color:var(--danger)" id="cajaMetEgresos">$ 0</div><div class="cajaSubNote" id="cajaMetEgresosSub">0 movs.</div></div>
+     <div class="metric"><div class="k">Resultado neto</div><div class="v" id="cajaMetNeto">$ 0</div><div class="cajaSubNote" id="cajaMetNetoSub">Ingresos − Egresos</div></div>
+     <div class="metric"><div class="k">Movimientos en vista</div><div class="v" id="cajaMetCount">0</div><div class="cajaSubNote" id="cajaMetCountSub">Caja: 0 · Banco: 0</div></div>
+    </section>
+
+    <div class="status" style="margin-bottom:8px">
+     <span id="cajaMovCountLabel">Seleccioná una unidad conectada y consultá el período.</span>
+    </div>
+
+    <div class="tablewrap">
+     <table id="cajaMovTable">
+      <thead>
+       <tr>
+        <th>Fecha / Hora</th>
+        <th>Turno</th>
+        <th>Tipo</th>
+        <th>Comprobante</th>
+        <th>Concepto / Flujo</th>
+        <th>Detalle / Puesto</th>
+        <th>Medio / Agrup.</th>
+        <th>Usuario</th>
+        <th style="text-align:right">Monto</th>
+        <th style="text-align:right">Saldo</th>
+       </tr>
+      </thead>
+      <tbody id="cajaMovRows"></tbody>
+     </table>
+     <div class="empty" id="cajaMovEmpty" hidden>No hay movimientos de caja que coincidan con los filtros actuales.</div>
+    </div>
+   </div>
+
+   <!-- SUB-VISTA B: CIERRES DE CAJA -->
+   <div id="cajaSubCierres" hidden>
+    <section class="metrics" style="margin-bottom:10px">
+     <div class="metric"><div class="k">Turnos en vista</div><div class="v" id="cajaCieMetTotal">0</div><div class="cajaSubNote" id="cajaCieMetTotalSub">0 cerradas · 0 abiertas</div></div>
+     <div class="metric"><div class="k">Diferencia neta</div><div class="v" id="cajaCieMetDif">$ 0</div><div class="cajaSubNote" id="cajaCieMetDifSub">Suma de diferencias</div></div>
+     <div class="metric"><div class="k">Turnos con diferencia</div><div class="v" id="cajaCieMetConDif">0</div><div class="cajaSubNote" id="cajaCieMetConDifSub">0 sobrantes · 0 faltantes</div></div>
+     <div class="metric"><div class="k">Último saldo cierre</div><div class="v teal" id="cajaCieMetUltimo">—</div><div class="cajaSubNote" id="cajaCieMetUltimoSub">Turno más reciente</div></div>
+    </section>
+
+    <div class="status" style="margin-bottom:8px">
+     <span id="cajaCieCountLabel">Consultando cierres de caja…</span>
+    </div>
+
+    <div class="tablewrap">
+     <table id="cajaCierresTable">
+      <thead>
+       <tr>
+        <th>Turno</th>
+        <th>Apertura</th>
+        <th>Cierre</th>
+        <th>Usuario</th>
+        <th style="text-align:right">Saldo apertura</th>
+        <th style="text-align:right">Saldo cierre</th>
+        <th style="text-align:right">Saldo calculado</th>
+        <th style="text-align:right">Diferencia</th>
+        <th>Ajuste</th>
+        <th>Estado</th>
+        <th>Acción</th>
+       </tr>
+      </thead>
+      <tbody id="cajaCieRows"></tbody>
+     </table>
+     <div class="empty" id="cajaCieEmpty" hidden>No hay cierres de caja registrados para el período seleccionado.</div>
+    </div>
+   </div>
+  </div><!-- /viewCaja -->
+
+  <div id="cajaMovDetailModal" class="overlay">
+   <div class="modal" style="max-width:560px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+     <div>
+      <h2 id="cajaDetTitle" style="margin:0;font-size:16px">Detalle de movimiento</h2>
+      <div id="cajaDetSub" style="font-size:12px;color:var(--muted);margin-top:2px"></div>
+     </div>
+     <button type="button" class="secondary sm" data-close="cajaMovDetailModal">Cerrar</button>
+    </div>
+    <div id="cajaDetBody" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;font-size:12.5px"></div>
+   </div>
+  </div>
+
   <div id="viewPlanificacion" hidden>
    <section class="metrics">
     <div class="metric"><div class="k">Pendientes / En curso</div><div class="v teal" id="planMetricPending">0</div></div>
@@ -5403,7 +5561,7 @@ function getSavedTabRoute(){
 function buildHashUrl(view,sub,mode){
  const p=new URLSearchParams();
  if(view)p.set('view',view);
- if(view==='movimientos' && sub)p.set('sub',sub);
+ if((view==='movimientos' || view==='caja') && sub)p.set('sub',sub);
  if((view==='bsu_bejerman' || (view==='movimientos' && sub==='bejerman')) && mode)p.set('mode',mode);
  const base=location.href.split('#')[0];
  return `${base}#${p.toString()}`;
@@ -5412,7 +5570,9 @@ function buildHashUrl(view,sub,mode){
 function syncUrlAndTitle(){
  // No sobrescribir el hash ni la ruta guardada durante el arranque antes de resolver sesión editor
  if(!isEditor && !hasInitialEditorLanding)return;
- const sub=(activeView==='movimientos' && typeof activeMovSub!=='undefined')?activeMovSub:'';
+ const sub=activeView==='movimientos' && typeof activeMovSub!=='undefined'
+  ? activeMovSub
+  : (activeView==='caja' && typeof cajaState!=='undefined'?cajaState.sub:'');
  const mode=(activeView==='bsu_bejerman' && typeof bejMode!=='undefined')?bejMode:'';
  try{
   const newHash=buildHashUrl(activeView,sub,mode).split('#')[1]||'';
@@ -5430,6 +5590,7 @@ function syncUrlAndTitle(){
   recuentos:'Hotelab · Recuentos físicos',
   cruce:'Hotelab · Cruce Mov. vs Recuentos',
   prealtas:'Hotelab · Pre-altas',
+  caja:sub==='cierres'?'Hotelab · Cierres de caja':'Hotelab · Movimientos de caja',
   compras:'Hotelab · Compras (ACGM)',
   movimientos:sub==='kardexvesta'
    ?'Hotelab · I/M/P Vesta'
@@ -5452,6 +5613,7 @@ function switchView(view){
  $('tabCatalogo').classList.toggle('active',isBsuGroup);
  $('tabRecuentos').classList.toggle('active',isRecGroup);
  $('tabPrealtas').classList.toggle('active',view==='prealtas');
+ if($('tabCaja'))$('tabCaja').classList.toggle('active',view==='caja');
  $('tabPlanificacion').classList.toggle('active',view==='planificacion');
  $('tabMovimientos').classList.toggle('active',view==='movimientos');
  $('tabCompras').classList.toggle('active',view==='compras');
@@ -5459,6 +5621,7 @@ function switchView(view){
  $('drawerTabCatalogo').classList.toggle('active',isBsuGroup);
  $('drawerTabRecuentos').classList.toggle('active',isRecGroup);
  $('drawerTabPrealtas').classList.toggle('active',view==='prealtas');
+ if($('drawerTabCaja'))$('drawerTabCaja').classList.toggle('active',view==='caja');
  $('drawerTabPlanificacion').classList.toggle('active',view==='planificacion');
  $('drawerTabMovimientos').classList.toggle('active',view==='movimientos');
  $('drawerTabCompras').classList.toggle('active',view==='compras');
@@ -5474,6 +5637,7 @@ function switchView(view){
  $('viewRecuentos').hidden=view!=='recuentos';
  if($('viewCruce'))$('viewCruce').hidden=view!=='cruce';
  $('viewPrealtas').hidden=view!=='prealtas';
+ if($('viewCaja'))$('viewCaja').hidden=view!=='caja';
  $('viewPlanificacion').hidden=view!=='planificacion';
  $('viewMovimientos').hidden=view!=='movimientos';
  $('viewCompras').hidden=view!=='compras';
@@ -5486,6 +5650,7 @@ function switchView(view){
  if(view==='recuentos')loadRecuentos();
  if(view==='cruce' && typeof initCruceMovRecuentosSub==='function')initCruceMovRecuentosSub();
  if(view==='prealtas')loadPrealtasInbox();
+ if(view==='caja' && typeof initCajaView==='function')initCajaView();
  if(view==='bsu_bejerman' && typeof initBejermanSub==='function')initBejermanSub();
  if(view==='bsu_kardex' && typeof initKardexBejermanSub==='function')initKardexBejermanSub();
  if(view==='planificacion')loadPlannerModule();
@@ -5508,12 +5673,14 @@ function applyEditorUiState(){
  $('mainNav').hidden=!isEditor;
  if($('tabDashboard'))$('tabDashboard').hidden=!canCat;
  $('tabPrealtas').hidden=!canCat;
+ if($('tabCaja'))$('tabCaja').hidden=!canCat;
  $('tabPlanificacion').hidden=!canCat;
  $('tabMovimientos').hidden=!canCat;
  $('tabCompras').hidden=!canCat;
  if($('drawerTabDashboard'))$('drawerTabDashboard').hidden=!canCat;
  $('drawerTabRecuentos').hidden=!isEditor;
  $('drawerTabPrealtas').hidden=!canCat;
+ if($('drawerTabCaja'))$('drawerTabCaja').hidden=!canCat;
  $('drawerTabPlanificacion').hidden=!canCat;
  $('drawerTabMovimientos').hidden=!canCat;
  $('drawerTabCompras').hidden=!canCat;
@@ -5542,7 +5709,7 @@ function applyEditorUiState(){
   const hr=(INITIAL_HASH_ROUTE && INITIAL_HASH_ROUTE.view)
    ? INITIAL_HASH_ROUTE
    : (getHashRoute().view ? getHashRoute() : (saved||{}));
-  const validViews=['dashboard','planificacion','catalogo','bsu_bejerman','bsu_kardex','recuentos','cruce','prealtas','movimientos','compras'];
+  const validViews=['dashboard','planificacion','catalogo','bsu_bejerman','bsu_kardex','recuentos','cruce','prealtas','caja','movimientos','compras'];
   let targetView=(hr.view && validViews.includes(hr.view))?hr.view:(isAudit?'catalogo':'dashboard');
   // Compatibilidad con URLs antiguas de movimientos&sub=bejerman|cruce|kardex
   if(targetView==='movimientos' && (hr.sub==='bejerman'||hr.sub==='cruce'||hr.sub==='kardex')){
@@ -5559,6 +5726,9 @@ function applyEditorUiState(){
   if(targetView==='movimientos' && hr.sub && typeof switchMovSubTab==='function'){
    switchView('movimientos');
    switchMovSubTab(hr.sub);
+  }else if(targetView==='caja' && hr.sub && typeof switchCajaSub==='function'){
+   switchView('caja');
+   switchCajaSub(hr.sub);
   }else{
    switchView(targetView);
   }
@@ -25760,6 +25930,532 @@ function renderDashboard(){
 
 if($('tabDashboard'))$('tabDashboard').addEventListener('click',()=>switchView('dashboard'));
 if($('drawerTabDashboard'))$('drawerTabDashboard').addEventListener('click',()=>switchView('dashboard'));
+
+// ============================================================================
+// MÓDULO CAJA (VESTA HMS & VESTA MWR · MOVIMIENTOS + CIERRES DE CAJA)
+// ============================================================================
+const cajaState={
+ initialized:false,
+ loading:false,
+ unit:'HMS',         // 'HMS' | 'MWR'
+ sub:'movimientos',  // 'movimientos' | 'cierres'
+ preset:'month',
+ movRows:[],
+ cieRows:[],
+ lastKey:''
+};
+
+function cajaFmtMoney(v,moneda='ars'){
+ const n=Number(v);
+ if(!Number.isFinite(n))return '—';
+ const m=String(moneda||'ars').toLowerCase();
+ const sym=(m==='usd'||m==='u$s'||m==='dolar'||m==='dólar')?'US$':'$';
+ return `${sym} ${n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+}
+
+function cajaFmtDateTime(iso){
+ if(!iso)return '—';
+ const d=new Date(iso);
+ if(Number.isNaN(d.getTime()))return String(iso).slice(0,16).replace('T',' ');
+ return d.toLocaleString('es-AR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+
+function cajaIsEgreso(m){
+ const t=String(m?.tipo_movimiento||'').toLowerCase();
+ return t.includes('egreso') || t.includes('retiro') || t.includes('gasto');
+}
+
+function cajaShowError(msg){
+ const box=$('cajaErrorBox');
+ if(!box)return;
+ if(msg){box.hidden=false;box.textContent=msg;}
+ else{box.hidden=true;box.textContent='';}
+}
+
+function cajaUpdateUnitUI(){
+ const u=cajaState.unit;
+ document.querySelectorAll('#cajaUnitBar [data-caja-unit]').forEach(b=>{
+  b.classList.toggle('active',b.dataset.cajaUnit===u);
+ });
+ const conn=typeof isVestaUnitConnected==='function' && isVestaUnitConnected(u);
+ const uLabel=typeof vestaUnitShortLabel==='function'?vestaUnitShortLabel(u):`Vesta ${u}`;
+ if($('cajaUnitStatusBadge')){
+  $('cajaUnitStatusBadge').textContent=conn?`${uLabel} conectado`:`${uLabel} sin sesión activa`;
+  $('cajaUnitStatusBadge').style.color=conn?'var(--accent2)':'var(--warn)';
+ }
+ if($('cajaDisconnectedNotice')){
+  $('cajaDisconnectedNotice').hidden=conn;
+  if($('cajaDisconnectedText')){
+   $('cajaDisconnectedText').innerHTML=`Conectá tu cuenta de <strong>${esc(uLabel)}</strong> en <strong>Conexiones</strong> para consultar Caja.`;
+  }
+ }
+}
+
+function cajaApplyPreset(preset,shouldLoad=true){
+ cajaState.preset=preset;
+ const now=new Date();
+ const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ let desde='', hasta=dashFmtIso(today);
+ if(preset==='today'){
+  desde=dashFmtIso(today);
+ }else if(preset==='7d'){
+  const d=new Date(today);d.setDate(d.getDate()-6);
+  desde=dashFmtIso(d);
+ }else if(preset==='prev_month'){
+  desde=dashFmtIso(new Date(today.getFullYear(),today.getMonth()-1,1));
+  hasta=dashFmtIso(new Date(today.getFullYear(),today.getMonth(),0));
+ }else{
+  desde=dashFmtIso(new Date(today.getFullYear(),today.getMonth(),1));
+ }
+ if($('cajaDesde'))$('cajaDesde').value=desde;
+ if($('cajaHasta'))$('cajaHasta').value=hasta;
+ document.querySelectorAll('#cajaPresets .dashPresetBtn').forEach(b=>{
+  b.classList.toggle('active',b.dataset.cajaPreset===preset);
+ });
+ if(shouldLoad)loadCajaData(true);
+}
+
+function switchCajaSub(sub){
+ const s=(sub==='cierres')?'cierres':'movimientos';
+ cajaState.sub=s;
+ document.querySelectorAll('#viewCaja [data-caja-sub]').forEach(b=>{
+  b.classList.toggle('active',b.dataset.cajaSub===s);
+ });
+ document.querySelectorAll('[data-drawer-caja]').forEach(b=>{
+  b.classList.toggle('active',b.dataset.drawerCaja===s);
+ });
+ if($('cajaSubMovimientos'))$('cajaSubMovimientos').hidden=s!=='movimientos';
+ if($('cajaSubCierres'))$('cajaSubCierres').hidden=s!=='cierres';
+ const hideMovFilters=(s==='cierres');
+ ['cajaTipoFilter','cajaPagoFilter','cajaAgrupFilter'].forEach(id=>{
+  if($(id))$(id).hidden=hideMovFilters;
+ });
+ syncUrlAndTitle();
+ if(s==='cierres')renderCajaCierres();
+ else renderCajaMovimientos();
+}
+
+function initCajaView(){
+ if(!cajaState.initialized){
+  cajaState.initialized=true;
+  // Si solo MWR está conectado, arrancamos directamente en MWR
+  const hmsOk=typeof isVestaUnitConnected==='function' && isVestaUnitConnected('HMS');
+  const mwrOk=typeof isVestaUnitConnected==='function' && isVestaUnitConnected('MWR');
+  if(!hmsOk && mwrOk)cajaState.unit='MWR';
+  else if(typeof activeVestaUnit==='string' && (activeVestaUnit==='HMS'||activeVestaUnit==='MWR'))cajaState.unit=activeVestaUnit;
+
+  cajaApplyPreset('month',false);
+
+  document.querySelectorAll('#viewCaja [data-caja-sub]').forEach(btn=>{
+   btn.addEventListener('click',()=>switchCajaSub(btn.dataset.cajaSub));
+  });
+  document.querySelectorAll('#cajaPresets [data-caja-preset]').forEach(btn=>{
+   btn.addEventListener('click',()=>cajaApplyPreset(btn.dataset.cajaPreset,true));
+  });
+  document.querySelectorAll('#cajaUnitBar [data-caja-unit]').forEach(btn=>{
+   btn.addEventListener('click',()=>{
+    const u=btn.dataset.cajaUnit;
+    if(cajaState.unit===u)return;
+    cajaState.unit=u;
+    cajaState.movRows=[];
+    cajaState.cieRows=[];
+    cajaUpdateUnitUI();
+    loadCajaData(true);
+   });
+  });
+  if($('cajaOpenConnBtn'))$('cajaOpenConnBtn').addEventListener('click',()=>{
+   if($('drawerOpenConexionesBtn'))$('drawerOpenConexionesBtn').click();
+  });
+  if($('cajaBuscarBtn'))$('cajaBuscarBtn').addEventListener('click',()=>loadCajaData(true));
+  if($('cajaExportBtn'))$('cajaExportBtn').addEventListener('click',exportCajaExcel);
+  ['cajaSearch','cajaTipoFilter','cajaPagoFilter','cajaAgrupFilter','cajaTurnoFilter'].forEach(id=>{
+   const el=$(id);
+   if(!el)return;
+   const ev=id==='cajaSearch'?'input':'change';
+   el.addEventListener(ev,()=>{
+    if(cajaState.sub==='cierres')renderCajaCierres();
+    else renderCajaMovimientos();
+   });
+  });
+  const detModal=$('cajaMovDetailModal');
+  if(detModal){
+   detModal.querySelectorAll('[data-close="cajaMovDetailModal"]').forEach(b=>b.addEventListener('click',()=>hide('cajaMovDetailModal')));
+   detModal.addEventListener('click',e=>{if(e.target===detModal)hide('cajaMovDetailModal');});
+  }
+ }
+
+ cajaUpdateUnitUI();
+ switchCajaSub(cajaState.sub);
+ const desde=$('cajaDesde')?.value||'';
+ const hasta=$('cajaHasta')?.value||'';
+ const key=`${cajaState.unit}|${desde}|${hasta}|${isVestaUnitConnected(cajaState.unit)}`;
+ if(cajaState.lastKey!==key)loadCajaData(false);
+}
+
+async function loadCajaData(force=false){
+ const u=cajaState.unit;
+ cajaUpdateUnitUI();
+ cajaShowError('');
+ if(!(typeof isVestaUnitConnected==='function' && isVestaUnitConnected(u))){
+  cajaState.movRows=[];
+  cajaState.cieRows=[];
+  renderCajaMovimientos();
+  renderCajaCierres();
+  return;
+ }
+ if(cajaState.loading && !force)return;
+ cajaState.loading=true;
+ const desde=$('cajaDesde')?.value||'';
+ const hasta=$('cajaHasta')?.value||'';
+ const btn=$('cajaBuscarBtn');
+ if(btn){btn.disabled=true;btn.textContent='Consultando…';}
+ const uLabel=typeof vestaUnitShortLabel==='function'?vestaUnitShortLabel(u):`Vesta ${u}`;
+ if($('cajaMovCountLabel'))$('cajaMovCountLabel').textContent=`Consultando movimientos de caja en ${uLabel}…`;
+ if($('cajaCieCountLabel'))$('cajaCieCountLabel').textContent=`Consultando cierres de caja en ${uLabel}…`;
+
+ const qMov=new URLSearchParams();
+ if(desde)qMov.set('fechaDesdeMovimientos',desde);
+ if(hasta)qMov.set('fechaHastaMovimientos',hasta);
+ const qCie=new URLSearchParams();
+ if(desde)qCie.set('fechaDesdeCajas',desde);
+ if(hasta)qCie.set('fechaHastaCajas',hasta);
+
+ const parseList=json=>{
+  if(Array.isArray(json))return json;
+  if(Array.isArray(json?.data))return json.data;
+  if(Array.isArray(json?.rows))return json.rows;
+  return [];
+ };
+
+ const errs=[];
+ const [movRes,cieRes]=await Promise.all([
+  vestaFetchForUnit(u,`/movimientos-caja/movimientos?${qMov.toString()}`)
+   .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||`HTTP ${r.status}`);return parseList(j);})
+   .catch(e=>{errs.push('Movimientos: '+(e.message||e));return [];}),
+  vestaFetchForUnit(u,`/movimientos-caja/caja/cierres?${qCie.toString()}`)
+   .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||`HTTP ${r.status}`);return parseList(j);})
+   .catch(e=>{errs.push('Cierres: '+(e.message||e));return [];})
+ ]);
+
+ cajaState.movRows=movRes.sort((a,b)=>String(b.fecha_creacion||'').localeCompare(String(a.fecha_creacion||'')));
+ cajaState.cieRows=cieRes.sort((a,b)=>String(b.fecha_apertura||'').localeCompare(String(a.fecha_apertura||'')));
+ cajaState.lastKey=`${u}|${desde}|${hasta}|true`;
+ cajaState.loading=false;
+ if(btn){btn.disabled=false;btn.textContent='Buscar';}
+ if(errs.length)cajaShowError(`Error al consultar Caja (${uLabel}): `+errs.join(' · '));
+
+ cajaPopulateFilters();
+ renderCajaMovimientos();
+ renderCajaCierres();
+}
+
+function cajaPopulateFilters(){
+ const fill=(selId,allLabel,values)=>{
+  const sel=$(selId);
+  if(!sel)return;
+  const cur=sel.value;
+  const uniq=[...new Set(values.filter(Boolean).map(v=>String(v).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  sel.innerHTML=`<option value="">${allLabel}</option>`+uniq.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  if(uniq.includes(cur))sel.value=cur;
+ };
+ fill('cajaTipoFilter','Todos los tipos',cajaState.movRows.map(m=>m.tipo_movimiento));
+ fill('cajaPagoFilter','Todos los medios',cajaState.movRows.map(m=>m.tipo));
+ fill('cajaAgrupFilter','Todas las agrup.',cajaState.movRows.map(m=>m.agrupacion));
+ fill('cajaTurnoFilter','Todos los turnos',[
+  ...cajaState.movRows.map(m=>m.id_turno_caja),
+  ...cajaState.cieRows.map(c=>c.id_turno_caja)
+ ]);
+}
+
+function getFilteredCajaMovs(){
+ const q=dashNorm($('cajaSearch')?.value||'');
+ const fTipo=$('cajaTipoFilter')?.value||'';
+ const fPago=$('cajaPagoFilter')?.value||'';
+ const fAgrup=$('cajaAgrupFilter')?.value||'';
+ const fTurno=$('cajaTurnoFilter')?.value||'';
+ return cajaState.movRows.filter(m=>{
+  if(fTipo && String(m.tipo_movimiento||'').trim()!==fTipo)return false;
+  if(fPago && String(m.tipo||'').trim()!==fPago)return false;
+  if(fAgrup && String(m.agrupacion||'').trim()!==fAgrup)return false;
+  if(fTurno && String(m.id_turno_caja||'').trim()!==fTurno)return false;
+  if(q){
+   const hay=dashNorm([
+    m.codigo_factura,m.conceptos,m.detalle,m.detalle_flujo,m.puesto,
+    m.nombre_usuario,m.tipo,m.agrupacion,m.id_turno_caja,
+    m.tipo_movimiento,m.descripcion_codigo,m.proveedor,m.razon_social
+   ].join(' '));
+   if(!hay.includes(q))return false;
+  }
+  return true;
+ });
+}
+
+function getFilteredCajaCierres(){
+ const q=dashNorm($('cajaSearch')?.value||'');
+ const fTurno=$('cajaTurnoFilter')?.value||'';
+ return cajaState.cieRows.filter(c=>{
+  if(fTurno && String(c.id_turno_caja||'').trim()!==fTurno)return false;
+  if(q){
+   const hay=dashNorm([c.id_turno_caja,c.nombre_usuario,c.estado,c.estado_ajuste].join(' '));
+   if(!hay.includes(q))return false;
+  }
+  return true;
+ });
+}
+
+function openCajaMovDetail(m){
+ if(!m)return;
+ $('cajaDetTitle').textContent=`Movimiento #${m.id_movimiento_caja??'—'} · ${m.codigo_factura||'Sin comprobante'}`;
+ $('cajaDetSub').textContent=`Turno ${m.id_turno_caja||'—'} · ${cajaFmtDateTime(m.fecha_creacion)} · ${m.nombre_usuario||'—'}`;
+ const fields=[
+  ['Tipo de movimiento',m.tipo_movimiento||'—'],
+  ['Código / Rubro',`${m.tipo_codigo||''}${m.descripcion_codigo?` · ${m.descripcion_codigo}`:''}`||'—'],
+  ['Monto',`${cajaFmtMoney(m.monto,m.moneda)} (${String(m.moneda||'ars').toUpperCase()})`],
+  ['Saldo resultante',cajaFmtMoney(m.saldo,m.moneda)],
+  ['Medio de pago',m.tipo||'—'],
+  ['Agrupación',m.agrupacion||'—'],
+  ['Concepto',m.conceptos||'—'],
+  ['Flujo',m.detalle_flujo||'—'],
+  ['Detalle',m.detalle||'—'],
+  ['Puesto / Persona',m.puesto||'—'],
+  ['Proveedor / Razón social',m.proveedor||m.razon_social||'—'],
+  ['CUIT',m.cuit||'—'],
+  ['Vuelto',Number(m.vuelto||0)?cajaFmtMoney(m.vuelto,m.moneda):'—'],
+  ['Ediciones',String(m.cantidad_ediciones??0)]
+ ];
+ if(m.cantidad_billetes!=null || m.tipo_cambio!=null){
+  fields.push(['Detalle moneda extranjera',`${m.cantidad_billetes??'—'} billetes × ${m.denominacion??'—'} (TC: ${m.tipo_cambio??'—'})`]);
+ }
+ $('cajaDetBody').innerHTML=fields.map(([k,v])=>`
+  <div style="background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 10px">
+   <div style="font-size:10px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:2px">${esc(k)}</div>
+   <div style="font-weight:600;color:var(--text);word-break:break-word">${esc(String(v))}</div>
+  </div>
+ `).join('');
+ show('cajaMovDetailModal');
+}
+
+function renderCajaMovimientos(){
+ const rows=getFilteredCajaMovs();
+ let ingSum=0, ingCnt=0, egrSum=0, egrCnt=0, cajaCnt=0, bancoCnt=0;
+ rows.forEach(m=>{
+  const amt=Number(m.monto||0);
+  if(cajaIsEgreso(m)){egrSum+=amt;egrCnt++;}
+  else{ingSum+=amt;ingCnt++;}
+  const ag=String(m.agrupacion||'').toLowerCase();
+  if(ag.includes('banco'))bancoCnt++;
+  else cajaCnt++;
+ });
+ const neto=ingSum-egrSum;
+ if($('cajaMetIngresos'))$('cajaMetIngresos').textContent=cajaFmtMoney(ingSum);
+ if($('cajaMetIngresosSub'))$('cajaMetIngresosSub').textContent=`${ingCnt} movimiento(s)`;
+ if($('cajaMetEgresos'))$('cajaMetEgresos').textContent=cajaFmtMoney(egrSum);
+ if($('cajaMetEgresosSub'))$('cajaMetEgresosSub').textContent=`${egrCnt} movimiento(s)`;
+ if($('cajaMetNeto')){
+  $('cajaMetNeto').textContent=cajaFmtMoney(neto);
+  $('cajaMetNeto').style.color=neto>=0?'var(--accent2)':'var(--danger)';
+ }
+ if($('cajaMetCount'))$('cajaMetCount').textContent=String(rows.length);
+ if($('cajaMetCountSub'))$('cajaMetCountSub').textContent=`Caja: ${cajaCnt} · Banco: ${bancoCnt}`;
+
+ const uLabel=typeof vestaUnitShortLabel==='function'?vestaUnitShortLabel(cajaState.unit):`Vesta ${cajaState.unit}`;
+ if($('cajaMovCountLabel')){
+  $('cajaMovCountLabel').textContent=`${rows.length} movimiento(s) en ${uLabel} (de ${cajaState.movRows.length} en el período)`;
+ }
+
+ const tbody=$('cajaMovRows');
+ const empty=$('cajaMovEmpty');
+ if(!tbody)return;
+ if(!rows.length){
+  tbody.innerHTML='';
+  if(empty)empty.hidden=false;
+  return;
+ }
+ if(empty)empty.hidden=true;
+ tbody.innerHTML=rows.map((m,i)=>{
+  const isEg=cajaIsEgreso(m);
+  const tipoCls=isEg?'egreso':(String(m.tipo_movimiento||'').toLowerCase().includes('venta')?'venta':'ingreso');
+  const edits=Number(m.cantidad_ediciones||0);
+  const detMain=m.detalle && m.detalle!=='Sin detalle'?m.detalle:'';
+  const detSub=m.puesto || m.proveedor || m.razon_social || '';
+  return `
+   <tr data-caja-mov-idx="${i}" style="cursor:pointer">
+    <td style="white-space:nowrap">${esc(cajaFmtDateTime(m.fecha_creacion))}</td>
+    <td style="white-space:nowrap"><span class="code">#${esc(m.id_turno_caja||'—')}</span></td>
+    <td>
+     <span class="cajaPill ${tipoCls}">${esc(m.tipo_movimiento||'—')}</span>
+     ${edits>0?`<span class="cajaPill editado" style="margin-left:3px" title="Movimiento editado ${edits} vez/veces">Ed. ×${edits}</span>`:''}
+    </td>
+    <td style="white-space:nowrap"><span class="code">${esc(m.codigo_factura||'—')}</span></td>
+    <td>
+     <div style="font-weight:600">${esc(m.conceptos||'—')}</div>
+     ${m.detalle_flujo?`<div class="cajaSubNote">${esc(m.detalle_flujo)}</div>`:''}
+    </td>
+    <td>
+     <div>${esc(detMain||'—')}</div>
+     ${detSub?`<div class="cajaSubNote">${esc(detSub)}</div>`:''}
+    </td>
+    <td>
+     <div style="text-transform:capitalize">${esc(m.tipo||'—')}</div>
+     ${m.agrupacion?`<div class="cajaSubNote" style="text-transform:capitalize">${esc(m.agrupacion)}</div>`:''}
+    </td>
+    <td style="text-transform:capitalize;white-space:nowrap">${esc(m.nombre_usuario||'—')}</td>
+    <td style="text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;color:${isEg?'var(--danger)':'var(--accent2)'}">${isEg?'− ':''}${esc(cajaFmtMoney(m.monto,m.moneda))}</td>
+    <td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(m.saldo,m.moneda))}</td>
+   </tr>
+  `;
+ }).join('');
+ tbody.querySelectorAll('tr[data-caja-mov-idx]').forEach(tr=>{
+  tr.addEventListener('click',()=>{
+   const idx=Number(tr.dataset.cajaMovIdx);
+   if(rows[idx])openCajaMovDetail(rows[idx]);
+  });
+ });
+}
+
+function renderCajaCierres(){
+ const rows=getFilteredCajaCierres();
+ let cerradas=0, abiertas=0, difNet=0, sobrantes=0, faltantes=0;
+ rows.forEach(c=>{
+  const est=String(c.estado||'').toLowerCase();
+  if(est.includes('abiert'))abiertas++;
+  else cerradas++;
+  const dif=Number(c.diferencia||0);
+  difNet+=dif;
+  const aj=String(c.estado_ajuste||'').toLowerCase();
+  if(aj.includes('sobr'))sobrantes++;
+  else if(aj.includes('falt'))faltantes++;
+  else if(Math.abs(dif)>0.009){if(dif>0)sobrantes++;else faltantes++;}
+ });
+
+ if($('cajaCieMetTotal'))$('cajaCieMetTotal').textContent=String(rows.length);
+ if($('cajaCieMetTotalSub'))$('cajaCieMetTotalSub').textContent=`${cerradas} cerradas · ${abiertas} abiertas`;
+ if($('cajaCieMetDif')){
+  $('cajaCieMetDif').textContent=cajaFmtMoney(difNet);
+  $('cajaCieMetDif').style.color=Math.abs(difNet)<0.01?'var(--accent2)':(difNet>0?'var(--warn)':'var(--danger)');
+ }
+ if($('cajaCieMetConDif'))$('cajaCieMetConDif').textContent=String(sobrantes+faltantes);
+ if($('cajaCieMetConDifSub'))$('cajaCieMetConDifSub').textContent=`${sobrantes} sobrantes · ${faltantes} faltantes`;
+ if($('cajaCieMetUltimo')){
+  const last=rows[0];
+  $('cajaCieMetUltimo').textContent=last?cajaFmtMoney(last.saldo_cierre):'—';
+  if($('cajaCieMetUltimoSub'))$('cajaCieMetUltimoSub').textContent=last?`Turno #${last.id_turno_caja} · ${last.nombre_usuario||''}`:'Sin cierres';
+ }
+
+ const uLabel=typeof vestaUnitShortLabel==='function'?vestaUnitShortLabel(cajaState.unit):`Vesta ${cajaState.unit}`;
+ if($('cajaCieCountLabel')){
+  $('cajaCieCountLabel').textContent=`${rows.length} cierre(s) de caja en ${uLabel}`;
+ }
+
+ const tbody=$('cajaCieRows');
+ const empty=$('cajaCieEmpty');
+ if(!tbody)return;
+ if(!rows.length){
+  tbody.innerHTML='';
+  if(empty)empty.hidden=false;
+  return;
+ }
+ if(empty)empty.hidden=true;
+ tbody.innerHTML=rows.map(c=>{
+  const dif=Number(c.diferencia||0);
+  const aj=String(c.estado_ajuste||'ok').toLowerCase();
+  const ajCls=aj.includes('falt')?'faltante':(aj.includes('sobr')?'sobrante':'ok');
+  const est=String(c.estado||'').toLowerCase();
+  const estCls=est.includes('abiert')?'abierta':'cerrada';
+  return `
+   <tr>
+    <td style="white-space:nowrap"><span class="code">#${esc(c.id_turno_caja||'—')}</span></td>
+    <td style="white-space:nowrap">${esc(cajaFmtDateTime(c.fecha_apertura))}</td>
+    <td style="white-space:nowrap">${esc(cajaFmtDateTime(c.fecha_cierre))}</td>
+    <td style="text-transform:capitalize;white-space:nowrap">${esc(c.nombre_usuario||'—')}</td>
+    <td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(c.saldo_apertura))}</td>
+    <td style="text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(c.saldo_cierre))}</td>
+    <td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(c.saldo_calculado))}</td>
+    <td style="text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;color:${Math.abs(dif)<0.01?'var(--accent2)':(dif>0?'var(--warn)':'var(--danger)')}">${esc(cajaFmtMoney(dif))}</td>
+    <td><span class="cajaPill ${ajCls}">${esc(c.estado_ajuste||'OK')}</span></td>
+    <td><span class="cajaPill ${estCls}">${esc(c.estado||'—')}</span></td>
+    <td><button type="button" class="secondary sm" data-caja-ver-turno="${esc(c.id_turno_caja||'')}">Ver movs.</button></td>
+   </tr>
+  `;
+ }).join('');
+ tbody.querySelectorAll('[data-caja-ver-turno]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+   const t=btn.dataset.cajaVerTurno;
+   if($('cajaTurnoFilter'))$('cajaTurnoFilter').value=t;
+   switchCajaSub('movimientos');
+  });
+ });
+}
+
+function exportCajaExcel(){
+ if(typeof XLSX==='undefined'){alert('Librería Excel no disponible.');return;}
+ const unit=cajaState.unit;
+ const stamp=new Date().toISOString().slice(0,10);
+ if(cajaState.sub==='cierres'){
+  const rows=getFilteredCajaCierres();
+  if(!rows.length){alert('No hay cierres en vista para exportar.');return;}
+  const data=rows.map(c=>({
+   Unidad:unit,
+   Turno:c.id_turno_caja||'',
+   Apertura:cajaFmtDateTime(c.fecha_apertura),
+   Cierre:cajaFmtDateTime(c.fecha_cierre),
+   Usuario:c.nombre_usuario||'',
+   Saldo_Apertura:Number(c.saldo_apertura||0),
+   Saldo_Cierre:Number(c.saldo_cierre||0),
+   Saldo_Calculado:Number(c.saldo_calculado||0),
+   Diferencia:Number(c.diferencia||0),
+   Ajuste:c.estado_ajuste||'',
+   Estado:c.estado||''
+  }));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Cierres_Caja');
+  XLSX.writeFile(wb,`Caja_Cierres_${unit}_${stamp}.xlsx`);
+  return;
+ }
+ const rows=getFilteredCajaMovs();
+ if(!rows.length){alert('No hay movimientos en vista para exportar.');return;}
+ const data=rows.map(m=>({
+  Unidad:unit,
+  ID:m.id_movimiento_caja??'',
+  Fecha:cajaFmtDateTime(m.fecha_creacion),
+  Turno:m.id_turno_caja||'',
+  Tipo:m.tipo_movimiento||'',
+  Comprobante:m.codigo_factura||'',
+  Concepto:m.conceptos||'',
+  Flujo:m.detalle_flujo||'',
+  Detalle:m.detalle||'',
+  Puesto:m.puesto||'',
+  Medio_Pago:m.tipo||'',
+  Agrupacion:m.agrupacion||'',
+  Moneda:String(m.moneda||'ars').toUpperCase(),
+  Monto:Number(m.monto||0),
+  Saldo:Number(m.saldo||0),
+  Usuario:m.nombre_usuario||'',
+  Proveedor:m.proveedor||m.razon_social||'',
+  Ediciones:Number(m.cantidad_ediciones||0)
+ }));
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Movimientos_Caja');
+ XLSX.writeFile(wb,`Caja_Movimientos_${unit}_${stamp}.xlsx`);
+}
+
+if($('tabCaja'))$('tabCaja').addEventListener('click',()=>switchView('caja'));
+if($('drawerTabCaja'))$('drawerTabCaja').addEventListener('click',()=>switchView('caja'));
+document.querySelectorAll('[data-drawer-caja]').forEach(btn=>{
+ btn.addEventListener('click',e=>{
+  if(e.target.closest('[data-open-new-tab]'))return;
+  const sub=btn.dataset.drawerCaja||'movimientos';
+  if(e.ctrlKey||e.metaKey){
+   e.preventDefault();
+   openHotelitoNewTab('caja',sub);
+   closeSideDrawer();
+   return;
+  }
+  switchView('caja');
+  switchCajaSub(sub);
+  closeSideDrawer();
+ });
+});
 
 cfgLoad();
 </script>
