@@ -3185,23 +3185,19 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
        <div style="margin-bottom:7px">
         <label style="font-size:11px;font-weight:700;color:var(--muted)">Firma / Autoriza</label>
         <input id="cortDetFirma" style="width:100%;padding:5px 8px;font-size:12px" placeholder="Ej. Florencia Manzur · Sin firma · Autoriza Daniel Manzur">
-        <div class="cortQuickTags">
-         <button type="button" class="cortQuickTag" data-cort-firma="Sin firma">Sin firma</button>
-         <button type="button" class="cortQuickTag" data-cort-firma="Florencia Manzur">Florencia Manzur</button>
-         <button type="button" class="cortQuickTag" data-cort-firma="Daniel Manzur">Daniel Manzur</button>
-         <button type="button" class="cortQuickTag" data-cort-firma="Fernando Manzur">Fernando Manzur</button>
-        </div>
        </div>
        <div>
         <label style="font-size:11px;font-weight:700;color:var(--muted)">Observación / Motivo / Diferencia con comprobante físico</label>
-        <textarea id="cortDetObsInput" rows="2" style="width:100%;font-size:12px;min-height:48px" placeholder="Ej. Traslado de insumos · Importe en comp. físico de $384.000 · SIN COMPROBANTE"></textarea>
-        <div class="cortQuickTags">
-         <button type="button" class="cortQuickTag" data-cort-obs="SIN COMPROBANTE">SIN COMPROBANTE</button>
-         <button type="button" class="cortQuickTag" data-cort-obs="SIN INFORMACION">SIN INFORMACION</button>
-         <button type="button" class="cortQuickTag" data-cort-obs="CONSUMO X2">CONSUMO X2</button>
-         <button type="button" class="cortQuickTag" data-cort-obs="Importe en comprobante físico: $">Dif. importe físico</button>
-         <button type="button" class="cortQuickTag" data-cort-obs="Revisar importes del sistema">Revisar importes</button>
-        </div>
+        <select id="cortDetObsInput" style="width:100%;padding:5px 8px;font-size:12px">
+         <option value="">— Sin observación —</option>
+         <option value="SIN COMPROBANTE">SIN COMPROBANTE</option>
+         <option value="SIN INFORMACION">SIN INFORMACION</option>
+         <option value="CONSUMO X2">CONSUMO X2</option>
+         <option value="Diferencia de importe en comprobante físico">Diferencia de importe en comprobante físico</option>
+         <option value="Revisar importes del sistema">Revisar importes del sistema</option>
+         <option value="Sin firma">Sin firma</option>
+         <option value="Traslado de insumos">Traslado de insumos</option>
+        </select>
        </div>
       </div>
      </div>
@@ -3216,7 +3212,7 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
         <input type="file" id="cortDetCamInput" accept="image/*" capture="environment" hidden>
         <div id="cortViewerImgCtrls" style="display:inline-flex;align-items:center;gap:4px" hidden>
          <button type="button" class="vDetToolBtn" id="cortZoomOutBtn" title="Alejar">−</button>
-         <span id="cortZoomPct" class="vDetZoomPct">100%</span>
+         <span id="cortZoomPct" class="vDetZoomPct">250%</span>
          <button type="button" class="vDetToolBtn" id="cortZoomInBtn" title="Acercar">+</button>
          <button type="button" class="vDetToolBtn" id="cortRotateBtn" title="Rotar 90°">↻</button>
          <button type="button" class="vDetToolBtn" id="cortViewerDelBtn" title="Eliminar foto actual" style="color:var(--danger)">✕</button>
@@ -27951,7 +27947,7 @@ const cortState={
  draftFotos:[],
  draftTagId:'',
  viewerIdx:0,
- viewerZoom:1,
+ viewerZoom:2.5,
  viewerRot:0,
  mobileOpen:false,
  mobileFilter:'SIN_FOTO', // 'SIN_FOTO' | 'ALL' | 'CON_FOTO'
@@ -28625,9 +28621,52 @@ function initCortesiasView(){
   if($('cortDetCamInput'))$('cortDetCamInput').addEventListener('change',e=>{cortHandleModalPhotoFiles(e.target.files);e.target.value='';});
   if($('cortDetPhotoInput'))$('cortDetPhotoInput').addEventListener('change',e=>{cortHandleModalPhotoFiles(e.target.files);e.target.value='';});
   if($('cortZoomOutBtn'))$('cortZoomOutBtn').addEventListener('click',()=>{cortState.viewerZoom=Math.max(0.5,Math.round((cortState.viewerZoom-0.25)*100)/100);cortApplyViewerTransform();});
-  if($('cortZoomInBtn'))$('cortZoomInBtn').addEventListener('click',()=>{cortState.viewerZoom=Math.min(3.5,Math.round((cortState.viewerZoom+0.25)*100)/100);cortApplyViewerTransform();});
+  if($('cortZoomInBtn'))$('cortZoomInBtn').addEventListener('click',()=>{cortState.viewerZoom=Math.min(5,Math.round((cortState.viewerZoom+0.25)*100)/100);cortApplyViewerTransform();});
   if($('cortRotateBtn'))$('cortRotateBtn').addEventListener('click',()=>{cortState.viewerRot=(cortState.viewerRot+90)%360;cortApplyViewerTransform();});
   if($('cortViewerDelBtn'))$('cortViewerDelBtn').addEventListener('click',cortDeleteActiveViewerPhoto);
+  if($('cortDetObsInput'))$('cortDetObsInput').addEventListener('change',e=>{
+   const v=e.target.value||'';
+   if(v==='SIN COMPROBANTE'){cortState.draftTagId='ctag_sin_comp';cortRenderDetTagBtn();}
+   else if(v==='Sin firma'){cortState.draftTagId='ctag_sin_firma';cortRenderDetTagBtn();}
+   else if(v.startsWith('Diferencia de importe')){cortState.draftTagId='ctag_dif';cortRenderDetTagBtn();}
+  });
+  const vCanvas=$('cortViewerCanvas');
+  if(vCanvas){
+   vCanvas.addEventListener('wheel',e=>{
+    if(!$('cortViewerActiveImg'))return;
+    e.preventDefault();
+    const delta=e.deltaY<0?0.25:-0.25;
+    const prevZ=cortState.viewerZoom||2.5;
+    const nextZ=Math.max(0.5,Math.min(5,Math.round((prevZ+delta)*100)/100));
+    if(nextZ===prevZ)return;
+    const rect=vCanvas.getBoundingClientRect();
+    const ox=(vCanvas.scrollLeft+e.clientX-rect.left)/(vCanvas.scrollWidth||1);
+    const oy=(vCanvas.scrollTop+e.clientY-rect.top)/(vCanvas.scrollHeight||1);
+    cortState.viewerZoom=nextZ;
+    cortApplyViewerTransform();
+    vCanvas.scrollLeft=Math.max(0,ox*vCanvas.scrollWidth-(e.clientX-rect.left));
+    vCanvas.scrollTop=Math.max(0,oy*vCanvas.scrollHeight-(e.clientY-rect.top));
+   },{passive:false});
+   let panActive=false, panStartX=0, panStartY=0, panScrollL=0, panScrollT=0;
+   vCanvas.addEventListener('mousedown',e=>{
+    if(e.button!==0 || !$('cortViewerActiveImg'))return;
+    panActive=true;
+    panStartX=e.clientX; panStartY=e.clientY;
+    panScrollL=vCanvas.scrollLeft; panScrollT=vCanvas.scrollTop;
+    vCanvas.style.cursor='grabbing';
+    e.preventDefault();
+   });
+   window.addEventListener('mousemove',e=>{
+    if(!panActive)return;
+    vCanvas.scrollLeft=panScrollL-(e.clientX-panStartX);
+    vCanvas.scrollTop=panScrollT-(e.clientY-panStartY);
+   });
+   window.addEventListener('mouseup',()=>{
+    if(!panActive)return;
+    panActive=false;
+    vCanvas.style.cursor=$('cortViewerActiveImg')?'grab':'';
+   });
+  }
 
   const m=$('cortDetModal');
   if(m){
@@ -29473,7 +29512,7 @@ async function openCortComandaDetail(cmd){
  cortState.draftFotos=Array.isArray(ctrl.fotos)?ctrl.fotos.map(f=>({...f})):[];
  cortState.draftTagId=cortInferTagIdFromCtrl(ctrl);
  cortState.viewerIdx=0;
- cortState.viewerZoom=1;
+ cortState.viewerZoom=2.5;
  cortState.viewerRot=0;
 
  const list=cortState.activeComandasList||[];
@@ -29508,7 +29547,17 @@ async function openCortComandaDetail(cmd){
  `;
 
  if($('cortDetFirma'))$('cortDetFirma').value=ctrl.firma||'';
- if($('cortDetObsInput'))$('cortDetObsInput').value=ctrl.observacion||'';
+ const obsEl=$('cortDetObsInput');
+ if(obsEl){
+  const v=String(ctrl.observacion||'').trim();
+  obsEl.querySelectorAll('option[data-custom-obs]').forEach(o=>o.remove());
+  if(v && !Array.from(obsEl.options).some(o=>o.value===v)){
+   const opt=document.createElement('option');
+   opt.value=v; opt.textContent=v; opt.dataset.customObs='1';
+   obsEl.appendChild(opt);
+  }
+  obsEl.value=v;
+ }
  if($('cortDetObsSaved'))$('cortDetObsSaved').hidden=true;
  if($('cortTagPop'))$('cortTagPop').hidden=true;
 
@@ -29615,12 +29664,20 @@ function cortUpdateSplitSumBar(){
 
 function cortApplyViewerTransform(){
  const img=$('cortViewerActiveImg');
- if(img){
-  img.style.transform=`scale(${cortState.viewerZoom}) rotate(${cortState.viewerRot}deg)`;
- }
- if($('cortZoomPct'))$('cortZoomPct').textContent=`${Math.round(cortState.viewerZoom*100)}%`;
  const canvas=$('cortViewerCanvas');
- if(canvas)canvas.classList.toggle('scroll-mode',cortState.viewerZoom>1.01);
+ const z=cortState.viewerZoom||2.5;
+ if(img){
+  img.style.width=`${Math.round(z*100)}%`;
+  img.style.maxWidth='none';
+  img.style.maxHeight='none';
+  img.style.height='auto';
+  img.style.transform=cortState.viewerRot?`rotate(${cortState.viewerRot}deg)`:'none';
+ }
+ if($('cortZoomPct'))$('cortZoomPct').textContent=`${Math.round(z*100)}%`;
+ if(canvas){
+  canvas.classList.toggle('scroll-mode',z>1.01);
+  canvas.style.cursor=img?'grab':'';
+ }
 }
 
 async function cortDeleteActiveViewerPhoto(){
@@ -29650,6 +29707,7 @@ async function cortRenderModalPhotos(){
   if(nameEl)nameEl.textContent='Sin comprobante adjunto';
   if(ctrls)ctrls.hidden=true;
   canvas.classList.remove('scroll-mode');
+  canvas.style.cursor='';
   canvas.innerHTML=`
    <div class="vDetEmpty">
     <div style="font-weight:700;color:var(--text)">Sin fotos adjuntas todavía</div>
@@ -29665,7 +29723,7 @@ async function cortRenderModalPhotos(){
   tabs.querySelectorAll('[data-cort-vtab]').forEach(b=>{
    b.addEventListener('click',()=>{
     cortState.viewerIdx=Number(b.dataset.cortVtab)||0;
-    cortState.viewerZoom=1;
+    cortState.viewerZoom=2.5;
     cortState.viewerRot=0;
     cortRenderModalPhotos();
    });
@@ -29680,9 +29738,9 @@ async function cortRenderModalPhotos(){
   canvas.innerHTML='<div class="vDetEmpty">No se pudo cargar la imagen del comprobante.</div>';
   return;
  }
- canvas.innerHTML=`<img id="cortViewerActiveImg" src="${esc(url)}" alt="Comprobante físico" style="cursor:zoom-in" title="Clic para abrir en pantalla completa">`;
+ canvas.innerHTML=`<img id="cortViewerActiveImg" src="${esc(url)}" alt="Comprobante físico" draggable="false" title="Arrastrá para mover · Rueda para zoom · Doble clic para pantalla completa">`;
  cortApplyViewerTransform();
- $('cortViewerActiveImg')?.addEventListener('click',()=>{
+ $('cortViewerActiveImg')?.addEventListener('dblclick',()=>{
   cortOpenPhotoLightbox(active.path,`${cortState.activeComanda?.comprobante||''} · Foto ${cortState.viewerIdx+1}/${fotos.length}`);
  });
 }
@@ -29726,7 +29784,7 @@ async function cortHandleModalPhotoFiles(fileList){
   const added=await cortUploadPhotosForComanda(cmd,fileList);
   cortState.draftFotos=[...(cortState.draftFotos||[]),...added];
   cortState.viewerIdx=Math.max(0,cortState.draftFotos.length-1);
-  cortState.viewerZoom=1;
+  cortState.viewerZoom=2.5;
   cortState.viewerRot=0;
   await cortRenderModalPhotos();
   await cortSaveActiveComanda(false,true);
