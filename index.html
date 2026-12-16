@@ -1585,18 +1585,27 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 .cortPhotoBtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:11px;font-weight:700;cursor:pointer;min-height:0}
 .cortPhotoBtn.has{background:rgba(57,132,93,.13);border-color:rgba(57,132,93,.35);color:var(--accent2)}
 .cortPhotoBtn:hover{border-color:var(--accent)}
-.cortModalDialog{max-width:760px!important;width:calc(100vw - 24px);padding:16px 18px!important;max-height:92vh;overflow-y:auto}
+#cortDetModal .vDetLeftPane > *{flex-shrink:0;min-width:0;max-width:100%}
+#cortDetModal .vDetSplit{grid-template-columns:minmax(0,1.08fr) minmax(0,0.92fr)}
+#cortDetModal .cortSecBox{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:0}
+#cortDetModal .vDetViewerPane{background:var(--panel2)}
+html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
+.cortHeroStrip{display:grid;grid-template-columns:1.2fr 1fr 0.8fr;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.cortHeroStrip .k{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.35px;color:var(--muted)}
+.cortHeroStrip .v{font-size:13.5px;font-weight:800;color:var(--text);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .cortSecBox{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:10px}
-.cortSecTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
-.cortSecTitle strong{font-size:12.5px}
-.cortSplitRow{display:grid;grid-template-columns:1.3fr 1fr 1.15fr 110px 30px;gap:6px;align-items:center;margin-bottom:6px}
-.cortSplitRow input,.cortSplitRow select{padding:6px 8px!important;font-size:12px!important;min-height:0!important;width:100%}
-.cortSplitDelBtn{width:28px;height:28px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--danger);cursor:pointer;font-weight:800}
-.cortSplitSumBar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);flex-wrap:wrap}
-.cortPhotoStrip{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.cortPhotoCard{position:relative;width:82px;height:82px;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:var(--panel);cursor:pointer;flex-shrink:0}
-.cortPhotoCard img{width:100%;height:100%;object-fit:cover;display:block}
-.cortPhotoDel{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:99px;border:0;background:rgba(189,75,69,.92);color:#fff;font-size:11px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+.cortSecTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.cortSecTitle strong{font-size:12px}
+.cortSplitRow{display:grid;grid-template-columns:1.3fr 1fr 1.15fr 102px 28px;gap:5px;align-items:center;margin-bottom:5px}
+.cortSplitRow input,.cortSplitRow select{padding:5px 7px!important;font-size:12px!important;min-height:0!important;width:100%}
+.cortSplitDelBtn{width:26px;height:26px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--danger);cursor:pointer;font-weight:800}
+.cortSplitSumBar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;margin-top:5px;padding-top:5px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.cortTagOpt{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border:0;border-radius:7px;background:transparent;color:var(--text);font-size:12px;font-weight:600;cursor:pointer;text-align:left}
+.cortTagOpt:hover{background:var(--hover-bg);color:var(--hover-ink)}
+.cortTagOpt.active{background:rgba(37,139,141,.13);color:var(--accent)}
+.cortTagSwatches{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cortTagSwatch{width:22px;height:22px;border-radius:99px;border:2px solid transparent;cursor:pointer;padding:0}
+.cortTagSwatch.active{border-color:var(--text);transform:scale(1.1)}
 .cortQuickTags{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
 .cortQuickTag{border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px;cursor:pointer}
 .cortQuickTag:hover{border-color:var(--accent);color:var(--text)}
@@ -2952,6 +2961,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
       <button type="button" class="cortDropItem" id="cortOpenQrBtn">QR Fotos móvil</button>
       <button type="button" class="cortDropItem" id="cortSyncCtrlBtn">Sincronizar fotos</button>
       <button type="button" class="cortDropItem" id="cortAutoDesayunosBtn">Imputar desayunos</button>
+      <button type="button" class="cortDropItem" id="cortManageTagsBtn">Gestionar etiquetas</button>
      </div>
     </div>
     <div class="cortDropWrap" id="cortExportWrap">
@@ -2976,23 +2986,23 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
      <table id="cortComandasTable" style="width:100%;min-width:0!important;table-layout:fixed;font-size:11.5px">
       <colgroup>
        <col style="width:8%">
-       <col style="width:13%">
-       <col style="width:13%">
-       <col style="width:15%">
-       <col style="width:18%">
+       <col style="width:12%">
+       <col style="width:17%">
+       <col style="width:14%">
+       <col style="width:14%">
        <col style="width:10%">
-       <col style="width:15%">
+       <col style="width:17%">
        <col style="width:8%">
       </colgroup>
       <thead>
        <tr>
         <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="fecha"><span class="lbl">Fecha</span><span class="ico">▾</span></button></th>
         <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="comprobante"><span class="lbl">Comprobante</span><span class="ico">▾</span></button></th>
-        <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="pos"><span class="lbl">POS Original</span><span class="ico">▾</span></button></th>
-        <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="sector"><span class="lbl">Sector (Grupo)</span><span class="ico">▾</span></button></th>
-        <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="usuario"><span class="lbl">Usuario(s) / Área</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="usuario"><span class="lbl">Usuario</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="area"><span class="lbl">Área</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="sector"><span class="lbl">Sector</span><span class="ico">▾</span></button></th>
         <th style="text-align:right"><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="monto" style="justify-content:flex-end;width:100%"><span class="lbl">Importe TOTVS</span><span class="ico">▾</span></button></th>
-        <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="estado"><span class="lbl">Firma / Estado</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="etiqueta"><span class="lbl">Etiqueta / Firma</span><span class="ico">▾</span></button></th>
         <th style="text-align:center"><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="fotos" style="justify-content:center;width:100%"><span class="lbl">Fotos</span><span class="ico">▾</span></button></th>
        </tr>
       </thead>
@@ -3077,109 +3087,155 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
   <datalist id="cortUsersDatalist"></datalist>
   <datalist id="cortAreasDatalist"></datalist>
 
-  <!-- MODAL AUDITORÍA / IMPUTACIÓN / DESDOBLAMIENTO / FOTOS DE COMPROBANTE -->
+  <!-- MODAL AUDITORÍA / IMPUTACIÓN / DESDOBLAMIENTO / FOTOS DE COMPROBANTE (ESTILO PLANILLAS) -->
   <div id="cortDetModal" class="overlay">
-   <div class="dialog cortModalDialog">
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px">
-     <div style="min-width:0">
-      <h2 id="cortDetTitle" style="margin:0;font-size:16.5px;line-height:1.25">Comprobante</h2>
-      <div id="cortDetSub" style="font-size:12px;color:var(--muted);margin-top:3px"></div>
+   <div class="dialog wide vDetDialog">
+    <div class="vDetHead">
+     <div class="vDetHeadMain">
+      <h2 id="cortDetTitle">Comprobante</h2>
+      <p id="cortDetSub">—</p>
      </div>
-     <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-      <button type="button" class="secondary sm" id="cortDetPrevBtn" title="Comprobante anterior">◂</button>
-      <button type="button" class="secondary sm" id="cortDetNextBtn" title="Comprobante siguiente">▸</button>
+     <div class="vDetHeadActs">
+      <button type="button" class="vDetCatBtn" id="cortDetTagBtn" title="Asignar o cambiar etiqueta">
+       <span class="acgmCatDot" style="width:8px;height:8px;flex:0 0 8px;background:var(--line)"></span>
+       <span class="vDetCatBtnLabel">Sin etiqueta</span>
+       <span style="font-size:10px;opacity:.7">▾</span>
+      </button>
+      <div class="vDetNavGrp">
+       <button type="button" class="vDetNavBtn" id="cortDetPrevBtn" title="Comprobante anterior" aria-label="Comprobante anterior">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+       </button>
+       <span id="cortDetNavCount" class="vDetNavCnt">1 / 1</span>
+       <button type="button" class="vDetNavBtn" id="cortDetNextBtn" title="Comprobante siguiente" aria-label="Comprobante siguiente">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+       </button>
+      </div>
+      <button type="button" class="secondary sm" id="cortDetSaveBtn">Guardar</button>
+      <button type="button" class="sm" id="cortDetSaveNextBtn">Guardar y siguiente ▸</button>
       <button type="button" class="secondary sm" data-close="cortDetModal">Cerrar</button>
      </div>
     </div>
 
-    <div id="cortDetHero" class="cajaDetHero" style="margin:0 0 10px"></div>
+    <div class="vDetSplit">
+     <!-- PANEL IZQUIERDO: RESUMEN + ÍTEMS + IMPUTACIÓN + CONTROL -->
+     <div class="vDetLeftPane">
+      <div id="cortDetHero" class="cortHeroStrip"></div>
 
-    <!-- Respaldo fotográfico (visible arriba para auditar contra el comprobante físico) -->
-    <div class="cortSecBox">
-     <div class="cortSecTitle">
-      <strong>Fotos del comprobante físico <span id="cortDetPhotoCount" style="color:var(--muted);font-weight:600">(0)</span></strong>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-       <input type="file" id="cortDetPhotoInput" accept="image/*" multiple hidden>
-       <input type="file" id="cortDetCamInput" accept="image/*" capture="environment" hidden>
-       <button type="button" class="secondary sm" id="cortDetCamBtn">Sacar foto</button>
-       <button type="button" class="secondary sm" id="cortDetUploadBtn">Adjuntar imagen</button>
+      <!-- Ítems consumidos (visible de golpe de vista) -->
+      <div class="cortSecBox">
+       <div class="cortSecTitle" style="margin-bottom:4px">
+        <strong>Ítems consumidos en TOTVS POS <span id="cortDetItemsCnt" style="color:var(--muted);font-weight:600"></span></strong>
+       </div>
+       <div id="cortDetItemsWrap" style="max-height:142px;overflow-y:auto"></div>
       </div>
-     </div>
-     <div id="cortDetPhotoStatus" style="font-size:11.5px;color:var(--muted)">Sin fotos adjuntas todavía. También podés cargarlas rápido desde el celular con el botón QR Fotos Móvil.</div>
-     <div id="cortDetPhotoStrip" class="cortPhotoStrip"></div>
-    </div>
 
-    <!-- Ítems consumidos (plegable compacto) -->
-    <details class="acgmDetails" id="cortDetItemsDetails" style="margin:0 0 10px">
-     <summary><span>Ítems consumidos en TOTVS POS <span id="cortDetItemsCnt" style="color:var(--muted);font-weight:500"></span></span></summary>
-     <div id="cortDetItemsWrap" style="max-height:190px;overflow-y:auto;padding:6px 8px"></div>
-    </details>
-
-    <!-- Imputación y Desdoblamiento -->
-    <div class="cortSecBox">
-     <div class="cortSecTitle">
-      <strong>Imputación contable / Prorrateo (manda importe TOTVS)</strong>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-       <button type="button" class="secondary sm" id="cortSplitEqualBtn" title="Dividir el importe TOTVS en partes iguales entre las filas">Dividir igual</button>
-       <button type="button" class="secondary sm" id="cortSplitAddBtn">+ Desdoblar</button>
+      <!-- Imputación y Desdoblamiento -->
+      <div class="cortSecBox">
+       <div class="cortSecTitle">
+        <strong>Imputación contable / Prorrateo (manda importe TOTVS)</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+         <button type="button" class="secondary sm" id="cortSplitEqualBtn" title="Dividir el importe TOTVS en partes iguales entre las filas">Dividir igual</button>
+         <button type="button" class="secondary sm" id="cortSplitAddBtn">+ Desdoblar</button>
+        </div>
+       </div>
+       <div style="display:grid;grid-template-columns:1.3fr 1fr 1.15fr 102px 28px;gap:5px;font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:4px;padding:0 2px">
+        <span>Usuario (control)</span><span>Área</span><span>Sector</span><span style="text-align:right">Monto ($)</span><span></span>
+       </div>
+       <div id="cortSplitsWrap"></div>
+       <div class="cortSplitSumBar">
+        <span id="cortSplitSumStatus" style="font-weight:700"></span>
+        <span style="color:var(--muted)">El total imputado debe coincidir con TOTVS POS.</span>
+       </div>
       </div>
-     </div>
-     <div style="display:grid;grid-template-columns:1.3fr 1fr 1.15fr 110px 30px;gap:6px;font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:4px;padding:0 2px">
-      <span>Usuario (consumidor real)</span><span>Área</span><span>Sector</span><span style="text-align:right">Monto ($)</span><span></span>
-     </div>
-     <div id="cortSplitsWrap"></div>
-     <div class="cortSplitSumBar">
-      <span id="cortSplitSumStatus" style="font-weight:700"></span>
-      <span style="color:var(--muted)">El total imputado debe coincidir con TOTVS POS.</span>
-     </div>
-    </div>
 
-    <!-- Control documental -->
-    <div class="cortSecBox">
-     <div class="cortSecTitle">
-      <strong>Control contra comprobante físico</strong>
-      <span id="cortDetObsSaved" style="font-size:11.5px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
-     </div>
-     <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-bottom:8px">
-      <div>
-       <label style="font-size:11px;font-weight:700;color:var(--muted)">Estado de auditoría</label>
-       <select id="cortDetEstado" style="width:100%;padding:6px 8px;font-size:12px">
-        <option value="ok">Clasificado OK</option>
-        <option value="sin_clasificar">Sin clasificar / Pendiente</option>
-        <option value="a_confirmar">A confirmar</option>
-        <option value="a_verificar">A verificar</option>
-        <option value="sin_comprobante">Sin comprobante físico</option>
-       </select>
-      </div>
-      <div>
-       <label style="font-size:11px;font-weight:700;color:var(--muted)">Firma / Autoriza</label>
-       <input id="cortDetFirma" style="width:100%;padding:6px 8px;font-size:12px" placeholder="Ej. Florencia Manzur · Sin firma · Autoriza Daniel Manzur">
-       <div class="cortQuickTags">
-        <button type="button" class="cortQuickTag" data-cort-firma="Sin firma">Sin firma</button>
-        <button type="button" class="cortQuickTag" data-cort-firma="Florencia Manzur">Florencia Manzur</button>
-        <button type="button" class="cortQuickTag" data-cort-firma="Daniel Manzur">Daniel Manzur</button>
-        <button type="button" class="cortQuickTag" data-cort-firma="Fernando Manzur">Fernando Manzur</button>
+      <!-- Control documental contra comprobante físico -->
+      <div class="cortSecBox">
+       <div class="cortSecTitle">
+        <strong>Control contra comprobante físico</strong>
+        <span id="cortDetObsSaved" style="font-size:11.5px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
+       </div>
+       <div style="margin-bottom:7px">
+        <label style="font-size:11px;font-weight:700;color:var(--muted)">Firma / Autoriza</label>
+        <input id="cortDetFirma" style="width:100%;padding:5px 8px;font-size:12px" placeholder="Ej. Florencia Manzur · Sin firma · Autoriza Daniel Manzur">
+        <div class="cortQuickTags">
+         <button type="button" class="cortQuickTag" data-cort-firma="Sin firma">Sin firma</button>
+         <button type="button" class="cortQuickTag" data-cort-firma="Florencia Manzur">Florencia Manzur</button>
+         <button type="button" class="cortQuickTag" data-cort-firma="Daniel Manzur">Daniel Manzur</button>
+         <button type="button" class="cortQuickTag" data-cort-firma="Fernando Manzur">Fernando Manzur</button>
+        </div>
+       </div>
+       <div>
+        <label style="font-size:11px;font-weight:700;color:var(--muted)">Observación / Motivo / Diferencia con comprobante físico</label>
+        <textarea id="cortDetObsInput" rows="2" style="width:100%;font-size:12px;min-height:48px" placeholder="Ej. Traslado de insumos · Importe en comp. físico de $384.000 · SIN COMPROBANTE"></textarea>
+        <div class="cortQuickTags">
+         <button type="button" class="cortQuickTag" data-cort-obs="SIN COMPROBANTE">SIN COMPROBANTE</button>
+         <button type="button" class="cortQuickTag" data-cort-obs="SIN INFORMACION">SIN INFORMACION</button>
+         <button type="button" class="cortQuickTag" data-cort-obs="CONSUMO X2">CONSUMO X2</button>
+         <button type="button" class="cortQuickTag" data-cort-obs="Importe en comprobante físico: $">Dif. importe físico</button>
+         <button type="button" class="cortQuickTag" data-cort-obs="Revisar importes del sistema">Revisar importes</button>
+        </div>
        </div>
       </div>
      </div>
-     <div>
-      <label style="font-size:11px;font-weight:700;color:var(--muted)">Observación / Motivo / Diferencia con comprobante físico</label>
-      <textarea id="cortDetObsInput" rows="2" style="width:100%;font-size:12px" placeholder="Ej. Traslado de insumos · Importe en comp. físico de $384.000 · SIN COMPROBANTE"></textarea>
-      <div class="cortQuickTags">
-       <button type="button" class="cortQuickTag" data-cort-obs="SIN COMPROBANTE">SIN COMPROBANTE</button>
-       <button type="button" class="cortQuickTag" data-cort-obs="SIN INFORMACION">SIN INFORMACION</button>
-       <button type="button" class="cortQuickTag" data-cort-obs="CONSUMO X2">CONSUMO X2</button>
-       <button type="button" class="cortQuickTag" data-cort-obs="Importe en comprobante físico: $">Dif. importe físico</button>
-       <button type="button" class="cortQuickTag" data-cort-obs="Revisar importes del sistema">Revisar importes</button>
+
+     <!-- PANEL DERECHO: VISOR GRANDE DE COMPROBANTE FÍSICO -->
+     <div class="vDetViewerPane">
+      <div id="cortViewerDocTabs" class="vDetDocTabs" hidden></div>
+      <div class="vDetViewerBar">
+       <span id="cortViewerDocName" class="vDetDocName">Sin comprobante adjunto</span>
+       <div class="vDetViewerCtrls">
+        <input type="file" id="cortDetPhotoInput" accept="image/*" multiple hidden>
+        <input type="file" id="cortDetCamInput" accept="image/*" capture="environment" hidden>
+        <div id="cortViewerImgCtrls" style="display:inline-flex;align-items:center;gap:4px" hidden>
+         <button type="button" class="vDetToolBtn" id="cortZoomOutBtn" title="Alejar">−</button>
+         <span id="cortZoomPct" class="vDetZoomPct">100%</span>
+         <button type="button" class="vDetToolBtn" id="cortZoomInBtn" title="Acercar">+</button>
+         <button type="button" class="vDetToolBtn" id="cortRotateBtn" title="Rotar 90°">↻</button>
+         <button type="button" class="vDetToolBtn" id="cortViewerDelBtn" title="Eliminar foto actual" style="color:var(--danger)">✕</button>
+        </div>
+        <button type="button" class="secondary sm" id="cortDetCamBtn">Sacar foto</button>
+        <button type="button" class="secondary sm" id="cortDetUploadBtn">Adjuntar</button>
+       </div>
+      </div>
+      <div id="cortViewerCanvas" class="vDetCanvas">
+       <div class="vDetEmpty">
+        <div style="font-weight:700;color:var(--text)">Sin fotos adjuntas todavía</div>
+        <div>Adjuntá una imagen acá o cargalas rápido desde el celular con <strong>Acciones → QR Fotos móvil</strong>.</div>
+       </div>
       </div>
      </div>
     </div>
+   </div>
+  </div>
 
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:6px">
-     <button type="button" class="secondary sm" data-close="cortDetModal">Cancelar</button>
-     <div style="display:flex;gap:8px">
-      <button type="button" class="secondary sm" id="cortDetSaveBtn">Guardar</button>
-      <button type="button" class="sm" id="cortDetSaveNextBtn">Guardar y siguiente ▸</button>
+  <!-- POPOVER SELECTOR DE ETIQUETA (CORTESÍAS) -->
+  <div id="cortTagPop" class="cajaColPop" hidden style="width:236px;z-index:260"></div>
+
+  <!-- MODAL GESTIÓN DE ETIQUETAS (CORTESÍAS) -->
+  <div id="cortTagModal" class="overlay">
+   <div class="dialog" style="max-width:460px;padding:18px 20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px">
+     <h2 style="margin:0;font-size:16.5px">Etiquetas de Control de Cortesías</h2>
+     <button type="button" class="secondary sm" data-close="cortTagModal">Cerrar</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 12px">Al asignar una etiqueta a un comprobante controlado, toda la fila se pintará del color de esa etiqueta.</p>
+    <div id="cortTagList" style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;margin-bottom:12px"></div>
+    <div style="border-top:1px solid var(--line);padding-top:10px">
+     <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px">Nueva etiqueta</div>
+     <div style="display:flex;gap:6px;align-items:center">
+      <input id="cortNewTagName" placeholder="Nombre de la etiqueta…" style="flex:1;padding:6px 8px;font-size:12.5px">
+      <input id="cortNewTagColor" type="color" value="#39845d" style="width:38px;height:32px;padding:2px;border-radius:8px;cursor:pointer">
+      <button type="button" class="sm" id="cortAddTagBtn">+ Agregar</button>
+     </div>
+     <div class="cortTagSwatches" id="cortTagSwatches">
+      <button type="button" class="cortTagSwatch" data-swatch="#39845d" style="background:#39845d" title="Verde"></button>
+      <button type="button" class="cortTagSwatch" data-swatch="#258b8d" style="background:#258b8d" title="Turquesa"></button>
+      <button type="button" class="cortTagSwatch" data-swatch="#2f6fb3" style="background:#2f6fb3" title="Azul"></button>
+      <button type="button" class="cortTagSwatch" data-swatch="#7c5cbf" style="background:#7c5cbf" title="Violeta"></button>
+      <button type="button" class="cortTagSwatch" data-swatch="#c97a16" style="background:#c97a16" title="Ámbar"></button>
+      <button type="button" class="cortTagSwatch" data-swatch="#bd4b45" style="background:#bd4b45" title="Rojo"></button>
+      <button type="button" class="cortTagSwatch" data-swatch="#b84a62" style="background:#b84a62" title="Bordó"></button>
+      <button type="button" class="cortTagSwatch" data-swatch="#60717a" style="background:#60717a" title="Gris"></button>
      </div>
     </div>
    </div>
@@ -16042,7 +16098,7 @@ async function loadAcgmAuditState(){
    const resMap={};
    metaRows.forEach(r=>{
     const rk=String(r.registro_key||'');
-    if(rk.startsWith('prealta_vista:') || rk.startsWith('notif_read:') || rk.startsWith('vesta_item_mark:') || rk.startsWith('cortesia_ctrl:') || rk.startsWith('cortesia_maestro:') || rk.startsWith('cortesia_hist:'))return;
+    if(rk.startsWith('prealta_vista:') || rk.startsWith('notif_read:') || rk.startsWith('vesta_item_mark:') || rk.startsWith('cortesia_ctrl:') || rk.startsWith('cortesia_maestro:') || rk.startsWith('cortesia_hist:') || rk.startsWith('cortesia_tags:') || rk.startsWith('cortesia_qr_batch:'))return;
     if(rk.startsWith('acgm_resumen:')){
      const origKey=rk.slice('acgm_resumen:'.length);
      const txt=String(r.observacion||'').trim();
@@ -27817,6 +27873,16 @@ const CORT_DEFAULT_HIST=[
 const CORT_CTRL_LS='hotelab_cortesias_ctrl_v2';
 const CORT_MAESTRO_LS='hotelab_cortesias_maestro_v2';
 const CORT_HIST_LS='hotelab_cortesias_hist_v2';
+const CORT_TAGS_LS='hotelab_cortesias_tags_v1';
+
+const CORT_DEFAULT_TAGS=[
+ {id:'ctag_ok',name:'Controlado OK',color:'#39845d',estado:'ok'},
+ {id:'ctag_sin_comp',name:'Sin comprobante',color:'#bd4b45',estado:'sin_comprobante'},
+ {id:'ctag_sin_firma',name:'Sin firma',color:'#c97a16',estado:'ok'},
+ {id:'ctag_confirmar',name:'A confirmar',color:'#7c5cbf',estado:'a_confirmar'},
+ {id:'ctag_verificar',name:'A verificar',color:'#258b8d',estado:'a_verificar'},
+ {id:'ctag_dif',name:'Diferencia importe',color:'#b84a62',estado:'a_verificar'}
+];
 
 const cortState={
  initialized:false,
@@ -27829,19 +27895,34 @@ const cortState={
  lastKey:'',
  colFilters:{cmd:{},it:{}},
  sort:{cmd:null,it:null},
- ctrlMap:{},       // key -> { hotel, comprobante, estado, firma, observacion, splits:[], fotos:[], updated_at }
+ ctrlMap:{},       // key -> { hotel, comprobante, tagId, estado, firma, observacion, splits:[], fotos:[], updated_at }
  maestroUsers:[],  // [{ usuario, area, sector, orden }]
  histList:[],      // [{ hotel, ym, importe, tickets }]
+ tags:[],          // [{ id, name, color, estado? }]
  photoUrlCache:{}, // storagePath -> signedUrl
  activeComanda:null,
  activeComandasList:[],
  draftSplits:[],
  draftFotos:[],
+ draftTagId:'',
+ viewerIdx:0,
+ viewerZoom:1,
+ viewerRot:0,
  mobileOpen:false,
  mobileFilter:'SIN_FOTO', // 'SIN_FOTO' | 'ALL' | 'CON_FOTO'
  mobileTargetCmd:null,
+ mobileBatchComandas:[],
+ mobilePeriod:{hotel:'HMS',desde:'',hasta:''},
+ mobileAuthError:'',
+ mobileListenersBound:false,
+ qrFullUrl:'',
+ qrSb:null,
  pendingDeepLink:null
 };
+
+function cortGetSb(){
+ return cortState.qrSb || (typeof sb!=='undefined'?sb:null);
+}
 
 function cortHotelLabel(h){return h==='MWR'?'Maimará Wine Resort':'El Manantial del Silencio';}
 function cortHotelShort(h){return h==='MWR'?'MWR':'HMS';}
@@ -27874,6 +27955,43 @@ function cortOrdenLabel(ord){
  return 'Sin clasificar';
 }
 
+function cortGetTagById(id){
+ if(!id)return null;
+ const list=cortState.tags.length?cortState.tags:CORT_DEFAULT_TAGS;
+ return list.find(t=>t.id===id)||null;
+}
+
+function cortInferTagIdFromCtrl(ctrl){
+ if(!ctrl)return '';
+ if(ctrl.tagId && cortGetTagById(ctrl.tagId))return ctrl.tagId;
+ const st=ctrl.estado||'';
+ if(st==='sin_comprobante')return 'ctag_sin_comp';
+ if(st==='a_confirmar')return 'ctag_confirmar';
+ if(st==='a_verificar')return 'ctag_verificar';
+ if(st==='ok' && cortIsClassified(ctrl)){
+  if(dashNorm(ctrl.firma||'').includes('sin firma'))return 'ctag_sin_firma';
+  return 'ctag_ok';
+ }
+ return '';
+}
+
+function cortResolveTag(ctrl){
+ const id=cortInferTagIdFromCtrl(ctrl);
+ return id?cortGetTagById(id):null;
+}
+
+function cortEstadoFromTag(tagId,hasSplits){
+ const t=cortGetTagById(tagId);
+ if(t && t.estado)return t.estado;
+ if(t)return 'ok';
+ return hasSplits?'ok':'sin_clasificar';
+}
+
+function cortTagPillHtml(tag){
+ if(!tag)return '<span class="cajaPill" style="background:var(--panel2);color:var(--muted)">Sin etiqueta</span>';
+ return `<span class="acgmCatPill" style="margin-top:0;background:${esc(tag.color)}1a;color:${esc(tag.color)};border-color:${esc(tag.color)}55"><span class="acgmCatDot" style="width:7px;height:7px;flex:0 0 7px;background:${esc(tag.color)}"></span>${esc(tag.name)}</span>`;
+}
+
 function cortBuildDefaultMaestro(){
  return CORT_DEFAULT_USERS.map(u=>{
   const sector=CORT_DEFAULT_AREA_MAP[u.area]||'HOTEL';
@@ -27891,23 +28009,30 @@ function cortLoadLocalCaches(){
   const h=JSON.parse(localStorage.getItem(CORT_HIST_LS)||'null');
   cortState.histList=(Array.isArray(h)&&h.length)?h:CORT_DEFAULT_HIST.slice();
  }catch{cortState.histList=CORT_DEFAULT_HIST.slice();}
+ try{
+  const tg=JSON.parse(localStorage.getItem(CORT_TAGS_LS)||'null');
+  cortState.tags=(Array.isArray(tg)&&tg.length)?tg:CORT_DEFAULT_TAGS.map(x=>({...x}));
+ }catch{cortState.tags=CORT_DEFAULT_TAGS.map(x=>({...x}));}
 }
 
 function cortSaveLocalCaches(){
  try{localStorage.setItem(CORT_CTRL_LS,JSON.stringify(cortState.ctrlMap));}catch{}
  try{localStorage.setItem(CORT_MAESTRO_LS,JSON.stringify(cortState.maestroUsers));}catch{}
  try{localStorage.setItem(CORT_HIST_LS,JSON.stringify(cortState.histList));}catch{}
+ try{localStorage.setItem(CORT_TAGS_LS,JSON.stringify(cortState.tags));}catch{}
 }
 
 async function cortLoadCtrlState(force=false){
- if(!cortState.maestroUsers.length)cortLoadLocalCaches();
- if(typeof sb==='undefined' || !sb){cortState.ctrlLoaded=true;return;}
+ if(!cortState.maestroUsers.length || !cortState.tags.length)cortLoadLocalCaches();
+ const client=cortGetSb();
+ if(!client){cortState.ctrlLoaded=true;return {ok:false,error:'Sin conexión a Supabase'};}
  try{
-  const {data,error}=await sb
+  const {data,error}=await client
    .from('acgm_auditoria_registros')
    .select('registro_key,observacion,snapshot,updated_at')
    .like('registro_key','cortesia_%');
-  if(!error && Array.isArray(data)){
+  if(error)return {ok:false,error:error.message||String(error)};
+  if(Array.isArray(data)){
    const nextCtrl={...cortState.ctrlMap};
    data.forEach(r=>{
     const rk=String(r.registro_key||'');
@@ -27916,6 +28041,8 @@ async function cortLoadCtrlState(force=false){
      cortState.maestroUsers=snap.users;
     }else if(rk==='cortesia_hist:v1' && snap && Array.isArray(snap.hist) && snap.hist.length){
      cortState.histList=snap.hist;
+    }else if(rk==='cortesia_tags:v1' && snap && Array.isArray(snap.tags) && snap.tags.length){
+     cortState.tags=snap.tags;
     }else if(rk.startsWith('cortesia_ctrl:') && snap){
      nextCtrl[rk]=snap;
     }
@@ -27923,22 +28050,31 @@ async function cortLoadCtrlState(force=false){
    cortState.ctrlMap=nextCtrl;
    cortSaveLocalCaches();
   }
- }catch{}
- cortState.ctrlLoaded=true;
- cortRefreshDatalists();
+  cortState.ctrlLoaded=true;
+  cortRefreshDatalists();
+  return {ok:true};
+ }catch(e){
+  cortState.ctrlLoaded=true;
+  return {ok:false,error:e?.message||String(e)};
+ }
 }
 
 async function cortUpsertRecord(key,obs,snapshot){
- if(typeof sb==='undefined' || !sb || !key)return;
+ const client=cortGetSb();
+ if(!client || !key)return {ok:false,error:'Sin conexión a Supabase'};
  try{
-  await sb.from('acgm_auditoria_registros').upsert({
+  const {error}=await client.from('acgm_auditoria_registros').upsert({
    registro_key:key,
    categoria_id:null,
    observacion:String(obs||'').slice(0,1000),
    snapshot,
    updated_at:new Date().toISOString()
   },{onConflict:'registro_key'});
- }catch{}
+  if(error)return {ok:false,error:error.message||String(error)};
+  return {ok:true};
+ }catch(e){
+  return {ok:false,error:e?.message||String(e)};
+ }
 }
 
 function cortLookupUser(name){
@@ -28119,6 +28255,10 @@ function initCortesiasView(){
    if($('cortActionsMenu'))$('cortActionsMenu').hidden=true;
    cortAutoImputarDesayunos();
   });
+  if($('cortManageTagsBtn'))$('cortManageTagsBtn').addEventListener('click',()=>{
+   if($('cortActionsMenu'))$('cortActionsMenu').hidden=true;
+   cortOpenTagModal();
+  });
   if($('cortClearColFiltersBtn'))$('cortClearColFiltersBtn').addEventListener('click',()=>cortClearAllColFilters('cmd'));
   if($('cortClearItemFiltersBtn'))$('cortClearItemFiltersBtn').addEventListener('click',()=>cortClearAllColFilters('it'));
   document.querySelectorAll('#viewCortesias [data-cort-tbl][data-cort-col]').forEach(btn=>{
@@ -28144,9 +28284,17 @@ function initCortesiasView(){
    if(pop && !pop.hidden && !pop.contains(e.target) && !e.target.closest('[data-cort-tbl][data-cort-col]')){
     cortCloseColPop();
    }
+   const tpop=$('cortTagPop');
+   if(tpop && !tpop.hidden && !tpop.contains(e.target) && !e.target.closest('#cortDetTagBtn')){
+    tpop.hidden=true;
+   }
   });
 
-  // Modal detalle & splits
+  // Modal detalle, etiqueta, visor & splits
+  if($('cortDetTagBtn'))$('cortDetTagBtn').addEventListener('click',e=>{
+   e.stopPropagation();
+   cortOpenTagPop($('cortDetTagBtn'));
+  });
   if($('cortSplitAddBtn'))$('cortSplitAddBtn').addEventListener('click',()=>{
    cortState.draftSplits.push({usuario:'',area:'',sector:'',orden:0,monto:0});
    cortRenderSplitRows();
@@ -28157,7 +28305,14 @@ function initCortesiasView(){
   if($('cortDetPrevBtn'))$('cortDetPrevBtn').addEventListener('click',()=>cortNavigateComanda(-1));
   if($('cortDetNextBtn'))$('cortDetNextBtn').addEventListener('click',()=>cortNavigateComanda(1));
   document.querySelectorAll('[data-cort-firma]').forEach(b=>{
-   b.addEventListener('click',()=>{if($('cortDetFirma'))$('cortDetFirma').value=b.dataset.cortFirma||'';});
+   b.addEventListener('click',()=>{
+    const v=b.dataset.cortFirma||'';
+    if($('cortDetFirma'))$('cortDetFirma').value=v;
+    if(dashNorm(v)==='sin firma' && (!cortState.draftTagId || cortState.draftTagId==='ctag_ok')){
+     cortState.draftTagId='ctag_sin_firma';
+     cortRenderDetTagBtn();
+    }
+   });
   });
   document.querySelectorAll('[data-cort-obs]').forEach(b=>{
    b.addEventListener('click',()=>{
@@ -28165,7 +28320,8 @@ function initCortesiasView(){
     if(!el)return;
     const tag=b.dataset.cortObs||'';
     el.value=el.value.trim()?`${el.value.trim()} · ${tag}`:tag;
-    if(tag==='SIN COMPROBANTE' && $('cortDetEstado'))$('cortDetEstado').value='sin_comprobante';
+    if(tag==='SIN COMPROBANTE'){cortState.draftTagId='ctag_sin_comp';cortRenderDetTagBtn();}
+    else if(tag.startsWith('Importe en comprobante')){cortState.draftTagId='ctag_dif';cortRenderDetTagBtn();}
     el.focus();
    });
   });
@@ -28173,12 +28329,32 @@ function initCortesiasView(){
   if($('cortDetUploadBtn'))$('cortDetUploadBtn').addEventListener('click',()=>$('cortDetPhotoInput')?.click());
   if($('cortDetCamInput'))$('cortDetCamInput').addEventListener('change',e=>{cortHandleModalPhotoFiles(e.target.files);e.target.value='';});
   if($('cortDetPhotoInput'))$('cortDetPhotoInput').addEventListener('change',e=>{cortHandleModalPhotoFiles(e.target.files);e.target.value='';});
+  if($('cortZoomOutBtn'))$('cortZoomOutBtn').addEventListener('click',()=>{cortState.viewerZoom=Math.max(0.5,Math.round((cortState.viewerZoom-0.25)*100)/100);cortApplyViewerTransform();});
+  if($('cortZoomInBtn'))$('cortZoomInBtn').addEventListener('click',()=>{cortState.viewerZoom=Math.min(3.5,Math.round((cortState.viewerZoom+0.25)*100)/100);cortApplyViewerTransform();});
+  if($('cortRotateBtn'))$('cortRotateBtn').addEventListener('click',()=>{cortState.viewerRot=(cortState.viewerRot+90)%360;cortApplyViewerTransform();});
+  if($('cortViewerDelBtn'))$('cortViewerDelBtn').addEventListener('click',cortDeleteActiveViewerPhoto);
 
   const m=$('cortDetModal');
   if(m){
-   m.querySelectorAll('[data-close="cortDetModal"]').forEach(b=>b.addEventListener('click',()=>hide('cortDetModal')));
-   m.addEventListener('click',e=>{if(e.target===m)hide('cortDetModal');});
+   const closeDet=()=>{if($('cortTagPop'))$('cortTagPop').hidden=true;hide('cortDetModal');};
+   m.querySelectorAll('[data-close="cortDetModal"]').forEach(b=>b.addEventListener('click',closeDet));
+   m.addEventListener('click',e=>{if(e.target===m)closeDet();});
   }
+
+  // Modal Gestión de Etiquetas
+  const tm=$('cortTagModal');
+  if(tm){
+   tm.querySelectorAll('[data-close="cortTagModal"]').forEach(b=>b.addEventListener('click',()=>hide('cortTagModal')));
+   tm.addEventListener('click',e=>{if(e.target===tm)hide('cortTagModal');});
+  }
+  if($('cortAddTagBtn'))$('cortAddTagBtn').addEventListener('click',cortAddTag);
+  if($('cortNewTagName'))$('cortNewTagName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cortAddTag();}});
+  document.querySelectorAll('#cortTagSwatches [data-swatch]').forEach(sw=>{
+   sw.addEventListener('click',()=>{
+    if($('cortNewTagColor'))$('cortNewTagColor').value=sw.dataset.swatch||'#39845d';
+    document.querySelectorAll('#cortTagSwatches [data-swatch]').forEach(x=>x.classList.toggle('active',x===sw));
+   });
+  });
 
   // Modal QR
   const qm=$('cortQrModal');
@@ -28401,8 +28577,23 @@ function cortGetColMeta(tbl,col){
   const map={
    fecha:{lbl:'Fecha',num:false,disp:c=>cajaFmtDate(c.fecha),sortVal:c=>c.fecha||''},
    comprobante:{lbl:'Comprobante',num:false,disp:c=>c.comprobante||'—',sortVal:c=>c.comprobante||''},
-   pos:{lbl:'POS Original',num:false,disp:c=>c.beneficiario||'—',sortVal:c=>dashNorm(c.beneficiario||'')},
-   sector:{lbl:'Sector (Grupo)',num:false,disp:c=>{
+   usuario:{lbl:'Usuario',num:false,disp:c=>{
+    const sp=cortGetCtrl(c).splits||[];
+    const usrs=[...new Set(sp.map(s=>s.usuario).filter(Boolean))];
+    return usrs.length?usrs.join(', '):'Sin asignar';
+   },sortVal:c=>{
+    const sp=cortGetCtrl(c).splits||[];
+    return dashNorm(sp.map(s=>s.usuario).filter(Boolean).join(', ')||'zzz');
+   }},
+   area:{lbl:'Área',num:false,disp:c=>{
+    const sp=cortGetCtrl(c).splits||[];
+    const areas=[...new Set(sp.map(s=>s.area).filter(Boolean))];
+    return areas.length?areas.join(', '):'Sin área';
+   },sortVal:c=>{
+    const sp=cortGetCtrl(c).splits||[];
+    return dashNorm(sp.map(s=>s.area).filter(Boolean).join(', ')||'zzz');
+   }},
+   sector:{lbl:'Sector',num:false,disp:c=>{
     const sp=cortGetCtrl(c).splits||[];
     const secs=[...new Set(sp.map(s=>s.sector).filter(Boolean))];
     return secs.length?secs.join(' / '):'Sin clasificar';
@@ -28411,20 +28602,16 @@ function cortGetColMeta(tbl,col){
     const secs=[...new Set(sp.map(s=>s.sector).filter(Boolean))];
     return dashNorm(secs.join(' / ')||'zzz');
    }},
-   usuario:{lbl:'Usuario(s) / Área',num:false,disp:c=>{
-    const sp=cortGetCtrl(c).splits||[];
-    const usrs=sp.map(s=>s.usuario).filter(Boolean);
-    return usrs.length?usrs.join(', '):'Sin asignar';
-   },sortVal:c=>{
-    const sp=cortGetCtrl(c).splits||[];
-    return dashNorm(sp.map(s=>s.usuario).filter(Boolean).join(', ')||'zzz');
-   }},
    monto:{lbl:'Importe TOTVS',num:true,disp:c=>cajaFmtMoney(c.valorVenta),sortVal:c=>Number(c.valorVenta||0)},
-   estado:{lbl:'Firma / Estado',num:false,disp:c=>{
+   etiqueta:{lbl:'Etiqueta / Firma',num:false,disp:c=>{
     const ctrl=cortGetCtrl(c);
-    const st=cortEstadoLabelText(ctrl);
-    return ctrl.firma?`${st} · ${ctrl.firma}`:st;
-   },sortVal:c=>dashNorm(cortEstadoLabelText(cortGetCtrl(c))+' '+(cortGetCtrl(c).firma||''))},
+    const tag=cortResolveTag(ctrl);
+    return tag?tag.name:'Sin etiqueta';
+   },sortVal:c=>{
+    const ctrl=cortGetCtrl(c);
+    const tag=cortResolveTag(ctrl);
+    return dashNorm((tag?tag.name:'zzz')+' '+(ctrl.firma||''));
+   }},
    fotos:{lbl:'Fotos',num:false,disp:c=>{
     const n=(cortGetCtrl(c).fotos||[]).length;
     return n?`${n} foto${n>1?'s':''}`:'Sin foto';
@@ -28462,9 +28649,10 @@ function cortBaseSearchRows(tbl){
   if(!q)return allCmds;
   return allCmds.filter(cmd=>{
    const ctrl=cortGetCtrl(cmd);
+   const tag=cortResolveTag(ctrl);
    const splitsTxt=(ctrl.splits||[]).map(s=>`${s.usuario} ${s.area} ${s.sector}`).join(' ');
    const itemsTxt=cmd.items.map(i=>`${i.item} ${i.grupo}`).join(' ');
-   const hay=dashNorm([cmd.comprobante,cmd.nota,cmd.beneficiario,splitsTxt,ctrl.firma,ctrl.observacion,itemsTxt,String(cmd.valorVenta)].join(' '));
+   const hay=dashNorm([cmd.comprobante,cmd.nota,cmd.beneficiario,splitsTxt,tag?.name||'',ctrl.firma,ctrl.observacion,itemsTxt,String(cmd.valorVenta)].join(' '));
    return hay.includes(q);
   });
  }
@@ -28707,31 +28895,39 @@ function renderCortesias(){
     const ctrl=cortGetCtrl(cmd);
     const splits=Array.isArray(ctrl.splits)?ctrl.splits:[];
     const fotos=Array.isArray(ctrl.fotos)?ctrl.fotos:[];
+    const tag=cortResolveTag(ctrl);
+    const rowStyle=tag
+     ? `cursor:pointer;background:${esc(tag.color)}18;box-shadow:inset 4px 0 0 ${esc(tag.color)}`
+     : 'cursor:pointer';
+
+    const usrs=[...new Set(splits.map(s=>s.usuario).filter(Boolean))];
+    const areas=[...new Set(splits.map(s=>s.area).filter(Boolean))];
+    const secs=[...new Set(splits.map(s=>s.sector).filter(Boolean))];
+
+    const usrHtml=usrs.length
+     ? `<span style="font-weight:600" title="${esc(usrs.join(', '))}">${esc(usrs.length>1?`${usrs[0]} (+${usrs.length-1})`:usrs[0])}</span>`
+     : '<span style="color:var(--muted)">Sin asignar</span>';
+    const areaHtml=areas.length
+     ? `<span title="${esc(areas.join(', '))}">${esc(areas.length>1?`${areas[0]} (+${areas.length-1})`:areas[0])}</span>`
+     : '<span style="color:var(--muted)">—</span>';
     let secHtml='<span class="cortOrdBadge cortOrd0">Sin clasificar</span>';
-    let usrHtml='<span style="color:var(--muted)">Clic para imputar…</span>';
-    if(splits.length){
-     const secs=[...new Set(splits.map(s=>s.sector).filter(Boolean))];
+    if(secs.length){
      const ord=cortOrdenForSector(secs[0]||'');
-     secHtml=secs.length
-      ? `<span class="cortOrdBadge cortOrd${ord}" title="${esc(secs.join(' / '))}">${esc(secs.length>1?`${secs[0]} +${secs.length-1}`:secs[0])}</span>`
-      : '<span class="cortOrdBadge cortOrd0">Sin sector</span>';
-     const usrs=splits.map(s=>s.usuario||'—');
-     const areas=[...new Set(splits.map(s=>s.area).filter(Boolean))];
-     usrHtml=`<div class="cajaCellEllip" style="font-weight:600" title="${esc(usrs.join(', '))}">${esc(usrs.length>1?`${usrs[0]} (+${usrs.length-1} split)`:usrs[0])}</div>`+
-      `<div class="cajaCellEllip" style="font-size:10.5px;color:var(--muted)" title="${esc(areas.join(', '))}">${esc(areas.join(', ')||'—')}</div>`;
+     secHtml=`<span class="cortOrdBadge cortOrd${ord}" title="${esc(secs.join(' / '))}">${esc(secs.length>1?`${secs[0]} +${secs.length-1}`:secs[0])}</span>`;
     }
+
     const firmaTxt=String(ctrl.firma||'').trim();
     const obsTxt=String(ctrl.observacion||'').trim();
     return `
-     <tr data-cort-cmd-idx="${i}" style="cursor:pointer">
+     <tr data-cort-cmd-idx="${i}" style="${rowStyle}">
       <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(cmd.fecha))}">${esc(cajaFmtDate(cmd.fecha))}</td>
       <td class="cajaCellEllip"><span class="code">${esc(cmd.comprobante)}</span></td>
-      <td class="cajaCellEllip" style="color:var(--muted)" title="${esc(cmd.beneficiario)}">${esc(cmd.beneficiario)}</td>
+      <td class="cajaCellEllip">${usrHtml}</td>
+      <td class="cajaCellEllip">${areaHtml}</td>
       <td class="cajaCellEllip">${secHtml}</td>
-      <td>${usrHtml}</td>
       <td class="cajaCellEllip" style="text-align:right;font-weight:700;color:var(--accent2);font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(cmd.valorVenta))}</td>
       <td>
-       <div style="display:flex;align-items:center;gap:4px;min-width:0">${cortEstadoBadge(ctrl)}<span class="cajaCellEllip" style="font-size:10.5px;color:var(--muted)" title="${esc([firmaTxt,obsTxt].filter(Boolean).join(' · '))}">${esc(firmaTxt||obsTxt||'')}</span></div>
+       <div style="display:flex;align-items:center;gap:5px;min-width:0">${cortTagPillHtml(tag)}<span class="cajaCellEllip" style="font-size:10.5px;color:var(--muted)" title="${esc([firmaTxt,obsTxt].filter(Boolean).join(' · '))}">${esc(firmaTxt||obsTxt||'')}</span></div>
       </td>
       <td style="text-align:center">
        <button type="button" class="cortPhotoBtn ${fotos.length?'has':''}" data-cort-quick-photo="${i}" title="${fotos.length?`${fotos.length} foto(s) adjunta(s)`:'Sin foto · clic para abrir'}">${fotos.length?`${fotos.length} foto${fotos.length>1?'s':''}`:'—'}</button>
@@ -28821,29 +29017,160 @@ function cortBuildInitialDraftSplits(cmd,ctrl){
  return [{usuario:'',area:'',sector:'',orden:0,monto:cmd.valorVenta}];
 }
 
+function cortRenderDetTagBtn(){
+ const btn=$('cortDetTagBtn');
+ if(!btn)return;
+ const tag=cortGetTagById(cortState.draftTagId);
+ const dot=btn.querySelector('.acgmCatDot');
+ const lbl=btn.querySelector('.vDetCatBtnLabel');
+ if(tag){
+  btn.style.background=`${tag.color}1a`;
+  btn.style.color=tag.color;
+  btn.style.borderColor=`${tag.color}66`;
+  if(dot)dot.style.background=tag.color;
+  if(lbl)lbl.textContent=tag.name;
+ }else{
+  btn.style.background='';
+  btn.style.color='';
+  btn.style.borderColor='';
+  if(dot)dot.style.background='var(--line)';
+  if(lbl)lbl.textContent='Sin etiqueta';
+ }
+}
+
+function cortOpenTagPop(anchorEl){
+ const pop=$('cortTagPop');
+ if(!pop || !anchorEl)return;
+ if(!pop.hidden){pop.hidden=true;return;}
+ const tags=cortState.tags.length?cortState.tags:CORT_DEFAULT_TAGS;
+ pop.innerHTML=`
+  <div style="font-size:11px;font-weight:700;color:var(--muted);padding:2px 4px 4px">Seleccionar etiqueta</div>
+  <div style="display:flex;flex-direction:column;gap:2px;max-height:240px;overflow-y:auto">
+   ${tags.map(t=>`
+    <button type="button" class="cortTagOpt ${cortState.draftTagId===t.id?'active':''}" data-pick-tag="${esc(t.id)}">
+     <span class="acgmCatDot" style="width:9px;height:9px;flex:0 0 9px;background:${esc(t.color)}"></span>
+     <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</span>
+     ${cortState.draftTagId===t.id?'<span style="font-size:11px">✓</span>':''}
+    </button>
+   `).join('')}
+   <button type="button" class="cortTagOpt" data-pick-tag="" style="color:var(--muted);border-top:1px solid var(--line);margin-top:3px;padding-top:6px">
+    <span class="acgmCatDot" style="width:9px;height:9px;flex:0 0 9px;background:var(--line)"></span>
+    <span>Quitar etiqueta</span>
+   </button>
+  </div>
+  <div style="border-top:1px solid var(--line);margin-top:4px;padding-top:5px">
+   <button type="button" class="cortTagOpt" id="cortTagPopManageBtn" style="color:var(--accent);font-weight:700">Gestionar etiquetas…</button>
+  </div>
+ `;
+ pop.querySelectorAll('[data-pick-tag]').forEach(b=>{
+  b.addEventListener('click',()=>{
+   cortState.draftTagId=b.dataset.pickTag||'';
+   cortRenderDetTagBtn();
+   pop.hidden=true;
+  });
+ });
+ pop.querySelector('#cortTagPopManageBtn')?.addEventListener('click',()=>{
+  pop.hidden=true;
+  cortOpenTagModal();
+ });
+ pop.hidden=false;
+ const rect=anchorEl.getBoundingClientRect();
+ const pw=pop.offsetWidth||236, ph=pop.offsetHeight||280;
+ const left=Math.min(Math.max(10,rect.right-pw),window.innerWidth-pw-10);
+ let top=rect.bottom+6;
+ if(top+ph>window.innerHeight-10)top=Math.max(10,rect.top-ph-6);
+ pop.style.left=left+'px';
+ pop.style.top=top+'px';
+}
+
+function cortRenderTagModalList(){
+ const wrap=$('cortTagList');
+ if(!wrap)return;
+ const tags=cortState.tags.length?cortState.tags:CORT_DEFAULT_TAGS;
+ wrap.innerHTML=tags.map(t=>`
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)">
+   <div style="display:flex;align-items:center;gap:8px;min-width:0">
+    <span class="acgmCatDot" style="width:11px;height:11px;flex:0 0 11px;background:${esc(t.color)}"></span>
+    <span style="font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</span>
+   </div>
+   <button type="button" class="cortSplitDelBtn" data-del-cort-tag="${esc(t.id)}" title="Eliminar etiqueta">✕</button>
+  </div>
+ `).join('');
+ wrap.querySelectorAll('[data-del-cort-tag]').forEach(b=>{
+  b.addEventListener('click',()=>cortDeleteTag(b.dataset.delCortTag));
+ });
+}
+
+function cortOpenTagModal(){
+ if(!cortState.tags.length)cortLoadLocalCaches();
+ cortRenderTagModalList();
+ show('cortTagModal');
+ setTimeout(()=>$('cortNewTagName')?.focus(),50);
+}
+
+async function cortAddTag(){
+ const name=($('cortNewTagName')?.value||'').trim();
+ const color=($('cortNewTagColor')?.value||'#39845d').trim();
+ if(!name){alert('Ingresá un nombre para la etiqueta.');return;}
+ if(!cortState.tags.length)cortState.tags=CORT_DEFAULT_TAGS.map(x=>({...x}));
+ const id='ctag_'+Date.now().toString(36);
+ cortState.tags.push({id,name,color,estado:'ok'});
+ cortSaveLocalCaches();
+ await cortUpsertRecord('cortesia_tags:v1','Etiquetas cortesías',{tags:cortState.tags});
+ if($('cortNewTagName'))$('cortNewTagName').value='';
+ cortRenderTagModalList();
+ cortRenderDetTagBtn();
+ renderCortesias();
+ cortShowToast(`Etiqueta "${name}" creada`);
+}
+
+async function cortDeleteTag(id){
+ if(!id)return;
+ const tag=cortGetTagById(id);
+ if(!tag || !confirm(`¿Eliminar la etiqueta "${tag.name}"?`))return;
+ cortState.tags=cortState.tags.filter(t=>t.id!==id);
+ if(cortState.draftTagId===id)cortState.draftTagId='';
+ cortSaveLocalCaches();
+ await cortUpsertRecord('cortesia_tags:v1','Etiquetas cortesías',{tags:cortState.tags});
+ cortRenderTagModalList();
+ cortRenderDetTagBtn();
+ renderCortesias();
+}
+
 async function openCortComandaDetail(cmd){
  if(!cmd)return;
  cortState.activeComanda=cmd;
  const ctrl=cortGetCtrl(cmd);
  cortState.draftSplits=cortBuildInitialDraftSplits(cmd,ctrl);
  cortState.draftFotos=Array.isArray(ctrl.fotos)?ctrl.fotos.map(f=>({...f})):[];
+ cortState.draftTagId=cortInferTagIdFromCtrl(ctrl);
+ cortState.viewerIdx=0;
+ cortState.viewerZoom=1;
+ cortState.viewerRot=0;
+
+ const list=cortState.activeComandasList||[];
+ const posIdx=list.findIndex(c=>c.key===cmd.key);
+ if($('cortDetNavCount'))$('cortDetNavCount').textContent=list.length?`${posIdx>=0?posIdx+1:1} / ${list.length}`:'1 / 1';
+ if($('cortDetPrevBtn'))$('cortDetPrevBtn').disabled=(posIdx<=0);
+ if($('cortDetNextBtn'))$('cortDetNextBtn').disabled=(posIdx<0 || posIdx>=list.length-1);
 
  $('cortDetTitle').textContent=`Comprobante ${cmd.comprobante} · ${cortHotelLabel(cmd.hotel)}`;
  $('cortDetSub').textContent=`${cajaFmtDateTime(cmd.fecha)} · POS Original: ${cmd.beneficiario}${cmd.motivo?` · Motivo POS: ${cmd.motivo}`:''}`;
  $('cortDetHero').innerHTML=`
-  <div><div class="k">Importe TOTVS POS (mandatorio)</div><div class="v" style="color:var(--accent2)">${esc(cajaFmtMoney(cmd.valorVenta))}</div></div>
-  <div><div class="k">Detalle de comanda</div><div class="v">${cmd.items.length} línea(s) · ${cmd.qty} u.</div></div>
+  <div><div class="k">POS Original (TOTVS)</div><div class="v" title="${esc(cmd.beneficiario)}">${esc(cmd.beneficiario)}</div></div>
+  <div><div class="k">Importe TOTVS (mandatorio)</div><div class="v" style="color:var(--accent2)">${esc(cajaFmtMoney(cmd.valorVenta))}</div></div>
+  <div><div class="k">Detalle</div><div class="v">${cmd.items.length} ítem(s) · ${cmd.qty} u.</div></div>
  `;
- if($('cortDetItemsCnt'))$('cortDetItemsCnt').textContent=`(${cmd.items.length} líneas)`;
+ if($('cortDetItemsCnt'))$('cortDetItemsCnt').textContent=`(${cmd.items.length})`;
  $('cortDetItemsWrap').innerHTML=`
   <table class="acgmConceptosTable">
-   <colgroup><col style="width:auto"><col style="width:26%"><col style="width:52px"><col style="width:96px"></colgroup>
+   <colgroup><col style="width:auto"><col style="width:27%"><col style="width:46px"><col style="width:92px"></colgroup>
    <thead><tr><th>Ítem de venta</th><th>Grupo</th><th class="num">Cant.</th><th class="num">Valor</th></tr></thead>
    <tbody>
     ${cmd.items.map(it=>`
      <tr>
-      <td><strong>${esc(it.item)}</strong> <span style="color:var(--muted);font-size:10.5px">${esc(it.codPdv)}</span></td>
-      <td style="font-size:11px;color:var(--muted)">${esc(it.grupo)}</td>
+      <td><strong>${esc(it.item)}</strong> <span style="color:var(--muted);font-size:10px">${esc(it.codPdv)}</span></td>
+      <td style="font-size:10.5px;color:var(--muted)">${esc(it.grupo)}</td>
       <td class="num"><strong>${it.qty}</strong></td>
       <td class="num"><strong>${esc(cajaFmtMoney(it.valorVenta))}</strong></td>
      </tr>
@@ -28852,11 +29179,12 @@ async function openCortComandaDetail(cmd){
   </table>
  `;
 
- if($('cortDetEstado'))$('cortDetEstado').value=ctrl.estado==='sin_clasificar' && cortState.draftSplits.every(s=>s.sector)?'ok':(ctrl.estado||'ok');
  if($('cortDetFirma'))$('cortDetFirma').value=ctrl.firma||'';
  if($('cortDetObsInput'))$('cortDetObsInput').value=ctrl.observacion||'';
  if($('cortDetObsSaved'))$('cortDetObsSaved').hidden=true;
+ if($('cortTagPop'))$('cortTagPop').hidden=true;
 
+ cortRenderDetTagBtn();
  cortRenderSplitRows();
  show('cortDetModal');
  await cortRenderModalPhotos();
@@ -28957,51 +29285,77 @@ function cortUpdateSplitSumBar(){
  }
 }
 
-async function cortRenderModalPhotos(){
- const strip=$('cortDetPhotoStrip');
- const cnt=$('cortDetPhotoCount');
- const st=$('cortDetPhotoStatus');
- if(!strip)return;
- const fotos=cortState.draftFotos||[];
- if(cnt)cnt.textContent=`(${fotos.length})`;
- if(!fotos.length){
-  strip.innerHTML='';
-  if(st)st.textContent='Sin fotos adjuntas todavía. También podés cargarlas rápido desde el celular con el botón QR Fotos Móvil.';
-  return;
+function cortApplyViewerTransform(){
+ const img=$('cortViewerActiveImg');
+ if(img){
+  img.style.transform=`scale(${cortState.viewerZoom}) rotate(${cortState.viewerRot}deg)`;
  }
- if(st)st.textContent='Hacé clic en una miniatura para ampliar el comprobante.';
- await cortResolveSignedUrls(fotos.map(f=>f.path));
- strip.innerHTML=fotos.map((f,idx)=>{
-  const url=cortState.photoUrlCache[f.path]||'';
-  return `
-   <div class="cortPhotoCard" data-cort-view-photo="${idx}" title="Clic para ampliar">
-    ${url?`<img src="${esc(url)}" alt="Comprobante ${idx+1}">`:'<div style="display:grid;place-items:center;height:100%;font-size:11px;color:var(--muted)">Cargando…</div>'}
-    <button type="button" class="cortPhotoDel" data-cort-del-photo="${idx}" title="Eliminar foto">✕</button>
+ if($('cortZoomPct'))$('cortZoomPct').textContent=`${Math.round(cortState.viewerZoom*100)}%`;
+ const canvas=$('cortViewerCanvas');
+ if(canvas)canvas.classList.toggle('scroll-mode',cortState.viewerZoom>1.01);
+}
+
+async function cortDeleteActiveViewerPhoto(){
+ const fotos=cortState.draftFotos||[];
+ const idx=cortState.viewerIdx||0;
+ const f=fotos[idx];
+ if(!f || !confirm('¿Eliminar esta foto del comprobante?'))return;
+ cortState.draftFotos.splice(idx,1);
+ if(cortState.viewerIdx>=cortState.draftFotos.length)cortState.viewerIdx=Math.max(0,cortState.draftFotos.length-1);
+ const client=cortGetSb();
+ if(client && f.path){
+  await client.storage.from(RECUENTOS_BUCKET).remove([f.path]).catch(()=>{});
+ }
+ await cortRenderModalPhotos();
+ await cortSaveActiveComanda(false,true);
+}
+
+async function cortRenderModalPhotos(){
+ const tabs=$('cortViewerDocTabs');
+ const nameEl=$('cortViewerDocName');
+ const ctrls=$('cortViewerImgCtrls');
+ const canvas=$('cortViewerCanvas');
+ if(!canvas)return;
+ const fotos=cortState.draftFotos||[];
+ if(!fotos.length){
+  if(tabs){tabs.hidden=true;tabs.innerHTML='';}
+  if(nameEl)nameEl.textContent='Sin comprobante adjunto';
+  if(ctrls)ctrls.hidden=true;
+  canvas.classList.remove('scroll-mode');
+  canvas.innerHTML=`
+   <div class="vDetEmpty">
+    <div style="font-weight:700;color:var(--text)">Sin fotos adjuntas todavía</div>
+    <div>Adjuntá una imagen acá o cargalas rápido desde el celular con <strong>Acciones → QR Fotos móvil</strong>.</div>
    </div>
   `;
- }).join('');
- strip.querySelectorAll('[data-cort-view-photo]').forEach(card=>{
-  card.addEventListener('click',e=>{
-   if(e.target.closest('[data-cort-del-photo]'))return;
-   const f=fotos[Number(card.dataset.cortViewPhoto)];
-   if(f)cortOpenPhotoLightbox(f.path,`${cortState.activeComanda?.comprobante||''}`);
+  return;
+ }
+ if(cortState.viewerIdx>=fotos.length)cortState.viewerIdx=0;
+ if(tabs){
+  tabs.hidden=(fotos.length<=1);
+  tabs.innerHTML=fotos.map((f,i)=>`<button type="button" class="vDetDocTab ${i===cortState.viewerIdx?'active':''}" data-cort-vtab="${i}">Foto ${i+1}</button>`).join('');
+  tabs.querySelectorAll('[data-cort-vtab]').forEach(b=>{
+   b.addEventListener('click',()=>{
+    cortState.viewerIdx=Number(b.dataset.cortVtab)||0;
+    cortState.viewerZoom=1;
+    cortState.viewerRot=0;
+    cortRenderModalPhotos();
+   });
   });
- });
- strip.querySelectorAll('[data-cort-del-photo]').forEach(btn=>{
-  btn.addEventListener('click',async e=>{
-   e.stopPropagation();
-   const idx=Number(btn.dataset.cortDelPhoto);
-   const f=fotos[idx];
-   if(!f || !confirm('¿Eliminar esta foto del comprobante?'))return;
-   cortState.draftFotos.splice(idx,1);
-   const client=cortGetSb();
-   if(client && f.path){
-    await client.storage.from(RECUENTOS_BUCKET).remove([f.path]).catch(()=>{});
-   }
-   await cortRenderModalPhotos();
-   // Guardar inmediatamente el cambio de fotos
-   await cortSaveActiveComanda(false,true);
-  });
+ }
+ const active=fotos[cortState.viewerIdx];
+ if(nameEl)nameEl.textContent=`Comprobante ${cortState.activeComanda?.comprobante||''} · Foto ${cortState.viewerIdx+1} de ${fotos.length}`;
+ if(ctrls)ctrls.hidden=false;
+ await cortResolveSignedUrls(fotos.map(f=>f.path));
+ const url=cortState.photoUrlCache[active.path]||'';
+ if(!url){
+  canvas.innerHTML='<div class="vDetEmpty">No se pudo cargar la imagen del comprobante.</div>';
+  return;
+ }
+ canvas.innerHTML=`<img id="cortViewerActiveImg" src="${esc(url)}" alt="Comprobante físico" style="cursor:zoom-in" title="Clic para abrir en pantalla completa">`;
+ cortApplyViewerTransform();
+ $('cortViewerActiveImg')?.addEventListener('click',()=>{
+  cortOpenPhotoLightbox(active.path,`${cortState.activeComanda?.comprobante||''} · Foto ${cortState.viewerIdx+1}/${fotos.length}`);
  });
 }
 
@@ -29038,17 +29392,20 @@ async function cortUploadPhotosForComanda(cmd,fileList){
 async function cortHandleModalPhotoFiles(fileList){
  const cmd=cortState.activeComanda;
  if(!cmd || !fileList || !fileList.length)return;
- const st=$('cortDetPhotoStatus');
- if(st)st.textContent='Comprimiendo y subiendo foto(s)…';
+ const nameEl=$('cortViewerDocName');
+ if(nameEl)nameEl.textContent='Comprimiendo y subiendo foto(s)…';
  try{
   const added=await cortUploadPhotosForComanda(cmd,fileList);
   cortState.draftFotos=[...(cortState.draftFotos||[]),...added];
+  cortState.viewerIdx=Math.max(0,cortState.draftFotos.length-1);
+  cortState.viewerZoom=1;
+  cortState.viewerRot=0;
   await cortRenderModalPhotos();
   await cortSaveActiveComanda(false,true);
   cortShowToast(`Se adjuntaron ${added.length} foto(s) a ${cmd.comprobante}`);
  }catch(e){
   alert('Error al subir foto: '+(e.message||e));
-  if(st)st.textContent='Error al subir foto.';
+  await cortRenderModalPhotos();
  }
 }
 
@@ -29065,15 +29422,28 @@ async function cortSaveActiveComanda(goNext=false,silent=false){
   }))
   .filter(s=>s.usuario||s.area||s.sector||s.monto>0);
 
- const estado=$('cortDetEstado')?.value||'ok';
  const firma=($('cortDetFirma')?.value||'').trim();
  const observacion=($('cortDetObsInput')?.value||'').trim();
+ const isClassified=splits.length>0 && splits.every(s=>s.sector && s.usuario);
+
+ // Al controlar un movimiento, asignar automáticamente etiqueta por defecto si el auditor no eligió una explícita
+ let tagId=cortState.draftTagId||'';
+ if(!silent && !tagId){
+  if(dashNorm(observacion).includes('sin comprobante'))tagId='ctag_sin_comp';
+  else if(dashNorm(firma).includes('sin firma'))tagId='ctag_sin_firma';
+  else if(isClassified)tagId='ctag_ok';
+  cortState.draftTagId=tagId;
+  cortRenderDetTagBtn();
+ }
+ const estado=cortEstadoFromTag(tagId,isClassified);
+
  const payload={
   hotel:cmd.hotel,
   comprobante:cmd.comprobante,
   fecha:cmd.fecha,
   monto_pos:cmd.valorVenta,
   pos_funcionario:cmd.beneficiario,
+  tagId,
   estado,
   firma,
   observacion,
@@ -29085,7 +29455,7 @@ async function cortSaveActiveComanda(goNext=false,silent=false){
  cortSaveLocalCaches();
  await cortUpsertRecord(cmd.key,observacion,payload);
 
- // Si agregó un usuario nuevo con área y sector, ofrecerlo al maestro automáticamente
+ // Si agregó un usuario nuevo con área y sector, sumarlo al maestro automáticamente
  splits.forEach(s=>{
   if(s.usuario && s.area && s.sector && !cortLookupUser(s.usuario)){
    cortState.maestroUsers.push({usuario:s.usuario,area:s.area,sector:s.sector,orden:s.orden});
@@ -29108,6 +29478,7 @@ function cortNavigateComanda(delta){
  if(nextIdx>=0 && nextIdx<list.length){
   openCortComandaDetail(list[nextIdx]);
  }else{
+  if($('cortTagPop'))$('cortTagPop').hidden=true;
   hide('cortDetModal');
  }
 }
@@ -29131,6 +29502,7 @@ async function cortAutoImputarDesayunos(){
    fecha:cmd.fecha,
    monto_pos:cmd.valorVenta,
    pos_funcionario:cmd.beneficiario,
+   tagId:prev.tagId||'ctag_ok',
    estado:'ok',
    splits:[{usuario:'Desayuno Huespedes',area:'Hotel',sector:sec,orden:2,monto:cmd.valorVenta}],
    updated_at:new Date().toISOString()
@@ -29467,7 +29839,7 @@ function renderCortMobileCapture(){
    const payload={
     ...prev,
     hotel:cmd.hotel,comprobante:cmd.comprobante,fecha:cmd.fecha,monto_pos:cmd.valorVenta,pos_funcionario:cmd.beneficiario,
-    estado:'sin_comprobante',
+    estado:'sin_comprobante',tagId:'ctag_sin_comp',
     observacion:prev.observacion?(prev.observacion.includes('SIN COMPROBANTE')?prev.observacion:`${prev.observacion} · SIN COMPROBANTE`):'SIN COMPROBANTE',
     updated_at:new Date().toISOString()
    };
@@ -30073,33 +30445,6 @@ document.querySelectorAll('[data-drawer-cort]').forEach(btn=>{
   if(e.ctrlKey||e.metaKey){
    e.preventDefault();
    openHotelitoNewTab('cortesias',sub);
-   closeSideDrawer();
-   return;
-  }
-  switchView('cortesias');
-  switchCortSub(sub);
-  closeSideDrawer();
- });
-});
-
-cfgLoad();
-</script>
-</body>
-</html>
-   openHotelitoNewTab('cortesias',sub);
-   closeSideDrawer();
-   return;
-  }
-  switchView('cortesias');
-  switchCortSub(sub);
-  closeSideDrawer();
- });
-});
-
-cfgLoad();
-</script>
-</body>
-</html>otelitoNewTab('cortesias',sub);
    closeSideDrawer();
    return;
   }
