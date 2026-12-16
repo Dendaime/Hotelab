@@ -29198,6 +29198,8 @@ async function openCortQrModal(){
  show('cortQrModal');
 
  // 1) Publicar snapshot liviano de comprobantes del período en Supabase para carga instantánea en el celular
+ let batchPublished=false;
+ let batchErr='';
  if(comandas.length){
   const batchSnap={
    hotel,desde:d,hasta:h,
@@ -29207,7 +29209,9 @@ async function openCortQrModal(){
    })),
    updated_at:new Date().toISOString()
   };
-  await cortUpsertRecord(cortQrBatchKey(hotel,d,h),`Lote QR ${hotel} ${d}..${h}`,batchSnap);
+  const upRes=await cortUpsertRecord(cortQrBatchKey(hotel,d,h),`Lote QR ${hotel} ${d}..${h}`,batchSnap);
+  batchPublished=Boolean(upRes?.ok);
+  if(!batchPublished)batchErr=upRes?.error||'';
  }
 
  // 2) Obtener access_token temporal (~60 min, SIN refresh_token para no afectar la sesión de la PC)
@@ -29227,9 +29231,12 @@ async function openCortQrModal(){
  const url=cortBuildCaptureUrl(accessToken);
  cortState.qrFullUrl=url;
  if($('cortQrUrlText')){
+  const batchTxt=batchPublished
+   ? `${comandas.length} comprobantes listos`
+   : (comandas.length ? `Aviso lote: ${batchErr||'usará TOTVS POS'}` : 'Sin comprobantes cargados aún');
   $('cortQrUrlText').textContent=accessToken
-   ? 'Acceso directo sin inicio de sesión (válido por ~60 min en el celular).'
-   : 'Enlace del período (si el celular no tiene sesión, pedirá ingresar una vez).';
+   ? `Acceso directo sin inicio de sesión (~60 min) · ${batchTxt}.`
+   : `Enlace del período · ${batchTxt}.`;
  }
  if(wrap){
   if(typeof qrcode==='function'){
@@ -29269,10 +29276,22 @@ async function cortReloadMobileBatch(){
   renderCortMobileCapture();
   return;
  }
- const snap=batchRes?.data?.snapshot;
+ let snap=batchRes?.data?.snapshot;
+ // Respaldo 1: buscar el último lote publicado para este hotel si no coincide exactamente la fecha
+ if(!snap || !Array.isArray(snap.comandas) || !snap.comandas.length){
+  const fb=await client
+   .from('acgm_auditoria_registros')
+   .select('snapshot')
+   .like('registro_key',`cortesia_qr_batch:${cortHotelShort(hotel)}:%`)
+   .order('updated_at',{ascending:false})
+   .limit(1)
+   .maybeSingle();
+  if(fb?.data?.snapshot?.comandas?.length)snap=fb.data.snapshot;
+ }
  if(snap && Array.isArray(snap.comandas) && snap.comandas.length){
   cortState.mobileBatchComandas=snap.comandas;
- }else if(ctrlRes.ok && !cortGetHotelItems().length && typeof loadCortesiasData==='function'){
+ }else if(typeof loadCortesiasData==='function'){
+  // Respaldo 2: consultar directo a TOTVS POS
   if($('cortDesde') && desde)$('cortDesde').value=desde;
   if($('cortHasta') && hasta)$('cortHasta').value=hasta;
   await loadCortesiasData(true);
@@ -29300,11 +29319,18 @@ async function cortBootMobileCaptureFromQr(url,key,hr,session){
  if($('cortMobSub'))$('cortMobSub').textContent=`${desde} al ${hasta} · Cargando…`;
  if($('cortMobList'))$('cortMobList').innerHTML='<div class="empty" style="margin-top:24px">Cargando comprobantes del período…</div>';
 
- // Si el QR trajo access_token temporal fresco (~60 min), usarlo en cliente efímero en memoria (sin tocar la sesión del navegador ni la de la PC)
+ // Cliente efímero en memoria: inyecta Authorization: Bearer <at> en el fetch final para que supabase-js v2 nunca lo pise con la anon key
  if(hr.at && window.supabase?.createClient){
+  const qrToken=hr.at;
   cortState.qrSb=window.supabase.createClient(url,key,{
    auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},
-   global:{headers:{Authorization:'Bearer '+hr.at}}
+   global:{
+    fetch:(input,init={})=>{
+     const headers=new Headers(init.headers||{});
+     headers.set('Authorization','Bearer '+qrToken);
+     return fetch(input,{...init,headers});
+    }
+   }
   });
  }else{
   cortState.qrSb=null;
@@ -30067,69 +30093,6 @@ cfgLoad();
   switchView('cortesias');
   switchCortSub(sub);
   closeSideDrawer();
- });
-});
-
-cfgLoad();
-</script>
-</body>
-</html>otelitoNewTab('cortesias',sub);
-   closeSideDrawer();
-   return;
-  }
-  switchView('cortesias');
-  switchCortSub(sub);
-  closeSideDrawer();
- });
-});
-
-cfgLoad();
-</script>
-</body>
-</html>t||'comandas';
-  if(e.ctrlKey||e.metaKey){
-   e.preventDefault();
-   openHotelitoNewTab('cortesias',sub);
-   closeSideDrawer();
-   return;
-  }
-  switchView('cortesias');
-  switchCortSub(sub);
-  closeSideDrawer();
- });
-});
-
-cfgLoad();
-</script>
-</body>
-</html>
-   openHotelitoNewTab('cortesias',sub);
-   closeSideDrawer();
-   return;
-  }
-  switchView('cortesias');
-  switchCortSub(sub);
-  closeSideDrawer();
- });
-});
-
-cfgLoad();
-</script>
-</body>
-</html>otelitoNewTab('cortesias',sub);
-   closeSideDrawer();
-   return;
-  }
-  switchView('cortesias');
-  switchCortSub(sub);
-  closeSideDrawer();
- });
-});
-
-cfgLoad();
-</script>
-</body>
-</html>r();
  });
 });
 
