@@ -28672,7 +28672,6 @@ function initCortesiasView(){
   if(m){
    const closeDet=()=>{if($('cortTagPop'))$('cortTagPop').hidden=true;hide('cortDetModal');};
    m.querySelectorAll('[data-close="cortDetModal"]').forEach(b=>b.addEventListener('click',closeDet));
-   m.addEventListener('click',e=>{if(e.target===m)closeDet();});
   }
 
   // Modal Gestión de Etiquetas
