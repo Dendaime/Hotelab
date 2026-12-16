@@ -2973,7 +2973,15 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
     <input type="date" id="cortDesde" title="Fecha desde" style="width:134px;flex:0 0 auto">
     <input type="date" id="cortHasta" title="Fecha hasta" style="width:134px;flex:0 0 auto">
     <div id="cortCalPop" class="cortCalPop" hidden></div>
+    <div id="cortCtxMenu" class="acgmCtxMenu" hidden style="z-index:260"></div>
     <input id="cortSearch" style="flex:1 1 200px;min-width:160px" placeholder="Buscar comprobante (ej. 5281), usuario, sector, área, ítem u observación…">
+    <div class="auditFilterBar" id="cortTagBar" style="margin:0">
+     <div class="acgmCatFilterWrap">
+      <button type="button" class="auditChipBtn" id="cortTagFilterBtn">Etiquetas ▾</button>
+      <div id="cortTagFilterPopover" class="acgmCatPopover" hidden></div>
+     </div>
+     <button type="button" class="auditChipBtn" id="cortAddTagQuickBtn" title="Crear o gestionar etiquetas" style="font-weight:900;padding:6px 12px">+</button>
+    </div>
     <button type="button" class="sm" id="cortBuscarBtn">Buscar</button>
     <div class="cortDropWrap" id="cortActionsWrap">
      <button type="button" class="secondary sm" id="cortActionsMenuBtn" aria-haspopup="true" aria-expanded="false">Acciones ▾</button>
@@ -27935,6 +27943,7 @@ const cortState={
  maestroUsers:[],  // [{ usuario, area, sector, orden }]
  histList:[],      // [{ hotel, ym, importe, tickets }]
  tags:[],          // [{ id, name, color, estado? }]
+ selectedTagIds:new Set(),
  photoUrlCache:{}, // storagePath -> signedUrl
  activeComanda:null,
  activeComandasList:[],
@@ -28329,6 +28338,114 @@ function cortRenderCalPop(){
  }));
 }
 
+function cortCloseRowCtxMenu(){
+ const m=$('cortCtxMenu');
+ if(m)m.hidden=true;
+}
+
+function cortRenderTagFilterBar(){
+ const btn=$('cortTagFilterBtn');
+ const pop=$('cortTagFilterPopover');
+ if(!btn || !pop)return;
+ const sel=cortState.selectedTagIds;
+ const hasFilter=sel.size>0;
+ btn.classList.toggle('active',hasFilter);
+ btn.textContent=hasFilter?`Etiquetas (${sel.size}) ▾`:'Etiquetas ▾';
+ const rows=(cortState.tags||[]).map(t=>`
+  <label class="acgmCatCheck">
+   <input type="checkbox" value="${esc(t.id)}" ${sel.has(t.id)?'checked':''}>
+   <span class="acgmCatDot" style="background:${esc(t.color)}"></span>
+   <span>${esc(t.name)}</span>
+  </label>
+ `).join('');
+ pop.innerHTML=`
+  <div class="acgmCtxTitle" style="display:flex;align-items:center;justify-content:space-between">
+   <span>Filtrar por etiqueta</span>
+   ${hasFilter?'<button type="button" data-cort-tag-clear="1" style="border:0;background:transparent;color:var(--accent);font-size:11px;font-weight:700;cursor:pointer;padding:0">Limpiar</button>':''}
+  </div>
+  ${rows}
+  <label class="acgmCatCheck" style="border-top:1px solid var(--line);margin-top:4px;padding-top:7px">
+   <input type="checkbox" value="__none__" ${sel.has('__none__')?'checked':''}>
+   <span class="acgmCatDot" style="background:var(--line)"></span>
+   <span>Sin etiqueta</span>
+  </label>`;
+ pop.querySelectorAll('input[type="checkbox"]').forEach(cb=>cb.addEventListener('change',()=>{
+  if(cb.checked)sel.add(cb.value); else sel.delete(cb.value);
+  cortRenderTagFilterBar();
+  renderCortesias();
+ }));
+ const clr=pop.querySelector('[data-cort-tag-clear]');
+ if(clr)clr.addEventListener('click',e=>{
+  e.stopPropagation();
+  sel.clear();
+  cortRenderTagFilterBar();
+  renderCortesias();
+ });
+}
+
+async function cortQuickAssignTag(cmd,tagId){
+ if(!cmd)return;
+ const prev=cortGetCtrl(cmd);
+ const nextTagId=String(tagId||'');
+ const nextEstado=nextTagId?cortEstadoFromTag(nextTagId):'pendiente';
+ const payload={
+  ...prev,
+  hotel:cmd.hotel,
+  comprobante:cmd.comprobante,
+  fecha:cmd.fecha,
+  monto_pos:cmd.valorVenta,
+  pos_funcionario:cmd.beneficiario,
+  tagId:nextTagId,
+  estado:nextEstado,
+  updated_at:new Date().toISOString()
+ };
+ cortState.ctrlMap[cmd.key]=payload;
+ cortSaveLocalCaches();
+ renderCortesias();
+ const t=nextTagId?cortGetTagById(nextTagId):null;
+ cortShowToast(t?`${cmd.comprobante} · ${t.name}`:`${cmd.comprobante} · Etiqueta quitada`);
+ const res=await cortUpsertRecord(cmd.key,payload.observacion||'',payload);
+ if(!res.ok)cortShowToast('Error al guardar etiqueta en la nube');
+}
+
+function cortOpenRowCtxMenu(cmd,clientX,clientY){
+ const m=$('cortCtxMenu');
+ if(!m || !cmd)return;
+ const ctrl=cortGetCtrl(cmd);
+ const curTag=cortResolveTag(ctrl);
+ const curId=curTag?curTag.id:'';
+ m.innerHTML=`
+  <div class="acgmCtxTitle">Etiquetar · ${esc(cmd.comprobante)}</div>
+  ${(cortState.tags||[]).map(t=>`
+   <button type="button" class="acgmCtxItem" data-cort-ctx-tag="${esc(t.id)}">
+    <span class="acgmCatDot" style="background:${esc(t.color)}"></span>
+    <span style="flex:1">${esc(t.name)}</span>
+    ${curId===t.id?'<span style="font-weight:800;color:var(--accent)">✓</span>':''}
+   </button>
+  `).join('')}
+  ${curId?'<button type="button" class="acgmCtxItem" data-cort-ctx-tag="" style="color:var(--danger);border-top:1px solid var(--line);margin-top:4px;padding-top:8px">✕ Quitar etiqueta</button>':''}
+  <button type="button" class="acgmCtxItem" data-cort-ctx-new="1" style="color:var(--accent);border-top:1px solid var(--line);margin-top:4px;padding-top:8px">+ Nueva etiqueta…</button>`;
+ m.hidden=false;
+ const mw=m.offsetWidth||220, mh=m.offsetHeight||240;
+ let left=Math.min(clientX,window.innerWidth-mw-8);
+ let top=Math.min(clientY,window.innerHeight-mh-8);
+ if(left<8)left=8;
+ if(top<8)top=8;
+ m.style.left=left+'px';
+ m.style.top=top+'px';
+ m.querySelectorAll('[data-cort-ctx-tag]').forEach(b=>b.addEventListener('click',e=>{
+  e.stopPropagation();
+  cortCloseRowCtxMenu();
+  cortQuickAssignTag(cmd,b.dataset.cortCtxTag||'');
+ }));
+ const newBtn=m.querySelector('[data-cort-ctx-new]');
+ if(newBtn)newBtn.addEventListener('click',e=>{
+  e.stopPropagation();
+  cortCloseRowCtxMenu();
+  cortOpenTagModal();
+ });
+}
+
 function switchCortSub(sub){
  const valid=['comandas','informe','items','maestro'];
  const s=valid.includes(sub)?sub:'comandas';
@@ -28360,12 +28477,30 @@ function initCortesiasView(){
     if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();cortOpenCalPop(id);}
    });
   });
+  if($('cortTagFilterBtn'))$('cortTagFilterBtn').addEventListener('click',e=>{
+   e.stopPropagation();
+   const pop=$('cortTagFilterPopover');
+   if(!pop)return;
+   const willShow=pop.hidden;
+   cortCloseCalPop();
+   cortCloseRowCtxMenu();
+   if(willShow)cortRenderTagFilterBar();
+   pop.hidden=!willShow;
+  });
+  if($('cortAddTagQuickBtn'))$('cortAddTagQuickBtn').addEventListener('click',e=>{
+   e.stopPropagation();
+   if($('cortTagFilterPopover'))$('cortTagFilterPopover').hidden=true;
+   cortOpenTagModal();
+  });
   document.addEventListener('click',e=>{
    const pop=$('cortCalPop');
-   if(!pop || pop.hidden)return;
-   if(!pop.contains(e.target) && e.target!==$('cortDesde') && e.target!==$('cortHasta'))cortCloseCalPop();
+   if(pop && !pop.hidden && !pop.contains(e.target) && e.target!==$('cortDesde') && e.target!==$('cortHasta'))cortCloseCalPop();
+   const tPop=$('cortTagFilterPopover');
+   if(tPop && !tPop.hidden && !tPop.contains(e.target) && e.target!==$('cortTagFilterBtn'))tPop.hidden=true;
+   const cMenu=$('cortCtxMenu');
+   if(cMenu && !cMenu.hidden && !cMenu.contains(e.target))cortCloseRowCtxMenu();
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')cortCloseCalPop();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){cortCloseCalPop();cortCloseRowCtxMenu();if($('cortTagFilterPopover'))$('cortTagFilterPopover').hidden=true;}});
 
   document.querySelectorAll('#viewCortesias [data-cort-sub]').forEach(b=>b.addEventListener('click',()=>switchCortSub(b.dataset.cortSub)));
   document.querySelectorAll('#cortPresets [data-cort-preset]').forEach(b=>b.addEventListener('click',()=>cortApplyPreset(b.dataset.cortPreset,true)));
@@ -29028,9 +29163,16 @@ function renderCortesias(){
   if(Array.isArray(ctrl.fotos)&&ctrl.fotos.length>0)fotosCount++;
  });
 
- const filteredComandas=cortApplyColFilters('cmd',cortBaseSearchRows('cmd'));
+ let filteredComandas=cortApplyColFilters('cmd',cortBaseSearchRows('cmd'));
+ if(cortState.selectedTagIds && cortState.selectedTagIds.size>0){
+  filteredComandas=filteredComandas.filter(cmd=>{
+   const tag=cortResolveTag(cortGetCtrl(cmd));
+   return tag ? cortState.selectedTagIds.has(tag.id) : cortState.selectedTagIds.has('__none__');
+  });
+ }
  cortState.activeComandasList=filteredComandas;
  cortUpdateHeaderStates('cmd');
+ cortRenderTagFilterBar();
 
  if($('cortStatusStats')){
   const visTotal=filteredComandas.reduce((a,c)=>a+Number(c.valorVenta||0),0);
@@ -29096,10 +29238,36 @@ function renderCortesias(){
     `;
    }).join('');
    cBody.querySelectorAll('tr[data-cort-cmd-idx]').forEach(tr=>{
+    const cmd=filteredComandas[Number(tr.dataset.cortCmdIdx)];
+    if(!cmd)return;
+    let lpTimer=null, lpFired=false, sx=0, sy=0;
     tr.addEventListener('click',()=>{
-     const cmd=filteredComandas[Number(tr.dataset.cortCmdIdx)];
-     if(cmd)openCortComandaDetail(cmd);
+     if(lpFired){lpFired=false;return;}
+     openCortComandaDetail(cmd);
     });
+    tr.addEventListener('contextmenu',e=>{
+     e.preventDefault();
+     e.stopPropagation();
+     cortOpenRowCtxMenu(cmd,e.clientX,e.clientY);
+    });
+    tr.addEventListener('touchstart',e=>{
+     if(e.touches.length!==1)return;
+     const t=e.touches[0];
+     sx=t.clientX; sy=t.clientY; lpFired=false;
+     clearTimeout(lpTimer);
+     lpTimer=setTimeout(()=>{
+      lpFired=true;
+      cortOpenRowCtxMenu(cmd,sx,sy);
+     },450);
+    },{passive:true});
+    tr.addEventListener('touchmove',e=>{
+     if(!lpTimer || !e.touches.length)return;
+     const t=e.touches[0];
+     if(Math.hypot(t.clientX-sx,t.clientY-sy)>10){clearTimeout(lpTimer);lpTimer=null;}
+    },{passive:true});
+    const cancelLp=()=>{clearTimeout(lpTimer);lpTimer=null;};
+    tr.addEventListener('touchend',cancelLp,{passive:true});
+    tr.addEventListener('touchcancel',cancelLp,{passive:true});
    });
   }
  }
