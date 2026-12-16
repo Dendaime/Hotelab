@@ -2910,31 +2910,27 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    </div>
   </div>
 
-  <!-- VISTA CONTROL DE CORTESÍAS (OTROS CONTROLES · TOTVS HOTELARIA POS) -->
+  <!-- VISTA OTROS CONTROLES (SUBMÓDULO: CONTROL DE CORTESÍAS · TOTVS HOTELARIA POS) -->
   <div id="viewCortesias" hidden>
-   <div class="cortTopBar">
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-     <strong style="font:800 15px Manrope;letter-spacing:-.2px">Control de cortesías</strong>
-     <div class="cortHotelSwitch" id="cortPdvSeg" title="Seleccionar hotel para auditar por separado">
-      <button type="button" class="cortHotelBtn active" data-cort-pdv="HMS">Manantial (HMS)</button>
-      <button type="button" class="cortHotelBtn" data-cort-pdv="MWR">Maimará (MWR)</button>
-     </div>
-     <div class="cortViewBtns" role="group" aria-label="Vistas de Control de cortesías">
-      <button type="button" class="cortViewBtn active" data-cort-sub="comandas">Comprobantes</button>
-      <button type="button" class="cortViewBtn" data-cort-sub="informe">Informe y resumen</button>
-      <button type="button" class="cortViewBtn" data-cort-sub="items">Detalle por ítem</button>
-      <button type="button" class="cortViewBtn" data-cort-sub="maestro">Maestro usuarios</button>
-     </div>
+   <!-- Fila 1: Nivel de submódulos de Otros controles -->
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+    <div class="subNavTabs" style="margin-bottom:0">
+     <button type="button" class="subNavTab active" data-otros-sub="cortesias">Control de cortesías</button>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-     <input type="month" id="cortMonthPicker" title="Elegir mes completo" style="width:142px;padding:5px 8px;font-size:12px">
-     <div class="dashPresets" id="cortPresets">
-      <button type="button" class="dashPresetBtn active" data-cort-preset="month">Mes actual</button>
-      <button type="button" class="dashPresetBtn" data-cort-preset="prev_month">Mes anterior</button>
-      <button type="button" class="dashPresetBtn" data-cort-preset="7d">7d</button>
-      <button type="button" class="dashPresetBtn" data-cort-preset="today">Hoy</button>
-     </div>
-     <span id="cortConnStatusBadge" style="font-size:11.5px;color:var(--muted)"></span>
+    <span id="cortConnStatusBadge" style="font-size:11.5px;color:var(--muted)"></span>
+   </div>
+
+   <!-- Fila 2: Botones internos a la izquierda + Selector unidad de negocio a la derecha -->
+   <div class="cortTopBar" style="margin-bottom:8px">
+    <div class="cortViewBtns" role="group" aria-label="Vistas de Control de cortesías">
+     <button type="button" class="cortViewBtn active" data-cort-sub="comandas">Comprobantes</button>
+     <button type="button" class="cortViewBtn" data-cort-sub="informe">Informe y resumen</button>
+     <button type="button" class="cortViewBtn" data-cort-sub="items">Detalle por ítem</button>
+     <button type="button" class="cortViewBtn" data-cort-sub="maestro">Maestro usuarios</button>
+    </div>
+    <div class="cortHotelSwitch" id="cortPdvSeg" title="Seleccionar unidad de negocio">
+     <button type="button" class="cortHotelBtn active" data-cort-pdv="HMS">Manantial (HMS)</button>
+     <button type="button" class="cortHotelBtn" data-cort-pdv="MWR">Maimará (MWR)</button>
     </div>
    </div>
 
@@ -2945,13 +2941,20 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 
    <div id="cortErrorBox" class="notice warn" style="margin-bottom:10px" hidden></div>
 
+   <!-- Fila 3: Rango de fechas + Buscador + Acciones + Exportar -->
    <div class="toolbar cajaToolbar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px">
-    <input type="date" id="cortDesde" title="Fecha desde" style="width:130px;flex:0 0 auto">
-    <input type="date" id="cortHasta" title="Fecha hasta" style="width:130px;flex:0 0 auto">
-    <input id="cortSearch" style="flex:1 1 180px;min-width:140px" placeholder="Buscar comprobante (ej. 5281), usuario, sector, área, ítem u observación…">
+    <input type="date" id="cortDesde" title="Fecha desde" style="width:134px;flex:0 0 auto">
+    <input type="date" id="cortHasta" title="Fecha hasta" style="width:134px;flex:0 0 auto">
+    <input id="cortSearch" style="flex:1 1 200px;min-width:160px" placeholder="Buscar comprobante (ej. 5281), usuario, sector, área, ítem u observación…">
     <button type="button" class="sm" id="cortBuscarBtn">Buscar</button>
-    <button type="button" class="secondary sm" id="cortSyncCtrlBtn" title="Traer fotos y clasificaciones cargadas desde el celular">↻ Sincronizar fotos</button>
-    <button type="button" class="secondary sm" id="cortOpenQrBtn" title="Abrir código QR para sacar fotos de comprobantes desde el celular">QR Fotos Móvil</button>
+    <div class="cortDropWrap" id="cortActionsWrap">
+     <button type="button" class="secondary sm" id="cortActionsMenuBtn" aria-haspopup="true" aria-expanded="false">Acciones ▾</button>
+     <div class="cortDropMenu" id="cortActionsMenu" hidden style="min-width:215px">
+      <button type="button" class="cortDropItem" id="cortOpenQrBtn"><span>QR Fotos móvil</span><small>Cámara celular</small></button>
+      <button type="button" class="cortDropItem" id="cortSyncCtrlBtn"><span>Sincronizar fotos</span><small>Actualizar</small></button>
+      <button type="button" class="cortDropItem" id="cortAutoDesayunosBtn"><span>Imputar desayunos</span><small>Tickets $0,01</small></button>
+     </div>
+    </div>
     <div class="cortDropWrap" id="cortExportWrap">
      <button type="button" class="sm" id="cortExportMenuBtn" aria-haspopup="true" aria-expanded="false">Exportar ▾</button>
      <div class="cortDropMenu" id="cortExportMenu" hidden>
@@ -2967,10 +2970,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
      <div class="cortStatusStats" id="cortStatusStats">
       <span id="cortCountLabel">Consultá un período para comenzar.</span>
      </div>
-     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-      <button type="button" class="secondary sm" id="cortClearColFiltersBtn" hidden>Limpiar filtros</button>
-      <button type="button" class="secondary sm" id="cortAutoDesayunosBtn" title="Imputar automáticamente los tickets de $0,01 (Item de PDV sin receta / IPDV Desayuno) a Desayuno Huéspedes · HOTEL">Auto-imputar Desayunos ($0,01)</button>
-     </div>
+     <button type="button" class="secondary sm" id="cortClearColFiltersBtn" hidden>Limpiar filtros</button>
     </div>
 
     <div class="tablewrap" style="overflow-x:hidden">
@@ -28071,19 +28071,31 @@ function initCortesiasView(){
   if($('cortMonthPicker'))$('cortMonthPicker').addEventListener('change',e=>cortApplyMonth(e.target.value,true));
   if($('cortOpenConnBtn'))$('cortOpenConnBtn').addEventListener('click',()=>{if($('drawerOpenConexionesBtn'))$('drawerOpenConexionesBtn').click();});
   if($('cortBuscarBtn'))$('cortBuscarBtn').addEventListener('click',()=>loadCortesiasData(true));
+  if($('cortActionsMenuBtn'))$('cortActionsMenuBtn').addEventListener('click',e=>{
+   e.stopPropagation();
+   const menu=$('cortActionsMenu');
+   if(!menu)return;
+   if($('cortExportMenu')){$('cortExportMenu').hidden=true;$('cortExportMenuBtn')?.setAttribute('aria-expanded','false');}
+   const willShow=menu.hidden;
+   menu.hidden=!willShow;
+   $('cortActionsMenuBtn').setAttribute('aria-expanded',willShow?'true':'false');
+  });
   if($('cortSyncCtrlBtn'))$('cortSyncCtrlBtn').addEventListener('click',async()=>{
-   const btn=$('cortSyncCtrlBtn');
-   if(btn){btn.disabled=true;btn.textContent='Sincronizando…';}
+   if($('cortActionsMenu'))$('cortActionsMenu').hidden=true;
+   cortShowToast('Sincronizando fotos y clasificaciones…');
    await cortLoadCtrlState(true);
    renderCortesias();
-   if(btn){btn.disabled=false;btn.textContent='↻ Sincronizar fotos';}
    cortShowToast('Fotos y clasificaciones sincronizadas');
   });
-  if($('cortOpenQrBtn'))$('cortOpenQrBtn').addEventListener('click',openCortQrModal);
+  if($('cortOpenQrBtn'))$('cortOpenQrBtn').addEventListener('click',()=>{
+   if($('cortActionsMenu'))$('cortActionsMenu').hidden=true;
+   openCortQrModal();
+  });
   if($('cortExportMenuBtn'))$('cortExportMenuBtn').addEventListener('click',e=>{
    e.stopPropagation();
    const menu=$('cortExportMenu');
    if(!menu)return;
+   if($('cortActionsMenu')){$('cortActionsMenu').hidden=true;$('cortActionsMenuBtn')?.setAttribute('aria-expanded','false');}
    const willShow=menu.hidden;
    menu.hidden=!willShow;
    $('cortExportMenuBtn').setAttribute('aria-expanded',willShow?'true':'false');
@@ -28097,7 +28109,10 @@ function initCortesiasView(){
    exportCortesiasHtmlReport();
   });
   if($('cortSearch'))$('cortSearch').addEventListener('input',renderCortesias);
-  if($('cortAutoDesayunosBtn'))$('cortAutoDesayunosBtn').addEventListener('click',cortAutoImputarDesayunos);
+  if($('cortAutoDesayunosBtn'))$('cortAutoDesayunosBtn').addEventListener('click',()=>{
+   if($('cortActionsMenu'))$('cortActionsMenu').hidden=true;
+   cortAutoImputarDesayunos();
+  });
   if($('cortClearColFiltersBtn'))$('cortClearColFiltersBtn').addEventListener('click',()=>cortClearAllColFilters('cmd'));
   if($('cortClearItemFiltersBtn'))$('cortClearItemFiltersBtn').addEventListener('click',()=>cortClearAllColFilters('it'));
   document.querySelectorAll('#viewCortesias [data-cort-tbl][data-cort-col]').forEach(btn=>{
@@ -28107,6 +28122,12 @@ function initCortesiasView(){
    });
   });
   document.addEventListener('click',e=>{
+   const actWrap=$('cortActionsWrap');
+   const actMenu=$('cortActionsMenu');
+   if(actMenu && !actMenu.hidden && actWrap && !actWrap.contains(e.target)){
+    actMenu.hidden=true;
+    $('cortActionsMenuBtn')?.setAttribute('aria-expanded','false');
+   }
    const expWrap=$('cortExportWrap');
    const expMenu=$('cortExportMenu');
    if(expMenu && !expMenu.hidden && expWrap && !expWrap.contains(e.target)){
