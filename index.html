@@ -1564,11 +1564,10 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 .cortStatusStats{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted)}
 .cortStatusStats strong{color:var(--text);font-variant-numeric:tabular-nums}
 .cortDropWrap{position:relative;display:inline-flex}
-.cortDropMenu{position:absolute;right:0;top:calc(100% + 5px);min-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgba(12,25,31,.22);padding:5px;z-index:85;display:flex;flex-direction:column;gap:2px}
+.cortDropMenu{position:absolute;right:0;top:calc(100% + 5px);min-width:170px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgba(12,25,31,.2);padding:4px;z-index:85;display:flex;flex-direction:column;gap:2px}
 .cortDropMenu[hidden]{display:none!important}
-.cortDropItem{width:100%;text-align:left;border:0;background:transparent;color:var(--text);font:600 12.5px 'DM Sans',sans-serif;padding:8px 10px;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cortDropItem{width:100%;text-align:left;border:0;background:transparent;color:var(--text);font:600 12.5px 'DM Sans',sans-serif;line-height:1.25;padding:7px 11px;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:flex-start;white-space:nowrap}
 .cortDropItem:hover{background:var(--panel2);color:var(--accent)}
-.cortDropItem small{font-size:10.5px;color:var(--muted);font-weight:500}
 #viewCortesias .tablewrap th{padding:6px 5px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #viewCortesias .tablewrap td{padding:6px 5px;vertical-align:middle}
 .cortQuickBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -2949,17 +2948,17 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
     <button type="button" class="sm" id="cortBuscarBtn">Buscar</button>
     <div class="cortDropWrap" id="cortActionsWrap">
      <button type="button" class="secondary sm" id="cortActionsMenuBtn" aria-haspopup="true" aria-expanded="false">Acciones ▾</button>
-     <div class="cortDropMenu" id="cortActionsMenu" hidden style="min-width:215px">
-      <button type="button" class="cortDropItem" id="cortOpenQrBtn"><span>QR Fotos móvil</span><small>Cámara celular</small></button>
-      <button type="button" class="cortDropItem" id="cortSyncCtrlBtn"><span>Sincronizar fotos</span><small>Actualizar</small></button>
-      <button type="button" class="cortDropItem" id="cortAutoDesayunosBtn"><span>Imputar desayunos</span><small>Tickets $0,01</small></button>
+     <div class="cortDropMenu" id="cortActionsMenu" hidden>
+      <button type="button" class="cortDropItem" id="cortOpenQrBtn">QR Fotos móvil</button>
+      <button type="button" class="cortDropItem" id="cortSyncCtrlBtn">Sincronizar fotos</button>
+      <button type="button" class="cortDropItem" id="cortAutoDesayunosBtn">Imputar desayunos</button>
      </div>
     </div>
     <div class="cortDropWrap" id="cortExportWrap">
      <button type="button" class="sm" id="cortExportMenuBtn" aria-haspopup="true" aria-expanded="false">Exportar ▾</button>
-     <div class="cortDropMenu" id="cortExportMenu" hidden>
-      <button type="button" class="cortDropItem" id="cortExportBtn"><span>Excel (.xlsx)</span><small>Consulta + TD + Informe</small></button>
-      <button type="button" class="cortDropItem" id="cortExportHtmlBtn"><span>Reporte HTML</span><small>Presentación / PDF</small></button>
+     <div class="cortDropMenu" id="cortExportMenu" hidden style="min-width:145px">
+      <button type="button" class="cortDropItem" id="cortExportBtn">Excel (.xlsx)</button>
+      <button type="button" class="cortDropItem" id="cortExportHtmlBtn">Reporte HTML</button>
      </div>
     </div>
    </div>
