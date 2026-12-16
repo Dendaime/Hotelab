@@ -1641,6 +1641,18 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    <button type="button" class="drawerSubItem" data-drawer-caja="cierres"><span>Cierres de caja</span><span class="drawerOpenNewTab" data-open-new-tab="caja" data-open-new-sub="cierres" title="Abrir en nueva pestaña">↗</span></button>
   </div>
 
+  <button type="button" class="sideDrawerItem" id="drawerTabCortesias" data-drawer-view="cortesias" hidden>
+   <span class="sideDrawerItemLeft"><span>Control de Cortesías</span></span>
+   <span style="display:inline-flex;align-items:center;gap:4px">
+    <span class="drawerExpandBtn" data-drawer-toggle="drawerSubCortesias" title="Desplegar submódulos de Cortesías">▸</span>
+    <span class="drawerOpenNewTab" data-open-new-tab="cortesias" title="Abrir Control de Cortesías en nueva pestaña">↗</span>
+   </span>
+  </button>
+  <div class="drawerSubList" id="drawerSubCortesias" hidden>
+   <button type="button" class="drawerSubItem" data-drawer-cort="comandas"><span>Por Comanda / Nota</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="comandas" title="Abrir en nueva pestaña">↗</span></button>
+   <button type="button" class="drawerSubItem" data-drawer-cort="items"><span>Detalle por Ítem</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="items" title="Abrir en nueva pestaña">↗</span></button>
+  </div>
+
   <button type="button" class="sideDrawerItem" id="drawerTabMovimientos" data-drawer-view="movimientos" hidden>
    <span class="sideDrawerItemLeft"><span>Insumos, Mercadería y Pre-elaborados</span></span>
    <span style="display:inline-flex;align-items:center;gap:4px">
@@ -1738,6 +1750,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
     Pre-altas pendientes <span class="badgeCount" id="prealtasBadge" hidden>0</span>
    </button>
    <button class="navTab" id="tabCaja" data-view="caja">Caja</button>
+   <button class="navTab" id="tabCortesias" data-view="cortesias">Cortesías</button>
    <button class="navTab" id="tabMovimientos" data-view="movimientos">Insumos, Mercadería y Pre-elaborados</button>
    <button class="navTab" id="tabCatalogo" data-view="catalogo">Bienes de uso</button>
    <button class="navTab" id="tabCompras" data-view="compras">Compras y gastos Adm.</button>
@@ -2779,6 +2792,156 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
     </div>
     <div id="cajaDetHero" class="cajaDetHero"></div>
     <div id="cajaDetBody" class="cajaDetGrid"></div>
+   </div>
+  </div>
+
+  <!-- VISTA CONTROL DE CORTESÍAS (TOTVS HOTELARIA POS / THEXPOS) -->
+  <div id="viewCortesias" hidden>
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+    <div class="subNavTabs" style="margin-bottom:0">
+     <button type="button" class="subNavTab active" data-cort-sub="comandas">Por Comanda / Nota</button>
+     <button type="button" class="subNavTab" data-cort-sub="items">Detalle por Ítem</button>
+    </div>
+    <div class="dashPresets" id="cortPresets">
+     <button type="button" class="dashPresetBtn" data-cort-preset="today">Hoy</button>
+     <button type="button" class="dashPresetBtn" data-cort-preset="7d">Últ. 7 días</button>
+     <button type="button" class="dashPresetBtn active" data-cort-preset="month">Mes actual</button>
+     <button type="button" class="dashPresetBtn" data-cort-preset="prev_month">Mes anterior</button>
+    </div>
+   </div>
+
+   <div class="bejSyncBar" style="margin-bottom:10px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+     <span style="font-size:12.5px;color:var(--muted);font-weight:700">Establecimiento / PDV:</span>
+     <div style="display:inline-flex;gap:6px;flex-wrap:wrap" id="cortPdvSeg">
+      <button type="button" class="auditChipBtn active" data-cort-pdv="ALL">Todos</button>
+      <button type="button" class="auditChipBtn" data-cort-pdv="HMS">Manantial</button>
+      <button type="button" class="auditChipBtn" data-cort-pdv="MWR">Maimará</button>
+     </div>
+    </div>
+    <span id="cortConnStatusBadge" style="font-size:12px;color:var(--muted)"></span>
+   </div>
+
+   <div id="cortDisconnectedNotice" class="notice info" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap" hidden>
+    <span>Conectá tu cuenta de <strong>TOTVS Hotelaria POS (ThexPOS)</strong> en <strong>Conexiones</strong> para consultar el Control de Cortesías.</span>
+    <button type="button" class="sm" id="cortOpenConnBtn">Ir a Conexiones</button>
+   </div>
+
+   <div id="cortErrorBox" class="notice warn" style="margin-bottom:10px" hidden></div>
+
+   <div class="toolbar cajaToolbar" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-bottom:10px;padding:8px 10px">
+    <input type="date" id="cortDesde" title="Fecha desde" style="width:136px;flex:0 0 auto">
+    <input type="date" id="cortHasta" title="Fecha hasta" style="width:136px;flex:0 0 auto">
+    <input id="cortSearch" style="flex:1 1 auto;min-width:140px" placeholder="Buscar por beneficiario, ítem, grupo, nota, PDV o motivo…">
+    <button type="button" class="sm" id="cortBuscarBtn">Buscar</button>
+    <button type="button" class="secondary sm" id="cortExportBtn">Exportar Excel</button>
+   </div>
+
+   <section class="metrics" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px">
+    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Total Cortesías (Valor venta)</div><div class="v teal" id="cortMetTotal" style="font-size:18px;margin-top:2px">$ 0</div><div class="cajaSubNote" id="cortMetTotalSub">0 ítems</div></div>
+    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Comandas / Notas</div><div class="v" id="cortMetComandas" style="font-size:18px;margin-top:2px">0</div><div class="cajaSubNote" id="cortMetComandasSub">Ticket prom.: $ 0</div></div>
+    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Cantidad total ítems</div><div class="v" id="cortMetQty" style="font-size:18px;margin-top:2px">0</div><div class="cajaSubNote" id="cortMetQtySub">0 líneas</div></div>
+    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Mayor beneficiario</div><div class="v" id="cortMetTopBen" style="font-size:15px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div><div class="cajaSubNote" id="cortMetTopBenSub">$ 0</div></div>
+   </section>
+
+   <details class="acgmDetails" id="cortBenSummaryDetails" style="margin:0 0 10px 0">
+    <summary><span>Resumen por Beneficiario / Cuenta <span id="cortBenCount" style="font-weight:500;color:var(--muted)">(0)</span></span></summary>
+    <div style="padding:8px 12px 12px" id="cortBenSummaryBody"></div>
+   </details>
+
+   <div class="status" style="margin-bottom:8px">
+    <span id="cortCountLabel">Consultá un período para ver las cortesías / consumos internos.</span>
+    <button type="button" class="cajaTurnoChip" id="cortBenFilterChip" hidden title="Quitar filtro de beneficiario"></button>
+   </div>
+
+   <!-- SUB-VISTA A: POR COMANDA / NOTA -->
+   <div id="cortSubComandas">
+    <div class="tablewrap" style="overflow-x:hidden">
+     <table id="cortComandasTable" style="width:100%;min-width:0!important;table-layout:fixed;font-size:11.5px">
+      <colgroup>
+       <col style="width:9%">
+       <col style="width:13%">
+       <col style="width:8%">
+       <col style="width:18%">
+       <col style="width:24%">
+       <col style="width:7%">
+       <col style="width:11%">
+       <col style="width:10%">
+      </colgroup>
+      <thead>
+       <tr>
+        <th>Fecha</th>
+        <th>PDV</th>
+        <th>Nota</th>
+        <th>Beneficiario</th>
+        <th>Resumen ítems</th>
+        <th style="text-align:right">Cant.</th>
+        <th style="text-align:right">Valor venta</th>
+        <th>Auditoría</th>
+       </tr>
+      </thead>
+      <tbody id="cortComandasRows"></tbody>
+     </table>
+     <div class="empty" id="cortComandasEmpty" hidden>No hay comandas de cortesías para los filtros seleccionados.</div>
+    </div>
+   </div>
+
+   <!-- SUB-VISTA B: DETALLE POR ÍTEM -->
+   <div id="cortSubItems" hidden>
+    <div class="tablewrap" style="overflow-x:hidden">
+     <table id="cortItemsTable" style="width:100%;min-width:0!important;table-layout:fixed;font-size:11.5px">
+      <colgroup>
+       <col style="width:8%">
+       <col style="width:12%">
+       <col style="width:7%">
+       <col style="width:15%">
+       <col style="width:23%">
+       <col style="width:13%">
+       <col style="width:6%">
+       <col style="width:10%">
+       <col style="width:6%">
+      </colgroup>
+      <thead>
+       <tr>
+        <th>Fecha</th>
+        <th>PDV</th>
+        <th>Nota</th>
+        <th>Beneficiario</th>
+        <th>Ítem de venta</th>
+        <th>Grupo</th>
+        <th style="text-align:right">Cant.</th>
+        <th style="text-align:right">Valor venta</th>
+        <th>Cód.</th>
+       </tr>
+      </thead>
+      <tbody id="cortItemsRows"></tbody>
+     </table>
+     <div class="empty" id="cortItemsEmpty" hidden>No hay ítems de cortesías para los filtros seleccionados.</div>
+    </div>
+   </div>
+  </div><!-- /viewCortesias -->
+
+  <div id="cortDetModal" class="overlay">
+   <div class="dialog cajaDetDialog" style="max-width:640px!important">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)">
+     <div style="min-width:0">
+      <h2 id="cortDetTitle" style="margin:0;font-size:16.5px;line-height:1.25">Detalle de comanda</h2>
+      <div id="cortDetSub" style="font-size:12px;color:var(--muted);margin-top:4px"></div>
+     </div>
+     <button type="button" class="secondary sm" data-close="cortDetModal">Cerrar</button>
+    </div>
+    <div id="cortDetHero" class="cajaDetHero"></div>
+    <div id="cortDetItemsWrap" style="max-height:240px;overflow-y:auto;margin-bottom:12px"></div>
+    <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px">
+     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+      <strong style="font-size:12px">Observación de auditoría (Hotelab)</strong>
+      <span id="cortDetObsSaved" style="font-size:11px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
+     </div>
+     <textarea id="cortDetObsInput" rows="2" style="width:100%;font-size:12.5px" placeholder="Ej.: Autorizado por Gerencia, falta firma en comanda física, etc."></textarea>
+     <div style="display:flex;justify-content:flex-end;margin-top:6px">
+      <button type="button" class="sm" id="cortDetObsSaveBtn">Guardar observación</button>
+     </div>
+    </div>
    </div>
   </div>
 
@@ -4083,6 +4246,22 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    </div>
    <div id="acgmConnectedActions" style="display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end">
     <button type="button" class="danger sm" id="acgmLogoutBtn">Desconectar</button>
+   </div>
+  </div>
+
+  <div class="card" style="padding:14px;margin-bottom:12px">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+    <strong style="font-size:14px">TOTVS Hotelaria POS (ThexPOS)</strong>
+    <span id="thexposConnBadge" style="font-size:11.5px;font-weight:700;color:var(--muted)">Desconectado</span>
+   </div>
+   <div id="thexposConnStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px">Desconectado. Iniciá sesión con tu usuario de TOTVS Hotelaria POS (Manantial + Maimará).</div>
+   <div id="thexposLoginForm" style="display:grid;gap:8px">
+    <input id="thexposLoginUser" placeholder="Usuario TOTVS POS (ej. usuario@hotel.com)" autocomplete="off">
+    <input id="thexposLoginPass" type="password" placeholder="Contraseña TOTVS POS" autocomplete="off">
+    <button type="button" class="sm" id="thexposLoginBtn">Guardar y conectar TOTVS POS</button>
+   </div>
+   <div id="thexposConnectedActions" style="display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+    <button type="button" class="danger sm" id="thexposLogoutBtn">Desconectar</button>
    </div>
   </div>
 
@@ -5642,7 +5821,7 @@ function getSavedTabRoute(){
 function buildHashUrl(view,sub,mode){
  const p=new URLSearchParams();
  if(view)p.set('view',view);
- if((view==='movimientos' || view==='caja') && sub)p.set('sub',sub);
+ if((view==='movimientos' || view==='caja' || view==='cortesias') && sub)p.set('sub',sub);
  if((view==='bsu_bejerman' || (view==='movimientos' && sub==='bejerman')) && mode)p.set('mode',mode);
  const base=location.href.split('#')[0];
  return `${base}#${p.toString()}`;
@@ -5653,7 +5832,9 @@ function syncUrlAndTitle(){
  if(!isEditor && !hasInitialEditorLanding)return;
  const sub=activeView==='movimientos' && typeof activeMovSub!=='undefined'
   ? activeMovSub
-  : (activeView==='caja' && typeof cajaState!=='undefined'?cajaState.sub:'');
+  : (activeView==='caja' && typeof cajaState!=='undefined'
+   ? cajaState.sub
+   : (activeView==='cortesias' && typeof cortState!=='undefined'?cortState.sub:''));
  const mode=(activeView==='bsu_bejerman' && typeof bejMode!=='undefined')?bejMode:'';
  try{
   const newHash=buildHashUrl(activeView,sub,mode).split('#')[1]||'';
@@ -5672,6 +5853,7 @@ function syncUrlAndTitle(){
   cruce:'Hotelab · Cruce Mov. vs Recuentos',
   prealtas:'Hotelab · Pre-altas',
   caja:sub==='cierres'?'Hotelab · Cierres de caja':'Hotelab · Movimientos de caja',
+  cortesias:sub==='items'?'Hotelab · Cortesías (Ítems)':'Hotelab · Control de Cortesías',
   compras:'Hotelab · Compras (ACGM)',
   movimientos:sub==='kardexvesta'
    ?'Hotelab · I/M/P Vesta'
@@ -5695,6 +5877,7 @@ function switchView(view){
  $('tabRecuentos').classList.toggle('active',isRecGroup);
  $('tabPrealtas').classList.toggle('active',view==='prealtas');
  if($('tabCaja'))$('tabCaja').classList.toggle('active',view==='caja');
+ if($('tabCortesias'))$('tabCortesias').classList.toggle('active',view==='cortesias');
  $('tabPlanificacion').classList.toggle('active',view==='planificacion');
  $('tabMovimientos').classList.toggle('active',view==='movimientos');
  $('tabCompras').classList.toggle('active',view==='compras');
@@ -5703,6 +5886,7 @@ function switchView(view){
  $('drawerTabRecuentos').classList.toggle('active',isRecGroup);
  $('drawerTabPrealtas').classList.toggle('active',view==='prealtas');
  if($('drawerTabCaja'))$('drawerTabCaja').classList.toggle('active',view==='caja');
+ if($('drawerTabCortesias'))$('drawerTabCortesias').classList.toggle('active',view==='cortesias');
  $('drawerTabPlanificacion').classList.toggle('active',view==='planificacion');
  $('drawerTabMovimientos').classList.toggle('active',view==='movimientos');
  $('drawerTabCompras').classList.toggle('active',view==='compras');
@@ -5719,6 +5903,7 @@ function switchView(view){
  if($('viewCruce'))$('viewCruce').hidden=view!=='cruce';
  $('viewPrealtas').hidden=view!=='prealtas';
  if($('viewCaja'))$('viewCaja').hidden=view!=='caja';
+ if($('viewCortesias'))$('viewCortesias').hidden=view!=='cortesias';
  $('viewPlanificacion').hidden=view!=='planificacion';
  $('viewMovimientos').hidden=view!=='movimientos';
  $('viewCompras').hidden=view!=='compras';
@@ -5732,6 +5917,7 @@ function switchView(view){
  if(view==='cruce' && typeof initCruceMovRecuentosSub==='function')initCruceMovRecuentosSub();
  if(view==='prealtas')loadPrealtasInbox();
  if(view==='caja' && typeof initCajaView==='function')initCajaView();
+ if(view==='cortesias' && typeof initCortesiasView==='function')initCortesiasView();
  if(view==='bsu_bejerman' && typeof initBejermanSub==='function')initBejermanSub();
  if(view==='bsu_kardex' && typeof initKardexBejermanSub==='function')initKardexBejermanSub();
  if(view==='planificacion')loadPlannerModule();
@@ -5755,6 +5941,7 @@ function applyEditorUiState(){
  if($('tabDashboard'))$('tabDashboard').hidden=!canCat;
  $('tabPrealtas').hidden=!canCat;
  if($('tabCaja'))$('tabCaja').hidden=!canCat;
+ if($('tabCortesias'))$('tabCortesias').hidden=!canCat;
  $('tabPlanificacion').hidden=!canCat;
  $('tabMovimientos').hidden=!canCat;
  $('tabCompras').hidden=!canCat;
@@ -5762,6 +5949,7 @@ function applyEditorUiState(){
  $('drawerTabRecuentos').hidden=!isEditor;
  $('drawerTabPrealtas').hidden=!canCat;
  if($('drawerTabCaja'))$('drawerTabCaja').hidden=!canCat;
+ if($('drawerTabCortesias'))$('drawerTabCortesias').hidden=!canCat;
  $('drawerTabPlanificacion').hidden=!canCat;
  $('drawerTabMovimientos').hidden=!canCat;
  $('drawerTabCompras').hidden=!canCat;
@@ -5771,7 +5959,7 @@ function applyEditorUiState(){
  if($('recSubCruceBtn'))$('recSubCruceBtn').hidden=!canCat;
  if($('recSubPrealtasBtn'))$('recSubPrealtasBtn').hidden=!canCat;
  if($('prealtasToCruceBtn'))$('prealtasToCruceBtn').hidden=!canCat;
- if(canCat){loadVestaSession();loadVestaMwrSession();updateVestaAuthUI();loadAcgmSession();updateAcgmAuthUI();}
+ if(canCat){loadVestaSession();loadVestaMwrSession();updateVestaAuthUI();loadAcgmSession();updateAcgmAuthUI();if(typeof loadThexposSession==='function'){loadThexposSession();updateThexposAuthUI();}}
  $('drawerModeLabel').textContent=isAudit
   ?'Auditoría de servicios'
   :(isEditor?'Modo editor habilitado':'Modo consulta pública');
@@ -5790,7 +5978,7 @@ function applyEditorUiState(){
   const hr=(INITIAL_HASH_ROUTE && INITIAL_HASH_ROUTE.view)
    ? INITIAL_HASH_ROUTE
    : (getHashRoute().view ? getHashRoute() : (saved||{}));
-  const validViews=['dashboard','planificacion','catalogo','bsu_bejerman','bsu_kardex','recuentos','cruce','prealtas','caja','movimientos','compras'];
+  const validViews=['dashboard','planificacion','catalogo','bsu_bejerman','bsu_kardex','recuentos','cruce','prealtas','caja','cortesias','movimientos','compras'];
   let targetView=(hr.view && validViews.includes(hr.view))?hr.view:(isAudit?'catalogo':'dashboard');
   // Compatibilidad con URLs antiguas de movimientos&sub=bejerman|cruce|kardex
   if(targetView==='movimientos' && (hr.sub==='bejerman'||hr.sub==='cruce'||hr.sub==='kardex')){
@@ -5810,6 +5998,9 @@ function applyEditorUiState(){
   }else if(targetView==='caja' && hr.sub && typeof switchCajaSub==='function'){
    switchView('caja');
    switchCajaSub(hr.sub);
+  }else if(targetView==='cortesias' && hr.sub && typeof switchCortSub==='function'){
+   switchView('cortesias');
+   switchCortSub(hr.sub);
   }else{
    switchView(targetView);
   }
@@ -12990,10 +13181,11 @@ function updateDrawerConnSummary(){
  const vHmsOk=!!vestaSession?.accessToken;
  const vMwrOk=!!(vestaMwrSession?.cookie || vestaMwrSession?.accessToken);
  const aOk=!!(typeof acgmSession!=='undefined' && (acgmSession?.cookie || acgmSession?.token));
+ const tOk=!!(typeof thexposSession!=='undefined' && thexposSession?.token);
  const bOk=!!bejConnOk;
- const cnt=(vHmsOk?1:0)+(vMwrOk?1:0)+(aOk?1:0)+(bOk?1:0);
- badge.textContent=`${cnt}/4`;
- badge.style.color=cnt===4?'var(--accent2)':(cnt>0?'var(--warn)':'var(--muted)');
+ const cnt=(vHmsOk?1:0)+(vMwrOk?1:0)+(aOk?1:0)+(tOk?1:0)+(bOk?1:0);
+ badge.textContent=`${cnt}/5`;
+ badge.style.color=cnt===5?'var(--accent2)':(cnt>0?'var(--warn)':'var(--muted)');
 }
 
 async function saveExternalCreds(sistema,usuario,password){
@@ -26993,6 +27185,531 @@ document.querySelectorAll('[data-drawer-caja]').forEach(btn=>{
   }
   switchView('caja');
   switchCajaSub(sub);
+  closeSideDrawer();
+ });
+});
+
+// ============================================================================
+// TOTVS HOTELARIA POS (THEXPOS) · AUTENTICACIÓN + CONTROL DE CORTESÍAS
+// ============================================================================
+const THEXPOS_PROXY_URL='https://dhcwsqgnbkcoxlrlatey.supabase.co/functions/v1/thexpos-proxy';
+const THEXPOS_STORAGE_KEY='hotelito_thexpos_session';
+let thexposSession=null;
+
+function loadThexposSession(){
+ try{
+  const raw=localStorage.getItem(THEXPOS_STORAGE_KEY);
+  thexposSession=raw?JSON.parse(raw):null;
+ }catch{thexposSession=null;}
+}
+
+function saveThexposSession(sess){
+ thexposSession=sess;
+ try{
+  if(sess)localStorage.setItem(THEXPOS_STORAGE_KEY,JSON.stringify(sess));
+  else localStorage.removeItem(THEXPOS_STORAGE_KEY);
+ }catch{}
+ updateThexposAuthUI();
+}
+
+function updateThexposAuthUI(){
+ const conn=Boolean(thexposSession?.token);
+ if($('thexposConnBadge')){
+  $('thexposConnBadge').textContent=conn?'Conectado':'Desconectado';
+  $('thexposConnBadge').style.color=conn?'var(--accent2)':'var(--muted)';
+ }
+ if($('thexposConnStatus')){
+  $('thexposConnStatus').textContent=conn
+   ? `Conectado como ${thexposSession?.user?.login||'usuario TOTVS POS'}.`
+   : 'Desconectado. Iniciá sesión con tu usuario de TOTVS Hotelaria POS (Manantial + Maimará).';
+ }
+ if($('thexposLoginForm'))$('thexposLoginForm').style.display=conn?'none':'grid';
+ if($('thexposConnectedActions'))$('thexposConnectedActions').style.display=conn?'flex':'none';
+ if($('cortConnStatusBadge')){
+  $('cortConnStatusBadge').textContent=conn?`TOTVS POS conectado (${thexposSession?.user?.login||''})`:'TOTVS POS sin sesión activa';
+  $('cortConnStatusBadge').style.color=conn?'var(--accent2)':'var(--warn)';
+ }
+ if($('cortDisconnectedNotice'))$('cortDisconnectedNotice').hidden=conn;
+ if(typeof updateDrawerConnSummary==='function')updateDrawerConnSummary();
+}
+
+async function thexposLogin(){
+ const user=($('thexposLoginUser')?.value||'').trim();
+ const pass=$('thexposLoginPass')?.value||'';
+ if(!user || !pass){alert('Ingresá tu usuario y contraseña de TOTVS Hotelaria POS.');return;}
+ const btn=$('thexposLoginBtn');
+ if(btn){btn.disabled=true;btn.textContent='Conectando…';}
+ try{
+  const res=await fetch(THEXPOS_PROXY_URL,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({action:'login',login:user,password:pass,culture:'es-AR'})
+  });
+  const json=await res.json().catch(()=>({}));
+  if(!res.ok || !json.ok || !json.token){
+   throw new Error(json.error||`Error HTTP ${res.status}`);
+  }
+  saveThexposSession({token:json.token,user:{login:user},savedAt:Date.now()});
+  if(typeof saveExternalCreds==='function')saveExternalCreds('thexpos',user,pass);
+  if($('thexposLoginPass'))$('thexposLoginPass').value='';
+  if(activeView==='cortesias')loadCortesiasData(true);
+ }catch(e){
+  alert('No se pudo conectar con TOTVS Hotelaria POS: '+(e.message||e));
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent='Guardar y conectar TOTVS POS';}
+ }
+}
+
+async function thexposSilentRelogin(){
+ try{
+  const creds=(typeof loadExternalCreds==='function')?(await loadExternalCreds('thexpos')):null;
+  if(!creds?.usuario || !creds?.password)return false;
+  const res=await fetch(THEXPOS_PROXY_URL,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({action:'login',login:creds.usuario,password:creds.password,culture:'es-AR'})
+  });
+  const json=await res.json().catch(()=>({}));
+  if(!res.ok || !json.ok || !json.token)return false;
+  saveThexposSession({token:json.token,user:{login:creds.usuario},savedAt:Date.now()});
+  return true;
+ }catch{return false;}
+}
+
+function thexposLogout(clearCreds=true){
+ saveThexposSession(null);
+ if(clearCreds && typeof clearExternalCreds==='function')clearExternalCreds('thexpos');
+}
+
+async function thexposFetchReport(startDate,endDate,retry=true){
+ if(!thexposSession?.token){
+  const ok=retry?(await thexposSilentRelogin()):false;
+  if(!ok)throw new Error('Sesión de TOTVS Hotelaria POS no iniciada.');
+ }
+ const res=await fetch(THEXPOS_PROXY_URL,{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({
+   action:'report',
+   token:thexposSession.token,
+   reportId:'848dab5b-55d9-4b5b-bc0b-5fea6acc5b62',
+   questionId:'265',
+   startDate,
+   endDate,
+   culture:'es-AR'
+  })
+ });
+ const json=await res.json().catch(()=>({}));
+ if((res.status===401 || json.status===401) && retry){
+  const ok=await thexposSilentRelogin();
+  if(ok)return thexposFetchReport(startDate,endDate,false);
+  thexposLogout(false);
+  throw new Error('Tu sesión de TOTVS POS expiró. Volvé a conectar desde Conexiones.');
+ }
+ if(!res.ok || !json.ok){
+  throw new Error(json.error||`Error HTTP ${res.status}`);
+ }
+ return json;
+}
+
+const cortState={
+ initialized:false,
+ loading:false,
+ sub:'comandas', // 'comandas' | 'items'
+ pdv:'ALL',      // 'ALL' | 'HMS' | 'MWR'
+ preset:'month',
+ benFilter:'',
+ rawItems:[],
+ lastKey:'',
+ activeComandaKey:''
+};
+
+function cortShowError(msg){
+ const box=$('cortErrorBox');
+ if(!box)return;
+ if(msg){box.hidden=false;box.textContent=msg;}
+ else{box.hidden=true;box.textContent='';}
+}
+
+function cortClassifyPdv(pdv){
+ const n=dashNorm(pdv);
+ if(n.includes('maimara')||n.includes('mwr'))return 'MWR';
+ if(n.includes('manantial')||n.includes('silencio')||n.includes('hms'))return 'HMS';
+ return 'OTHER';
+}
+
+function cortApplyPreset(preset,shouldLoad=true){
+ cortState.preset=preset;
+ const now=new Date();
+ const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ let desde='', hasta=dashFmtIso(today);
+ if(preset==='today')desde=dashFmtIso(today);
+ else if(preset==='7d'){const d=new Date(today);d.setDate(d.getDate()-6);desde=dashFmtIso(d);}
+ else if(preset==='prev_month'){
+  desde=dashFmtIso(new Date(today.getFullYear(),today.getMonth()-1,1));
+  hasta=dashFmtIso(new Date(today.getFullYear(),today.getMonth(),0));
+ }else{
+  desde=dashFmtIso(new Date(today.getFullYear(),today.getMonth(),1));
+ }
+ if($('cortDesde'))$('cortDesde').value=desde;
+ if($('cortHasta'))$('cortHasta').value=hasta;
+ document.querySelectorAll('#cortPresets .dashPresetBtn').forEach(b=>b.classList.toggle('active',b.dataset.cortPreset===preset));
+ if(shouldLoad)loadCortesiasData(true);
+}
+
+function switchCortSub(sub){
+ const s=(sub==='items')?'items':'comandas';
+ cortState.sub=s;
+ document.querySelectorAll('#viewCortesias [data-cort-sub]').forEach(b=>b.classList.toggle('active',b.dataset.cortSub===s));
+ document.querySelectorAll('[data-drawer-cort]').forEach(b=>b.classList.toggle('active',b.dataset.drawerCort===s));
+ if($('cortSubComandas'))$('cortSubComandas').hidden=s!=='comandas';
+ if($('cortSubItems'))$('cortSubItems').hidden=s!=='items';
+ syncUrlAndTitle();
+ renderCortesias();
+}
+
+function initCortesiasView(){
+ if(!cortState.initialized){
+  cortState.initialized=true;
+  loadThexposSession();
+  cortApplyPreset('month',false);
+
+  document.querySelectorAll('#viewCortesias [data-cort-sub]').forEach(b=>b.addEventListener('click',()=>switchCortSub(b.dataset.cortSub)));
+  document.querySelectorAll('#cortPresets [data-cort-preset]').forEach(b=>b.addEventListener('click',()=>cortApplyPreset(b.dataset.cortPreset,true)));
+  document.querySelectorAll('#cortPdvSeg [data-cort-pdv]').forEach(b=>{
+   b.addEventListener('click',()=>{
+    cortState.pdv=b.dataset.cortPdv||'ALL';
+    document.querySelectorAll('#cortPdvSeg [data-cort-pdv]').forEach(x=>x.classList.toggle('active',x.dataset.cortPdv===cortState.pdv));
+    renderCortesias();
+   });
+  });
+  if($('cortOpenConnBtn'))$('cortOpenConnBtn').addEventListener('click',()=>{if($('drawerOpenConexionesBtn'))$('drawerOpenConexionesBtn').click();});
+  if($('cortBuscarBtn'))$('cortBuscarBtn').addEventListener('click',()=>loadCortesiasData(true));
+  if($('cortExportBtn'))$('cortExportBtn').addEventListener('click',exportCortesiasExcel);
+  if($('cortSearch'))$('cortSearch').addEventListener('input',renderCortesias);
+  if($('cortBenFilterChip'))$('cortBenFilterChip').addEventListener('click',()=>{cortState.benFilter='';renderCortesias();});
+  if($('cortDetObsSaveBtn'))$('cortDetObsSaveBtn').addEventListener('click',saveCortComandaObs);
+  const m=$('cortDetModal');
+  if(m){
+   m.querySelectorAll('[data-close="cortDetModal"]').forEach(b=>b.addEventListener('click',()=>hide('cortDetModal')));
+   m.addEventListener('click',e=>{if(e.target===m)hide('cortDetModal');});
+  }
+ }
+ updateThexposAuthUI();
+ switchCortSub(cortState.sub);
+ const desde=$('cortDesde')?.value||'';
+ const hasta=$('cortHasta')?.value||'';
+ const key=`${desde}|${hasta}|${Boolean(thexposSession?.token)}`;
+ if(cortState.lastKey!==key)loadCortesiasData(false);
+}
+
+async function loadCortesiasData(force=false){
+ updateThexposAuthUI();
+ cortShowError('');
+ if(!thexposSession?.token){
+  cortState.rawItems=[];
+  renderCortesias();
+  return;
+ }
+ if(cortState.loading && !force)return;
+ cortState.loading=true;
+ const desde=$('cortDesde')?.value||'';
+ const hasta=$('cortHasta')?.value||'';
+ const btn=$('cortBuscarBtn');
+ if(btn){btn.disabled=true;btn.textContent='Consultando…';}
+ if($('cortCountLabel'))$('cortCountLabel').textContent='Consultando Consumo Interno en TOTVS Hotelaria POS…';
+
+ try{
+  if(typeof loadAcgmAuditState==='function' && !acgmAuditStateLoaded){
+   await loadAcgmAuditState().catch(()=>{});
+  }
+  const res=await thexposFetchReport(desde,hasta,true);
+  const rows=Array.isArray(res.rows)?res.rows:[];
+  // Columnas Metabase: 0:Nome PDV, 1:Data Fiscal, 2:Funcionário, 3:Item de Venda, 4:Grupo Fixo, 5:Grupo,
+  // 6:Cod. Item PDV, 7:Cod. Item Back, 8:Cod. Almox, 9:Almox, 10:Qtd Vendida, 11:Valor para Venda,
+  // 12:Valor Cobrado, 13:Série, 14:Numero Nota, 15:Motivo Consumo Interno
+  cortState.rawItems=rows.map(r=>({
+   pdv:String(r[0]||'—').trim(),
+   fecha:String(r[1]||''),
+   beneficiario:String(r[2]||'Sin asignar').trim(),
+   item:String(r[3]||'—').trim(),
+   grupoFixo:String(r[4]||'').trim(),
+   grupo:String(r[5]||'—').trim(),
+   codPdv:String(r[6]||'').trim(),
+   codBack:String(r[7]||'').trim(),
+   qty:Number(r[10]||0),
+   valorVenta:Number(r[11]||0),
+   valorCobrado:Number(r[12]||0),
+   serie:String(r[13]??'').trim(),
+   nota:String(r[14]||'—').trim(),
+   motivo:String(r[15]||'').trim()
+  })).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  cortState.lastKey=`${desde}|${hasta}|true`;
+ }catch(e){
+  cortState.rawItems=[];
+  cortShowError('Error al consultar Cortesías (TOTVS POS): '+(e.message||e));
+ }finally{
+  cortState.loading=false;
+  if(btn){btn.disabled=false;btn.textContent='Buscar';}
+  renderCortesias();
+ }
+}
+
+function getFilteredCortItems(){
+ const q=dashNorm($('cortSearch')?.value||'');
+ const pdvF=cortState.pdv;
+ const benF=cortState.benFilter;
+ return cortState.rawItems.filter(it=>{
+  if(pdvF!=='ALL' && cortClassifyPdv(it.pdv)!==pdvF)return false;
+  if(benF && it.beneficiario!==benF)return false;
+  if(q){
+   const hay=dashNorm([it.pdv,it.beneficiario,it.item,it.grupo,it.grupoFixo,it.codPdv,it.nota,it.motivo].join(' '));
+   if(!hay.includes(q))return false;
+  }
+  return true;
+ });
+}
+
+function buildCortComandas(items){
+ const map=new Map();
+ items.forEach(it=>{
+  const key=`cortesia:${cortClassifyPdv(it.pdv)}:${it.serie||''}:${it.nota}:${it.fecha.slice(0,10)}`;
+  if(!map.has(key)){
+   map.set(key,{
+    key,
+    pdv:it.pdv,
+    fecha:it.fecha,
+    serie:it.serie,
+    nota:it.nota,
+    beneficiario:it.beneficiario,
+    motivo:it.motivo&&it.motivo!=='—'?it.motivo:'',
+    qty:0,
+    valorVenta:0,
+    items:[]
+   });
+  }
+  const g=map.get(key);
+  g.qty+=it.qty;
+  g.valorVenta+=it.valorVenta;
+  g.items.push(it);
+ });
+ return [...map.values()].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+}
+
+function openCortComandaDetail(cmd){
+ if(!cmd)return;
+ cortState.activeComandaKey=cmd.key;
+ $('cortDetTitle').textContent=`Nota #${cmd.nota} · ${cmd.beneficiario}`;
+ $('cortDetSub').textContent=`${cmd.pdv} · ${cajaFmtDateTime(cmd.fecha)} · Serie ${cmd.serie||'—'}${cmd.motivo?` · Motivo: ${cmd.motivo}`:''}`;
+ $('cortDetHero').innerHTML=`
+  <div><div class="k">Total Valor Venta</div><div class="v" style="color:var(--accent2)">${esc(cajaFmtMoney(cmd.valorVenta))}</div></div>
+  <div><div class="k">Ítems consumidos</div><div class="v">${cmd.items.length} líneas (${cmd.qty} u.)</div></div>
+ `;
+ $('cortDetItemsWrap').innerHTML=`
+  <table class="acgmConceptosTable">
+   <colgroup><col style="width:auto"><col style="width:26%"><col style="width:52px"><col style="width:96px"></colgroup>
+   <thead><tr><th>Ítem de venta</th><th>Grupo</th><th class="num">Cant.</th><th class="num">Valor</th></tr></thead>
+   <tbody>
+    ${cmd.items.map(it=>`
+     <tr>
+      <td><strong>${esc(it.item)}</strong> <span style="color:var(--muted);font-size:10.5px">${esc(it.codPdv)}</span></td>
+      <td style="font-size:11px;color:var(--muted)">${esc(it.grupo)}</td>
+      <td class="num"><strong>${it.qty}</strong></td>
+      <td class="num"><strong>${esc(cajaFmtMoney(it.valorVenta))}</strong></td>
+     </tr>
+    `).join('')}
+   </tbody>
+  </table>
+ `;
+ const curObs=String(acgmAuditMeta[cmd.key]?.obs||'').trim();
+ if($('cortDetObsInput'))$('cortDetObsInput').value=curObs;
+ if($('cortDetObsSaved'))$('cortDetObsSaved').hidden=true;
+ show('cortDetModal');
+}
+
+async function saveCortComandaObs(){
+ const key=cortState.activeComandaKey;
+ if(!key)return;
+ const obs=($('cortDetObsInput')?.value||'').trim();
+ if(typeof setAcgmRecordAuditMeta==='function'){
+  await setAcgmRecordAuditMeta(key,{obs});
+ }else{
+  acgmAuditMeta[key]={...(acgmAuditMeta[key]||{}),obs};
+ }
+ if($('cortDetObsSaved'))$('cortDetObsSaved').hidden=false;
+ renderCortesias();
+}
+
+function renderCortesias(){
+ const items=getFilteredCortItems();
+ const comandas=buildCortComandas(items);
+
+ let totalVal=0, totalQty=0;
+ const benMap=new Map();
+ items.forEach(it=>{
+  totalVal+=it.valorVenta;
+  totalQty+=it.qty;
+  if(!benMap.has(it.beneficiario))benMap.set(it.beneficiario,{name:it.beneficiario,total:0,qty:0,notas:new Set()});
+  const b=benMap.get(it.beneficiario);
+  b.total+=it.valorVenta;
+  b.qty+=it.qty;
+  b.notas.add(`${it.pdv}|${it.nota}`);
+ });
+ const benList=[...benMap.values()].sort((a,b)=>b.total-a.total);
+ const topBen=benList[0]||null;
+
+ if($('cortMetTotal'))$('cortMetTotal').textContent=cajaFmtMoney(totalVal);
+ if($('cortMetTotalSub'))$('cortMetTotalSub').textContent=`${items.length} líneas`;
+ if($('cortMetComandas'))$('cortMetComandas').textContent=String(comandas.length);
+ if($('cortMetComandasSub'))$('cortMetComandasSub').textContent=`Ticket prom.: ${comandas.length?cajaFmtMoney(totalVal/comandas.length):'$ 0'}`;
+ if($('cortMetQty'))$('cortMetQty').textContent=String(totalQty);
+ if($('cortMetQtySub'))$('cortMetQtySub').textContent=`${benList.length} beneficiario(s)`;
+ if($('cortMetTopBen')){
+  $('cortMetTopBen').textContent=topBen?topBen.name:'—';
+  $('cortMetTopBen').title=topBen?topBen.name:'';
+ }
+ if($('cortMetTopBenSub'))$('cortMetTopBenSub').textContent=topBen?`${cajaFmtMoney(topBen.total)} (${topBen.notas.size} notas)`:'$ 0';
+
+ const chip=$('cortBenFilterChip');
+ if(chip){
+  if(cortState.benFilter){chip.hidden=false;chip.textContent=`Beneficiario: ${cortState.benFilter} ✕`;}
+  else{chip.hidden=true;chip.textContent='';}
+ }
+
+ if($('cortBenCount'))$('cortBenCount').textContent=`(${benList.length})`;
+ if($('cortBenSummaryBody')){
+  if(!benList.length){
+   $('cortBenSummaryBody').innerHTML='<div style="font-size:12px;color:var(--muted)">Sin datos para resumir.</div>';
+  }else{
+   const maxB=benList[0].total||1;
+   $('cortBenSummaryBody').innerHTML=`
+    <div class="dashBarList">
+     ${benList.map(b=>`
+      <div class="dashBarRow" data-cort-ben-pick="${esc(b.name)}" style="cursor:pointer" title="Clic para filtrar por ${esc(b.name)}">
+       <div class="dashBarRowTop">
+        <span class="dashBarLabel">${esc(b.name)} <span style="color:var(--muted);font-weight:500">(${b.notas.size} notas · ${b.qty} u.)</span></span>
+        <span class="dashBarAmt">${esc(cajaFmtMoney(b.total))}</span>
+       </div>
+       <div class="dashBarTrack"><div class="dashBarSegHms" style="width:${Math.max(3,Math.round((b.total/maxB)*100))}%"></div></div>
+      </div>
+     `).join('')}
+    </div>
+   `;
+   $('cortBenSummaryBody').querySelectorAll('[data-cort-ben-pick]').forEach(el=>{
+    el.addEventListener('click',()=>{
+     cortState.benFilter=el.dataset.cortBenPick||'';
+     renderCortesias();
+    });
+   });
+  }
+ }
+
+ if($('cortCountLabel')){
+  $('cortCountLabel').textContent=`${comandas.length} comanda(s) · ${items.length} ítem(s) en vista (de ${cortState.rawItems.length} totales en el período)`;
+ }
+
+ // Render Por Comanda
+ const cBody=$('cortComandasRows');
+ const cEmpty=$('cortComandasEmpty');
+ if(cBody){
+  if(!comandas.length){
+   cBody.innerHTML='';
+   if(cEmpty)cEmpty.hidden=false;
+  }else{
+   if(cEmpty)cEmpty.hidden=true;
+   cBody.innerHTML=comandas.map((cmd,i)=>{
+    const resumen=cmd.items.slice(0,2).map(x=>x.item).join(', ')+(cmd.items.length>2?` +${cmd.items.length-2} más`:'');
+    const obs=String(acgmAuditMeta[cmd.key]?.obs||'').trim();
+    return `
+     <tr data-cort-cmd-idx="${i}" style="cursor:pointer">
+      <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(cmd.fecha))}">${esc(cajaFmtDate(cmd.fecha))}</td>
+      <td class="cajaCellEllip" title="${esc(cmd.pdv)}">${esc(cmd.pdv)}</td>
+      <td class="cajaCellEllip"><span class="code">#${esc(cmd.nota)}</span></td>
+      <td class="cajaCellEllip" style="font-weight:600" title="${esc(cmd.beneficiario)}">${esc(cmd.beneficiario)}</td>
+      <td class="cajaCellEllip" title="${esc(cmd.items.map(x=>`${x.qty}x ${x.item}`).join(' · '))}">${esc(resumen)}</td>
+      <td class="cajaCellEllip" style="text-align:right;font-variant-numeric:tabular-nums">${cmd.qty}</td>
+      <td class="cajaCellEllip" style="text-align:right;font-weight:700;color:var(--accent2);font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(cmd.valorVenta))}</td>
+      <td class="cajaCellEllip" title="${esc(obs||'Sin observación')}">${obs?'<span class="cajaPill ok">Con obs.</span>':'<span style="color:var(--muted);font-size:11px">—</span>'}</td>
+     </tr>
+    `;
+   }).join('');
+   cBody.querySelectorAll('tr[data-cort-cmd-idx]').forEach(tr=>{
+    tr.addEventListener('click',()=>{
+     const cmd=comandas[Number(tr.dataset.cortCmdIdx)];
+     if(cmd)openCortComandaDetail(cmd);
+    });
+   });
+  }
+ }
+
+ // Render Detalle por Ítem
+ const iBody=$('cortItemsRows');
+ const iEmpty=$('cortItemsEmpty');
+ if(iBody){
+  if(!items.length){
+   iBody.innerHTML='';
+   if(iEmpty)iEmpty.hidden=false;
+  }else{
+   if(iEmpty)iEmpty.hidden=true;
+   iBody.innerHTML=items.map(it=>`
+    <tr>
+     <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(it.fecha))}">${esc(cajaFmtDate(it.fecha))}</td>
+     <td class="cajaCellEllip" title="${esc(it.pdv)}">${esc(it.pdv)}</td>
+     <td class="cajaCellEllip"><span class="code">#${esc(it.nota)}</span></td>
+     <td class="cajaCellEllip" style="font-weight:600" title="${esc(it.beneficiario)}">${esc(it.beneficiario)}</td>
+     <td class="cajaCellEllip" title="${esc(it.item)}">${esc(it.item)}</td>
+     <td class="cajaCellEllip" style="color:var(--muted)" title="${esc(it.grupo)}">${esc(it.grupo)}</td>
+     <td class="cajaCellEllip" style="text-align:right;font-variant-numeric:tabular-nums">${it.qty}</td>
+     <td class="cajaCellEllip" style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(it.valorVenta))}</td>
+     <td class="cajaCellEllip"><span class="code">${esc(it.codPdv||'—')}</span></td>
+    </tr>
+   `).join('');
+  }
+ }
+}
+
+function exportCortesiasExcel(){
+ if(typeof XLSX==='undefined'){alert('Librería Excel no disponible.');return;}
+ const items=getFilteredCortItems();
+ if(!items.length){alert('No hay registros de cortesías en vista para exportar.');return;}
+ const data=items.map(it=>({
+  Fecha:cajaFmtDateTime(it.fecha),
+  PDV:it.pdv,
+  Serie:it.serie,
+  Nota:it.nota,
+  Beneficiario:it.beneficiario,
+  Item:it.item,
+  Grupo_Fijo:it.grupoFixo,
+  Grupo:it.grupo,
+  Cod_PDV:it.codPdv,
+  Cod_Back:it.codBack,
+  Cantidad:it.qty,
+  Valor_Venta:it.valorVenta,
+  Valor_Cobrado:it.valorCobrado,
+  Motivo:it.motivo
+ }));
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Cortesias');
+ XLSX.writeFile(wb,`Control_Cortesias_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+if($('thexposLoginBtn'))$('thexposLoginBtn').addEventListener('click',thexposLogin);
+if($('thexposLogoutBtn'))$('thexposLogoutBtn').addEventListener('click',()=>thexposLogout(true));
+if($('thexposLoginPass'))$('thexposLoginPass').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();thexposLogin();}});
+if($('tabCortesias'))$('tabCortesias').addEventListener('click',()=>switchView('cortesias'));
+if($('drawerTabCortesias'))$('drawerTabCortesias').addEventListener('click',()=>switchView('cortesias'));
+document.querySelectorAll('[data-drawer-cort]').forEach(btn=>{
+ btn.addEventListener('click',e=>{
+  if(e.target.closest('[data-open-new-tab]'))return;
+  const sub=btn.dataset.drawerCort||'comandas';
+  if(e.ctrlKey||e.metaKey){
+   e.preventDefault();
+   openHotelitoNewTab('cortesias',sub);
+   closeSideDrawer();
+   return;
+  }
+  switchView('cortesias');
+  switchCortSub(sub);
   closeSideDrawer();
  });
 });
