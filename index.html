@@ -1612,8 +1612,8 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 .cortReconItem .k{font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--muted)}
 .cortReconItem .v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
 .cortQrBox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;margin:10px 0}
-.cortQrSvgWrap{background:#fff;padding:12px;border-radius:12px;border:1px solid #dce5e8;display:inline-flex;box-shadow:0 4px 14px rgba(0,0,0,.06)}
-.cortQrSvgWrap svg{width:210px;height:210px;display:block}
+.cortQrSvgWrap{background:#fff;padding:14px;border-radius:12px;border:1px solid #dce5e8;display:inline-flex;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.cortQrSvgWrap svg{width:264px;height:264px;max-width:74vw;max-height:74vw;display:block}
 /* Full-screen Mobile Rapid Photo Capture */
 #cortMobileCapture{position:fixed;inset:0;z-index:120;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .cortMobHead{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
@@ -28803,9 +28803,10 @@ function renderCortesias(){
 // ==================== MODAL EDICIÓN / DESDOBLAMIENTO / FOTOS ====================
 async function cortResolveSignedUrls(paths){
  const unique=[...new Set((paths||[]).filter(Boolean))].filter(p=>!cortState.photoUrlCache[p]);
- if(!unique.length || typeof sb==='undefined' || !sb)return;
+ const client=cortGetSb();
+ if(!unique.length || !client)return;
  try{
-  const {data,error}=await sb.storage.from(RECUENTOS_BUCKET).createSignedUrls(unique,3600);
+  const {data,error}=await client.storage.from(RECUENTOS_BUCKET).createSignedUrls(unique,3600);
   if(!error && Array.isArray(data)){
    data.forEach(item=>{if(item.path && item.signedUrl)cortState.photoUrlCache[item.path]=item.signedUrl;});
   }
@@ -29002,8 +29003,9 @@ async function cortRenderModalPhotos(){
    const f=fotos[idx];
    if(!f || !confirm('¿Eliminar esta foto del comprobante?'))return;
    cortState.draftFotos.splice(idx,1);
-   if(typeof sb!=='undefined' && sb && f.path){
-    await sb.storage.from(RECUENTOS_BUCKET).remove([f.path]).catch(()=>{});
+   const client=cortGetSb();
+   if(client && f.path){
+    await client.storage.from(RECUENTOS_BUCKET).remove([f.path]).catch(()=>{});
    }
    await cortRenderModalPhotos();
    // Guardar inmediatamente el cambio de fotos
@@ -29025,18 +29027,19 @@ async function cortOpenPhotoLightbox(path,caption){
 async function cortUploadPhotosForComanda(cmd,fileList){
  const files=Array.from(fileList||[]).filter(f=>f && f.size>0);
  if(!files.length)return [];
- if(typeof sb==='undefined' || !sb){throw new Error('Sin conexión a Supabase Storage.');}
+ const client=cortGetSb();
+ if(!client){throw new Error('Sin conexión a Supabase Storage.');}
  const ym=(cmd.fecha||new Date().toISOString()).slice(0,7);
  const safeComp=String(cmd.comprobante||'comp').replace(/[^a-zA-Z0-9_-]/g,'');
  const added=[];
  for(let i=0;i<files.length;i++){
   const blob=await compressImageToJpegBlob(files[i],1600,0.80);
   const path=`cortesias/${cmd.hotel}/${ym}/${safeComp}_${Date.now()}_${i}.jpg`;
-  const {error}=await sb.storage.from(RECUENTOS_BUCKET).upload(path,blob,{upsert:true,contentType:'image/jpeg'});
+  const {error}=await client.storage.from(RECUENTOS_BUCKET).upload(path,blob,{upsert:true,contentType:'image/jpeg'});
   if(error)throw error;
   const objUrl=URL.createObjectURL(blob);
   cortState.photoUrlCache[path]=objUrl;
-  added.push({path,at:new Date().toISOString(),by:currentUser?.email||''});
+  added.push({path,at:new Date().toISOString(),by:currentUser?.email||'qr-movil'});
  }
  return added;
 }
@@ -29150,7 +29153,11 @@ async function cortAutoImputarDesayunos(){
 }
 
 // ==================== QR & MODO CAPTURA MÓVIL CONTINUA ====================
-function cortBuildCaptureUrl(){
+function cortQrBatchKey(hotel,desde,hasta){
+ return `cortesia_qr_batch:${cortHotelShort(hotel)}:${desde}:${hasta}`;
+}
+
+function cortBuildCaptureUrl(accessToken=''){
  const base=location.href.split('#')[0];
  const p=new URLSearchParams();
  p.set('view','cortesias');
@@ -29160,32 +29167,177 @@ function cortBuildCaptureUrl(){
  const h=$('cortHasta')?.value||'';
  if(d)p.set('desde',d);
  if(h)p.set('hasta',h);
+ if(accessToken)p.set('at',accessToken);
  return `${base}#${p.toString()}`;
 }
 
-function openCortQrModal(){
- const url=cortBuildCaptureUrl();
+function cortEnsureMobileListeners(){
+ if(cortState.mobileListenersBound)return;
+ cortState.mobileListenersBound=true;
+ if($('cortMobExitBtn'))$('cortMobExitBtn').addEventListener('click',closeCortMobileCapture);
+ if($('cortMobRefreshBtn'))$('cortMobRefreshBtn').addEventListener('click',async()=>{
+  await cortReloadMobileBatch();
+  cortShowToast('Listado actualizado');
+ });
+ if($('cortMobSearch'))$('cortMobSearch').addEventListener('input',renderCortMobileCapture);
+ if($('cortMobClearBtn'))$('cortMobClearBtn').addEventListener('click',()=>{
+  if($('cortMobSearch')){$('cortMobSearch').value='';$('cortMobSearch').focus();}
+  renderCortMobileCapture();
+ });
+ document.querySelectorAll('#cortMobFilterChips [data-cort-mf]').forEach(b=>{
+  b.addEventListener('click',()=>{
+   cortState.mobileFilter=b.dataset.cortMf||'SIN_FOTO';
+   document.querySelectorAll('#cortMobFilterChips [data-cort-mf]').forEach(x=>x.classList.toggle('active',x.dataset.cortMf===cortState.mobileFilter));
+   renderCortMobileCapture();
+  });
+ });
+ if($('cortMobCamInput'))$('cortMobCamInput').addEventListener('change',e=>{cortHandleMobilePhotoFiles(e.target.files);e.target.value='';});
+ if($('cortMobGalInput'))$('cortMobGalInput').addEventListener('change',e=>{cortHandleMobilePhotoFiles(e.target.files);e.target.value='';});
+}
+
+async function openCortQrModal(){
  const d=$('cortDesde')?.value||'';
  const h=$('cortHasta')?.value||'';
- if($('cortQrMeta'))$('cortQrMeta').textContent=`${cortHotelLabel(cortState.hotel)} · ${d} a ${h}`;
- if($('cortQrUrlText'))$('cortQrUrlText').textContent=url;
+ const hotel=cortState.hotel;
+ const comandas=cortBuildComandas(cortGetHotelItems());
+ if($('cortQrMeta'))$('cortQrMeta').textContent=`${cortHotelLabel(hotel)} · ${d} a ${h} (${comandas.length} comprobantes)`;
+ if($('cortQrUrlText'))$('cortQrUrlText').textContent='Preparando enlace directo seguro para el celular…';
  const wrap=$('cortQrSvgWrap');
+ if(wrap)wrap.innerHTML='<div style="padding:30px;font-size:12px;color:var(--muted)">Generando QR…</div>';
+ show('cortQrModal');
+
+ // 1) Publicar snapshot liviano de comprobantes del período en Supabase para carga instantánea en el celular
+ if(comandas.length){
+  const batchSnap={
+   hotel,desde:d,hasta:h,
+   comandas:comandas.map(c=>({
+    key:c.key,hotel:c.hotel,pdv:c.pdv,fecha:c.fecha,serie:c.serie,nota:c.nota,
+    comprobante:c.comprobante,beneficiario:c.beneficiario,valorVenta:c.valorVenta,items:[]
+   })),
+   updated_at:new Date().toISOString()
+  };
+  await cortUpsertRecord(cortQrBatchKey(hotel,d,h),`Lote QR ${hotel} ${d}..${h}`,batchSnap);
+ }
+
+ // 2) Obtener access_token temporal (~60 min, SIN refresh_token para no afectar la sesión de la PC)
+ let accessToken='';
+ try{
+  if(typeof sb!=='undefined' && sb){
+   let {data:{session}}=await sb.auth.getSession();
+   const expMs=(session?.expires_at||0)*1000;
+   if(session && expMs && (expMs-Date.now()<15*60*1000)){
+    const ref=await sb.auth.refreshSession().catch(()=>null);
+    if(ref?.data?.session)session=ref.data.session;
+   }
+   accessToken=session?.access_token||'';
+  }
+ }catch{}
+
+ const url=cortBuildCaptureUrl(accessToken);
+ cortState.qrFullUrl=url;
+ if($('cortQrUrlText')){
+  $('cortQrUrlText').textContent=accessToken
+   ? 'Acceso directo sin inicio de sesión (válido por ~60 min en el celular).'
+   : 'Enlace del período (si el celular no tiene sesión, pedirá ingresar una vez).';
+ }
  if(wrap){
   if(typeof qrcode==='function'){
    try{
-    const qr=qrcode(0,'M');
+    const qr=qrcode(0,'L');
     qr.addData(url);
     qr.make();
     wrap.innerHTML=qr.createSvgTag({cellSize:4,margin:2,scalable:true});
    }catch(e){wrap.innerHTML=`<div style="font-size:12px;color:var(--danger)">Error generando QR: ${esc(e.message||e)}</div>`;}
   }else{
-   wrap.innerHTML='<div style="font-size:12px;color:var(--muted)">Librería QR cargando… podés usar "Copiar enlace".</div>';
+   wrap.innerHTML='<div style="font-size:12px;color:var(--muted)">Librería QR no disponible · podés usar "Copiar enlace".</div>';
   }
  }
- show('cortQrModal');
+}
+
+async function cortReloadMobileBatch(){
+ const {hotel,desde,hasta}=cortState.mobilePeriod;
+ const client=cortGetSb();
+ cortState.mobileAuthError='';
+ if(!client){
+  cortState.mobileAuthError='Sin conexión a Supabase.';
+  renderCortMobileCapture();
+  return;
+ }
+ const batchKey=cortQrBatchKey(hotel,desde,hasta);
+ const [ctrlRes,batchRes]=await Promise.all([
+  cortLoadCtrlState(true),
+  client.from('acgm_auditoria_registros').select('snapshot').eq('registro_key',batchKey).maybeSingle()
+ ]);
+ if(!ctrlRes.ok && batchRes.error){
+  const msg=String(batchRes.error.message||ctrlRes.error||'');
+  if(/jwt|expired|auth|permission|rls|401|403/i.test(msg)){
+   cortState.mobileAuthError='El enlace temporal venció o no tiene sesión activa. Volvé a escanear un QR nuevo desde la PC o iniciá sesión.';
+  }else{
+   cortState.mobileAuthError='Error cargando comprobantes: '+msg;
+  }
+  renderCortMobileCapture();
+  return;
+ }
+ const snap=batchRes?.data?.snapshot;
+ if(snap && Array.isArray(snap.comandas) && snap.comandas.length){
+  cortState.mobileBatchComandas=snap.comandas;
+ }else if(ctrlRes.ok && !cortGetHotelItems().length && typeof loadCortesiasData==='function'){
+  if($('cortDesde') && desde)$('cortDesde').value=desde;
+  if($('cortHasta') && hasta)$('cortHasta').value=hasta;
+  await loadCortesiasData(true);
+ }
+ if(!cortGetMobileComandas().length && !cortState.qrSb && !currentUser){
+  cortState.mobileAuthError='Este enlace requiere escanear un QR reciente desde la PC o iniciar sesión en Hotelab.';
+ }
+ renderCortMobileCapture();
+}
+
+async function cortBootMobileCaptureFromQr(url,key,hr,session){
+ cortEnsureMobileListeners();
+ cortLoadLocalCaches();
+ const hotel=(hr.hotel==='MWR')?'MWR':'HMS';
+ const desde=hr.desde||'';
+ const hasta=hr.hasta||'';
+ cortState.hotel=hotel;
+ cortState.mobilePeriod={hotel,desde,hasta};
+ cortState.mobileAuthError='';
+ cortState.mobileOpen=true;
+ if($('cortDesde') && desde)$('cortDesde').value=desde;
+ if($('cortHasta') && hasta)$('cortHasta').value=hasta;
+ if($('cortMobileCapture'))$('cortMobileCapture').hidden=false;
+ if($('cortMobTitle'))$('cortMobTitle').textContent=`${cortHotelShort(hotel)} · Captura de Comprobantes`;
+ if($('cortMobSub'))$('cortMobSub').textContent=`${desde} al ${hasta} · Cargando…`;
+ if($('cortMobList'))$('cortMobList').innerHTML='<div class="empty" style="margin-top:24px">Cargando comprobantes del período…</div>';
+
+ // Si el QR trajo access_token temporal fresco (~60 min), usarlo en cliente efímero en memoria (sin tocar la sesión del navegador ni la de la PC)
+ if(hr.at && window.supabase?.createClient){
+  cortState.qrSb=window.supabase.createClient(url,key,{
+   auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},
+   global:{headers:{Authorization:'Bearer '+hr.at}}
+  });
+ }else{
+  cortState.qrSb=null;
+ }
+
+ await cortReloadMobileBatch();
+ setTimeout(()=>$('cortMobSearch')?.focus(),150);
+}
+
+function cortGetMobileComandas(){
+ const live=cortBuildComandas(cortGetHotelItems());
+ if(live.length)return live;
+ if(Array.isArray(cortState.mobileBatchComandas) && cortState.mobileBatchComandas.length){
+  return cortState.mobileBatchComandas;
+ }
+ return [];
 }
 
 function openCortMobileCapture(){
+ cortEnsureMobileListeners();
+ const d=$('cortDesde')?.value||cortState.mobilePeriod.desde||'';
+ const h=$('cortHasta')?.value||cortState.mobilePeriod.hasta||'';
+ cortState.mobilePeriod={hotel:cortState.hotel,desde:d,hasta:h};
+ cortState.mobileAuthError='';
  cortState.mobileOpen=true;
  if($('cortMobileCapture'))$('cortMobileCapture').hidden=false;
  renderCortMobileCapture();
@@ -29195,15 +29347,17 @@ function openCortMobileCapture(){
 function closeCortMobileCapture(){
  cortState.mobileOpen=false;
  if($('cortMobileCapture'))$('cortMobileCapture').hidden=true;
- cortLoadCtrlState(true).then(()=>renderCortesias());
+ if(isEditor){
+  cortLoadCtrlState(true).then(()=>renderCortesias());
+ }
 }
 
 function renderCortMobileCapture(){
  const listEl=$('cortMobList');
  if(!listEl)return;
- const allComandas=cortBuildComandas(cortGetHotelItems());
- const d=$('cortDesde')?.value||'';
- const h=$('cortHasta')?.value||'';
+ const allComandas=cortGetMobileComandas();
+ const d=cortState.mobilePeriod.desde||$('cortDesde')?.value||'';
+ const h=cortState.mobilePeriod.hasta||$('cortHasta')?.value||'';
  let conFoto=0, sinFoto=0;
  allComandas.forEach(c=>{
   const f=cortGetCtrl(c).fotos||[];
@@ -29214,6 +29368,21 @@ function renderCortMobileCapture(){
  if($('cortMobCntSin'))$('cortMobCntSin').textContent=String(sinFoto);
  if($('cortMobCntAll'))$('cortMobCntAll').textContent=String(allComandas.length);
  if($('cortMobCntCon'))$('cortMobCntCon').textContent=String(conFoto);
+
+ if(cortState.mobileAuthError){
+  listEl.innerHTML=`
+   <div class="card" style="padding:18px;margin-top:14px;text-align:center">
+    <div style="font-weight:800;font-size:14.5px;margin-bottom:6px">Acceso temporal vencido o sin sesión</div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px">${esc(cortState.mobileAuthError)}</div>
+    <button type="button" class="sm" id="cortMobLoginFallbackBtn">Iniciar sesión en Hotelab</button>
+   </div>
+  `;
+  $('cortMobLoginFallbackBtn')?.addEventListener('click',()=>{
+   if($('cortMobileCapture'))$('cortMobileCapture').hidden=true;
+   if($('editorAccess'))$('editorAccess').click();
+  });
+  return;
+ }
 
  const q=dashNorm($('cortMobSearch')?.value||'');
  const mf=cortState.mobileFilter;
@@ -29231,7 +29400,7 @@ function renderCortMobileCapture(){
  });
 
  if(!filtered.length){
-  listEl.innerHTML=`<div class="empty" style="margin-top:20px">${!allComandas.length?'Sin comprobantes cargados en este período. Tocá ↻ arriba o verificá la conexión TOTVS POS.':'No hay comprobantes que coincidan con el filtro actual.'}</div>`;
+  listEl.innerHTML=`<div class="empty" style="margin-top:20px">${!allComandas.length?'Sin comprobantes cargados en este período. Tocá ↻ arriba o generá el QR nuevamente desde la PC.':'No hay comprobantes que coincidan con el filtro actual.'}</div>`;
   return;
  }
 
@@ -29287,7 +29456,8 @@ function renderCortMobileCapture(){
    };
    cortState.ctrlMap[cmd.key]=payload;
    cortSaveLocalCaches();
-   await cortUpsertRecord(cmd.key,payload.observacion,payload);
+   const res=await cortUpsertRecord(cmd.key,payload.observacion,payload);
+   if(!res.ok){alert('No se pudo guardar: '+res.error);return;}
    cortShowToast(`${cmd.comprobante} marcado SIN COMPROBANTE`);
    renderCortMobileCapture();
   });
@@ -29310,7 +29480,8 @@ async function cortHandleMobilePhotoFiles(fileList){
   };
   cortState.ctrlMap[cmd.key]=payload;
   cortSaveLocalCaches();
-  await cortUpsertRecord(cmd.key,payload.observacion||'',payload);
+  const res=await cortUpsertRecord(cmd.key,payload.observacion||'',payload);
+  if(!res.ok)throw new Error(res.error||'No se pudo registrar la foto en base de datos');
   if(st)st.textContent='';
   cortShowToast(`Foto guardada en ${cmd.comprobante}`);
   // Flujo continuo: limpia buscador y vuelve a enfocar para buscar el próximo ticket
@@ -29885,6 +30056,76 @@ document.querySelectorAll('[data-drawer-cort]').forEach(btn=>{
   if(e.ctrlKey||e.metaKey){
    e.preventDefault();
    openHotelitoNewTab('cortesias',sub);
+   closeSideDrawer();
+   return;
+  }
+  switchView('cortesias');
+  switchCortSub(sub);
+  closeSideDrawer();
+ });
+});
+
+cfgLoad();
+</script>
+</body>
+</html>
+   openHotelitoNewTab('cortesias',sub);
+   closeSideDrawer();
+   return;
+  }
+  switchView('cortesias');
+  switchCortSub(sub);
+  closeSideDrawer();
+ });
+});
+
+cfgLoad();
+</script>
+</body>
+</html>otelitoNewTab('cortesias',sub);
+   closeSideDrawer();
+   return;
+  }
+  switchView('cortesias');
+  switchCortSub(sub);
+  closeSideDrawer();
+ });
+});
+
+cfgLoad();
+</script>
+</body>
+</html>t||'comandas';
+  if(e.ctrlKey||e.metaKey){
+   e.preventDefault();
+   openHotelitoNewTab('cortesias',sub);
+   closeSideDrawer();
+   return;
+  }
+  switchView('cortesias');
+  switchCortSub(sub);
+  closeSideDrawer();
+ });
+});
+
+cfgLoad();
+</script>
+</body>
+</html>
+   openHotelitoNewTab('cortesias',sub);
+   closeSideDrawer();
+   return;
+  }
+  switchView('cortesias');
+  switchCortSub(sub);
+  closeSideDrawer();
+ });
+});
+
+cfgLoad();
+</script>
+</body>
+</html>otelitoNewTab('cortesias',sub);
    closeSideDrawer();
    return;
   }
