@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hotelab-static-v18';
+const CACHE_NAME = 'hotelab-static-v19';
 const STATIC_ASSETS = [
   './',
   './index.html',

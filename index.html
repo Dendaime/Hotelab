@@ -29523,18 +29523,29 @@ function cortRenderDetTagBtn(){
  const tag=cortGetTagById(cortState.draftTagId);
  const dot=btn.querySelector('.acgmCatDot');
  const lbl=btn.querySelector('.vDetCatBtnLabel');
+ const head=$('cortDetModal')?.querySelector('.vDetHead');
  if(tag){
   btn.style.background=`${tag.color}1a`;
   btn.style.color=tag.color;
   btn.style.borderColor=`${tag.color}66`;
   if(dot)dot.style.background=tag.color;
   if(lbl)lbl.textContent=tag.name;
+  if(head){
+   head.style.background=`color-mix(in srgb, ${tag.color} 16%, var(--panel))`;
+   head.style.borderBottomColor=`${tag.color}55`;
+   head.style.boxShadow=`inset 0 3px 0 ${tag.color}`;
+  }
  }else{
   btn.style.background='';
   btn.style.color='';
   btn.style.borderColor='';
   if(dot)dot.style.background='var(--line)';
   if(lbl)lbl.textContent='Sin etiqueta';
+  if(head){
+   head.style.background='';
+   head.style.borderBottomColor='';
+   head.style.boxShadow='';
+  }
  }
 }
 
