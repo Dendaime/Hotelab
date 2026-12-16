@@ -1787,10 +1787,10 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
   </div>
 
   <button type="button" class="sideDrawerItem" id="drawerTabMovimientos" data-drawer-view="movimientos" hidden>
-   <span class="sideDrawerItemLeft"><span>Stocks IMP</span></span>
+   <span class="sideDrawerItemLeft"><span>Bienes de cambio</span></span>
    <span style="display:inline-flex;align-items:center;gap:4px">
-    <span class="drawerExpandBtn" data-drawer-toggle="drawerSubMovimientos" title="Desplegar submódulos de Stocks IMP">▸</span>
-    <span class="drawerOpenNewTab" data-open-new-tab="movimientos" title="Abrir Stocks IMP en nueva pestaña">↗</span>
+    <span class="drawerExpandBtn" data-drawer-toggle="drawerSubMovimientos" title="Desplegar submódulos de Bienes de cambio">▸</span>
+    <span class="drawerOpenNewTab" data-open-new-tab="movimientos" title="Abrir Bienes de cambio en nueva pestaña">↗</span>
    </span>
   </button>
   <div class="drawerSubList" id="drawerSubMovimientos" hidden>
@@ -1827,10 +1827,10 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
   </div>
 
   <button type="button" class="sideDrawerItem" id="drawerTabCortesias" data-drawer-view="cortesias" hidden>
-   <span class="sideDrawerItemLeft"><span>Otros controles</span></span>
+   <span class="sideDrawerItemLeft"><span>Controles Hotelería</span></span>
    <span style="display:inline-flex;align-items:center;gap:4px">
-    <span class="drawerExpandBtn" data-drawer-toggle="drawerSubCortesias" title="Desplegar submódulos de Otros controles">▸</span>
-    <span class="drawerOpenNewTab" data-open-new-tab="cortesias" title="Abrir Otros controles en nueva pestaña">↗</span>
+    <span class="drawerExpandBtn" data-drawer-toggle="drawerSubCortesias" title="Desplegar submódulos de Controles Hotelería">▸</span>
+    <span class="drawerOpenNewTab" data-open-new-tab="cortesias" title="Abrir Controles Hotelería en nueva pestaña">↗</span>
    </span>
   </button>
   <div class="drawerSubList" id="drawerSubCortesias" hidden>
@@ -1894,10 +1894,10 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
     Pre-altas pendientes <span class="badgeCount" id="prealtasBadge" hidden>0</span>
    </button>
    <button class="navTab" id="tabCaja" data-view="caja">Caja</button>
-   <button class="navTab" id="tabMovimientos" data-view="movimientos">Stocks IMP</button>
+   <button class="navTab" id="tabMovimientos" data-view="movimientos">Bienes de cambio</button>
    <button class="navTab" id="tabCatalogo" data-view="catalogo">Bienes de uso</button>
    <button class="navTab" id="tabCompras" data-view="compras">Compras y gastos Adm.</button>
-   <button class="navTab" id="tabCortesias" data-view="cortesias">Otros controles</button>
+   <button class="navTab" id="tabCortesias" data-view="cortesias">Controles Hotelería</button>
   </nav>
 
   <!-- VISTA 0: DASHBOARD -->
@@ -2939,9 +2939,9 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
    </div>
   </div>
 
-  <!-- VISTA OTROS CONTROLES (SUBMÓDULO: CONTROL DE CORTESÍAS · TOTVS HOTELARIA POS) -->
+  <!-- VISTA CONTROLES HOTELERÍA (SUBMÓDULO: CONTROL DE CORTESÍAS · TOTVS HOTELARIA POS) -->
   <div id="viewCortesias" hidden>
-   <!-- Fila 1: Nivel de submódulos de Otros controles -->
+   <!-- Fila 1: Nivel de submódulos de Controles Hotelería -->
    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">
     <div class="subNavTabs" style="margin-bottom:0">
      <button type="button" class="subNavTab active" data-otros-sub="cortesias">Control de cortesías</button>
@@ -3418,7 +3418,7 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
    </div>
 
    <div id="movMobileNavBar" class="movMobileNavBar">
-    <select id="movSubSelect" class="movSubSelect" aria-label="Sub-módulo de Stocks IMP">
+    <select id="movSubSelect" class="movSubSelect" aria-label="Sub-módulo de Bienes de cambio">
      <option value="recepciones">Planillas de recepción</option>
      <option value="preelab">Mov. Pre-Elaborados</option>
      <option value="produccion">Mov. Producción</option>
@@ -6263,7 +6263,7 @@ function syncUrlAndTitle(){
   cruce:'Hotelab · Cruce Mov. vs Recuentos',
   prealtas:'Hotelab · Pre-altas',
   caja:sub==='cierres'?'Hotelab · Cierres de caja':'Hotelab · Movimientos de caja',
-  cortesias:sub==='items'?'Hotelab · Otros controles (Cortesías · Ítems)':'Hotelab · Otros controles (Cortesías)',
+  cortesias:sub==='items'?'Hotelab · Controles Hotelería (Cortesías · Ítems)':'Hotelab · Controles Hotelería (Cortesías)',
   compras:'Hotelab · Compras (ACGM)',
   movimientos:sub==='kardexvesta'
    ?'Hotelab · I/M/P Vesta'
@@ -16997,7 +16997,7 @@ function renderAcgmCatFilterUI(){
 function renderAcgmCatManageList(){
  const isVesta=catModalScope==='vesta';
  const titleEl=$('acgmCatModal')?.querySelector('h2');
- if(titleEl)titleEl.textContent=isVesta?'Categorías · Stocks IMP':'Categorías · Compras y gastos Adm.';
+ if(titleEl)titleEl.textContent=isVesta?'Categorías · Bienes de cambio':'Categorías · Compras y gastos Adm.';
  const list=isVesta?vestaAuditCats:acgmAuditCats;
  const box=$('acgmCatManageList');
  if(!list.length){
@@ -26501,7 +26501,7 @@ function renderDashboard(){
      </div>
 
      <div class="dashSecBlock symVesta">
-      <div class="dashSecHead"><span>Stocks IMP · Vesta</span></div>
+      <div class="dashSecHead"><span>Bienes de cambio · Vesta</span></div>
       ${vestaBlock}
      </div>
 
