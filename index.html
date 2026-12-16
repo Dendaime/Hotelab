@@ -3213,7 +3213,7 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
         <input type="file" id="cortDetCamInput" accept="image/*" capture="environment" hidden>
         <div id="cortViewerImgCtrls" style="display:inline-flex;align-items:center;gap:4px" hidden>
          <button type="button" class="vDetToolBtn" id="cortZoomOutBtn" title="Alejar">−</button>
-         <span id="cortZoomPct" class="vDetZoomPct">250%</span>
+         <span id="cortZoomPct" class="vDetZoomPct">200%</span>
          <button type="button" class="vDetToolBtn" id="cortZoomInBtn" title="Acercar">+</button>
          <button type="button" class="vDetToolBtn" id="cortRotateBtn" title="Rotar 90°">↻</button>
          <button type="button" class="vDetToolBtn" id="cortViewerDelBtn" title="Eliminar foto actual" style="color:var(--danger)">✕</button>
@@ -27948,7 +27948,7 @@ const cortState={
  draftFotos:[],
  draftTagId:'',
  viewerIdx:0,
- viewerZoom:2.5,
+ viewerZoom:2,
  viewerRot:0,
  mobileOpen:false,
  mobileFilter:'SIN_FOTO', // 'SIN_FOTO' | 'ALL' | 'CON_FOTO'
@@ -28648,7 +28648,7 @@ function initCortesiasView(){
     if(!$('cortViewerActiveImg'))return;
     e.preventDefault();
     const delta=e.deltaY<0?0.25:-0.25;
-    const prevZ=cortState.viewerZoom||2.5;
+    const prevZ=cortState.viewerZoom||2;
     const nextZ=Math.max(0.5,Math.min(5,Math.round((prevZ+delta)*100)/100));
     if(nextZ===prevZ)return;
     const rect=vCanvas.getBoundingClientRect();
@@ -29523,7 +29523,7 @@ async function openCortComandaDetail(cmd){
  cortState.draftFotos=Array.isArray(ctrl.fotos)?ctrl.fotos.map(f=>({...f})):[];
  cortState.draftTagId=cortInferTagIdFromCtrl(ctrl);
  cortState.viewerIdx=0;
- cortState.viewerZoom=2.5;
+ cortState.viewerZoom=2;
  cortState.viewerRot=0;
 
  const list=cortState.activeComandasList||[];
@@ -29671,7 +29671,7 @@ function cortUpdateSplitSumBar(){
 function cortApplyViewerTransform(){
  const img=$('cortViewerActiveImg');
  const canvas=$('cortViewerCanvas');
- const z=cortState.viewerZoom||2.5;
+ const z=cortState.viewerZoom||2;
  if(img){
   img.style.width=`${Math.round(z*100)}%`;
   img.style.maxWidth='none';
@@ -29729,7 +29729,7 @@ async function cortRenderModalPhotos(){
   tabs.querySelectorAll('[data-cort-vtab]').forEach(b=>{
    b.addEventListener('click',()=>{
     cortState.viewerIdx=Number(b.dataset.cortVtab)||0;
-    cortState.viewerZoom=2.5;
+    cortState.viewerZoom=2;
     cortState.viewerRot=0;
     cortRenderModalPhotos();
    });
@@ -29746,9 +29746,20 @@ async function cortRenderModalPhotos(){
  }
  canvas.innerHTML=`<img id="cortViewerActiveImg" src="${esc(url)}" alt="Comprobante físico" draggable="false" title="Arrastrá para mover · Rueda para zoom · Doble clic para pantalla completa">`;
  cortApplyViewerTransform();
- $('cortViewerActiveImg')?.addEventListener('dblclick',()=>{
-  cortOpenPhotoLightbox(active.path,`${cortState.activeComanda?.comprobante||''} · Foto ${cortState.viewerIdx+1}/${fotos.length}`);
- });
+ const imgEl=$('cortViewerActiveImg');
+ if(imgEl){
+  const focusBottom=()=>{
+   requestAnimationFrame(()=>{
+    canvas.scrollTop=Math.max(0,canvas.scrollHeight-canvas.clientHeight);
+    canvas.scrollLeft=Math.max(0,Math.round((canvas.scrollWidth-canvas.clientWidth)/2));
+   });
+  };
+  if(imgEl.complete && imgEl.naturalHeight)focusBottom();
+  else imgEl.addEventListener('load',focusBottom,{once:true});
+  imgEl.addEventListener('dblclick',()=>{
+   cortOpenPhotoLightbox(active.path,`${cortState.activeComanda?.comprobante||''} · Foto ${cortState.viewerIdx+1}/${fotos.length}`);
+  });
+ }
 }
 
 async function cortOpenPhotoLightbox(path,caption){
@@ -29790,7 +29801,7 @@ async function cortHandleModalPhotoFiles(fileList){
   const added=await cortUploadPhotosForComanda(cmd,fileList);
   cortState.draftFotos=[...(cortState.draftFotos||[]),...added];
   cortState.viewerIdx=Math.max(0,cortState.draftFotos.length-1);
-  cortState.viewerZoom=2.5;
+  cortState.viewerZoom=2;
   cortState.viewerRot=0;
   await cortRenderModalPhotos();
   await cortSaveActiveComanda(false,true);
