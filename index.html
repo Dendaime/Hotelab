@@ -18,6 +18,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 :root{--bg:#f4f7f8;--panel:#ffffff;--panel2:#edf3f4;--line:#dce5e8;--text:#26363d;--muted:#687b83;--accent:#258b8d;--accent2:#39845d;--warn:#a66a10;--danger:#bd4b45;--white:#fff;--hover-bg:rgba(164,185,81,.17);--hover-bg-strong:rgba(164,185,81,.28);--hover-border:#a4b951;--hover-ink:#49571d}
 *{box-sizing:border-box}
@@ -1549,6 +1550,83 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
  .extConnForm{grid-template-columns:1fr}
  .extConnCard--wide{flex-direction:column;align-items:stretch}
 }
+/* ===== CONTROL DE CORTESÍAS v2 ===== */
+.cortTopBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.cortHotelSwitch{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.cortHotelBtn{border:0;background:transparent;color:var(--muted);font:700 12px 'DM Sans',sans-serif;padding:6px 12px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap}
+.cortHotelBtn.active{background:var(--accent);color:#fff}
+.cortHotelBtn:not(.active):hover{background:var(--panel2);color:var(--text)}
+.cortQuickBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cortChips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cortChip{border:1px solid var(--line);background:var(--panel);color:var(--muted);font:600 11.5px 'DM Sans',sans-serif;padding:4px 10px;border-radius:99px;cursor:pointer;transition:all .14s;display:inline-flex;align-items:center;gap:5px}
+.cortChip:hover{border-color:var(--accent);color:var(--text)}
+.cortChip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.cortChip .n{font-weight:800;font-variant-numeric:tabular-nums;opacity:.88}
+.cortOrdBadge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;font-size:10.5px;font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cortOrd1{background:rgba(37,139,141,.14);color:var(--accent);border:1px solid rgba(37,139,141,.28)}
+.cortOrd2{background:rgba(57,132,93,.14);color:var(--accent2);border:1px solid rgba(57,132,93,.28)}
+.cortOrd3{background:rgba(124,92,191,.14);color:#7c5cbf;border:1px solid rgba(124,92,191,.28)}
+[data-theme="dark"] .cortOrd3{color:#b69df8}
+.cortOrd0{background:rgba(166,106,16,.13);color:var(--warn);border:1px solid rgba(166,106,16,.28)}
+.cortPhotoBtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:11px;font-weight:700;cursor:pointer;min-height:0}
+.cortPhotoBtn.has{background:rgba(57,132,93,.13);border-color:rgba(57,132,93,.35);color:var(--accent2)}
+.cortPhotoBtn:hover{border-color:var(--accent)}
+.cortModalDialog{max-width:760px!important;width:calc(100vw - 24px);padding:16px 18px!important;max-height:92vh;overflow-y:auto}
+.cortSecBox{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:10px}
+.cortSecTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.cortSecTitle strong{font-size:12.5px}
+.cortSplitRow{display:grid;grid-template-columns:1.3fr 1fr 1.15fr 110px 30px;gap:6px;align-items:center;margin-bottom:6px}
+.cortSplitRow input,.cortSplitRow select{padding:6px 8px!important;font-size:12px!important;min-height:0!important;width:100%}
+.cortSplitDelBtn{width:28px;height:28px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--danger);cursor:pointer;font-weight:800}
+.cortSplitSumBar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.cortPhotoStrip{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cortPhotoCard{position:relative;width:82px;height:82px;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:var(--panel);cursor:pointer;flex-shrink:0}
+.cortPhotoCard img{width:100%;height:100%;object-fit:cover;display:block}
+.cortPhotoDel{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:99px;border:0;background:rgba(189,75,69,.92);color:#fff;font-size:11px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+.cortQuickTags{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.cortQuickTag{border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:6px;cursor:pointer}
+.cortQuickTag:hover{border-color:var(--accent);color:var(--text)}
+.cortInfGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.cortInfCard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.cortInfCard h3{margin:0 0 8px;font:800 13px Manrope;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cortInfTable{width:100%!important;min-width:0!important;border-collapse:collapse;font-size:11.5px}
+.cortInfTable th,.cortInfTable td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+.cortInfTable th.num,.cortInfTable td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cortInfTable tr.tot td{font-weight:800;background:var(--panel2);border-top:2px solid var(--line)}
+.cortReconBar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.cortReconItem{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.cortReconItem .k{font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--muted)}
+.cortReconItem .v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+.cortQrBox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.cortQrSvgWrap{background:#fff;padding:12px;border-radius:12px;border:1px solid #dce5e8;display:inline-flex;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.cortQrSvgWrap svg{width:210px;height:210px;display:block}
+/* Full-screen Mobile Rapid Photo Capture */
+#cortMobileCapture{position:fixed;inset:0;z-index:120;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.cortMobHead{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.cortMobSearchBar{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.cortMobSearchRow{display:flex;gap:6px;align-items:center}
+.cortMobSearchRow input{flex:1;font-size:16px!important;padding:10px 12px!important;border-radius:10px!important}
+.cortMobList{flex:1;overflow-y:auto;padding:10px 12px 28px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.cortMobCard{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.cortMobCard.hasPhoto{border-left:4px solid var(--accent2)}
+.cortMobCard.sinComp{border-left:4px solid var(--danger)}
+.cortMobCardTop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.cortMobComp{font:800 15px Manrope;letter-spacing:-.2px;color:var(--text)}
+.cortMobAmt{font:800 15px Manrope;color:var(--accent2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cortMobMeta{font-size:12px;color:var(--muted);line-height:1.35}
+.cortMobBtns{display:grid;grid-template-columns:1.5fr 1fr auto;gap:7px;align-items:center}
+.cortMobBtnCam{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 12px;font:700 13.5px 'DM Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.cortMobBtnSec{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 10px;font:700 12.5px 'DM Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.cortMobToast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:140;background:#1e3a3a;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:calc(100vw - 28px);text-align:center}
+#cortPhotoLightbox{position:fixed;inset:0;z-index:150;background:rgba(10,16,20,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
+#cortPhotoLightbox img{max-width:94vw;max-height:78vh;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.5);object-fit:contain;background:#000}
+@media(max-width:980px){
+ .cortInfGrid{grid-template-columns:1fr}
+ .cortReconBar{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ .cortSplitRow{grid-template-columns:1fr 1fr;gap:6px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+}
 </style>
 <script>(function(){try{if(localStorage.getItem('hotelab_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0f171a');}}catch(e){}})();</script>
 </head>
@@ -1672,8 +1750,10 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    </span>
   </button>
   <div class="drawerSubList" id="drawerSubCortesias" hidden>
-   <button type="button" class="drawerSubItem" data-drawer-cort="comandas"><span>Por Comanda / Nota</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="comandas" title="Abrir en nueva pestaña">↗</span></button>
+   <button type="button" class="drawerSubItem" data-drawer-cort="comandas"><span>Control de Comprobantes</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="comandas" title="Abrir en nueva pestaña">↗</span></button>
+   <button type="button" class="drawerSubItem" data-drawer-cort="informe"><span>Informe y Resumen</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="informe" title="Abrir en nueva pestaña">↗</span></button>
    <button type="button" class="drawerSubItem" data-drawer-cort="items"><span>Detalle por Ítem</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="items" title="Abrir en nueva pestaña">↗</span></button>
+   <button type="button" class="drawerSubItem" data-drawer-cort="maestro"><span>Maestro Usuarios</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="maestro" title="Abrir en nueva pestaña">↗</span></button>
   </div>
 
   <button type="button" class="sideDrawerItem" id="drawerTabMovimientos" data-drawer-view="movimientos" hidden>
@@ -2820,29 +2900,29 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 
   <!-- VISTA CONTROL DE CORTESÍAS (TOTVS HOTELARIA POS / THEXPOS) -->
   <div id="viewCortesias" hidden>
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-    <div class="subNavTabs" style="margin-bottom:0">
-     <button type="button" class="subNavTab active" data-cort-sub="comandas">Por Comanda / Nota</button>
-     <button type="button" class="subNavTab" data-cort-sub="items">Detalle por Ítem</button>
-    </div>
-    <div class="dashPresets" id="cortPresets">
-     <button type="button" class="dashPresetBtn" data-cort-preset="today">Hoy</button>
-     <button type="button" class="dashPresetBtn" data-cort-preset="7d">Últ. 7 días</button>
-     <button type="button" class="dashPresetBtn active" data-cort-preset="month">Mes actual</button>
-     <button type="button" class="dashPresetBtn" data-cort-preset="prev_month">Mes anterior</button>
-    </div>
-   </div>
-
-   <div class="bejSyncBar" style="margin-bottom:10px">
+   <div class="cortTopBar">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-     <span style="font-size:12.5px;color:var(--muted);font-weight:700">Establecimiento / PDV:</span>
-     <div style="display:inline-flex;gap:6px;flex-wrap:wrap" id="cortPdvSeg">
-      <button type="button" class="auditChipBtn active" data-cort-pdv="ALL">Todos</button>
-      <button type="button" class="auditChipBtn" data-cort-pdv="HMS">Manantial</button>
-      <button type="button" class="auditChipBtn" data-cort-pdv="MWR">Maimará</button>
+     <div class="cortHotelSwitch" id="cortPdvSeg" title="Seleccionar hotel para auditar por separado">
+      <button type="button" class="cortHotelBtn active" data-cort-pdv="HMS">Manantial (HMS)</button>
+      <button type="button" class="cortHotelBtn" data-cort-pdv="MWR">Maimará (MWR)</button>
+     </div>
+     <div class="subNavTabs" style="margin-bottom:0">
+      <button type="button" class="subNavTab active" data-cort-sub="comandas">Control de Comprobantes</button>
+      <button type="button" class="subNavTab" data-cort-sub="informe">Informe y Resumen</button>
+      <button type="button" class="subNavTab" data-cort-sub="items">Detalle por Ítem</button>
+      <button type="button" class="subNavTab" data-cort-sub="maestro">Maestro Usuarios</button>
      </div>
     </div>
-    <span id="cortConnStatusBadge" style="font-size:12px;color:var(--muted)"></span>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+     <input type="month" id="cortMonthPicker" title="Elegir mes completo" style="width:142px;padding:5px 8px;font-size:12px">
+     <div class="dashPresets" id="cortPresets">
+      <button type="button" class="dashPresetBtn active" data-cort-preset="month">Mes actual</button>
+      <button type="button" class="dashPresetBtn" data-cort-preset="prev_month">Mes anterior</button>
+      <button type="button" class="dashPresetBtn" data-cort-preset="7d">7d</button>
+      <button type="button" class="dashPresetBtn" data-cort-preset="today">Hoy</button>
+     </div>
+     <span id="cortConnStatusBadge" style="font-size:11.5px;color:var(--muted)"></span>
+    </div>
    </div>
 
    <div id="cortDisconnectedNotice" class="notice info" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap" hidden>
@@ -2852,89 +2932,99 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 
    <div id="cortErrorBox" class="notice warn" style="margin-bottom:10px" hidden></div>
 
-   <div class="toolbar cajaToolbar" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-bottom:10px;padding:8px 10px">
-    <input type="date" id="cortDesde" title="Fecha desde" style="width:136px;flex:0 0 auto">
-    <input type="date" id="cortHasta" title="Fecha hasta" style="width:136px;flex:0 0 auto">
-    <input id="cortSearch" style="flex:1 1 auto;min-width:140px" placeholder="Buscar por beneficiario, ítem, grupo, nota, PDV o motivo…">
+   <div class="toolbar cajaToolbar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px">
+    <input type="date" id="cortDesde" title="Fecha desde" style="width:130px;flex:0 0 auto">
+    <input type="date" id="cortHasta" title="Fecha hasta" style="width:130px;flex:0 0 auto">
+    <input id="cortSearch" style="flex:1 1 180px;min-width:140px" placeholder="Buscar comprobante (ej. 5281), usuario, sector, área, ítem u observación…">
     <button type="button" class="sm" id="cortBuscarBtn">Buscar</button>
-    <button type="button" class="secondary sm" id="cortExportBtn">Exportar Excel</button>
+    <button type="button" class="secondary sm" id="cortSyncCtrlBtn" title="Traer fotos y clasificaciones cargadas desde el celular">↻ Sincronizar fotos</button>
+    <button type="button" class="secondary sm" id="cortOpenQrBtn" title="Abrir código QR para sacar fotos de comprobantes desde el celular">QR Fotos Móvil</button>
+    <button type="button" class="secondary sm" id="cortExportBtn" title="Descargar libro Excel multi-hoja para Contable">Excel Contable</button>
+    <button type="button" class="sm" id="cortExportHtmlBtn" title="Generar reporte HTML ejecutivo para reuniones del área">Reporte HTML</button>
    </div>
 
    <section class="metrics" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px">
-    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Total Cortesías (Valor venta)</div><div class="v teal" id="cortMetTotal" style="font-size:18px;margin-top:2px">$ 0</div><div class="cajaSubNote" id="cortMetTotalSub">0 ítems</div></div>
-    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Comandas / Notas</div><div class="v" id="cortMetComandas" style="font-size:18px;margin-top:2px">0</div><div class="cajaSubNote" id="cortMetComandasSub">Ticket prom.: $ 0</div></div>
-    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Cantidad total ítems</div><div class="v" id="cortMetQty" style="font-size:18px;margin-top:2px">0</div><div class="cajaSubNote" id="cortMetQtySub">0 líneas</div></div>
-    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Mayor beneficiario</div><div class="v" id="cortMetTopBen" style="font-size:15px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div><div class="cajaSubNote" id="cortMetTopBenSub">$ 0</div></div>
+    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Total Cortesías (TOTVS)</div><div class="v teal" id="cortMetTotal" style="font-size:18px;margin-top:2px">$ 0</div><div class="cajaSubNote" id="cortMetTotalSub">0 líneas</div></div>
+    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Comprobantes / Tickets</div><div class="v" id="cortMetComandas" style="font-size:18px;margin-top:2px">0</div><div class="cajaSubNote" id="cortMetComandasSub">Valor unit. prom.: $ 0</div></div>
+    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Avance Clasificación</div><div class="v" id="cortMetClasif" style="font-size:18px;margin-top:2px">0 / 0</div><div class="cajaSubNote" id="cortMetClasifSub">Sin clasificar: $ 0</div></div>
+    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Respaldo Fotográfico</div><div class="v" id="cortMetFotos" style="font-size:18px;margin-top:2px">0 / 0</div><div class="cajaSubNote" id="cortMetFotosSub">0 alertas documentales</div></div>
    </section>
 
-   <details class="acgmDetails" id="cortBenSummaryDetails" style="margin:0 0 10px 0">
-    <summary><span>Resumen por Beneficiario / Cuenta <span id="cortBenCount" style="font-weight:500;color:var(--muted)">(0)</span></span></summary>
-    <div style="padding:8px 12px 12px" id="cortBenSummaryBody"></div>
-   </details>
-
-   <div class="status" style="margin-bottom:8px">
-    <span id="cortCountLabel">Consultá un período para ver las cortesías / consumos internos.</span>
-    <button type="button" class="cajaTurnoChip" id="cortBenFilterChip" hidden title="Quitar filtro de beneficiario"></button>
-   </div>
-
-   <!-- SUB-VISTA A: POR COMANDA / NOTA -->
+   <!-- SUB-VISTA A: CONTROL DE COMPROBANTES -->
    <div id="cortSubComandas">
+    <div class="cortQuickBar">
+     <div class="cortChips" id="cortStateChips">
+      <button type="button" class="cortChip active" data-cort-st="ALL">Todos <span class="n" id="cortCntAll">0</span></button>
+      <button type="button" class="cortChip" data-cort-st="SIN_CLASIF">Sin clasificar <span class="n" id="cortCntSinClasif">0</span></button>
+      <button type="button" class="cortChip" data-cort-st="ALERTA">Con alerta / Obs. <span class="n" id="cortCntAlerta">0</span></button>
+      <button type="button" class="cortChip" data-cort-st="SIN_FOTO">Sin foto <span class="n" id="cortCntSinFoto">0</span></button>
+      <button type="button" class="cortChip" data-cort-st="OK">Clasificados OK <span class="n" id="cortCntOk">0</span></button>
+     </div>
+     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <button type="button" class="secondary sm" id="cortAutoDesayunosBtn" title="Imputar automáticamente los tickets de $0,01 (Item de PDV sin receta / IPDV Desayuno) a Desayuno Huéspedes · HOTEL">Auto-imputar Desayunos ($0,01)</button>
+      <span id="cortCountLabel" style="font-size:11.5px;color:var(--muted)">Consultá un período para comenzar.</span>
+     </div>
+    </div>
+
     <div class="tablewrap" style="overflow-x:hidden">
      <table id="cortComandasTable" style="width:100%;min-width:0!important;table-layout:fixed;font-size:11.5px">
       <colgroup>
-       <col style="width:9%">
-       <col style="width:13%">
        <col style="width:8%">
+       <col style="width:13%">
+       <col style="width:13%">
+       <col style="width:15%">
        <col style="width:18%">
-       <col style="width:24%">
-       <col style="width:7%">
-       <col style="width:11%">
        <col style="width:10%">
+       <col style="width:15%">
+       <col style="width:8%">
       </colgroup>
       <thead>
        <tr>
         <th>Fecha</th>
-        <th>PDV</th>
-        <th>Nota</th>
-        <th>Beneficiario</th>
-        <th>Resumen ítems</th>
-        <th style="text-align:right">Cant.</th>
-        <th style="text-align:right">Valor venta</th>
-        <th>Auditoría</th>
+        <th>Comprobante</th>
+        <th>POS Original</th>
+        <th>Sector (Grupo)</th>
+        <th>Usuario(s) / Área</th>
+        <th style="text-align:right">Importe TOTVS</th>
+        <th>Firma / Estado</th>
+        <th style="text-align:center">Fotos</th>
        </tr>
       </thead>
       <tbody id="cortComandasRows"></tbody>
      </table>
-     <div class="empty" id="cortComandasEmpty" hidden>No hay comandas de cortesías para los filtros seleccionados.</div>
+     <div class="empty" id="cortComandasEmpty" hidden>No hay comprobantes de cortesías para los filtros seleccionados.</div>
     </div>
    </div>
 
-   <!-- SUB-VISTA B: DETALLE POR ÍTEM -->
+   <!-- SUB-VISTA B: INFORME Y RESUMEN -->
+   <div id="cortSubInforme" hidden>
+    <div id="cortInformeBody"></div>
+   </div>
+
+   <!-- SUB-VISTA C: DETALLE POR ÍTEM -->
    <div id="cortSubItems" hidden>
     <div class="tablewrap" style="overflow-x:hidden">
      <table id="cortItemsTable" style="width:100%;min-width:0!important;table-layout:fixed;font-size:11.5px">
       <colgroup>
        <col style="width:8%">
        <col style="width:12%">
-       <col style="width:7%">
-       <col style="width:15%">
-       <col style="width:23%">
-       <col style="width:13%">
+       <col style="width:14%">
+       <col style="width:22%">
+       <col style="width:12%">
        <col style="width:6%">
        <col style="width:10%">
-       <col style="width:6%">
+       <col style="width:16%">
       </colgroup>
       <thead>
        <tr>
         <th>Fecha</th>
-        <th>PDV</th>
-        <th>Nota</th>
-        <th>Beneficiario</th>
+        <th>Comprobante</th>
+        <th>POS Original</th>
         <th>Ítem de venta</th>
         <th>Grupo</th>
         <th style="text-align:right">Cant.</th>
         <th style="text-align:right">Valor venta</th>
-        <th>Cód.</th>
+        <th>Observación auditoría</th>
        </tr>
       </thead>
       <tbody id="cortItemsRows"></tbody>
@@ -2942,30 +3032,211 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
      <div class="empty" id="cortItemsEmpty" hidden>No hay ítems de cortesías para los filtros seleccionados.</div>
     </div>
    </div>
-  </div><!-- /viewCortesias -->
 
-  <div id="cortDetModal" class="overlay">
-   <div class="dialog cajaDetDialog" style="max-width:640px!important">
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)">
-     <div style="min-width:0">
-      <h2 id="cortDetTitle" style="margin:0;font-size:16.5px;line-height:1.25">Detalle de comanda</h2>
-      <div id="cortDetSub" style="font-size:12px;color:var(--muted);margin-top:4px"></div>
+   <!-- SUB-VISTA D: MAESTRO DE USUARIOS / ÁREAS / SECTORES -->
+   <div id="cortSubMaestro" hidden>
+    <div class="card" style="padding:14px;margin-bottom:10px">
+     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <div>
+       <strong style="font-size:14px">Maestro de Usuarios, Áreas y Sectores</strong>
+       <div style="font-size:12px;color:var(--muted)">Al elegir un usuario en un comprobante, Hotelab autocompleta su Área, Sector y Orden (1 Particulares · 2 Hoteles · 3 Adm. Central / Empresas).</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+       <input id="cortMaestroSearch" placeholder="Filtrar usuarios…" style="width:190px;padding:6px 9px;font-size:12px">
+      </div>
      </div>
-     <button type="button" class="secondary sm" data-close="cortDetModal">Cerrar</button>
-    </div>
-    <div id="cortDetHero" class="cajaDetHero"></div>
-    <div id="cortDetItemsWrap" style="max-height:240px;overflow-y:auto;margin-bottom:12px"></div>
-    <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px">
-     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-      <strong style="font-size:12px">Observación de auditoría (Hotelab)</strong>
-      <span id="cortDetObsSaved" style="font-size:11px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
+     <div style="display:grid;grid-template-columns:1.3fr 1fr 1.1fr 90px auto;gap:8px;align-items:end;margin-bottom:12px;padding:10px;background:var(--panel2);border-radius:10px;border:1px solid var(--line)">
+      <div><label style="font-size:11px;font-weight:700;color:var(--muted)">Nombre y Apellido *</label><input id="cortNewUsrName" placeholder="Ej. Juan Pérez"></div>
+      <div><label style="font-size:11px;font-weight:700;color:var(--muted)">Área *</label><input id="cortNewUsrArea" list="cortAreasDatalist" placeholder="Ej. Mantenimiento"></div>
+      <div><label style="font-size:11px;font-weight:700;color:var(--muted)">Sector *</label><select id="cortNewUsrSector"></select></div>
+      <div><label style="font-size:11px;font-weight:700;color:var(--muted)">Orden</label><input id="cortNewUsrOrden" readonly style="text-align:center;font-weight:700"></div>
+      <button type="button" class="sm" id="cortAddUsrBtn">+ Agregar</button>
      </div>
-     <textarea id="cortDetObsInput" rows="2" style="width:100%;font-size:12.5px" placeholder="Ej.: Autorizado por Gerencia, falta firma en comanda física, etc."></textarea>
-     <div style="display:flex;justify-content:flex-end;margin-top:6px">
-      <button type="button" class="sm" id="cortDetObsSaveBtn">Guardar observación</button>
+     <div class="tablewrap" style="max-height:460px;overflow-y:auto">
+      <table style="width:100%;min-width:0!important;font-size:12px">
+       <thead><tr><th>Usuario</th><th>Área</th><th>Sector</th><th>Grupo / Orden</th><th style="width:70px;text-align:center">Acción</th></tr></thead>
+       <tbody id="cortMaestroRows"></tbody>
+      </table>
      </div>
     </div>
    </div>
+  </div><!-- /viewCortesias -->
+
+  <datalist id="cortUsersDatalist"></datalist>
+  <datalist id="cortAreasDatalist"></datalist>
+
+  <!-- MODAL AUDITORÍA / IMPUTACIÓN / DESDOBLAMIENTO / FOTOS DE COMPROBANTE -->
+  <div id="cortDetModal" class="overlay">
+   <div class="dialog cortModalDialog">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px">
+     <div style="min-width:0">
+      <h2 id="cortDetTitle" style="margin:0;font-size:16.5px;line-height:1.25">Comprobante</h2>
+      <div id="cortDetSub" style="font-size:12px;color:var(--muted);margin-top:3px"></div>
+     </div>
+     <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+      <button type="button" class="secondary sm" id="cortDetPrevBtn" title="Comprobante anterior">◂</button>
+      <button type="button" class="secondary sm" id="cortDetNextBtn" title="Comprobante siguiente">▸</button>
+      <button type="button" class="secondary sm" data-close="cortDetModal">Cerrar</button>
+     </div>
+    </div>
+
+    <div id="cortDetHero" class="cajaDetHero" style="margin:0 0 10px"></div>
+
+    <!-- Respaldo fotográfico (visible arriba para auditar contra el comprobante físico) -->
+    <div class="cortSecBox">
+     <div class="cortSecTitle">
+      <strong>Fotos del comprobante físico <span id="cortDetPhotoCount" style="color:var(--muted);font-weight:600">(0)</span></strong>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+       <input type="file" id="cortDetPhotoInput" accept="image/*" multiple hidden>
+       <input type="file" id="cortDetCamInput" accept="image/*" capture="environment" hidden>
+       <button type="button" class="secondary sm" id="cortDetCamBtn">Sacar foto</button>
+       <button type="button" class="secondary sm" id="cortDetUploadBtn">Adjuntar imagen</button>
+      </div>
+     </div>
+     <div id="cortDetPhotoStatus" style="font-size:11.5px;color:var(--muted)">Sin fotos adjuntas todavía. También podés cargarlas rápido desde el celular con el botón QR Fotos Móvil.</div>
+     <div id="cortDetPhotoStrip" class="cortPhotoStrip"></div>
+    </div>
+
+    <!-- Ítems consumidos (plegable compacto) -->
+    <details class="acgmDetails" id="cortDetItemsDetails" style="margin:0 0 10px">
+     <summary><span>Ítems consumidos en TOTVS POS <span id="cortDetItemsCnt" style="color:var(--muted);font-weight:500"></span></span></summary>
+     <div id="cortDetItemsWrap" style="max-height:190px;overflow-y:auto;padding:6px 8px"></div>
+    </details>
+
+    <!-- Imputación y Desdoblamiento -->
+    <div class="cortSecBox">
+     <div class="cortSecTitle">
+      <strong>Imputación contable / Prorrateo (manda importe TOTVS)</strong>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+       <button type="button" class="secondary sm" id="cortSplitEqualBtn" title="Dividir el importe TOTVS en partes iguales entre las filas">Dividir igual</button>
+       <button type="button" class="secondary sm" id="cortSplitAddBtn">+ Desdoblar</button>
+      </div>
+     </div>
+     <div style="display:grid;grid-template-columns:1.3fr 1fr 1.15fr 110px 30px;gap:6px;font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:4px;padding:0 2px">
+      <span>Usuario (consumidor real)</span><span>Área</span><span>Sector</span><span style="text-align:right">Monto ($)</span><span></span>
+     </div>
+     <div id="cortSplitsWrap"></div>
+     <div class="cortSplitSumBar">
+      <span id="cortSplitSumStatus" style="font-weight:700"></span>
+      <span style="color:var(--muted)">El total imputado debe coincidir con TOTVS POS.</span>
+     </div>
+    </div>
+
+    <!-- Control documental -->
+    <div class="cortSecBox">
+     <div class="cortSecTitle">
+      <strong>Control contra comprobante físico</strong>
+      <span id="cortDetObsSaved" style="font-size:11.5px;color:var(--accent2);font-weight:700" hidden>✓ Guardado</span>
+     </div>
+     <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-bottom:8px">
+      <div>
+       <label style="font-size:11px;font-weight:700;color:var(--muted)">Estado de auditoría</label>
+       <select id="cortDetEstado" style="width:100%;padding:6px 8px;font-size:12px">
+        <option value="ok">Clasificado OK</option>
+        <option value="sin_clasificar">Sin clasificar / Pendiente</option>
+        <option value="a_confirmar">A confirmar</option>
+        <option value="a_verificar">A verificar</option>
+        <option value="sin_comprobante">Sin comprobante físico</option>
+       </select>
+      </div>
+      <div>
+       <label style="font-size:11px;font-weight:700;color:var(--muted)">Firma / Autoriza</label>
+       <input id="cortDetFirma" style="width:100%;padding:6px 8px;font-size:12px" placeholder="Ej. Florencia Manzur · Sin firma · Autoriza Daniel Manzur">
+       <div class="cortQuickTags">
+        <button type="button" class="cortQuickTag" data-cort-firma="Sin firma">Sin firma</button>
+        <button type="button" class="cortQuickTag" data-cort-firma="Florencia Manzur">Florencia Manzur</button>
+        <button type="button" class="cortQuickTag" data-cort-firma="Daniel Manzur">Daniel Manzur</button>
+        <button type="button" class="cortQuickTag" data-cort-firma="Fernando Manzur">Fernando Manzur</button>
+       </div>
+      </div>
+     </div>
+     <div>
+      <label style="font-size:11px;font-weight:700;color:var(--muted)">Observación / Motivo / Diferencia con comprobante físico</label>
+      <textarea id="cortDetObsInput" rows="2" style="width:100%;font-size:12px" placeholder="Ej. Traslado de insumos · Importe en comp. físico de $384.000 · SIN COMPROBANTE"></textarea>
+      <div class="cortQuickTags">
+       <button type="button" class="cortQuickTag" data-cort-obs="SIN COMPROBANTE">SIN COMPROBANTE</button>
+       <button type="button" class="cortQuickTag" data-cort-obs="SIN INFORMACION">SIN INFORMACION</button>
+       <button type="button" class="cortQuickTag" data-cort-obs="CONSUMO X2">CONSUMO X2</button>
+       <button type="button" class="cortQuickTag" data-cort-obs="Importe en comprobante físico: $">Dif. importe físico</button>
+       <button type="button" class="cortQuickTag" data-cort-obs="Revisar importes del sistema">Revisar importes</button>
+      </div>
+     </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:6px">
+     <button type="button" class="secondary sm" data-close="cortDetModal">Cancelar</button>
+     <div style="display:flex;gap:8px">
+      <button type="button" class="secondary sm" id="cortDetSaveBtn">Guardar</button>
+      <button type="button" class="sm" id="cortDetSaveNextBtn">Guardar y siguiente ▸</button>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <!-- MODAL QR CARGA MÓVIL -->
+  <div id="cortQrModal" class="overlay">
+   <div class="dialog" style="max-width:460px;padding:18px 20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px">
+     <h2 style="margin:0;font-size:17px">QR Carga Ágil de Comprobantes</h2>
+     <button type="button" class="secondary sm" data-close="cortQrModal">Cerrar</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.4">
+     Escaneá este QR con la cámara de tu celular. Abrirá directamente el listado simplificado del período para buscar cada comprobante físico y sacarle foto en forma continua.
+    </p>
+    <div class="cortQrBox">
+     <div id="cortQrMeta" style="font-size:12.5px;font-weight:700;color:var(--text);text-align:center"></div>
+     <div id="cortQrSvgWrap" class="cortQrSvgWrap"></div>
+     <div id="cortQrUrlText" style="font-size:10.5px;color:var(--muted);word-break:break-all;text-align:center;max-width:100%"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap">
+     <button type="button" class="secondary sm" id="cortQrCopyBtn">Copiar enlace</button>
+     <button type="button" class="sm" id="cortQrOpenHereBtn">Abrir modo captura aquí</button>
+    </div>
+   </div>
+  </div>
+
+  <!-- VISTA MÓVIL SIMPLIFICADA PARA CAPTURA CONTINUA DE FOTOS (QR) -->
+  <div id="cortMobileCapture" hidden>
+   <div class="cortMobHead">
+    <div style="min-width:0">
+     <div id="cortMobTitle" style="font:800 15px Manrope;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Captura de Comprobantes</div>
+     <div id="cortMobSub" style="font-size:11.5px;color:var(--muted)">0 / 0 con foto</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-shrink:0">
+     <button type="button" class="secondary sm" id="cortMobRefreshBtn" title="Actualizar listado">↻</button>
+     <button type="button" class="secondary sm" id="cortMobExitBtn">Salir</button>
+    </div>
+   </div>
+   <div class="cortMobSearchBar">
+    <div class="cortMobSearchRow">
+     <input id="cortMobSearch" type="search" inputmode="search" autocomplete="off" placeholder="Buscar N° comprobante (ej. 5281), nombre o monto…">
+     <button type="button" class="secondary sm" id="cortMobClearBtn" title="Limpiar búsqueda" style="padding:10px 12px">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+     <div class="cortChips" id="cortMobFilterChips">
+      <button type="button" class="cortChip active" data-cort-mf="SIN_FOTO">Sin foto <span class="n" id="cortMobCntSin">0</span></button>
+      <button type="button" class="cortChip" data-cort-mf="ALL">Todos <span class="n" id="cortMobCntAll">0</span></button>
+      <button type="button" class="cortChip" data-cort-mf="CON_FOTO">Con foto <span class="n" id="cortMobCntCon">0</span></button>
+     </div>
+     <span id="cortMobUploadState" style="font-size:11.5px;font-weight:700;color:var(--accent)"></span>
+    </div>
+   </div>
+   <div id="cortMobList" class="cortMobList"></div>
+   <input type="file" id="cortMobCamInput" accept="image/*" capture="environment" hidden>
+   <input type="file" id="cortMobGalInput" accept="image/*" multiple hidden>
+  </div>
+  <div id="cortMobToast" class="cortMobToast" hidden></div>
+
+  <!-- LIGHTBOX DE FOTOS DE COMPROBANTE -->
+  <div id="cortPhotoLightbox" hidden>
+   <div style="display:flex;align-items:center;justify-content:space-between;width:min(94vw,860px);color:#fff;gap:10px">
+    <span id="cortLightboxCaption" style="font-size:13px;font-weight:700"></span>
+    <div style="display:flex;gap:8px">
+     <a id="cortLightboxOpen" href="#" target="_blank" rel="noopener" style="color:#fff;font-size:12px;text-decoration:underline">Abrir original</a>
+     <button type="button" class="secondary sm" id="cortLightboxClose">Cerrar</button>
+    </div>
+   </div>
+   <img id="cortLightboxImg" src="" alt="Foto de comprobante">
   </div>
 
   <div id="viewPlanificacion" hidden>
@@ -5840,7 +6111,10 @@ function getHashRoute(){
  return {
   view:p.get('view')||'',
   sub:p.get('sub')||'',
-  mode:p.get('mode')||''
+  mode:p.get('mode')||'',
+  hotel:p.get('hotel')||'',
+  desde:p.get('desde')||'',
+  hasta:p.get('hasta')||''
  };
 }
 
@@ -6033,9 +6307,10 @@ function applyEditorUiState(){
   }else if(targetView==='caja' && hr.sub && typeof switchCajaSub==='function'){
    switchView('caja');
    switchCajaSub(hr.sub);
-  }else if(targetView==='cortesias' && hr.sub && typeof switchCortSub==='function'){
+  }else if(targetView==='cortesias'){
+   if(typeof cortApplyHashDeepLink==='function')cortApplyHashDeepLink(hr);
    switchView('cortesias');
-   switchCortSub(hr.sub);
+   if(hr.sub && hr.sub!=='capture' && typeof switchCortSub==='function')switchCortSub(hr.sub);
   }else{
    switchView(targetView);
   }
@@ -15755,7 +16030,7 @@ async function loadAcgmAuditState(){
    const resMap={};
    metaRows.forEach(r=>{
     const rk=String(r.registro_key||'');
-    if(rk.startsWith('prealta_vista:') || rk.startsWith('notif_read:') || rk.startsWith('vesta_item_mark:'))return;
+    if(rk.startsWith('prealta_vista:') || rk.startsWith('notif_read:') || rk.startsWith('vesta_item_mark:') || rk.startsWith('cortesia_ctrl:') || rk.startsWith('cortesia_maestro:') || rk.startsWith('cortesia_hist:'))return;
     if(rk.startsWith('acgm_resumen:')){
      const origKey=rk.slice('acgm_resumen:'.length);
      const txt=String(r.observacion||'').trim();
@@ -27349,17 +27624,337 @@ async function thexposFetchReport(startDate,endDate,retry=true){
  return json;
 }
 
+// ==================== CONTROL DE CORTESÍAS v2 (TOTVS POS + AUDITORÍA + QR MÓVIL) ====================
+const CORT_DEFAULT_SECTORS=[
+ {sector:'Particular Daniel Manzur',orden:1},
+ {sector:'Particular Fernando Manzur',orden:1},
+ {sector:'Particular Florencia Manzur',orden:1},
+ {sector:'Particular Fernando Manzur Hijo',orden:1},
+ {sector:'Particular Daniel Manzur Hijo',orden:1},
+ {sector:'Particular Pedro Manzur',orden:1},
+ {sector:'Particular Rocío Manzur',orden:1},
+ {sector:'HOTEL',orden:2},
+ {sector:'Hotel Maimará',orden:2},
+ {sector:'Administración Central',orden:3},
+ {sector:'BADIE S.A.',orden:3},
+ {sector:'EL BAYEH S.A.',orden:3},
+ {sector:'SLEIMAN S.A.',orden:3},
+ {sector:'SURIA S.A.',orden:3}
+];
+
+const CORT_DEFAULT_AREA_MAP={
+ 'Calidad':'Administración Central',
+ 'Contable':'Administración Central',
+ 'Data':'Administración Central',
+ 'Asistencia Dirección':'Administración Central',
+ 'Planif. Estrategica':'Administración Central',
+ 'Planif. Etrategica':'Administración Central',
+ 'RRHH Hard':'Administración Central',
+ 'RRHH Soft':'Administración Central',
+ 'RSE':'Administración Central',
+ 'Sistemas':'Administración Central',
+ 'Compras':'Administración Central',
+ 'Auditoría Interna':'Administración Central',
+ 'Auditoría Prod. y Serv.':'Administración Central',
+ 'Finanzas':'Administración Central',
+ 'Administración Central':'Administración Central',
+ 'El Bayeh S.A.':'EL BAYEH S.A.',
+ 'Vendimia':'EL BAYEH S.A.',
+ 'Huerta El Tambo':'SLEIMAN S.A.',
+ 'Sleiman S.A.':'SLEIMAN S.A.',
+ 'Suria SA':'SURIA S.A.',
+ 'SURIA S.A.':'SURIA S.A.',
+ 'Badie SA':'BADIE S.A.',
+ 'BADIE S.A.':'BADIE S.A.',
+ 'Hotel':'HOTEL',
+ 'Hotel-SURIA':'HOTEL',
+ 'Gerencia':'HOTEL',
+ 'Atención Clientes':'HOTEL',
+ 'Jardinería':'HOTEL',
+ 'Mantenimiento':'HOTEL',
+ 'Marketing':'HOTEL',
+ 'Capacitadora de Bs. As.':'HOTEL',
+ 'Hotel Regente-Canje Estadía':'HOTEL',
+ 'Refuerzo Mucama':'HOTEL',
+ 'Hotel Maimara':'Hotel Maimará',
+ 'Hotel Maimará':'Hotel Maimará',
+ 'Particular Florencia Manzur':'Particular Florencia Manzur',
+ 'Particular Daniel Manzur':'Particular Daniel Manzur',
+ 'Particular Rocío Manzur':'Particular Rocío Manzur',
+ 'Particular Pedro Manzur':'Particular Pedro Manzur',
+ 'Particular Daniel Manzur Hijo':'Particular Daniel Manzur Hijo',
+ 'Particular Fernando Manzur':'Particular Fernando Manzur',
+ 'Particular Fernando Manzur Hijo':'Particular Fernando Manzur Hijo'
+};
+
+const CORT_DEFAULT_USERS=[
+ {usuario:'Nazarena Usandivaras',area:'Calidad'},
+ {usuario:'Cecilia Castro',area:'Contable'},
+ {usuario:'Marcelo Canatella',area:'El Bayeh S.A.'},
+ {usuario:'Tomas Sampere',area:'El Bayeh S.A.'},
+ {usuario:'Hugo Lamas',area:'El Bayeh S.A.'},
+ {usuario:'Ricardo Torres',area:'El Bayeh S.A.'},
+ {usuario:'Obreros Cosecha',area:'El Bayeh S.A.'},
+ {usuario:'Emanuel Severich',area:'Hotel'},
+ {usuario:'Raul Lacsi',area:'Hotel'},
+ {usuario:'Alejandro Severich',area:'Hotel-SURIA'},
+ {usuario:'Programa Streaming',area:'Hotel'},
+ {usuario:'Nelson Rolon',area:'Hotel'},
+ {usuario:'Desayuno Huespedes',area:'Hotel'},
+ {usuario:'Nelson Chiliguay',area:'Hotel'},
+ {usuario:'Degustación Novios',area:'Hotel'},
+ {usuario:'Ruben Saravia',area:'Hotel'},
+ {usuario:'Marcos Trionfi',area:'Hotel Maimará'},
+ {usuario:'Guillermo Camacho',area:'Huerta El Tambo'},
+ {usuario:'Ruben Valdiviezo',area:'Jardinería'},
+ {usuario:'Martin Jerez',area:'Mantenimiento'},
+ {usuario:'Jorge Cardozo',area:'Mantenimiento'},
+ {usuario:'Higinio Tejerina',area:'Mantenimiento'},
+ {usuario:'Alancay Jose',area:'Mantenimiento'},
+ {usuario:'Gabriela Delgado',area:'Marketing'},
+ {usuario:'Cristian Espeche',area:'Planif. Estrategica'},
+ {usuario:'Jose Romero',area:'Planif. Estrategica'},
+ {usuario:'Carina Rojas',area:'RRHH Hard'},
+ {usuario:'Fabiana Maidana',area:'RRHH Soft'},
+ {usuario:'Carolina Martinez',area:'RSE'},
+ {usuario:'Facundo Aistein',area:'Sistemas'},
+ {usuario:'Mauro Luna',area:'Sistemas'},
+ {usuario:'Leonardo Campos',area:'Sistemas'},
+ {usuario:'Juan Quintana',area:'Suria SA'},
+ {usuario:'Walter Tinte',area:'Suria SA'},
+ {usuario:'Agustin Pizarro',area:'SURIA S.A.'},
+ {usuario:'Paula de Felipe',area:'Vendimia'},
+ {usuario:'Florencia Rodríguez',area:'Vendimia'},
+ {usuario:'Cabrerizo',area:'Badie SA'},
+ {usuario:'Andres Segon',area:'Badie SA'},
+ {usuario:'Flavia Mercado',area:'Compras'},
+ {usuario:'Belen Rojas',area:'Auditoría Interna'},
+ {usuario:'David Espinoza',area:'Auditoría Interna'},
+ {usuario:'Hector Tarifa',area:'Auditoría Interna'},
+ {usuario:'Sebastian Torres',area:'Auditoría Interna'},
+ {usuario:'Florencia Manzur',area:'Particular Florencia Manzur'},
+ {usuario:'Daniel Manzur',area:'Particular Daniel Manzur'},
+ {usuario:'Rocío Manzur',area:'Particular Rocío Manzur'},
+ {usuario:'Pedro Manzur',area:'Particular Pedro Manzur'},
+ {usuario:'Ruben Claure',area:'Finanzas'},
+ {usuario:'Marta Manzur',area:'Particular Daniel Manzur'},
+ {usuario:'Embajador EEUU',area:'Particular Daniel Manzur'},
+ {usuario:'Pablo Jure',area:'Particular Daniel Manzur'},
+ {usuario:'Daniel Manzur Ros',area:'Particular Daniel Manzur Hijo'},
+ {usuario:'Silvia Solis',area:'Particular Florencia Manzur'},
+ {usuario:'José Coletti',area:'Particular Florencia Manzur'},
+ {usuario:'Fernando Manzur',area:'Particular Fernando Manzur'},
+ {usuario:'Fernando Manzur Hijo',area:'Particular Fernando Manzur Hijo'},
+ {usuario:'Ramon Cazon',area:'Mantenimiento'},
+ {usuario:'Julia Vulcano',area:'Capacitadora de Bs. As.'},
+ {usuario:'Cristian Nieva',area:'Huerta El Tambo'},
+ {usuario:'Yolanda Robles',area:'Huerta El Tambo'},
+ {usuario:'Daniel Fernando Quipildor',area:'Mantenimiento'},
+ {usuario:'Mario Vilca',area:'Mantenimiento'},
+ {usuario:'Pablo Carrizo',area:'Data'},
+ {usuario:'Lautaro Quiroga',area:'Data'},
+ {usuario:'Pablo Nariccio',area:'Hotel Regente-Canje Estadía'},
+ {usuario:'Nilda Alabar',area:'Hotel'},
+ {usuario:'Daniela Ruiz',area:'Asistencia Dirección'},
+ {usuario:'Evelyn Siares',area:'Refuerzo Mucama'},
+ {usuario:'Huesped',area:'Atención Clientes'},
+ {usuario:'Florencia Estrada',area:'Finanzas'},
+ {usuario:'Agencia NOA',area:'Hotel'},
+ {usuario:'Victoria Miño',area:'Auditoría Prod. y Serv.'},
+ {usuario:'Atención Clientes',area:'Atención Clientes'},
+ {usuario:'Lucas Schjaer',area:'El Bayeh S.A.'},
+ {usuario:'Maximiliano Herrera',area:'Hotel'},
+ {usuario:'Adrian Lopez',area:'Hotel'},
+ {usuario:'Personal Mantenimiento',area:'Mantenimiento'},
+ {usuario:'Gerencia',area:'Gerencia'},
+ {usuario:'Suria SA',area:'Hotel'}
+];
+
+const CORT_DEFAULT_HIST=[
+ {hotel:'HMS',ym:'2025-01',importe:4380900,tickets:58},
+ {hotel:'HMS',ym:'2025-02',importe:5620900,tickets:67},
+ {hotel:'HMS',ym:'2025-03',importe:8231900,tickets:92},
+ {hotel:'HMS',ym:'2025-04',importe:4859700,tickets:56},
+ {hotel:'HMS',ym:'2025-05',importe:5502700,tickets:70},
+ {hotel:'HMS',ym:'2025-06',importe:5653800,tickets:72},
+ {hotel:'HMS',ym:'2025-07',importe:2598000,tickets:58},
+ {hotel:'HMS',ym:'2025-08',importe:7904400,tickets:53},
+ {hotel:'HMS',ym:'2025-09',importe:3893450,tickets:44},
+ {hotel:'HMS',ym:'2025-10',importe:5763600,tickets:68},
+ {hotel:'HMS',ym:'2025-11',importe:4417400,tickets:50},
+ {hotel:'HMS',ym:'2025-12',importe:5128800,tickets:48},
+ {hotel:'HMS',ym:'2026-01',importe:6107500.08,tickets:49},
+ {hotel:'HMS',ym:'2026-02',importe:2891300.18,tickets:40},
+ {hotel:'HMS',ym:'2026-03',importe:5216500.06,tickets:76},
+ {hotel:'HMS',ym:'2026-04',importe:3982600.48,tickets:72},
+ {hotel:'HMS',ym:'2026-05',importe:2804500.39,tickets:82},
+ {hotel:'HMS',ym:'2026-06',importe:8160800.28,tickets:97},
+ {hotel:'HMS',ym:'2026-07',importe:4742700.45,tickets:116},
+ {hotel:'HMS',ym:'2026-08',importe:3184900.48,tickets:112},
+ {hotel:'HMS',ym:'2026-09',importe:5192800.26,tickets:86},
+ {hotel:'HMS',ym:'2026-10',importe:4089200.27,tickets:83}
+];
+
+const CORT_CTRL_LS='hotelab_cortesias_ctrl_v2';
+const CORT_MAESTRO_LS='hotelab_cortesias_maestro_v2';
+const CORT_HIST_LS='hotelab_cortesias_hist_v2';
+
 const cortState={
  initialized:false,
  loading:false,
- sub:'comandas', // 'comandas' | 'items'
- pdv:'ALL',      // 'ALL' | 'HMS' | 'MWR'
+ ctrlLoaded:false,
+ sub:'comandas', // 'comandas' | 'informe' | 'items' | 'maestro'
+ hotel:'HMS',    // 'HMS' | 'MWR' (siempre separado por hotel)
  preset:'month',
- benFilter:'',
+ stateFilter:'ALL', // 'ALL' | 'SIN_CLASIF' | 'ALERTA' | 'SIN_FOTO' | 'OK'
  rawItems:[],
  lastKey:'',
- activeComandaKey:''
+ ctrlMap:{},       // key -> { hotel, comprobante, estado, firma, observacion, splits:[], fotos:[], updated_at }
+ maestroUsers:[],  // [{ usuario, area, sector, orden }]
+ histList:[],      // [{ hotel, ym, importe, tickets }]
+ photoUrlCache:{}, // storagePath -> signedUrl
+ activeComanda:null,
+ activeComandasList:[],
+ draftSplits:[],
+ draftFotos:[],
+ mobileOpen:false,
+ mobileFilter:'SIN_FOTO', // 'SIN_FOTO' | 'ALL' | 'CON_FOTO'
+ mobileTargetCmd:null,
+ pendingDeepLink:null
 };
+
+function cortHotelLabel(h){return h==='MWR'?'Maimará Wine Resort':'El Manantial del Silencio';}
+function cortHotelShort(h){return h==='MWR'?'MWR':'HMS';}
+function cortDefaultHotelSector(h){return h==='MWR'?'Hotel Maimará':'HOTEL';}
+
+function cortFmtComp(serie,nota){
+ const s=String(serie||'0').replace(/\D/g,'').padStart(4,'0');
+ const n=String(nota||'0').replace(/\D/g,'').padStart(8,'0');
+ return `${s}-${n}`;
+}
+
+function cortCtrlKey(hotel,comprobante){
+ return `cortesia_ctrl:${cortHotelShort(hotel)}:${comprobante}`;
+}
+
+function cortOrdenForSector(sec){
+ const n=dashNorm(sec||'');
+ if(!n)return 0;
+ const found=CORT_DEFAULT_SECTORS.find(x=>dashNorm(x.sector)===n);
+ if(found)return found.orden;
+ if(n.startsWith('particular'))return 1;
+ if(n.includes('hotel')||n.includes('maimara')||n.includes('manantial'))return 2;
+ return 3;
+}
+
+function cortOrdenLabel(ord){
+ if(ord===1)return '1 · Particulares';
+ if(ord===2)return '2 · Hoteles';
+ if(ord===3)return '3 · Adm. Central / Empresas';
+ return 'Sin clasificar';
+}
+
+function cortBuildDefaultMaestro(){
+ return CORT_DEFAULT_USERS.map(u=>{
+  const sector=CORT_DEFAULT_AREA_MAP[u.area]||'HOTEL';
+  return {usuario:u.usuario,area:u.area,sector,orden:cortOrdenForSector(sector)};
+ });
+}
+
+function cortLoadLocalCaches(){
+ try{const c=JSON.parse(localStorage.getItem(CORT_CTRL_LS)||'{}');if(c&&typeof c==='object')cortState.ctrlMap=c;}catch{}
+ try{
+  const m=JSON.parse(localStorage.getItem(CORT_MAESTRO_LS)||'null');
+  cortState.maestroUsers=(Array.isArray(m)&&m.length)?m:cortBuildDefaultMaestro();
+ }catch{cortState.maestroUsers=cortBuildDefaultMaestro();}
+ try{
+  const h=JSON.parse(localStorage.getItem(CORT_HIST_LS)||'null');
+  cortState.histList=(Array.isArray(h)&&h.length)?h:CORT_DEFAULT_HIST.slice();
+ }catch{cortState.histList=CORT_DEFAULT_HIST.slice();}
+}
+
+function cortSaveLocalCaches(){
+ try{localStorage.setItem(CORT_CTRL_LS,JSON.stringify(cortState.ctrlMap));}catch{}
+ try{localStorage.setItem(CORT_MAESTRO_LS,JSON.stringify(cortState.maestroUsers));}catch{}
+ try{localStorage.setItem(CORT_HIST_LS,JSON.stringify(cortState.histList));}catch{}
+}
+
+async function cortLoadCtrlState(force=false){
+ if(!cortState.maestroUsers.length)cortLoadLocalCaches();
+ if(typeof sb==='undefined' || !sb){cortState.ctrlLoaded=true;return;}
+ try{
+  const {data,error}=await sb
+   .from('acgm_auditoria_registros')
+   .select('registro_key,observacion,snapshot,updated_at')
+   .like('registro_key','cortesia_%');
+  if(!error && Array.isArray(data)){
+   const nextCtrl={...cortState.ctrlMap};
+   data.forEach(r=>{
+    const rk=String(r.registro_key||'');
+    const snap=(r.snapshot && typeof r.snapshot==='object')?r.snapshot:null;
+    if(rk==='cortesia_maestro:v1' && snap && Array.isArray(snap.users) && snap.users.length){
+     cortState.maestroUsers=snap.users;
+    }else if(rk==='cortesia_hist:v1' && snap && Array.isArray(snap.hist) && snap.hist.length){
+     cortState.histList=snap.hist;
+    }else if(rk.startsWith('cortesia_ctrl:') && snap){
+     nextCtrl[rk]=snap;
+    }
+   });
+   cortState.ctrlMap=nextCtrl;
+   cortSaveLocalCaches();
+  }
+ }catch{}
+ cortState.ctrlLoaded=true;
+ cortRefreshDatalists();
+}
+
+async function cortUpsertRecord(key,obs,snapshot){
+ if(typeof sb==='undefined' || !sb || !key)return;
+ try{
+  await sb.from('acgm_auditoria_registros').upsert({
+   registro_key:key,
+   categoria_id:null,
+   observacion:String(obs||'').slice(0,1000),
+   snapshot,
+   updated_at:new Date().toISOString()
+  },{onConflict:'registro_key'});
+ }catch{}
+}
+
+function cortLookupUser(name){
+ const q=dashNorm(name||'');
+ if(!q)return null;
+ return cortState.maestroUsers.find(u=>dashNorm(u.usuario)===q)||null;
+}
+
+function cortLookupSectorForArea(area){
+ const q=dashNorm(area||'');
+ if(!q)return '';
+ for(const [k,v] of Object.entries(CORT_DEFAULT_AREA_MAP)){
+  if(dashNorm(k)===q)return v;
+ }
+ const u=cortState.maestroUsers.find(x=>dashNorm(x.area)===q);
+ return u?u.sector:'';
+}
+
+function cortRefreshDatalists(){
+ const uDl=$('cortUsersDatalist');
+ if(uDl){
+  uDl.innerHTML=cortState.maestroUsers
+   .slice().sort((a,b)=>a.usuario.localeCompare(b.usuario))
+   .map(u=>`<option value="${esc(u.usuario)}">${esc(u.area)} · ${esc(u.sector)}</option>`).join('');
+ }
+ const aDl=$('cortAreasDatalist');
+ if(aDl){
+  const areas=[...new Set([...Object.keys(CORT_DEFAULT_AREA_MAP),...cortState.maestroUsers.map(u=>u.area)])].filter(Boolean).sort();
+  aDl.innerHTML=areas.map(a=>`<option value="${esc(a)}"></option>`).join('');
+ }
+ const secSel=$('cortNewUsrSector');
+ if(secSel && !secSel.options.length){
+  secSel.innerHTML=CORT_DEFAULT_SECTORS.map(s=>`<option value="${esc(s.sector)}">${esc(s.sector)} (Orden ${s.orden})</option>`).join('');
+  if($('cortNewUsrOrden'))$('cortNewUsrOrden').value=String(cortOrdenForSector(secSel.value));
+ }
+}
 
 function cortShowError(msg){
  const box=$('cortErrorBox');
@@ -27368,11 +27963,49 @@ function cortShowError(msg){
  else{box.hidden=true;box.textContent='';}
 }
 
+function cortShowToast(msg){
+ const el=$('cortMobToast');
+ if(!el)return;
+ el.textContent=msg;
+ el.hidden=false;
+ clearTimeout(cortShowToast._t);
+ cortShowToast._t=setTimeout(()=>{el.hidden=true;},2600);
+}
+
 function cortClassifyPdv(pdv){
  const n=dashNorm(pdv);
  if(n.includes('maimara')||n.includes('mwr'))return 'MWR';
  if(n.includes('manantial')||n.includes('silencio')||n.includes('hms'))return 'HMS';
  return 'OTHER';
+}
+
+function cortApplyHashDeepLink(hr){
+ if(!hr)return;
+ if(hr.hotel==='HMS' || hr.hotel==='MWR')cortState.hotel=hr.hotel;
+ cortState.pendingDeepLink={
+  sub:hr.sub||'',
+  hotel:(hr.hotel==='HMS'||hr.hotel==='MWR')?hr.hotel:'',
+  desde:hr.desde||'',
+  hasta:hr.hasta||''
+ };
+}
+
+function cortSetHotel(hotel,shouldRender=true){
+ cortState.hotel=(hotel==='MWR')?'MWR':'HMS';
+ document.querySelectorAll('#cortPdvSeg [data-cort-pdv]').forEach(x=>x.classList.toggle('active',x.dataset.cortPdv===cortState.hotel));
+ if(shouldRender)renderCortesias();
+}
+
+function cortApplyMonth(ym,shouldLoad=true){
+ if(!/^\d{4}-\d{2}$/.test(ym||''))return;
+ const [y,m]=ym.split('-').map(Number);
+ const desde=dashFmtIso(new Date(y,m-1,1));
+ const hasta=dashFmtIso(new Date(y,m,0));
+ if($('cortDesde'))$('cortDesde').value=desde;
+ if($('cortHasta'))$('cortHasta').value=hasta;
+ if($('cortMonthPicker'))$('cortMonthPicker').value=ym;
+ document.querySelectorAll('#cortPresets .dashPresetBtn').forEach(b=>b.classList.remove('active'));
+ if(shouldLoad)loadCortesiasData(true);
 }
 
 function cortApplyPreset(preset,shouldLoad=true){
@@ -27390,17 +28023,21 @@ function cortApplyPreset(preset,shouldLoad=true){
  }
  if($('cortDesde'))$('cortDesde').value=desde;
  if($('cortHasta'))$('cortHasta').value=hasta;
+ if($('cortMonthPicker'))$('cortMonthPicker').value=desde.slice(0,7);
  document.querySelectorAll('#cortPresets .dashPresetBtn').forEach(b=>b.classList.toggle('active',b.dataset.cortPreset===preset));
  if(shouldLoad)loadCortesiasData(true);
 }
 
 function switchCortSub(sub){
- const s=(sub==='items')?'items':'comandas';
+ const valid=['comandas','informe','items','maestro'];
+ const s=valid.includes(sub)?sub:'comandas';
  cortState.sub=s;
  document.querySelectorAll('#viewCortesias [data-cort-sub]').forEach(b=>b.classList.toggle('active',b.dataset.cortSub===s));
  document.querySelectorAll('[data-drawer-cort]').forEach(b=>b.classList.toggle('active',b.dataset.drawerCort===s));
  if($('cortSubComandas'))$('cortSubComandas').hidden=s!=='comandas';
+ if($('cortSubInforme'))$('cortSubInforme').hidden=s!=='informe';
  if($('cortSubItems'))$('cortSubItems').hidden=s!=='items';
+ if($('cortSubMaestro'))$('cortSubMaestro').hidden=s!=='maestro';
  syncUrlAndTitle();
  renderCortesias();
 }
@@ -27408,30 +28045,146 @@ function switchCortSub(sub){
 function initCortesiasView(){
  if(!cortState.initialized){
   cortState.initialized=true;
+  cortLoadLocalCaches();
   loadThexposSession();
   cortApplyPreset('month',false);
+  cortRefreshDatalists();
 
   document.querySelectorAll('#viewCortesias [data-cort-sub]').forEach(b=>b.addEventListener('click',()=>switchCortSub(b.dataset.cortSub)));
   document.querySelectorAll('#cortPresets [data-cort-preset]').forEach(b=>b.addEventListener('click',()=>cortApplyPreset(b.dataset.cortPreset,true)));
-  document.querySelectorAll('#cortPdvSeg [data-cort-pdv]').forEach(b=>{
+  document.querySelectorAll('#cortPdvSeg [data-cort-pdv]').forEach(b=>b.addEventListener('click',()=>cortSetHotel(b.dataset.cortPdv,true)));
+  if($('cortMonthPicker'))$('cortMonthPicker').addEventListener('change',e=>cortApplyMonth(e.target.value,true));
+  if($('cortOpenConnBtn'))$('cortOpenConnBtn').addEventListener('click',()=>{if($('drawerOpenConexionesBtn'))$('drawerOpenConexionesBtn').click();});
+  if($('cortBuscarBtn'))$('cortBuscarBtn').addEventListener('click',()=>loadCortesiasData(true));
+  if($('cortSyncCtrlBtn'))$('cortSyncCtrlBtn').addEventListener('click',async()=>{
+   const btn=$('cortSyncCtrlBtn');
+   if(btn){btn.disabled=true;btn.textContent='Sincronizando…';}
+   await cortLoadCtrlState(true);
+   renderCortesias();
+   if(btn){btn.disabled=false;btn.textContent='↻ Sincronizar fotos';}
+   cortShowToast('Fotos y clasificaciones sincronizadas');
+  });
+  if($('cortOpenQrBtn'))$('cortOpenQrBtn').addEventListener('click',openCortQrModal);
+  if($('cortExportBtn'))$('cortExportBtn').addEventListener('click',exportCortesiasExcel);
+  if($('cortExportHtmlBtn'))$('cortExportHtmlBtn').addEventListener('click',exportCortesiasHtmlReport);
+  if($('cortSearch'))$('cortSearch').addEventListener('input',renderCortesias);
+  if($('cortAutoDesayunosBtn'))$('cortAutoDesayunosBtn').addEventListener('click',cortAutoImputarDesayunos);
+  document.querySelectorAll('#cortStateChips [data-cort-st]').forEach(b=>{
    b.addEventListener('click',()=>{
-    cortState.pdv=b.dataset.cortPdv||'ALL';
-    document.querySelectorAll('#cortPdvSeg [data-cort-pdv]').forEach(x=>x.classList.toggle('active',x.dataset.cortPdv===cortState.pdv));
+    cortState.stateFilter=b.dataset.cortSt||'ALL';
+    document.querySelectorAll('#cortStateChips [data-cort-st]').forEach(x=>x.classList.toggle('active',x.dataset.cortSt===cortState.stateFilter));
     renderCortesias();
    });
   });
-  if($('cortOpenConnBtn'))$('cortOpenConnBtn').addEventListener('click',()=>{if($('drawerOpenConexionesBtn'))$('drawerOpenConexionesBtn').click();});
-  if($('cortBuscarBtn'))$('cortBuscarBtn').addEventListener('click',()=>loadCortesiasData(true));
-  if($('cortExportBtn'))$('cortExportBtn').addEventListener('click',exportCortesiasExcel);
-  if($('cortSearch'))$('cortSearch').addEventListener('input',renderCortesias);
-  if($('cortBenFilterChip'))$('cortBenFilterChip').addEventListener('click',()=>{cortState.benFilter='';renderCortesias();});
-  if($('cortDetObsSaveBtn'))$('cortDetObsSaveBtn').addEventListener('click',saveCortComandaObs);
+
+  // Modal detalle & splits
+  if($('cortSplitAddBtn'))$('cortSplitAddBtn').addEventListener('click',()=>{
+   cortState.draftSplits.push({usuario:'',area:'',sector:'',orden:0,monto:0});
+   cortRenderSplitRows();
+  });
+  if($('cortSplitEqualBtn'))$('cortSplitEqualBtn').addEventListener('click',cortDivideSplitsEqually);
+  if($('cortDetSaveBtn'))$('cortDetSaveBtn').addEventListener('click',()=>cortSaveActiveComanda(false));
+  if($('cortDetSaveNextBtn'))$('cortDetSaveNextBtn').addEventListener('click',()=>cortSaveActiveComanda(true));
+  if($('cortDetPrevBtn'))$('cortDetPrevBtn').addEventListener('click',()=>cortNavigateComanda(-1));
+  if($('cortDetNextBtn'))$('cortDetNextBtn').addEventListener('click',()=>cortNavigateComanda(1));
+  document.querySelectorAll('[data-cort-firma]').forEach(b=>{
+   b.addEventListener('click',()=>{if($('cortDetFirma'))$('cortDetFirma').value=b.dataset.cortFirma||'';});
+  });
+  document.querySelectorAll('[data-cort-obs]').forEach(b=>{
+   b.addEventListener('click',()=>{
+    const el=$('cortDetObsInput');
+    if(!el)return;
+    const tag=b.dataset.cortObs||'';
+    el.value=el.value.trim()?`${el.value.trim()} · ${tag}`:tag;
+    if(tag==='SIN COMPROBANTE' && $('cortDetEstado'))$('cortDetEstado').value='sin_comprobante';
+    el.focus();
+   });
+  });
+  if($('cortDetCamBtn'))$('cortDetCamBtn').addEventListener('click',()=>$('cortDetCamInput')?.click());
+  if($('cortDetUploadBtn'))$('cortDetUploadBtn').addEventListener('click',()=>$('cortDetPhotoInput')?.click());
+  if($('cortDetCamInput'))$('cortDetCamInput').addEventListener('change',e=>{cortHandleModalPhotoFiles(e.target.files);e.target.value='';});
+  if($('cortDetPhotoInput'))$('cortDetPhotoInput').addEventListener('change',e=>{cortHandleModalPhotoFiles(e.target.files);e.target.value='';});
+
   const m=$('cortDetModal');
   if(m){
    m.querySelectorAll('[data-close="cortDetModal"]').forEach(b=>b.addEventListener('click',()=>hide('cortDetModal')));
    m.addEventListener('click',e=>{if(e.target===m)hide('cortDetModal');});
   }
+
+  // Modal QR
+  const qm=$('cortQrModal');
+  if(qm){
+   qm.querySelectorAll('[data-close="cortQrModal"]').forEach(b=>b.addEventListener('click',()=>hide('cortQrModal')));
+   qm.addEventListener('click',e=>{if(e.target===qm)hide('cortQrModal');});
+  }
+  if($('cortQrCopyBtn'))$('cortQrCopyBtn').addEventListener('click',async()=>{
+   const url=$('cortQrUrlText')?.textContent||'';
+   try{await navigator.clipboard.writeText(url);cortShowToast('Enlace copiado al portapapeles');}
+   catch{prompt('Copiá este enlace:',url);}
+  });
+  if($('cortQrOpenHereBtn'))$('cortQrOpenHereBtn').addEventListener('click',()=>{hide('cortQrModal');openCortMobileCapture();});
+
+  // Mobile Capture events
+  if($('cortMobExitBtn'))$('cortMobExitBtn').addEventListener('click',closeCortMobileCapture);
+  if($('cortMobRefreshBtn'))$('cortMobRefreshBtn').addEventListener('click',async()=>{
+   await cortLoadCtrlState(true);
+   await loadCortesiasData(true);
+   renderCortMobileCapture();
+   cortShowToast('Listado actualizado');
+  });
+  if($('cortMobSearch'))$('cortMobSearch').addEventListener('input',renderCortMobileCapture);
+  if($('cortMobClearBtn'))$('cortMobClearBtn').addEventListener('click',()=>{
+   if($('cortMobSearch')){$('cortMobSearch').value='';$('cortMobSearch').focus();}
+   renderCortMobileCapture();
+  });
+  document.querySelectorAll('#cortMobFilterChips [data-cort-mf]').forEach(b=>{
+   b.addEventListener('click',()=>{
+    cortState.mobileFilter=b.dataset.cortMf||'SIN_FOTO';
+    document.querySelectorAll('#cortMobFilterChips [data-cort-mf]').forEach(x=>x.classList.toggle('active',x.dataset.cortMf===cortState.mobileFilter));
+    renderCortMobileCapture();
+   });
+  });
+  if($('cortMobCamInput'))$('cortMobCamInput').addEventListener('change',e=>{cortHandleMobilePhotoFiles(e.target.files);e.target.value='';});
+  if($('cortMobGalInput'))$('cortMobGalInput').addEventListener('change',e=>{cortHandleMobilePhotoFiles(e.target.files);e.target.value='';});
+
+  // Lightbox
+  if($('cortLightboxClose'))$('cortLightboxClose').addEventListener('click',()=>{if($('cortPhotoLightbox'))$('cortPhotoLightbox').hidden=true;});
+  if($('cortPhotoLightbox'))$('cortPhotoLightbox').addEventListener('click',e=>{if(e.target===$('cortPhotoLightbox'))$('cortPhotoLightbox').hidden=true;});
+
+  // Maestro Usuarios
+  if($('cortNewUsrSector'))$('cortNewUsrSector').addEventListener('change',e=>{
+   if($('cortNewUsrOrden'))$('cortNewUsrOrden').value=String(cortOrdenForSector(e.target.value));
+  });
+  if($('cortNewUsrArea'))$('cortNewUsrArea').addEventListener('change',e=>{
+   const sec=cortLookupSectorForArea(e.target.value);
+   if(sec && $('cortNewUsrSector')){$('cortNewUsrSector').value=sec;if($('cortNewUsrOrden'))$('cortNewUsrOrden').value=String(cortOrdenForSector(sec));}
+  });
+  if($('cortAddUsrBtn'))$('cortAddUsrBtn').addEventListener('click',cortAddMaestroUser);
+  if($('cortMaestroSearch'))$('cortMaestroSearch').addEventListener('input',renderCortMaestro);
+
+  // Auto-sincronizar fotos al volver a la pestaña desde el celu
+  document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden && activeView==='cortesias' && cortState.initialized){
+    cortLoadCtrlState(true).then(()=>{renderCortesias();if(cortState.mobileOpen)renderCortMobileCapture();});
+   }
+  });
  }
+
+ // Aplicar deep link de QR si llegó al arrancar
+ if(cortState.pendingDeepLink){
+  const dl=cortState.pendingDeepLink;
+  cortState.pendingDeepLink=null;
+  if(dl.hotel)cortSetHotel(dl.hotel,false);
+  if(dl.desde && $('cortDesde'))$('cortDesde').value=dl.desde;
+  if(dl.hasta && $('cortHasta'))$('cortHasta').value=dl.hasta;
+  if(dl.desde && $('cortMonthPicker'))$('cortMonthPicker').value=dl.desde.slice(0,7);
+  if(dl.sub==='capture'){
+   loadCortesiasData(true).then(()=>openCortMobileCapture());
+   return;
+  }
+ }
+
+ cortSetHotel(cortState.hotel,false);
  updateThexposAuthUI();
  switchCortSub(cortState.sub);
  const desde=$('cortDesde')?.value||'';
@@ -27443,10 +28196,17 @@ function initCortesiasView(){
 async function loadCortesiasData(force=false){
  updateThexposAuthUI();
  cortShowError('');
+ await cortLoadCtrlState(false);
  if(!thexposSession?.token){
-  cortState.rawItems=[];
-  renderCortesias();
-  return;
+  if($('cortCountLabel'))$('cortCountLabel').textContent='Reconectando TOTVS Hotelaria POS automáticamente…';
+  const ok=await thexposSilentRelogin().catch(()=>false);
+  updateThexposAuthUI();
+  if(!ok){
+   cortState.rawItems=[];
+   renderCortesias();
+   if(cortState.mobileOpen)renderCortMobileCapture();
+   return;
+  }
  }
  if(cortState.loading && !force)return;
  cortState.loading=true;
@@ -27457,30 +28217,31 @@ async function loadCortesiasData(force=false){
  if($('cortCountLabel'))$('cortCountLabel').textContent='Consultando Consumo Interno en TOTVS Hotelaria POS…';
 
  try{
-  if(typeof loadAcgmAuditState==='function' && !acgmAuditStateLoaded){
-   await loadAcgmAuditState().catch(()=>{});
-  }
   const res=await thexposFetchReport(desde,hasta,true);
   const rows=Array.isArray(res.rows)?res.rows:[];
-  // Columnas Metabase: 0:Nome PDV, 1:Data Fiscal, 2:Funcionário, 3:Item de Venda, 4:Grupo Fixo, 5:Grupo,
-  // 6:Cod. Item PDV, 7:Cod. Item Back, 8:Cod. Almox, 9:Almox, 10:Qtd Vendida, 11:Valor para Venda,
-  // 12:Valor Cobrado, 13:Série, 14:Numero Nota, 15:Motivo Consumo Interno
-  cortState.rawItems=rows.map(r=>({
-   pdv:String(r[0]||'—').trim(),
-   fecha:String(r[1]||''),
-   beneficiario:String(r[2]||'Sin asignar').trim(),
-   item:String(r[3]||'—').trim(),
-   grupoFixo:String(r[4]||'').trim(),
-   grupo:String(r[5]||'—').trim(),
-   codPdv:String(r[6]||'').trim(),
-   codBack:String(r[7]||'').trim(),
-   qty:Number(r[10]||0),
-   valorVenta:Number(r[11]||0),
-   valorCobrado:Number(r[12]||0),
-   serie:String(r[13]??'').trim(),
-   nota:String(r[14]||'—').trim(),
-   motivo:String(r[15]||'').trim()
-  })).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  cortState.rawItems=rows.map(r=>{
+   const pdv=String(r[0]||'—').trim();
+   const serie=String(r[13]??'').trim();
+   const nota=String(r[14]||'—').trim();
+   return {
+    pdv,
+    hotel:cortClassifyPdv(pdv),
+    fecha:String(r[1]||''),
+    beneficiario:String(r[2]||'Sin asignar').trim(),
+    item:String(r[3]||'—').trim(),
+    grupoFixo:String(r[4]||'').trim(),
+    grupo:String(r[5]||'—').trim(),
+    codPdv:String(r[6]||'').trim(),
+    codBack:String(r[7]||'').trim(),
+    qty:Number(r[10]||0),
+    valorVenta:Number(r[11]||0),
+    valorCobrado:Number(r[12]||0),
+    serie,
+    nota,
+    comprobante:cortFmtComp(serie,nota),
+    motivo:String(r[15]||'').trim()
+   };
+  }).sort((a,b)=>a.fecha.localeCompare(b.fecha));
   cortState.lastKey=`${desde}|${hasta}|true`;
  }catch(e){
   cortState.rawItems=[];
@@ -27489,35 +28250,27 @@ async function loadCortesiasData(force=false){
   cortState.loading=false;
   if(btn){btn.disabled=false;btn.textContent='Buscar';}
   renderCortesias();
+  if(cortState.mobileOpen)renderCortMobileCapture();
  }
 }
 
-function getFilteredCortItems(){
- const q=dashNorm($('cortSearch')?.value||'');
- const pdvF=cortState.pdv;
- const benF=cortState.benFilter;
- return cortState.rawItems.filter(it=>{
-  if(pdvF!=='ALL' && cortClassifyPdv(it.pdv)!==pdvF)return false;
-  if(benF && it.beneficiario!==benF)return false;
-  if(q){
-   const hay=dashNorm([it.pdv,it.beneficiario,it.item,it.grupo,it.grupoFixo,it.codPdv,it.nota,it.motivo].join(' '));
-   if(!hay.includes(q))return false;
-  }
-  return true;
- });
+function cortGetHotelItems(){
+ return cortState.rawItems.filter(it=>it.hotel===cortState.hotel);
 }
 
-function buildCortComandas(items){
+function cortBuildComandas(items){
  const map=new Map();
  items.forEach(it=>{
-  const key=`cortesia:${cortClassifyPdv(it.pdv)}:${it.serie||''}:${it.nota}:${it.fecha.slice(0,10)}`;
+  const key=cortCtrlKey(it.hotel,it.comprobante);
   if(!map.has(key)){
    map.set(key,{
     key,
+    hotel:it.hotel,
     pdv:it.pdv,
     fecha:it.fecha,
     serie:it.serie,
     nota:it.nota,
+    comprobante:it.comprobante,
     beneficiario:it.beneficiario,
     motivo:it.motivo&&it.motivo!=='—'?it.motivo:'',
     qty:0,
@@ -27527,21 +28280,263 @@ function buildCortComandas(items){
   }
   const g=map.get(key);
   g.qty+=it.qty;
-  g.valorVenta+=it.valorVenta;
+  g.valorVenta=Math.round((g.valorVenta+it.valorVenta)*100)/100;
   g.items.push(it);
  });
- return [...map.values()].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+ return [...map.values()].sort((a,b)=>a.fecha.localeCompare(b.fecha));
 }
 
-function openCortComandaDetail(cmd){
+function cortGetCtrl(cmd){
+ const saved=cortState.ctrlMap[cmd.key];
+ if(saved && typeof saved==='object')return saved;
+ return {
+  hotel:cmd.hotel,
+  comprobante:cmd.comprobante,
+  fecha:cmd.fecha,
+  monto_pos:cmd.valorVenta,
+  pos_funcionario:cmd.beneficiario,
+  estado:'sin_clasificar',
+  firma:'',
+  observacion:'',
+  splits:[],
+  fotos:[]
+ };
+}
+
+function cortIsClassified(ctrl){
+ if(!ctrl || !Array.isArray(ctrl.splits) || !ctrl.splits.length)return false;
+ return ctrl.splits.every(s=>String(s.sector||'').trim() && String(s.usuario||'').trim());
+}
+
+function cortHasAlert(ctrl){
+ if(!ctrl)return false;
+ if(ctrl.estado==='sin_comprobante'||ctrl.estado==='a_confirmar'||ctrl.estado==='a_verificar')return true;
+ if(dashNorm(ctrl.firma||'').includes('sin firma'))return true;
+ const obs=dashNorm(ctrl.observacion||'');
+ if(obs.includes('sin comprobante')||obs.includes('sin informacion')||obs.includes('revisar')||obs.includes('importe en comp')||obs.includes('monto en comp')||obs.includes('consumo x2'))return true;
+ return false;
+}
+
+function cortEstadoBadge(ctrl){
+ const st=ctrl?.estado||'sin_clasificar';
+ if(st==='sin_comprobante')return '<span class="cajaPill err">Sin comp.</span>';
+ if(st==='a_confirmar')return '<span class="cajaPill warn">A confirmar</span>';
+ if(st==='a_verificar')return '<span class="cajaPill warn">A verificar</span>';
+ if(st==='ok' && cortIsClassified(ctrl)){
+  if(dashNorm(ctrl.firma||'').includes('sin firma'))return '<span class="cajaPill warn">Sin firma</span>';
+  return '<span class="cajaPill ok">OK</span>';
+ }
+ return '<span class="cajaPill" style="background:var(--panel2);color:var(--muted)">Pendiente</span>';
+}
+
+function cortFilterComandas(comandas){
+ const q=dashNorm($('cortSearch')?.value||'');
+ const sf=cortState.stateFilter;
+ return comandas.filter(cmd=>{
+  const ctrl=cortGetCtrl(cmd);
+  const clasif=cortIsClassified(ctrl);
+  const hasFoto=Array.isArray(ctrl.fotos)&&ctrl.fotos.length>0;
+  const alerta=cortHasAlert(ctrl);
+  if(sf==='SIN_CLASIF' && clasif)return false;
+  if(sf==='ALERTA' && !alerta && !ctrl.observacion)return false;
+  if(sf==='SIN_FOTO' && hasFoto)return false;
+  if(sf==='OK' && !(clasif && ctrl.estado==='ok'))return false;
+  if(q){
+   const splitsTxt=(ctrl.splits||[]).map(s=>`${s.usuario} ${s.area} ${s.sector}`).join(' ');
+   const itemsTxt=cmd.items.map(i=>`${i.item} ${i.grupo}`).join(' ');
+   const hay=dashNorm([cmd.comprobante,cmd.nota,cmd.beneficiario,splitsTxt,ctrl.firma,ctrl.observacion,itemsTxt,String(cmd.valorVenta)].join(' '));
+   if(!hay.includes(q))return false;
+  }
+  return true;
+ });
+}
+
+function renderCortesias(){
+ const allHotelItems=cortGetHotelItems();
+ const allComandas=cortBuildComandas(allHotelItems);
+
+ // KPIs globales del hotel/período
+ let totalVal=0, clasifCount=0, clasifAmt=0, fotosCount=0, alertCount=0;
+ let cntSinClasif=0, cntAlerta=0, cntSinFoto=0, cntOk=0;
+ allComandas.forEach(cmd=>{
+  totalVal+=cmd.valorVenta;
+  const ctrl=cortGetCtrl(cmd);
+  const isCl=cortIsClassified(ctrl);
+  const hasF=Array.isArray(ctrl.fotos)&&ctrl.fotos.length>0;
+  const hasAl=cortHasAlert(ctrl);
+  if(isCl){
+   clasifCount++;
+   clasifAmt+=ctrl.splits.reduce((acc,s)=>acc+Number(s.monto||0),0);
+  }else{cntSinClasif++;}
+  if(hasF)fotosCount++; else cntSinFoto++;
+  if(hasAl){alertCount++;cntAlerta++;}else if(ctrl.observacion){cntAlerta++;}
+  if(isCl && ctrl.estado==='ok')cntOk++;
+ });
+ const sinClasifAmt=Math.max(0,Math.round((totalVal-clasifAmt)*100)/100);
+
+ if($('cortMetTotal'))$('cortMetTotal').textContent=cajaFmtMoney(totalVal);
+ if($('cortMetTotalSub'))$('cortMetTotalSub').textContent=`${allHotelItems.length} líneas · ${cortHotelLabel(cortState.hotel)}`;
+ if($('cortMetComandas'))$('cortMetComandas').textContent=String(allComandas.length);
+ if($('cortMetComandasSub'))$('cortMetComandasSub').textContent=`Valor unit. prom.: ${allComandas.length?cajaFmtMoney(totalVal/allComandas.length):'$ 0'}`;
+ if($('cortMetClasif')){
+  $('cortMetClasif').textContent=`${clasifCount} / ${allComandas.length}`;
+  $('cortMetClasif').style.color=(allComandas.length && clasifCount===allComandas.length)?'var(--accent2)':'var(--warn)';
+ }
+ if($('cortMetClasifSub'))$('cortMetClasifSub').textContent=sinClasifAmt>0.01?`Sin clasificar: ${cajaFmtMoney(sinClasifAmt)}`:'100% clasificado';
+ if($('cortMetFotos'))$('cortMetFotos').textContent=`${fotosCount} / ${allComandas.length}`;
+ if($('cortMetFotosSub'))$('cortMetFotosSub').textContent=`${alertCount} alerta(s) documental(es)`;
+
+ if($('cortCntAll'))$('cortCntAll').textContent=String(allComandas.length);
+ if($('cortCntSinClasif'))$('cortCntSinClasif').textContent=String(cntSinClasif);
+ if($('cortCntAlerta'))$('cortCntAlerta').textContent=String(cntAlerta);
+ if($('cortCntSinFoto'))$('cortCntSinFoto').textContent=String(cntSinFoto);
+ if($('cortCntOk'))$('cortCntOk').textContent=String(cntOk);
+
+ const filteredComandas=cortFilterComandas(allComandas);
+ cortState.activeComandasList=filteredComandas;
+ if($('cortCountLabel')){
+  $('cortCountLabel').textContent=`${filteredComandas.length} de ${allComandas.length} comprobante(s) en vista`;
+ }
+
+ // Render Sub A: Control de Comprobantes
+ const cBody=$('cortComandasRows');
+ const cEmpty=$('cortComandasEmpty');
+ if(cBody && cortState.sub==='comandas'){
+  if(!filteredComandas.length){
+   cBody.innerHTML='';
+   if(cEmpty)cEmpty.hidden=false;
+  }else{
+   if(cEmpty)cEmpty.hidden=true;
+   cBody.innerHTML=filteredComandas.map((cmd,i)=>{
+    const ctrl=cortGetCtrl(cmd);
+    const splits=Array.isArray(ctrl.splits)?ctrl.splits:[];
+    const fotos=Array.isArray(ctrl.fotos)?ctrl.fotos:[];
+    let secHtml='<span class="cortOrdBadge cortOrd0">Sin clasificar</span>';
+    let usrHtml='<span style="color:var(--muted)">Clic para imputar…</span>';
+    if(splits.length){
+     const secs=[...new Set(splits.map(s=>s.sector).filter(Boolean))];
+     const ord=cortOrdenForSector(secs[0]||'');
+     secHtml=secs.length
+      ? `<span class="cortOrdBadge cortOrd${ord}" title="${esc(secs.join(' / '))}">${esc(secs.length>1?`${secs[0]} +${secs.length-1}`:secs[0])}</span>`
+      : '<span class="cortOrdBadge cortOrd0">Sin sector</span>';
+     const usrs=splits.map(s=>s.usuario||'—');
+     const areas=[...new Set(splits.map(s=>s.area).filter(Boolean))];
+     usrHtml=`<div class="cajaCellEllip" style="font-weight:600" title="${esc(usrs.join(', '))}">${esc(usrs.length>1?`${usrs[0]} (+${usrs.length-1} split)`:usrs[0])}</div>`+
+      `<div class="cajaCellEllip" style="font-size:10.5px;color:var(--muted)" title="${esc(areas.join(', '))}">${esc(areas.join(', ')||'—')}</div>`;
+    }
+    const firmaTxt=String(ctrl.firma||'').trim();
+    const obsTxt=String(ctrl.observacion||'').trim();
+    return `
+     <tr data-cort-cmd-idx="${i}" style="cursor:pointer">
+      <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(cmd.fecha))}">${esc(cajaFmtDate(cmd.fecha))}</td>
+      <td class="cajaCellEllip"><span class="code">${esc(cmd.comprobante)}</span></td>
+      <td class="cajaCellEllip" style="color:var(--muted)" title="${esc(cmd.beneficiario)}">${esc(cmd.beneficiario)}</td>
+      <td class="cajaCellEllip">${secHtml}</td>
+      <td>${usrHtml}</td>
+      <td class="cajaCellEllip" style="text-align:right;font-weight:700;color:var(--accent2);font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(cmd.valorVenta))}</td>
+      <td>
+       <div style="display:flex;align-items:center;gap:4px;min-width:0">${cortEstadoBadge(ctrl)}<span class="cajaCellEllip" style="font-size:10.5px;color:var(--muted)" title="${esc([firmaTxt,obsTxt].filter(Boolean).join(' · '))}">${esc(firmaTxt||obsTxt||'')}</span></div>
+      </td>
+      <td style="text-align:center">
+       <button type="button" class="cortPhotoBtn ${fotos.length?'has':''}" data-cort-quick-photo="${i}" title="${fotos.length?`${fotos.length} foto(s) adjunta(s)`:'Sin foto · clic para abrir'}">${fotos.length?`${fotos.length} foto${fotos.length>1?'s':''}`:'—'}</button>
+      </td>
+     </tr>
+    `;
+   }).join('');
+   cBody.querySelectorAll('tr[data-cort-cmd-idx]').forEach(tr=>{
+    tr.addEventListener('click',()=>{
+     const cmd=filteredComandas[Number(tr.dataset.cortCmdIdx)];
+     if(cmd)openCortComandaDetail(cmd);
+    });
+   });
+  }
+ }
+
+ // Render Sub B: Informe y Resumen
+ if(cortState.sub==='informe')renderCortInforme(allComandas);
+
+ // Render Sub C: Detalle por Ítem
+ if(cortState.sub==='items'){
+  const q=dashNorm($('cortSearch')?.value||'');
+  const items=allHotelItems.filter(it=>{
+   if(!q)return true;
+   const ctrl=cortState.ctrlMap[cortCtrlKey(it.hotel,it.comprobante)];
+   const hay=dashNorm([it.comprobante,it.nota,it.beneficiario,it.item,it.grupo,it.codPdv,ctrl?.observacion||''].join(' '));
+   return hay.includes(q);
+  });
+  const iBody=$('cortItemsRows');
+  const iEmpty=$('cortItemsEmpty');
+  if(iBody){
+   if(!items.length){iBody.innerHTML='';if(iEmpty)iEmpty.hidden=false;}
+   else{
+    if(iEmpty)iEmpty.hidden=true;
+    iBody.innerHTML=items.map(it=>{
+     const ctrl=cortState.ctrlMap[cortCtrlKey(it.hotel,it.comprobante)];
+     const obs=ctrl?.observacion||'';
+     return `
+      <tr>
+       <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(it.fecha))}">${esc(cajaFmtDate(it.fecha))}</td>
+       <td class="cajaCellEllip"><span class="code">${esc(it.comprobante)}</span></td>
+       <td class="cajaCellEllip" title="${esc(it.beneficiario)}">${esc(it.beneficiario)}</td>
+       <td class="cajaCellEllip" style="font-weight:600" title="${esc(it.item)}">${esc(it.item)}</td>
+       <td class="cajaCellEllip" style="color:var(--muted)" title="${esc(it.grupo)}">${esc(it.grupo)}</td>
+       <td class="cajaCellEllip" style="text-align:right;font-variant-numeric:tabular-nums">${it.qty}</td>
+       <td class="cajaCellEllip" style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(it.valorVenta))}</td>
+       <td class="cajaCellEllip" style="color:var(--muted)" title="${esc(obs)}">${esc(obs||'—')}</td>
+      </tr>
+     `;
+    }).join('');
+   }
+  }
+ }
+
+ // Render Sub D: Maestro
+ if(cortState.sub==='maestro')renderCortMaestro();
+}
+
+// ==================== MODAL EDICIÓN / DESDOBLAMIENTO / FOTOS ====================
+async function cortResolveSignedUrls(paths){
+ const unique=[...new Set((paths||[]).filter(Boolean))].filter(p=>!cortState.photoUrlCache[p]);
+ if(!unique.length || typeof sb==='undefined' || !sb)return;
+ try{
+  const {data,error}=await sb.storage.from(RECUENTOS_BUCKET).createSignedUrls(unique,3600);
+  if(!error && Array.isArray(data)){
+   data.forEach(item=>{if(item.path && item.signedUrl)cortState.photoUrlCache[item.path]=item.signedUrl;});
+  }
+ }catch{}
+}
+
+function cortBuildInitialDraftSplits(cmd,ctrl){
+ if(Array.isArray(ctrl.splits) && ctrl.splits.length){
+  return ctrl.splits.map(s=>({...s,monto:Number(s.monto||0)}));
+ }
+ // Sugerencia automática inteligente
+ const isDesayuno=cmd.valorVenta<=0.05 && (dashNorm(cmd.beneficiario).includes('sin receta') || cmd.items.some(i=>dashNorm(i.item).includes('desayuno')));
+ if(isDesayuno){
+  const sec=cortDefaultHotelSector(cmd.hotel);
+  return [{usuario:'Desayuno Huespedes',area:'Hotel',sector:sec,orden:2,monto:cmd.valorVenta}];
+ }
+ const match=cortLookupUser(cmd.beneficiario);
+ if(match){
+  return [{usuario:match.usuario,area:match.area,sector:match.sector,orden:match.orden,monto:cmd.valorVenta}];
+ }
+ return [{usuario:'',area:'',sector:'',orden:0,monto:cmd.valorVenta}];
+}
+
+async function openCortComandaDetail(cmd){
  if(!cmd)return;
- cortState.activeComandaKey=cmd.key;
- $('cortDetTitle').textContent=`Nota #${cmd.nota} · ${cmd.beneficiario}`;
- $('cortDetSub').textContent=`${cmd.pdv} · ${cajaFmtDateTime(cmd.fecha)} · Serie ${cmd.serie||'—'}${cmd.motivo?` · Motivo: ${cmd.motivo}`:''}`;
+ cortState.activeComanda=cmd;
+ const ctrl=cortGetCtrl(cmd);
+ cortState.draftSplits=cortBuildInitialDraftSplits(cmd,ctrl);
+ cortState.draftFotos=Array.isArray(ctrl.fotos)?ctrl.fotos.map(f=>({...f})):[];
+
+ $('cortDetTitle').textContent=`Comprobante ${cmd.comprobante} · ${cortHotelLabel(cmd.hotel)}`;
+ $('cortDetSub').textContent=`${cajaFmtDateTime(cmd.fecha)} · POS Original: ${cmd.beneficiario}${cmd.motivo?` · Motivo POS: ${cmd.motivo}`:''}`;
  $('cortDetHero').innerHTML=`
-  <div><div class="k">Total Valor Venta</div><div class="v" style="color:var(--accent2)">${esc(cajaFmtMoney(cmd.valorVenta))}</div></div>
-  <div><div class="k">Ítems consumidos</div><div class="v">${cmd.items.length} líneas (${cmd.qty} u.)</div></div>
+  <div><div class="k">Importe TOTVS POS (mandatorio)</div><div class="v" style="color:var(--accent2)">${esc(cajaFmtMoney(cmd.valorVenta))}</div></div>
+  <div><div class="k">Detalle de comanda</div><div class="v">${cmd.items.length} línea(s) · ${cmd.qty} u.</div></div>
  `;
+ if($('cortDetItemsCnt'))$('cortDetItemsCnt').textContent=`(${cmd.items.length} líneas)`;
  $('cortDetItemsWrap').innerHTML=`
   <table class="acgmConceptosTable">
    <colgroup><col style="width:auto"><col style="width:26%"><col style="width:52px"><col style="width:96px"></colgroup>
@@ -27558,176 +28553,980 @@ function openCortComandaDetail(cmd){
    </tbody>
   </table>
  `;
- const curObs=String(acgmAuditMeta[cmd.key]?.obs||'').trim();
- if($('cortDetObsInput'))$('cortDetObsInput').value=curObs;
+
+ if($('cortDetEstado'))$('cortDetEstado').value=ctrl.estado==='sin_clasificar' && cortState.draftSplits.every(s=>s.sector)?'ok':(ctrl.estado||'ok');
+ if($('cortDetFirma'))$('cortDetFirma').value=ctrl.firma||'';
+ if($('cortDetObsInput'))$('cortDetObsInput').value=ctrl.observacion||'';
  if($('cortDetObsSaved'))$('cortDetObsSaved').hidden=true;
+
+ cortRenderSplitRows();
  show('cortDetModal');
+ await cortRenderModalPhotos();
 }
 
-async function saveCortComandaObs(){
- const key=cortState.activeComandaKey;
- if(!key)return;
- const obs=($('cortDetObsInput')?.value||'').trim();
- if(typeof setAcgmRecordAuditMeta==='function'){
-  await setAcgmRecordAuditMeta(key,{obs});
- }else{
-  acgmAuditMeta[key]={...(acgmAuditMeta[key]||{}),obs};
- }
- if($('cortDetObsSaved'))$('cortDetObsSaved').hidden=false;
- renderCortesias();
-}
+function cortRenderSplitRows(){
+ const wrap=$('cortSplitsWrap');
+ const cmd=cortState.activeComanda;
+ if(!wrap || !cmd)return;
+ const secOpts=['<option value="">Seleccionar sector…</option>',...CORT_DEFAULT_SECTORS.map(s=>`<option value="${esc(s.sector)}">${esc(s.sector)}</option>`)].join('');
+ wrap.innerHTML=cortState.draftSplits.map((s,idx)=>`
+  <div class="cortSplitRow" data-split-idx="${idx}">
+   <input data-sf="usuario" list="cortUsersDatalist" value="${esc(s.usuario||'')}" placeholder="Nombre y Apellido">
+   <input data-sf="area" list="cortAreasDatalist" value="${esc(s.area||'')}" placeholder="Área">
+   <select data-sf="sector">${secOpts}</select>
+   <input data-sf="monto" type="number" step="0.01" value="${Number(s.monto||0)}" style="text-align:right;font-variant-numeric:tabular-nums">
+   <button type="button" class="cortSplitDelBtn" data-split-del="${idx}" title="Quitar fila" ${cortState.draftSplits.length<=1?'disabled style="opacity:.35"':''}>✕</button>
+  </div>
+ `).join('');
 
-function renderCortesias(){
- const items=getFilteredCortItems();
- const comandas=buildCortComandas(items);
+ wrap.querySelectorAll('.cortSplitRow').forEach(row=>{
+  const idx=Number(row.dataset.splitIdx);
+  const s=cortState.draftSplits[idx];
+  const sel=row.querySelector('[data-sf="sector"]');
+  if(sel)sel.value=s.sector||'';
 
- let totalVal=0, totalQty=0;
- const benMap=new Map();
- items.forEach(it=>{
-  totalVal+=it.valorVenta;
-  totalQty+=it.qty;
-  if(!benMap.has(it.beneficiario))benMap.set(it.beneficiario,{name:it.beneficiario,total:0,qty:0,notas:new Set()});
-  const b=benMap.get(it.beneficiario);
-  b.total+=it.valorVenta;
-  b.qty+=it.qty;
-  b.notas.add(`${it.pdv}|${it.nota}`);
+  row.querySelector('[data-sf="usuario"]')?.addEventListener('change',e=>{
+   const val=e.target.value.trim();
+   cortState.draftSplits[idx].usuario=val;
+   const u=cortLookupUser(val);
+   if(u){
+    cortState.draftSplits[idx].area=u.area;
+    cortState.draftSplits[idx].sector=u.sector;
+    cortState.draftSplits[idx].orden=u.orden;
+    const aEl=row.querySelector('[data-sf="area"]');
+    const sEl=row.querySelector('[data-sf="sector"]');
+    if(aEl)aEl.value=u.area;
+    if(sEl)sEl.value=u.sector;
+   }
+  });
+  row.querySelector('[data-sf="usuario"]')?.addEventListener('input',e=>{
+   cortState.draftSplits[idx].usuario=e.target.value;
+  });
+  row.querySelector('[data-sf="area"]')?.addEventListener('change',e=>{
+   const val=e.target.value.trim();
+   cortState.draftSplits[idx].area=val;
+   const sec=cortLookupSectorForArea(val);
+   if(sec && !cortState.draftSplits[idx].sector){
+    cortState.draftSplits[idx].sector=sec;
+    cortState.draftSplits[idx].orden=cortOrdenForSector(sec);
+    const sEl=row.querySelector('[data-sf="sector"]');
+    if(sEl)sEl.value=sec;
+   }
+  });
+  row.querySelector('[data-sf="area"]')?.addEventListener('input',e=>{cortState.draftSplits[idx].area=e.target.value;});
+  sel?.addEventListener('change',e=>{
+   cortState.draftSplits[idx].sector=e.target.value;
+   cortState.draftSplits[idx].orden=cortOrdenForSector(e.target.value);
+  });
+  row.querySelector('[data-sf="monto"]')?.addEventListener('input',e=>{
+   cortState.draftSplits[idx].monto=Number(e.target.value||0);
+   cortUpdateSplitSumBar();
+  });
+  row.querySelector('[data-split-del]')?.addEventListener('click',()=>{
+   if(cortState.draftSplits.length<=1)return;
+   cortState.draftSplits.splice(idx,1);
+   cortRenderSplitRows();
+  });
  });
- const benList=[...benMap.values()].sort((a,b)=>b.total-a.total);
- const topBen=benList[0]||null;
+ cortUpdateSplitSumBar();
+}
 
- if($('cortMetTotal'))$('cortMetTotal').textContent=cajaFmtMoney(totalVal);
- if($('cortMetTotalSub'))$('cortMetTotalSub').textContent=`${items.length} líneas`;
- if($('cortMetComandas'))$('cortMetComandas').textContent=String(comandas.length);
- if($('cortMetComandasSub'))$('cortMetComandasSub').textContent=`Ticket prom.: ${comandas.length?cajaFmtMoney(totalVal/comandas.length):'$ 0'}`;
- if($('cortMetQty'))$('cortMetQty').textContent=String(totalQty);
- if($('cortMetQtySub'))$('cortMetQtySub').textContent=`${benList.length} beneficiario(s)`;
- if($('cortMetTopBen')){
-  $('cortMetTopBen').textContent=topBen?topBen.name:'—';
-  $('cortMetTopBen').title=topBen?topBen.name:'';
- }
- if($('cortMetTopBenSub'))$('cortMetTopBenSub').textContent=topBen?`${cajaFmtMoney(topBen.total)} (${topBen.notas.size} notas)`:'$ 0';
+function cortDivideSplitsEqually(){
+ const cmd=cortState.activeComanda;
+ if(!cmd || !cortState.draftSplits.length)return;
+ const n=cortState.draftSplits.length;
+ const each=Math.round((cmd.valorVenta/n)*100)/100;
+ let acc=0;
+ cortState.draftSplits.forEach((s,i)=>{
+  if(i===n-1){s.monto=Math.round((cmd.valorVenta-acc)*100)/100;}
+  else{s.monto=each;acc+=each;}
+ });
+ cortRenderSplitRows();
+}
 
- const chip=$('cortBenFilterChip');
- if(chip){
-  if(cortState.benFilter){chip.hidden=false;chip.textContent=`Beneficiario: ${cortState.benFilter} ✕`;}
-  else{chip.hidden=true;chip.textContent='';}
- }
-
- if($('cortBenCount'))$('cortBenCount').textContent=`(${benList.length})`;
- if($('cortBenSummaryBody')){
-  if(!benList.length){
-   $('cortBenSummaryBody').innerHTML='<div style="font-size:12px;color:var(--muted)">Sin datos para resumir.</div>';
-  }else{
-   const maxB=benList[0].total||1;
-   $('cortBenSummaryBody').innerHTML=`
-    <div class="dashBarList">
-     ${benList.map(b=>`
-      <div class="dashBarRow" data-cort-ben-pick="${esc(b.name)}" style="cursor:pointer" title="Clic para filtrar por ${esc(b.name)}">
-       <div class="dashBarRowTop">
-        <span class="dashBarLabel">${esc(b.name)} <span style="color:var(--muted);font-weight:500">(${b.notas.size} notas · ${b.qty} u.)</span></span>
-        <span class="dashBarAmt">${esc(cajaFmtMoney(b.total))}</span>
-       </div>
-       <div class="dashBarTrack"><div class="dashBarSegHms" style="width:${Math.max(3,Math.round((b.total/maxB)*100))}%"></div></div>
-      </div>
-     `).join('')}
-    </div>
-   `;
-   $('cortBenSummaryBody').querySelectorAll('[data-cort-ben-pick]').forEach(el=>{
-    el.addEventListener('click',()=>{
-     cortState.benFilter=el.dataset.cortBenPick||'';
-     renderCortesias();
-    });
-   });
-  }
- }
-
- if($('cortCountLabel')){
-  $('cortCountLabel').textContent=`${comandas.length} comanda(s) · ${items.length} ítem(s) en vista (de ${cortState.rawItems.length} totales en el período)`;
- }
-
- // Render Por Comanda
- const cBody=$('cortComandasRows');
- const cEmpty=$('cortComandasEmpty');
- if(cBody){
-  if(!comandas.length){
-   cBody.innerHTML='';
-   if(cEmpty)cEmpty.hidden=false;
-  }else{
-   if(cEmpty)cEmpty.hidden=true;
-   cBody.innerHTML=comandas.map((cmd,i)=>{
-    const resumen=cmd.items.slice(0,2).map(x=>x.item).join(', ')+(cmd.items.length>2?` +${cmd.items.length-2} más`:'');
-    const obs=String(acgmAuditMeta[cmd.key]?.obs||'').trim();
-    return `
-     <tr data-cort-cmd-idx="${i}" style="cursor:pointer">
-      <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(cmd.fecha))}">${esc(cajaFmtDate(cmd.fecha))}</td>
-      <td class="cajaCellEllip" title="${esc(cmd.pdv)}">${esc(cmd.pdv)}</td>
-      <td class="cajaCellEllip"><span class="code">#${esc(cmd.nota)}</span></td>
-      <td class="cajaCellEllip" style="font-weight:600" title="${esc(cmd.beneficiario)}">${esc(cmd.beneficiario)}</td>
-      <td class="cajaCellEllip" title="${esc(cmd.items.map(x=>`${x.qty}x ${x.item}`).join(' · '))}">${esc(resumen)}</td>
-      <td class="cajaCellEllip" style="text-align:right;font-variant-numeric:tabular-nums">${cmd.qty}</td>
-      <td class="cajaCellEllip" style="text-align:right;font-weight:700;color:var(--accent2);font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(cmd.valorVenta))}</td>
-      <td class="cajaCellEllip" title="${esc(obs||'Sin observación')}">${obs?'<span class="cajaPill ok">Con obs.</span>':'<span style="color:var(--muted);font-size:11px">—</span>'}</td>
-     </tr>
-    `;
-   }).join('');
-   cBody.querySelectorAll('tr[data-cort-cmd-idx]').forEach(tr=>{
-    tr.addEventListener('click',()=>{
-     const cmd=comandas[Number(tr.dataset.cortCmdIdx)];
-     if(cmd)openCortComandaDetail(cmd);
-    });
-   });
-  }
- }
-
- // Render Detalle por Ítem
- const iBody=$('cortItemsRows');
- const iEmpty=$('cortItemsEmpty');
- if(iBody){
-  if(!items.length){
-   iBody.innerHTML='';
-   if(iEmpty)iEmpty.hidden=false;
-  }else{
-   if(iEmpty)iEmpty.hidden=true;
-   iBody.innerHTML=items.map(it=>`
-    <tr>
-     <td class="cajaCellEllip" title="${esc(cajaFmtDateTime(it.fecha))}">${esc(cajaFmtDate(it.fecha))}</td>
-     <td class="cajaCellEllip" title="${esc(it.pdv)}">${esc(it.pdv)}</td>
-     <td class="cajaCellEllip"><span class="code">#${esc(it.nota)}</span></td>
-     <td class="cajaCellEllip" style="font-weight:600" title="${esc(it.beneficiario)}">${esc(it.beneficiario)}</td>
-     <td class="cajaCellEllip" title="${esc(it.item)}">${esc(it.item)}</td>
-     <td class="cajaCellEllip" style="color:var(--muted)" title="${esc(it.grupo)}">${esc(it.grupo)}</td>
-     <td class="cajaCellEllip" style="text-align:right;font-variant-numeric:tabular-nums">${it.qty}</td>
-     <td class="cajaCellEllip" style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums">${esc(cajaFmtMoney(it.valorVenta))}</td>
-     <td class="cajaCellEllip"><span class="code">${esc(it.codPdv||'—')}</span></td>
-    </tr>
-   `).join('');
-  }
+function cortUpdateSplitSumBar(){
+ const cmd=cortState.activeComanda;
+ const el=$('cortSplitSumStatus');
+ if(!cmd || !el)return;
+ const sum=Math.round(cortState.draftSplits.reduce((a,s)=>a+Number(s.monto||0),0)*100)/100;
+ const diff=Math.round((sum-cmd.valorVenta)*100)/100;
+ if(Math.abs(diff)<0.02){
+  el.style.color='var(--accent2)';
+  el.textContent=`Total imputado: ${cajaFmtMoney(sum)} (Coincide con TOTVS)`;
+ }else{
+  el.style.color='var(--danger)';
+  el.textContent=`Total imputado: ${cajaFmtMoney(sum)} (Diferencia vs TOTVS: ${diff>0?'+':''}${cajaFmtMoney(diff)})`;
  }
 }
 
+async function cortRenderModalPhotos(){
+ const strip=$('cortDetPhotoStrip');
+ const cnt=$('cortDetPhotoCount');
+ const st=$('cortDetPhotoStatus');
+ if(!strip)return;
+ const fotos=cortState.draftFotos||[];
+ if(cnt)cnt.textContent=`(${fotos.length})`;
+ if(!fotos.length){
+  strip.innerHTML='';
+  if(st)st.textContent='Sin fotos adjuntas todavía. También podés cargarlas rápido desde el celular con el botón QR Fotos Móvil.';
+  return;
+ }
+ if(st)st.textContent='Hacé clic en una miniatura para ampliar el comprobante.';
+ await cortResolveSignedUrls(fotos.map(f=>f.path));
+ strip.innerHTML=fotos.map((f,idx)=>{
+  const url=cortState.photoUrlCache[f.path]||'';
+  return `
+   <div class="cortPhotoCard" data-cort-view-photo="${idx}" title="Clic para ampliar">
+    ${url?`<img src="${esc(url)}" alt="Comprobante ${idx+1}">`:'<div style="display:grid;place-items:center;height:100%;font-size:11px;color:var(--muted)">Cargando…</div>'}
+    <button type="button" class="cortPhotoDel" data-cort-del-photo="${idx}" title="Eliminar foto">✕</button>
+   </div>
+  `;
+ }).join('');
+ strip.querySelectorAll('[data-cort-view-photo]').forEach(card=>{
+  card.addEventListener('click',e=>{
+   if(e.target.closest('[data-cort-del-photo]'))return;
+   const f=fotos[Number(card.dataset.cortViewPhoto)];
+   if(f)cortOpenPhotoLightbox(f.path,`${cortState.activeComanda?.comprobante||''}`);
+  });
+ });
+ strip.querySelectorAll('[data-cort-del-photo]').forEach(btn=>{
+  btn.addEventListener('click',async e=>{
+   e.stopPropagation();
+   const idx=Number(btn.dataset.cortDelPhoto);
+   const f=fotos[idx];
+   if(!f || !confirm('¿Eliminar esta foto del comprobante?'))return;
+   cortState.draftFotos.splice(idx,1);
+   if(typeof sb!=='undefined' && sb && f.path){
+    await sb.storage.from(RECUENTOS_BUCKET).remove([f.path]).catch(()=>{});
+   }
+   await cortRenderModalPhotos();
+   // Guardar inmediatamente el cambio de fotos
+   await cortSaveActiveComanda(false,true);
+  });
+ });
+}
+
+async function cortOpenPhotoLightbox(path,caption){
+ await cortResolveSignedUrls([path]);
+ const url=cortState.photoUrlCache[path];
+ if(!url){alert('No se pudo cargar la imagen.');return;}
+ if($('cortLightboxImg'))$('cortLightboxImg').src=url;
+ if($('cortLightboxCaption'))$('cortLightboxCaption').textContent=caption||'Comprobante físico';
+ if($('cortLightboxOpen'))$('cortLightboxOpen').href=url;
+ if($('cortPhotoLightbox'))$('cortPhotoLightbox').hidden=false;
+}
+
+async function cortUploadPhotosForComanda(cmd,fileList){
+ const files=Array.from(fileList||[]).filter(f=>f && f.size>0);
+ if(!files.length)return [];
+ if(typeof sb==='undefined' || !sb){throw new Error('Sin conexión a Supabase Storage.');}
+ const ym=(cmd.fecha||new Date().toISOString()).slice(0,7);
+ const safeComp=String(cmd.comprobante||'comp').replace(/[^a-zA-Z0-9_-]/g,'');
+ const added=[];
+ for(let i=0;i<files.length;i++){
+  const blob=await compressImageToJpegBlob(files[i],1600,0.80);
+  const path=`cortesias/${cmd.hotel}/${ym}/${safeComp}_${Date.now()}_${i}.jpg`;
+  const {error}=await sb.storage.from(RECUENTOS_BUCKET).upload(path,blob,{upsert:true,contentType:'image/jpeg'});
+  if(error)throw error;
+  const objUrl=URL.createObjectURL(blob);
+  cortState.photoUrlCache[path]=objUrl;
+  added.push({path,at:new Date().toISOString(),by:currentUser?.email||''});
+ }
+ return added;
+}
+
+async function cortHandleModalPhotoFiles(fileList){
+ const cmd=cortState.activeComanda;
+ if(!cmd || !fileList || !fileList.length)return;
+ const st=$('cortDetPhotoStatus');
+ if(st)st.textContent='Comprimiendo y subiendo foto(s)…';
+ try{
+  const added=await cortUploadPhotosForComanda(cmd,fileList);
+  cortState.draftFotos=[...(cortState.draftFotos||[]),...added];
+  await cortRenderModalPhotos();
+  await cortSaveActiveComanda(false,true);
+  cortShowToast(`Se adjuntaron ${added.length} foto(s) a ${cmd.comprobante}`);
+ }catch(e){
+  alert('Error al subir foto: '+(e.message||e));
+  if(st)st.textContent='Error al subir foto.';
+ }
+}
+
+async function cortSaveActiveComanda(goNext=false,silent=false){
+ const cmd=cortState.activeComanda;
+ if(!cmd)return;
+ const splits=cortState.draftSplits
+  .map(s=>({
+   usuario:String(s.usuario||'').trim(),
+   area:String(s.area||'').trim(),
+   sector:String(s.sector||'').trim(),
+   orden:cortOrdenForSector(s.sector||''),
+   monto:Math.round(Number(s.monto||0)*100)/100
+  }))
+  .filter(s=>s.usuario||s.area||s.sector||s.monto>0);
+
+ const estado=$('cortDetEstado')?.value||'ok';
+ const firma=($('cortDetFirma')?.value||'').trim();
+ const observacion=($('cortDetObsInput')?.value||'').trim();
+ const payload={
+  hotel:cmd.hotel,
+  comprobante:cmd.comprobante,
+  fecha:cmd.fecha,
+  monto_pos:cmd.valorVenta,
+  pos_funcionario:cmd.beneficiario,
+  estado,
+  firma,
+  observacion,
+  splits,
+  fotos:cortState.draftFotos||[],
+  updated_at:new Date().toISOString()
+ };
+ cortState.ctrlMap[cmd.key]=payload;
+ cortSaveLocalCaches();
+ await cortUpsertRecord(cmd.key,observacion,payload);
+
+ // Si agregó un usuario nuevo con área y sector, ofrecerlo al maestro automáticamente
+ splits.forEach(s=>{
+  if(s.usuario && s.area && s.sector && !cortLookupUser(s.usuario)){
+   cortState.maestroUsers.push({usuario:s.usuario,area:s.area,sector:s.sector,orden:s.orden});
+   cortSaveLocalCaches();
+   cortRefreshDatalists();
+   cortUpsertRecord('cortesia_maestro:v1','Maestro usuarios cortesías',{users:cortState.maestroUsers});
+  }
+ });
+
+ if(!silent && $('cortDetObsSaved'))$('cortDetObsSaved').hidden=false;
+ renderCortesias();
+ if(goNext)cortNavigateComanda(1);
+}
+
+function cortNavigateComanda(delta){
+ const list=cortState.activeComandasList||[];
+ if(!list.length || !cortState.activeComanda)return;
+ const idx=list.findIndex(c=>c.key===cortState.activeComanda.key);
+ const nextIdx=idx+delta;
+ if(nextIdx>=0 && nextIdx<list.length){
+  openCortComandaDetail(list[nextIdx]);
+ }else{
+  hide('cortDetModal');
+ }
+}
+
+async function cortAutoImputarDesayunos(){
+ const allComandas=cortBuildComandas(cortGetHotelItems());
+ const sec=cortDefaultHotelSector(cortState.hotel);
+ const targets=allComandas.filter(cmd=>{
+  const ctrl=cortGetCtrl(cmd);
+  if(cortIsClassified(ctrl))return false;
+  return cmd.valorVenta<=0.05 && (dashNorm(cmd.beneficiario).includes('sin receta') || cmd.items.some(i=>dashNorm(i.item).includes('desayuno')||dashNorm(i.item).includes('ipdv')));
+ });
+ if(!targets.length){alert('No hay comprobantes pendientes de $0,01 (Desayuno Huéspedes / IPDV) para auto-imputar.');return;}
+ if(!confirm(`Se imputarán automáticamente ${targets.length} comprobante(s) de $0,01 a "Desayuno Huespedes · ${sec}". ¿Continuar?`))return;
+ for(const cmd of targets){
+  const prev=cortGetCtrl(cmd);
+  const payload={
+   ...prev,
+   hotel:cmd.hotel,
+   comprobante:cmd.comprobante,
+   fecha:cmd.fecha,
+   monto_pos:cmd.valorVenta,
+   pos_funcionario:cmd.beneficiario,
+   estado:'ok',
+   splits:[{usuario:'Desayuno Huespedes',area:'Hotel',sector:sec,orden:2,monto:cmd.valorVenta}],
+   updated_at:new Date().toISOString()
+  };
+  cortState.ctrlMap[cmd.key]=payload;
+  await cortUpsertRecord(cmd.key,payload.observacion||'',payload);
+ }
+ cortSaveLocalCaches();
+ renderCortesias();
+ cortShowToast(`${targets.length} comprobantes de desayuno imputados`);
+}
+
+// ==================== QR & MODO CAPTURA MÓVIL CONTINUA ====================
+function cortBuildCaptureUrl(){
+ const base=location.href.split('#')[0];
+ const p=new URLSearchParams();
+ p.set('view','cortesias');
+ p.set('sub','capture');
+ p.set('hotel',cortState.hotel);
+ const d=$('cortDesde')?.value||'';
+ const h=$('cortHasta')?.value||'';
+ if(d)p.set('desde',d);
+ if(h)p.set('hasta',h);
+ return `${base}#${p.toString()}`;
+}
+
+function openCortQrModal(){
+ const url=cortBuildCaptureUrl();
+ const d=$('cortDesde')?.value||'';
+ const h=$('cortHasta')?.value||'';
+ if($('cortQrMeta'))$('cortQrMeta').textContent=`${cortHotelLabel(cortState.hotel)} · ${d} a ${h}`;
+ if($('cortQrUrlText'))$('cortQrUrlText').textContent=url;
+ const wrap=$('cortQrSvgWrap');
+ if(wrap){
+  if(typeof qrcode==='function'){
+   try{
+    const qr=qrcode(0,'M');
+    qr.addData(url);
+    qr.make();
+    wrap.innerHTML=qr.createSvgTag({cellSize:4,margin:2,scalable:true});
+   }catch(e){wrap.innerHTML=`<div style="font-size:12px;color:var(--danger)">Error generando QR: ${esc(e.message||e)}</div>`;}
+  }else{
+   wrap.innerHTML='<div style="font-size:12px;color:var(--muted)">Librería QR cargando… podés usar "Copiar enlace".</div>';
+  }
+ }
+ show('cortQrModal');
+}
+
+function openCortMobileCapture(){
+ cortState.mobileOpen=true;
+ if($('cortMobileCapture'))$('cortMobileCapture').hidden=false;
+ renderCortMobileCapture();
+ setTimeout(()=>$('cortMobSearch')?.focus(),120);
+}
+
+function closeCortMobileCapture(){
+ cortState.mobileOpen=false;
+ if($('cortMobileCapture'))$('cortMobileCapture').hidden=true;
+ cortLoadCtrlState(true).then(()=>renderCortesias());
+}
+
+function renderCortMobileCapture(){
+ const listEl=$('cortMobList');
+ if(!listEl)return;
+ const allComandas=cortBuildComandas(cortGetHotelItems());
+ const d=$('cortDesde')?.value||'';
+ const h=$('cortHasta')?.value||'';
+ let conFoto=0, sinFoto=0;
+ allComandas.forEach(c=>{
+  const f=cortGetCtrl(c).fotos||[];
+  if(f.length)conFoto++; else sinFoto++;
+ });
+ if($('cortMobTitle'))$('cortMobTitle').textContent=`${cortHotelShort(cortState.hotel)} · Captura de Comprobantes`;
+ if($('cortMobSub'))$('cortMobSub').textContent=`${d} al ${h} · ${conFoto}/${allComandas.length} con foto`;
+ if($('cortMobCntSin'))$('cortMobCntSin').textContent=String(sinFoto);
+ if($('cortMobCntAll'))$('cortMobCntAll').textContent=String(allComandas.length);
+ if($('cortMobCntCon'))$('cortMobCntCon').textContent=String(conFoto);
+
+ const q=dashNorm($('cortMobSearch')?.value||'');
+ const mf=cortState.mobileFilter;
+ const filtered=allComandas.filter(cmd=>{
+  const ctrl=cortGetCtrl(cmd);
+  const hasF=(ctrl.fotos||[]).length>0;
+  if(mf==='SIN_FOTO' && hasF)return false;
+  if(mf==='CON_FOTO' && !hasF)return false;
+  if(q){
+   const usrs=(ctrl.splits||[]).map(s=>s.usuario).join(' ');
+   const hay=dashNorm([cmd.comprobante,cmd.nota,cmd.beneficiario,usrs,String(cmd.valorVenta),cajaFmtDate(cmd.fecha)].join(' '));
+   if(!hay.includes(q))return false;
+  }
+  return true;
+ });
+
+ if(!filtered.length){
+  listEl.innerHTML=`<div class="empty" style="margin-top:20px">${!allComandas.length?'Sin comprobantes cargados en este período. Tocá ↻ arriba o verificá la conexión TOTVS POS.':'No hay comprobantes que coincidan con el filtro actual.'}</div>`;
+  return;
+ }
+
+ listEl.innerHTML=filtered.map((cmd,i)=>{
+  const ctrl=cortGetCtrl(cmd);
+  const fotos=ctrl.fotos||[];
+  const isSinComp=ctrl.estado==='sin_comprobante';
+  const usrs=(ctrl.splits||[]).map(s=>s.usuario).filter(Boolean).join(', ');
+  return `
+   <div class="cortMobCard ${fotos.length?'hasPhoto':''} ${isSinComp?'sinComp':''}">
+    <div class="cortMobCardTop">
+     <div>
+      <div class="cortMobComp">${esc(cmd.comprobante)}</div>
+      <div class="cortMobMeta">${esc(cajaFmtDate(cmd.fecha))} · ${esc(usrs||cmd.beneficiario)}</div>
+     </div>
+     <div style="text-align:right">
+      <div class="cortMobAmt">${esc(cajaFmtMoney(cmd.valorVenta))}</div>
+      <div style="font-size:11px;font-weight:700;color:${fotos.length?'var(--accent2)':(isSinComp?'var(--danger)':'var(--muted)')}">${fotos.length?`${fotos.length} foto${fotos.length>1?'s':''}`:(isSinComp?'Sin comprobante':'Sin foto')}</div>
+     </div>
+    </div>
+    <div class="cortMobBtns">
+     <button type="button" class="cortMobBtnCam" data-mob-cam="${i}">Sacar foto</button>
+     <button type="button" class="cortMobBtnSec" data-mob-gal="${i}">Galería</button>
+     <button type="button" class="cortMobBtnSec" data-mob-sin="${i}" title="Marcar sin comprobante físico" style="color:var(--danger)">Sin comp.</button>
+    </div>
+   </div>
+  `;
+ }).join('');
+
+ listEl.querySelectorAll('[data-mob-cam]').forEach(b=>{
+  b.addEventListener('click',()=>{
+   cortState.mobileTargetCmd=filtered[Number(b.dataset.mobCam)];
+   $('cortMobCamInput')?.click();
+  });
+ });
+ listEl.querySelectorAll('[data-mob-gal]').forEach(b=>{
+  b.addEventListener('click',()=>{
+   cortState.mobileTargetCmd=filtered[Number(b.dataset.mobGal)];
+   $('cortMobGalInput')?.click();
+  });
+ });
+ listEl.querySelectorAll('[data-mob-sin]').forEach(b=>{
+  b.addEventListener('click',async()=>{
+   const cmd=filtered[Number(b.dataset.mobSin)];
+   if(!cmd)return;
+   const prev=cortGetCtrl(cmd);
+   const payload={
+    ...prev,
+    hotel:cmd.hotel,comprobante:cmd.comprobante,fecha:cmd.fecha,monto_pos:cmd.valorVenta,pos_funcionario:cmd.beneficiario,
+    estado:'sin_comprobante',
+    observacion:prev.observacion?(prev.observacion.includes('SIN COMPROBANTE')?prev.observacion:`${prev.observacion} · SIN COMPROBANTE`):'SIN COMPROBANTE',
+    updated_at:new Date().toISOString()
+   };
+   cortState.ctrlMap[cmd.key]=payload;
+   cortSaveLocalCaches();
+   await cortUpsertRecord(cmd.key,payload.observacion,payload);
+   cortShowToast(`${cmd.comprobante} marcado SIN COMPROBANTE`);
+   renderCortMobileCapture();
+  });
+ });
+}
+
+async function cortHandleMobilePhotoFiles(fileList){
+ const cmd=cortState.mobileTargetCmd;
+ if(!cmd || !fileList || !fileList.length)return;
+ const st=$('cortMobUploadState');
+ if(st)st.textContent=`Subiendo foto de ${cmd.comprobante}…`;
+ try{
+  const added=await cortUploadPhotosForComanda(cmd,fileList);
+  const prev=cortGetCtrl(cmd);
+  const payload={
+   ...prev,
+   hotel:cmd.hotel,comprobante:cmd.comprobante,fecha:cmd.fecha,monto_pos:cmd.valorVenta,pos_funcionario:cmd.beneficiario,
+   fotos:[...(prev.fotos||[]),...added],
+   updated_at:new Date().toISOString()
+  };
+  cortState.ctrlMap[cmd.key]=payload;
+  cortSaveLocalCaches();
+  await cortUpsertRecord(cmd.key,payload.observacion||'',payload);
+  if(st)st.textContent='';
+  cortShowToast(`Foto guardada en ${cmd.comprobante}`);
+  // Flujo continuo: limpia buscador y vuelve a enfocar para buscar el próximo ticket
+  if($('cortMobSearch')){$('cortMobSearch').value='';$('cortMobSearch').focus();}
+  renderCortMobileCapture();
+ }catch(e){
+  if(st)st.textContent='';
+  alert('Error al subir foto: '+(e.message||e));
+ }
+}
+
+// ==================== SUB-VISTA INFORME Y RESUMEN (SIN IPC) ====================
+function cortComputeReportModel(allComandas){
+ let totalPos=0, totalClasif=0;
+ const bdRows=[];
+ const alerts=[];
+ const groups={1:{},2:{},3:{}}; // orden -> { user: { sector: sum } }
+ const groupSectors={1:new Set(),2:new Set(),3:new Set()};
+
+ allComandas.forEach(cmd=>{
+  totalPos+=cmd.valorVenta;
+  const ctrl=cortGetCtrl(cmd);
+  const hasSplits=Array.isArray(ctrl.splits)&&ctrl.splits.length>0;
+  const fotosCnt=(ctrl.fotos||[]).length;
+  if(cortHasAlert(ctrl) || ctrl.observacion){
+   alerts.push({
+    fecha:cmd.fecha,comprobante:cmd.comprobante,pos:cmd.beneficiario,
+    usuarios:hasSplits?ctrl.splits.map(s=>s.usuario).filter(Boolean).join(', '):'Sin asignar',
+    monto:cmd.valorVenta,estado:ctrl.estado,firma:ctrl.firma||'',obs:ctrl.observacion||'',fotos:fotosCnt
+   });
+  }
+  if(!hasSplits){
+   bdRows.push({
+    orden:'',sector:'SIN CLASIFICAR',fecha:cmd.fecha,comprobante:cmd.comprobante,
+    usuario:cmd.beneficiario,area:'',monto:cmd.valorVenta,observacion:ctrl.observacion||'',
+    firma:ctrl.firma||'',estado:ctrl.estado||'sin_clasificar',fotos:fotosCnt
+   });
+   return;
+  }
+  ctrl.splits.forEach(s=>{
+   const ord=cortOrdenForSector(s.sector||'');
+   const amt=Number(s.monto||0);
+   bdRows.push({
+    orden:ord||'',sector:s.sector||'SIN CLASIFICAR',fecha:cmd.fecha,comprobante:cmd.comprobante,
+    usuario:s.usuario||cmd.beneficiario,area:s.area||'',monto:amt,observacion:ctrl.observacion||'',
+    firma:ctrl.firma||'',estado:ctrl.estado||'ok',fotos:fotosCnt
+   });
+   if(ord>=1 && ord<=3 && s.sector){
+    totalClasif+=amt;
+    groupSectors[ord].add(s.sector);
+    const uKey=s.usuario||'Sin usuario';
+    if(!groups[ord][uKey])groups[ord][uKey]={};
+    groups[ord][uKey][s.sector]=(groups[ord][uKey][s.sector]||0)+amt;
+   }
+  });
+ });
+
+ const buildPivot=(ord)=>{
+  const cols=[...groupSectors[ord]].sort();
+  const users=Object.keys(groups[ord]).sort((a,b)=>a.localeCompare(b));
+  const colTotals={};
+  cols.forEach(c=>colTotals[c]=0);
+  let grandTotal=0;
+  const rows=users.map(u=>{
+   let rowTot=0;
+   const vals={};
+   cols.forEach(c=>{
+    const v=Math.round((groups[ord][u][c]||0)*100)/100;
+    vals[c]=v;
+    rowTot+=v;
+    colTotals[c]+=v;
+   });
+   grandTotal+=rowTot;
+   return {usuario:u,vals,total:Math.round(rowTot*100)/100};
+  });
+  return {cols,rows,colTotals,grandTotal:Math.round(grandTotal*100)/100};
+ };
+
+ const piv1=buildPivot(1), piv2=buildPivot(2), piv3=buildPivot(3);
+ const sinClasif=Math.round((totalPos-totalClasif)*100)/100;
+ const tickets=allComandas.length;
+ const valUnit=tickets?Math.round((totalPos/tickets)*100)/100:0;
+ const conFoto=allComandas.filter(c=>(cortGetCtrl(c).fotos||[]).length>0).length;
+ const hotelHist=cortState.histList.filter(h=>h.hotel===cortState.hotel).sort((a,b)=>a.ym.localeCompare(b.ym));
+ return {totalPos:Math.round(totalPos*100)/100,totalClasif:Math.round(totalClasif*100)/100,sinClasif,tickets,valUnit,conFoto,piv1,piv2,piv3,bdRows,alerts,hotelHist};
+}
+
+function cortRenderPivotCard(title,badgeCls,piv){
+ if(!piv.rows.length){
+  return `<div class="cortInfCard"><h3><span>${esc(title)}</span><span class="cortOrdBadge ${badgeCls}">$ 0</span></h3><div style="font-size:12px;color:var(--muted)">Sin consumos imputados en este grupo.</div></div>`;
+ }
+ return `
+  <div class="cortInfCard">
+   <h3><span>${esc(title)}</span><span class="cortOrdBadge ${badgeCls}">${esc(cajaFmtMoney(piv.grandTotal))}</span></h3>
+   <div style="overflow-x:auto">
+    <table class="cortInfTable">
+     <thead><tr><th>Usuario</th>${piv.cols.map(c=>`<th class="num">${esc(c.replace(/^Particular\s+/i,''))}</th>`).join('')}${piv.cols.length>1?'<th class="num">Total</th>':''}</tr></thead>
+     <tbody>
+      ${piv.rows.map(r=>`<tr><td>${esc(r.usuario)}</td>${piv.cols.map(c=>`<td class="num">${r.vals[c]?esc(cajaFmtMoney(r.vals[c])):'—'}</td>`).join('')}${piv.cols.length>1?`<td class="num"><strong>${esc(cajaFmtMoney(r.total))}</strong></td>`:''}</tr>`).join('')}
+      <tr class="tot"><td>Total general</td>${piv.cols.map(c=>`<td class="num">${esc(cajaFmtMoney(piv.colTotals[c]))}</td>`).join('')}${piv.cols.length>1?`<td class="num">${esc(cajaFmtMoney(piv.grandTotal))}</td>`:''}</tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+ `;
+}
+
+function renderCortInforme(allComandas){
+ const wrap=$('cortInformeBody');
+ if(!wrap)return;
+ const m=cortComputeReportModel(allComandas);
+ const ym=($('cortDesde')?.value||'').slice(0,7);
+
+ wrap.innerHTML=`
+  <div class="cortReconBar">
+   <div class="cortReconItem"><div class="k">Total TOTVS POS</div><div class="v" style="color:var(--accent)">${esc(cajaFmtMoney(m.totalPos))}</div></div>
+   <div class="cortReconItem"><div class="k">Total Clasificado</div><div class="v" style="color:var(--accent2)">${esc(cajaFmtMoney(m.totalClasif))}</div></div>
+   <div class="cortReconItem"><div class="k">Sin Clasificar (Dif.)</div><div class="v" style="color:${m.sinClasif>0.01?'var(--danger)':'var(--accent2)'}">${esc(cajaFmtMoney(m.sinClasif))}</div></div>
+   <div class="cortReconItem"><div class="k">Tickets / Valor Unit.</div><div class="v">${m.tickets} <span style="font-size:12px;color:var(--muted);font-weight:600">(${esc(cajaFmtMoney(m.valUnit))})</span></div></div>
+  </div>
+
+  <div class="cortInfGrid">
+   ${cortRenderPivotCard('1 · PARTICULARES','cortOrd1',m.piv1)}
+   ${cortRenderPivotCard('2 · HOTELES','cortOrd2',m.piv2)}
+   ${cortRenderPivotCard('3 · ADM. CENTRAL / EMPRESAS','cortOrd3',m.piv3)}
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:12px;margin-bottom:12px">
+   <div class="cortInfCard">
+    <h3><span>Hallazgos y Observaciones de Auditoría</span><span class="cajaPill ${m.alerts.length?'warn':'ok'}">${m.alerts.length} registro(s)</span></h3>
+    ${m.alerts.length?`
+     <div style="max-height:280px;overflow-y:auto">
+      <table class="cortInfTable">
+       <thead><tr><th>Comprobante</th><th>Usuario</th><th class="num">Importe</th><th>Firma / Observación</th></tr></thead>
+       <tbody>
+        ${m.alerts.map(a=>`
+         <tr>
+          <td><span class="code">${esc(a.comprobante)}</span></td>
+          <td>${esc(a.usuarios)}</td>
+          <td class="num">${esc(cajaFmtMoney(a.monto))}</td>
+          <td style="font-size:11px;color:var(--muted)">${esc([a.firma,a.obs].filter(Boolean).join(' · ')||a.estado)}</td>
+         </tr>
+        `).join('')}
+       </tbody>
+      </table>
+     </div>
+    `:'<div style="font-size:12px;color:var(--muted)">No hay alertas ni observaciones cargadas en este período.</div>'}
+   </div>
+
+   <div class="cortInfCard">
+    <h3>
+     <span>Evolución Mensual · ${esc(cortHotelShort(cortState.hotel))}</span>
+     <button type="button" class="secondary sm" id="cortSaveMonthHistBtn" title="Guardar o actualizar el cierre de ${esc(ym)} en el histórico">Guardar ${esc(ym||'mes')} en histórico</button>
+    </h3>
+    ${m.hotelHist.length?`
+     <div style="max-height:280px;overflow-y:auto">
+      <table class="cortInfTable">
+       <thead><tr><th>Período</th><th class="num">Importe</th><th class="num">Tickets</th><th class="num">Valor Unitario</th></tr></thead>
+       <tbody>
+        ${m.hotelHist.slice().reverse().map(h=>`
+         <tr>
+          <td><strong>${esc(h.ym)}</strong></td>
+          <td class="num">${esc(cajaFmtMoney(h.importe))}</td>
+          <td class="num">${h.tickets}</td>
+          <td class="num">${esc(cajaFmtMoney(h.tickets?h.importe/h.tickets:0))}</td>
+         </tr>
+        `).join('')}
+       </tbody>
+      </table>
+     </div>
+    `:'<div style="font-size:12px;color:var(--muted)">Sin meses históricos guardados aún para este hotel. Hacé clic en "Guardar en histórico" al cerrar el mes.</div>'}
+   </div>
+  </div>
+ `;
+
+ if($('cortSaveMonthHistBtn')){
+  $('cortSaveMonthHistBtn').addEventListener('click',async()=>{
+   if(!ym || !m.tickets){alert('Consultá primero un mes con comprobantes.');return;}
+   const idx=cortState.histList.findIndex(x=>x.hotel===cortState.hotel && x.ym===ym);
+   const rec={hotel:cortState.hotel,ym,importe:m.totalPos,tickets:m.tickets};
+   if(idx>=0)cortState.histList[idx]=rec; else cortState.histList.push(rec);
+   cortSaveLocalCaches();
+   await cortUpsertRecord('cortesia_hist:v1','Histórico mensual cortesías',{hist:cortState.histList});
+   renderCortInforme(allComandas);
+   cortShowToast(`Histórico ${cortHotelShort(cortState.hotel)} ${ym} guardado`);
+  });
+ }
+}
+
+// ==================== MAESTRO DE USUARIOS ====================
+function renderCortMaestro(){
+ const body=$('cortMaestroRows');
+ if(!body)return;
+ cortRefreshDatalists();
+ const q=dashNorm($('cortMaestroSearch')?.value||'');
+ const list=cortState.maestroUsers
+  .filter(u=>!q || dashNorm(`${u.usuario} ${u.area} ${u.sector}`).includes(q))
+  .sort((a,b)=>a.usuario.localeCompare(b.usuario));
+ body.innerHTML=list.map(u=>`
+  <tr>
+   <td><strong>${esc(u.usuario)}</strong></td>
+   <td>${esc(u.area)}</td>
+   <td>${esc(u.sector)}</td>
+   <td><span class="cortOrdBadge cortOrd${u.orden}">${esc(cortOrdenLabel(u.orden))}</span></td>
+   <td style="text-align:center"><button type="button" class="cortSplitDelBtn" data-del-usr="${esc(u.usuario)}" title="Eliminar del maestro">✕</button></td>
+  </tr>
+ `).join('');
+ body.querySelectorAll('[data-del-usr]').forEach(b=>{
+  b.addEventListener('click',async()=>{
+   const name=b.dataset.delUsr;
+   if(!confirm(`¿Eliminar a "${name}" del maestro de cortesías?`))return;
+   cortState.maestroUsers=cortState.maestroUsers.filter(x=>x.usuario!==name);
+   cortSaveLocalCaches();
+   await cortUpsertRecord('cortesia_maestro:v1','Maestro usuarios cortesías',{users:cortState.maestroUsers});
+   renderCortMaestro();
+  });
+ });
+}
+
+async function cortAddMaestroUser(){
+ const usuario=($('cortNewUsrName')?.value||'').trim();
+ const area=($('cortNewUsrArea')?.value||'').trim();
+ const sector=($('cortNewUsrSector')?.value||'').trim();
+ if(!usuario || !area || !sector){alert('Completá Nombre, Área y Sector.');return;}
+ const orden=cortOrdenForSector(sector);
+ const idx=cortState.maestroUsers.findIndex(x=>dashNorm(x.usuario)===dashNorm(usuario));
+ if(idx>=0)cortState.maestroUsers[idx]={usuario,area,sector,orden};
+ else cortState.maestroUsers.push({usuario,area,sector,orden});
+ cortSaveLocalCaches();
+ await cortUpsertRecord('cortesia_maestro:v1','Maestro usuarios cortesías',{users:cortState.maestroUsers});
+ if($('cortNewUsrName'))$('cortNewUsrName').value='';
+ if($('cortNewUsrArea'))$('cortNewUsrArea').value='';
+ renderCortMaestro();
+ cortShowToast(`Usuario "${usuario}" guardado en el maestro`);
+}
+
+// ==================== EXPORTACIÓN 1: EXCEL MULTI-HOJA PARA CONTABLE ====================
 function exportCortesiasExcel(){
  if(typeof XLSX==='undefined'){alert('Librería Excel no disponible.');return;}
- const items=getFilteredCortItems();
- if(!items.length){alert('No hay registros de cortesías en vista para exportar.');return;}
- const data=items.map(it=>({
-  Fecha:cajaFmtDateTime(it.fecha),
-  PDV:it.pdv,
-  Serie:it.serie,
-  Nota:it.nota,
-  Beneficiario:it.beneficiario,
-  Item:it.item,
-  Grupo_Fijo:it.grupoFixo,
-  Grupo:it.grupo,
-  Cod_PDV:it.codPdv,
-  Cod_Back:it.codBack,
-  Cantidad:it.qty,
-  Valor_Venta:it.valorVenta,
-  Valor_Cobrado:it.valorCobrado,
-  Motivo:it.motivo
- }));
+ const items=cortGetHotelItems();
+ const comandas=cortBuildComandas(items);
+ if(!comandas.length){alert('No hay comprobantes del hotel seleccionado para exportar.');return;}
+ const m=cortComputeReportModel(comandas);
+ const hLabel=cortHotelLabel(cortState.hotel);
+ const hShort=cortHotelShort(cortState.hotel);
+ const d=$('cortDesde')?.value||'';
+ const h=$('cortHasta')?.value||'';
+ const ym=d.slice(0,7);
+
  const wb=XLSX.utils.book_new();
- XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Cortesias');
- XLSX.writeFile(wb,`Control_Cortesias_${new Date().toISOString().slice(0,10)}.xlsx`);
+
+ // HOJA 1: INFORME (estructura equivalente al Excel del usuario, sin IPC)
+ const infAoa=[
+  [`CORTESÍAS ${hLabel.toUpperCase()} · PERÍODO ${d} AL ${h}`],
+  [],
+  ['RESUMEN DE CONTROL','','','',''],
+  ['Total TOTVS POS',m.totalPos,'Comprobantes',m.tickets,'Valor Unitario Prom.',m.valUnit],
+  ['Total Clasificado',m.totalClasif,'Con Respaldo Foto',m.conFoto,'Sin Clasificar (Dif.)',m.sinClasif],
+  []
+ ];
+ const pushPivot=(title,piv)=>{
+  infAoa.push([title]);
+  infAoa.push(['USUARIO',...piv.cols,'Total general']);
+  piv.rows.forEach(r=>infAoa.push([r.usuario,...piv.cols.map(c=>r.vals[c]||0),r.total]));
+  infAoa.push(['Total general',...piv.cols.map(c=>piv.colTotals[c]||0),piv.grandTotal]);
+  infAoa.push([]);
+ };
+ pushPivot('PARTICULARES (ORDEN 1)',m.piv1);
+ pushPivot('HOTELES (ORDEN 2)',m.piv2);
+ pushPivot('ADM. CENTRAL Y EMPRESAS DEL GRUPO (ORDEN 3)',m.piv3);
+ infAoa.push(['RESUMEN MENSUAL HISTÓRICO ('+hShort+')']);
+ infAoa.push(['Período','Importe','Tickets','Valor Unitario']);
+ m.hotelHist.forEach(x=>infAoa.push([x.ym,x.importe,x.tickets,x.tickets?Math.round((x.importe/x.tickets)*100)/100:0]));
+ const wsInf=XLSX.utils.aoa_to_sheet(infAoa);
+ wsInf['!cols']=[{wch:28},{wch:18},{wch:18},{wch:18},{wch:18},{wch:18}];
+ XLSX.utils.book_append_sheet(wb,wsInf,'INFORME');
+
+ // HOJA 2: BD (base imputada/desdoblada lista para tablas dinámicas de Contable)
+ const bdData=m.bdRows.map(r=>({
+  ORDEN:r.orden,
+  SECTOR:r.sector,
+  FECHA:cajaFmtDateTime(r.fecha),
+  COMPROBANTE:r.comprobante,
+  USUARIO:r.usuario,
+  AREA:r.area,
+  MONTO:r.monto,
+  OBSERVACION:r.observacion,
+  'FIRMA/AUTORIZA':r.firma,
+  ESTADO:r.estado,
+  FOTOS_ADJUNTAS:r.fotos
+ }));
+ const wsBd=XLSX.utils.json_to_sheet(bdData);
+ wsBd['!cols']=[{wch:8},{wch:26},{wch:19},{wch:16},{wch:24},{wch:22},{wch:14},{wch:34},{wch:24},{wch:16},{wch:12}];
+ XLSX.utils.book_append_sheet(wb,wsBd,'BD');
+
+ // HOJA 3: Trabajado (detalle ítem por ítem de TOTVS POS con comprobante y obs)
+ const trabData=items.map(it=>{
+  const ctrl=cortState.ctrlMap[cortCtrlKey(it.hotel,it.comprobante)];
+  return {
+   'Nome PDV':it.pdv,
+   'Data Fiscal':cajaFmtDateTime(it.fecha),
+   'Funcionário POS':it.beneficiario,
+   'Item de Venda':it.item,
+   'Grupo Fixo':it.grupoFixo,
+   'Grupo':it.grupo,
+   'Cod. Item PDV':it.codPdv,
+   'Cod. Item Back':it.codBack,
+   'Qtd Vendida':it.qty,
+   'Valor para Venda':it.valorVenta,
+   'Valor Cobrado':it.valorCobrado,
+   'Série':it.serie,
+   'Numero Nota':it.nota,
+   'COMPROBANTE':it.comprobante,
+   'Observación Auditoría':ctrl?.observacion||''
+  };
+ });
+ const wsTrab=XLSX.utils.json_to_sheet(trabData);
+ XLSX.utils.book_append_sheet(wb,wsTrab,'Trabajado');
+
+ // HOJA 4: DATOS (maestro usuarios)
+ const datosData=cortState.maestroUsers.map(u=>({
+  'Nombre y Apellido':u.usuario,
+  'Área':u.area,
+  'Sector':u.sector,
+  'Orden':u.orden
+ }));
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(datosData),'DATOS');
+
+ XLSX.writeFile(wb,`${hShort}-Cortesias_${ym||new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+// ==================== EXPORTACIÓN 2: REPORTE HTML EJECUTIVO PARA REUNIONES ====================
+function exportCortesiasHtmlReport(){
+ const items=cortGetHotelItems();
+ const comandas=cortBuildComandas(items);
+ if(!comandas.length){alert('No hay comprobantes del hotel seleccionado para generar el reporte.');return;}
+ const m=cortComputeReportModel(comandas);
+ const hLabel=cortHotelLabel(cortState.hotel);
+ const hShort=cortHotelShort(cortState.hotel);
+ const d=$('cortDesde')?.value||'';
+ const h=$('cortHasta')?.value||'';
+ const ym=d.slice(0,7);
+ const genAt=new Date().toLocaleString('es-AR');
+
+ const gTot=m.piv1.grandTotal+m.piv2.grandTotal+m.piv3.grandTotal+Math.max(0,m.sinClasif)||1;
+ const bars=[
+  {label:'1 · Particulares',val:m.piv1.grandTotal,color:'#258b8d'},
+  {label:'2 · Hoteles',val:m.piv2.grandTotal,color:'#39845d'},
+  {label:'3 · Adm. Central y Empresas',val:m.piv3.grandTotal,color:'#7c5cbf'},
+  ...(m.sinClasif>0.01?[{label:'Sin clasificar',val:m.sinClasif,color:'#bd4b45'}]:[])
+ ];
+
+ // Top usuarios consolidados
+ const usrTotals={};
+ m.bdRows.forEach(r=>{
+  const u=r.usuario||'Sin asignar';
+  usrTotals[u]=(usrTotals[u]||0)+Number(r.monto||0);
+ });
+ const topUsrs=Object.entries(usrTotals).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ const maxUsr=topUsrs[0]?.[1]||1;
+
+ // Serie histórica SVG barras (últimos 12 meses)
+ const hist12=m.hotelHist.slice(-12);
+ const maxHist=Math.max(...hist12.map(x=>x.importe),1);
+
+ const renderPivotHtml=(title,piv,accent)=>`
+  <div class="card">
+   <div class="cardHead"><h3>${esc(title)}</h3><span class="pill" style="background:${accent}1a;color:${accent}">${esc(cajaFmtMoney(piv.grandTotal))}</span></div>
+   ${piv.rows.length?`
+    <table>
+     <thead><tr><th>Usuario</th>${piv.cols.map(c=>`<th class="num">${esc(c.replace(/^Particular\s+/i,''))}</th>`).join('')}${piv.cols.length>1?'<th class="num">Total</th>':''}</tr></thead>
+     <tbody>
+      ${piv.rows.map(r=>`<tr><td>${esc(r.usuario)}</td>${piv.cols.map(c=>`<td class="num">${r.vals[c]?esc(cajaFmtMoney(r.vals[c])):'—'}</td>`).join('')}${piv.cols.length>1?`<td class="num"><strong>${esc(cajaFmtMoney(r.total))}</strong></td>`:''}</tr>`).join('')}
+      <tr class="tot"><td>Total general</td>${piv.cols.map(c=>`<td class="num">${esc(cajaFmtMoney(piv.colTotals[c]))}</td>`).join('')}${piv.cols.length>1?`<td class="num">${esc(cajaFmtMoney(piv.grandTotal))}</td>`:''}</tr>
+     </tbody>
+    </table>
+   `:'<p class="muted">Sin movimientos imputados en este grupo.</p>'}
+  </div>
+ `;
+
+ const htmlDoc=`<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Informe de Cortesías · ${esc(hLabel)} · ${esc(ym)}</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f4f7f8;color:#223138;line-height:1.45}
+.topActions{position:sticky;top:0;z-index:10;background:#1e3439;color:#fff;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topActions button{border:0;background:#258b8d;color:#fff;padding:7px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px}
+.topActions button.sec{background:rgba(255,255,255,.15)}
+.page{max-width:1120px;margin:22px auto;padding:0 20px 40px}
+.hero{background:linear-gradient(125deg,#1d494b,#258b8d);color:#fff;border-radius:16px;padding:24px 28px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.hero h1{margin:0 0 4px;font-size:24px;letter-spacing:-.4px}
+.hero .sub{font-size:13px;opacity:.88}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid #dce5e8;border-radius:13px;padding:14px 16px}
+.kpi .k{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#687b83;font-weight:700}
+.kpi .v{font-size:22px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:11.5px;color:#687b83;margin-top:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.card{background:#fff;border:1px solid #dce5e8;border-radius:13px;padding:16px 18px;margin-bottom:14px}
+.cardHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cardHead h3{margin:0;font-size:14.5px}
+.pill{padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:800;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px 8px;border-bottom:1px solid #e6edf0;text-align:left}
+th{font-size:11px;text-transform:uppercase;color:#687b83;background:#f8fbfb}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:800;background:#f1f6f7;border-top:2px solid #cbd7dc}
+.barRow{margin-bottom:9px}
+.barTop{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.barTrack{height:9px;background:#edf3f4;border-radius:99px;overflow:hidden}
+.barFill{height:100%;border-radius:99px}
+.muted{color:#687b83;font-size:12.5px}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:#edf3f4;padding:2px 5px;border-radius:5px}
+.histBars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:18px;border-bottom:1px solid #dce5e8}
+.histCol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.histBar{width:100%;max-width:44px;background:#258b8d;border-radius:6px 6px 0 0;min-height:4px}
+.histVal{font-size:9.5px;font-weight:700;color:#223138;white-space:nowrap}
+.histLbl{font-size:10px;color:#687b83;white-space:nowrap}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid3{grid-template-columns:1fr}}
+@media print{.topActions{display:none!important}body{background:#fff}.page{margin:0;padding:0;max-width:none}.card,.kpi{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="topActions">
+ <strong>Hotelab · Informe Ejecutivo de Cortesías (${esc(hShort)})</strong>
+ <div style="display:flex;gap:8px">
+  <button class="sec" onclick="window.print()">Imprimir / Guardar PDF</button>
+ </div>
+</div>
+<div class="page">
+ <div class="hero">
+  <div>
+   <h1>Control de Cortesías · ${esc(hLabel)}</h1>
+   <div class="sub">Período auditado: <strong>${esc(d)}</strong> al <strong>${esc(h)}</strong> · Fuente: TOTVS Hotelaria POS (ThexPOS)</div>
+  </div>
+  <div style="text-align:right;font-size:12px;opacity:.9">
+   <div>Auditoría Interna · Hotelab</div>
+   <div>Emitido: ${esc(genAt)}</div>
+  </div>
+ </div>
+
+ <div class="kpis">
+  <div class="kpi"><div class="k">Total Cortesías (TOTVS)</div><div class="v" style="color:#258b8d">${esc(cajaFmtMoney(m.totalPos))}</div><div class="s">${items.length} ítems consumidos</div></div>
+  <div class="kpi"><div class="k">Comprobantes / Tickets</div><div class="v">${m.tickets}</div><div class="s">Valor unit. prom.: ${esc(cajaFmtMoney(m.valUnit))}</div></div>
+  <div class="kpi"><div class="k">Clasificado</div><div class="v" style="color:#39845d">${m.totalPos?Math.round((m.totalClasif/m.totalPos)*100):0}%</div><div class="s">Sin clasificar: ${esc(cajaFmtMoney(m.sinClasif))}</div></div>
+  <div class="kpi"><div class="k">Respaldo y Alertas</div><div class="v">${m.conFoto} / ${m.tickets}</div><div class="s">Con foto · ${m.alerts.length} observación(es)</div></div>
+ </div>
+
+ <div class="grid2">
+  <div class="card" style="margin-bottom:0">
+   <div class="cardHead"><h3>Distribución por Gran Grupo</h3></div>
+   ${bars.map(b=>{
+    const pct=Math.round((b.val/gTot)*1000)/10;
+    return `<div class="barRow"><div class="barTop"><strong>${esc(b.label)}</strong><span>${esc(cajaFmtMoney(b.val))} (${pct}%)</span></div><div class="barTrack"><div class="barFill" style="width:${Math.max(2,pct)}%;background:${b.color}"></div></div></div>`;
+   }).join('')}
+  </div>
+  <div class="card" style="margin-bottom:0">
+   <div class="cardHead"><h3>Top 10 Beneficiarios / Usuarios</h3></div>
+   ${topUsrs.map(([u,v])=>{
+    const pct=Math.max(3,Math.round((v/maxUsr)*100));
+    return `<div class="barRow"><div class="barTop"><span>${esc(u)}</span><strong>${esc(cajaFmtMoney(v))}</strong></div><div class="barTrack"><div class="barFill" style="width:${pct}%;background:#39845d"></div></div></div>`;
+   }).join('')}
+  </div>
+ </div>
+
+ <div class="grid3">
+  ${renderPivotHtml('1 · PARTICULARES',m.piv1,'#258b8d')}
+  ${renderPivotHtml('2 · HOTELES',m.piv2,'#39845d')}
+  ${renderPivotHtml('3 · ADM. CENTRAL / EMPRESAS',m.piv3,'#7c5cbf')}
+ </div>
+
+ ${hist12.length?`
+  <div class="card">
+   <div class="cardHead"><h3>Evolución Mensual · ${esc(hLabel)}</h3><span class="muted">Últimos ${hist12.length} meses registrados</span></div>
+   <div class="histBars">
+    ${hist12.map(x=>`<div class="histCol"><div class="histVal">${esc((x.importe/1e6).toFixed(1))}M</div><div class="histBar" style="height:${Math.max(8,Math.round((x.importe/maxHist)*110))}px"></div><div class="histLbl">${esc(x.ym.slice(2))}</div></div>`).join('')}
+   </div>
+   <table style="margin-top:12px">
+    <thead><tr><th>Período</th><th class="num">Importe Total</th><th class="num">Tickets</th><th class="num">Valor Unitario Prom.</th></tr></thead>
+    <tbody>${hist12.slice().reverse().map(x=>`<tr><td><strong>${esc(x.ym)}</strong></td><td class="num">${esc(cajaFmtMoney(x.importe))}</td><td class="num">${x.tickets}</td><td class="num">${esc(cajaFmtMoney(x.tickets?x.importe/x.tickets:0))}</td></tr>`).join('')}</tbody>
+   </table>
+  </div>
+ `:''}
+
+ <div class="card">
+  <div class="cardHead"><h3>Hallazgos y Observaciones de Auditoría</h3><span class="pill" style="background:#a66a101a;color:#a66a10">${m.alerts.length} registro(s)</span></div>
+  ${m.alerts.length?`
+   <table>
+    <thead><tr><th>Fecha</th><th>Comprobante</th><th>Usuario</th><th class="num">Importe</th><th>Firma / Autoriza</th><th>Observación</th></tr></thead>
+    <tbody>${m.alerts.map(a=>`<tr><td>${esc(cajaFmtDate(a.fecha))}</td><td><span class="code">${esc(a.comprobante)}</span></td><td>${esc(a.usuarios)}</td><td class="num">${esc(cajaFmtMoney(a.monto))}</td><td>${esc(a.firma||'—')}</td><td>${esc(a.obs||a.estado)}</td></tr>`).join('')}</tbody>
+   </table>
+  `:'<p class="muted">Sin observaciones ni desvíos documentales registrados en el período.</p>'}
+ </div>
+
+ <div class="card">
+  <div class="cardHead"><h3>Detalle Analítico de Comprobantes Imputados</h3><span class="muted">${m.bdRows.length} líneas</span></div>
+  <table>
+   <thead><tr><th>Fecha</th><th>Comprobante</th><th>Sector</th><th>Usuario</th><th>Área</th><th class="num">Importe</th><th>Firma</th><th>Observación</th></tr></thead>
+   <tbody>
+    ${m.bdRows.map(r=>`<tr><td>${esc(cajaFmtDate(r.fecha))}</td><td><span class="code">${esc(r.comprobante)}</span></td><td>${esc(r.sector)}</td><td>${esc(r.usuario)}</td><td>${esc(r.area||'—')}</td><td class="num">${esc(cajaFmtMoney(r.monto))}</td><td>${esc(r.firma||'—')}</td><td>${esc(r.observacion||'—')}</td></tr>`).join('')}
+    <tr class="tot"><td colspan="5">TOTAL PERÍODO</td><td class="num">${esc(cajaFmtMoney(m.totalPos))}</td><td colspan="2">Clasificado: ${esc(cajaFmtMoney(m.totalClasif))} · Pend.: ${esc(cajaFmtMoney(m.sinClasif))}</td></tr>
+   </tbody>
+  </table>
+ </div>
+</div>
+</body>
+</html>`;
+
+ const blob=new Blob([htmlDoc],{type:'text/html;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const fname=`Informe_Cortesias_${hShort}_${ym||new Date().toISOString().slice(0,10)}.html`;
+ const win=window.open(url,'_blank');
+ // También descargar el archivo HTML para archivo/envío
+ const a=document.createElement('a');
+ a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();
+ if(!win)cortShowToast(`Reporte descargado: ${fname}`);
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 
 if($('thexposLoginBtn'))$('thexposLoginBtn').addEventListener('click',thexposLogin);
