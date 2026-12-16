@@ -1556,6 +1556,21 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 .cortHotelBtn{border:0;background:transparent;color:var(--muted);font:700 12px 'DM Sans',sans-serif;padding:6px 12px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap}
 .cortHotelBtn.active{background:var(--accent);color:#fff}
 .cortHotelBtn:not(.active):hover{background:var(--panel2);color:var(--text)}
+.cortViewBtns{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cortViewBtn{border:1px solid var(--line);background:var(--panel);color:var(--text);font:600 12px 'DM Sans',sans-serif;padding:5px 11px;border-radius:8px;cursor:pointer;transition:all .14s;white-space:nowrap}
+.cortViewBtn:hover{border-color:var(--accent);color:var(--accent)}
+.cortViewBtn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.cortStatusStrip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:7px 12px;margin-bottom:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:12px}
+.cortStatusStats{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted)}
+.cortStatusStats strong{color:var(--text);font-variant-numeric:tabular-nums}
+.cortDropWrap{position:relative;display:inline-flex}
+.cortDropMenu{position:absolute;right:0;top:calc(100% + 5px);min-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgba(12,25,31,.22);padding:5px;z-index:85;display:flex;flex-direction:column;gap:2px}
+.cortDropMenu[hidden]{display:none!important}
+.cortDropItem{width:100%;text-align:left;border:0;background:transparent;color:var(--text);font:600 12.5px 'DM Sans',sans-serif;padding:8px 10px;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cortDropItem:hover{background:var(--panel2);color:var(--accent)}
+.cortDropItem small{font-size:10.5px;color:var(--muted);font-weight:500}
+#viewCortesias .tablewrap th{padding:6px 5px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewCortesias .tablewrap td{padding:6px 5px;vertical-align:middle}
 .cortQuickBar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .cortChips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .cortChip{border:1px solid var(--line);background:var(--panel);color:var(--muted);font:600 11.5px 'DM Sans',sans-serif;padding:4px 10px;border-radius:99px;cursor:pointer;transition:all .14s;display:inline-flex;align-items:center;gap:5px}
@@ -1790,10 +1805,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    </span>
   </button>
   <div class="drawerSubList" id="drawerSubCortesias" hidden>
-   <button type="button" class="drawerSubItem" data-drawer-cort="comandas"><span>Cortesías · Comprobantes</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="comandas" title="Abrir en nueva pestaña">↗</span></button>
-   <button type="button" class="drawerSubItem" data-drawer-cort="informe"><span>Cortesías · Informe y Resumen</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="informe" title="Abrir en nueva pestaña">↗</span></button>
-   <button type="button" class="drawerSubItem" data-drawer-cort="items"><span>Cortesías · Detalle por Ítem</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="items" title="Abrir en nueva pestaña">↗</span></button>
-   <button type="button" class="drawerSubItem" data-drawer-cort="maestro"><span>Cortesías · Maestro Usuarios</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="maestro" title="Abrir en nueva pestaña">↗</span></button>
+   <button type="button" class="drawerSubItem" data-drawer-cort="comandas"><span>Control de cortesías</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="comandas" title="Abrir en nueva pestaña">↗</span></button>
   </div>
  </nav>
 
@@ -2898,19 +2910,20 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    </div>
   </div>
 
-  <!-- VISTA CONTROL DE CORTESÍAS (TOTVS HOTELARIA POS / THEXPOS) -->
+  <!-- VISTA CONTROL DE CORTESÍAS (OTROS CONTROLES · TOTVS HOTELARIA POS) -->
   <div id="viewCortesias" hidden>
    <div class="cortTopBar">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+     <strong style="font:800 15px Manrope;letter-spacing:-.2px">Control de cortesías</strong>
      <div class="cortHotelSwitch" id="cortPdvSeg" title="Seleccionar hotel para auditar por separado">
       <button type="button" class="cortHotelBtn active" data-cort-pdv="HMS">Manantial (HMS)</button>
       <button type="button" class="cortHotelBtn" data-cort-pdv="MWR">Maimará (MWR)</button>
      </div>
-     <div class="subNavTabs" style="margin-bottom:0">
-      <button type="button" class="subNavTab active" data-cort-sub="comandas">Control de Comprobantes</button>
-      <button type="button" class="subNavTab" data-cort-sub="informe">Informe y Resumen</button>
-      <button type="button" class="subNavTab" data-cort-sub="items">Detalle por Ítem</button>
-      <button type="button" class="subNavTab" data-cort-sub="maestro">Maestro Usuarios</button>
+     <div class="cortViewBtns" role="group" aria-label="Vistas de Control de cortesías">
+      <button type="button" class="cortViewBtn active" data-cort-sub="comandas">Comprobantes</button>
+      <button type="button" class="cortViewBtn" data-cort-sub="informe">Informe y resumen</button>
+      <button type="button" class="cortViewBtn" data-cort-sub="items">Detalle por ítem</button>
+      <button type="button" class="cortViewBtn" data-cort-sub="maestro">Maestro usuarios</button>
      </div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -2926,43 +2939,37 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    </div>
 
    <div id="cortDisconnectedNotice" class="notice info" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap" hidden>
-    <span>Conectá tu cuenta de <strong>TOTVS Hotelaria POS (ThexPOS)</strong> en <strong>Conexiones</strong> para consultar el Control de Cortesías.</span>
+    <span>Conectá tu cuenta de <strong>TOTVS Hotelaria POS (ThexPOS)</strong> en <strong>Conexiones</strong> para consultar el Control de cortesías.</span>
     <button type="button" class="sm" id="cortOpenConnBtn">Ir a Conexiones</button>
    </div>
 
    <div id="cortErrorBox" class="notice warn" style="margin-bottom:10px" hidden></div>
 
-   <div class="toolbar cajaToolbar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px">
+   <div class="toolbar cajaToolbar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px">
     <input type="date" id="cortDesde" title="Fecha desde" style="width:130px;flex:0 0 auto">
     <input type="date" id="cortHasta" title="Fecha hasta" style="width:130px;flex:0 0 auto">
     <input id="cortSearch" style="flex:1 1 180px;min-width:140px" placeholder="Buscar comprobante (ej. 5281), usuario, sector, área, ítem u observación…">
     <button type="button" class="sm" id="cortBuscarBtn">Buscar</button>
     <button type="button" class="secondary sm" id="cortSyncCtrlBtn" title="Traer fotos y clasificaciones cargadas desde el celular">↻ Sincronizar fotos</button>
     <button type="button" class="secondary sm" id="cortOpenQrBtn" title="Abrir código QR para sacar fotos de comprobantes desde el celular">QR Fotos Móvil</button>
-    <button type="button" class="secondary sm" id="cortExportBtn" title="Descargar libro Excel multi-hoja para Contable">Excel Contable</button>
-    <button type="button" class="sm" id="cortExportHtmlBtn" title="Generar reporte HTML ejecutivo para reuniones del área">Reporte HTML</button>
+    <div class="cortDropWrap" id="cortExportWrap">
+     <button type="button" class="sm" id="cortExportMenuBtn" aria-haspopup="true" aria-expanded="false">Exportar ▾</button>
+     <div class="cortDropMenu" id="cortExportMenu" hidden>
+      <button type="button" class="cortDropItem" id="cortExportBtn"><span>Excel (.xlsx)</span><small>Consulta + TD + Informe</small></button>
+      <button type="button" class="cortDropItem" id="cortExportHtmlBtn"><span>Reporte HTML</span><small>Presentación / PDF</small></button>
+     </div>
+    </div>
    </div>
-
-   <section class="metrics" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px">
-    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Total Cortesías (TOTVS)</div><div class="v teal" id="cortMetTotal" style="font-size:18px;margin-top:2px">$ 0</div><div class="cajaSubNote" id="cortMetTotalSub">0 líneas</div></div>
-    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Comprobantes / Tickets</div><div class="v" id="cortMetComandas" style="font-size:18px;margin-top:2px">0</div><div class="cajaSubNote" id="cortMetComandasSub">Valor unit. prom.: $ 0</div></div>
-    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Avance Clasificación</div><div class="v" id="cortMetClasif" style="font-size:18px;margin-top:2px">0 / 0</div><div class="cajaSubNote" id="cortMetClasifSub">Sin clasificar: $ 0</div></div>
-    <div class="metric" style="padding:8px 12px"><div class="k" style="font-size:10.5px">Respaldo Fotográfico</div><div class="v" id="cortMetFotos" style="font-size:18px;margin-top:2px">0 / 0</div><div class="cajaSubNote" id="cortMetFotosSub">0 alertas documentales</div></div>
-   </section>
 
    <!-- SUB-VISTA A: CONTROL DE COMPROBANTES -->
    <div id="cortSubComandas">
-    <div class="cortQuickBar">
-     <div class="cortChips" id="cortStateChips">
-      <button type="button" class="cortChip active" data-cort-st="ALL">Todos <span class="n" id="cortCntAll">0</span></button>
-      <button type="button" class="cortChip" data-cort-st="SIN_CLASIF">Sin clasificar <span class="n" id="cortCntSinClasif">0</span></button>
-      <button type="button" class="cortChip" data-cort-st="ALERTA">Con alerta / Obs. <span class="n" id="cortCntAlerta">0</span></button>
-      <button type="button" class="cortChip" data-cort-st="SIN_FOTO">Sin foto <span class="n" id="cortCntSinFoto">0</span></button>
-      <button type="button" class="cortChip" data-cort-st="OK">Clasificados OK <span class="n" id="cortCntOk">0</span></button>
+    <div class="cortStatusStrip">
+     <div class="cortStatusStats" id="cortStatusStats">
+      <span id="cortCountLabel">Consultá un período para comenzar.</span>
      </div>
      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <button type="button" class="secondary sm" id="cortClearColFiltersBtn" hidden>Limpiar filtros</button>
       <button type="button" class="secondary sm" id="cortAutoDesayunosBtn" title="Imputar automáticamente los tickets de $0,01 (Item de PDV sin receta / IPDV Desayuno) a Desayuno Huéspedes · HOTEL">Auto-imputar Desayunos ($0,01)</button>
-      <span id="cortCountLabel" style="font-size:11.5px;color:var(--muted)">Consultá un período para comenzar.</span>
      </div>
     </div>
 
@@ -2980,14 +2987,14 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
       </colgroup>
       <thead>
        <tr>
-        <th>Fecha</th>
-        <th>Comprobante</th>
-        <th>POS Original</th>
-        <th>Sector (Grupo)</th>
-        <th>Usuario(s) / Área</th>
-        <th style="text-align:right">Importe TOTVS</th>
-        <th>Firma / Estado</th>
-        <th style="text-align:center">Fotos</th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="fecha"><span class="lbl">Fecha</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="comprobante"><span class="lbl">Comprobante</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="pos"><span class="lbl">POS Original</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="sector"><span class="lbl">Sector (Grupo)</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="usuario"><span class="lbl">Usuario(s) / Área</span><span class="ico">▾</span></button></th>
+        <th style="text-align:right"><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="monto" style="justify-content:flex-end;width:100%"><span class="lbl">Importe TOTVS</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="estado"><span class="lbl">Firma / Estado</span><span class="ico">▾</span></button></th>
+        <th style="text-align:center"><button type="button" class="cajaThBtn" data-cort-tbl="cmd" data-cort-col="fotos" style="justify-content:center;width:100%"><span class="lbl">Fotos</span><span class="ico">▾</span></button></th>
        </tr>
       </thead>
       <tbody id="cortComandasRows"></tbody>
@@ -3003,6 +3010,10 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 
    <!-- SUB-VISTA C: DETALLE POR ÍTEM -->
    <div id="cortSubItems" hidden>
+    <div class="cortStatusStrip">
+     <div class="cortStatusStats" id="cortItemsStatusStats"><span>Detalle línea por línea de TOTVS POS</span></div>
+     <button type="button" class="secondary sm" id="cortClearItemFiltersBtn" hidden>Limpiar filtros</button>
+    </div>
     <div class="tablewrap" style="overflow-x:hidden">
      <table id="cortItemsTable" style="width:100%;min-width:0!important;table-layout:fixed;font-size:11.5px">
       <colgroup>
@@ -3017,14 +3028,14 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
       </colgroup>
       <thead>
        <tr>
-        <th>Fecha</th>
-        <th>Comprobante</th>
-        <th>POS Original</th>
-        <th>Ítem de venta</th>
-        <th>Grupo</th>
-        <th style="text-align:right">Cant.</th>
-        <th style="text-align:right">Valor venta</th>
-        <th>Observación auditoría</th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="it" data-cort-col="fecha"><span class="lbl">Fecha</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="it" data-cort-col="comprobante"><span class="lbl">Comprobante</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="it" data-cort-col="pos"><span class="lbl">POS Original</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="it" data-cort-col="item"><span class="lbl">Ítem de venta</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="it" data-cort-col="grupo"><span class="lbl">Grupo</span><span class="ico">▾</span></button></th>
+        <th style="text-align:right"><button type="button" class="cajaThBtn" data-cort-tbl="it" data-cort-col="qty" style="justify-content:flex-end;width:100%"><span class="lbl">Cant.</span><span class="ico">▾</span></button></th>
+        <th style="text-align:right"><button type="button" class="cajaThBtn" data-cort-tbl="it" data-cort-col="valor" style="justify-content:flex-end;width:100%"><span class="lbl">Valor venta</span><span class="ico">▾</span></button></th>
+        <th><button type="button" class="cajaThBtn" data-cort-tbl="it" data-cort-col="obs"><span class="lbl">Observación auditoría</span><span class="ico">▾</span></button></th>
        </tr>
       </thead>
       <tbody id="cortItemsRows"></tbody>
@@ -3032,6 +3043,8 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
      <div class="empty" id="cortItemsEmpty" hidden>No hay ítems de cortesías para los filtros seleccionados.</div>
     </div>
    </div>
+
+   <div id="cortColPop" class="cajaColPop" hidden></div>
 
    <!-- SUB-VISTA D: MAESTRO DE USUARIOS / ÁREAS / SECTORES -->
    <div id="cortSubMaestro" hidden>
@@ -27806,9 +27819,10 @@ const cortState={
  sub:'comandas', // 'comandas' | 'informe' | 'items' | 'maestro'
  hotel:'HMS',    // 'HMS' | 'MWR' (siempre separado por hotel)
  preset:'month',
- stateFilter:'ALL', // 'ALL' | 'SIN_CLASIF' | 'ALERTA' | 'SIN_FOTO' | 'OK'
  rawItems:[],
  lastKey:'',
+ colFilters:{cmd:{},it:{}},
+ sort:{cmd:null,it:null},
  ctrlMap:{},       // key -> { hotel, comprobante, estado, firma, observacion, splits:[], fotos:[], updated_at }
  maestroUsers:[],  // [{ usuario, area, sector, orden }]
  histList:[],      // [{ hotel, ym, importe, tickets }]
@@ -28032,8 +28046,9 @@ function switchCortSub(sub){
  const valid=['comandas','informe','items','maestro'];
  const s=valid.includes(sub)?sub:'comandas';
  cortState.sub=s;
+ if(typeof cortCloseColPop==='function')cortCloseColPop();
  document.querySelectorAll('#viewCortesias [data-cort-sub]').forEach(b=>b.classList.toggle('active',b.dataset.cortSub===s));
- document.querySelectorAll('[data-drawer-cort]').forEach(b=>b.classList.toggle('active',b.dataset.drawerCort===s));
+ document.querySelectorAll('[data-drawer-cort]').forEach(b=>b.classList.toggle('active',true));
  if($('cortSubComandas'))$('cortSubComandas').hidden=s!=='comandas';
  if($('cortSubInforme'))$('cortSubInforme').hidden=s!=='informe';
  if($('cortSubItems'))$('cortSubItems').hidden=s!=='items';
@@ -28065,16 +28080,43 @@ function initCortesiasView(){
    cortShowToast('Fotos y clasificaciones sincronizadas');
   });
   if($('cortOpenQrBtn'))$('cortOpenQrBtn').addEventListener('click',openCortQrModal);
-  if($('cortExportBtn'))$('cortExportBtn').addEventListener('click',exportCortesiasExcel);
-  if($('cortExportHtmlBtn'))$('cortExportHtmlBtn').addEventListener('click',exportCortesiasHtmlReport);
+  if($('cortExportMenuBtn'))$('cortExportMenuBtn').addEventListener('click',e=>{
+   e.stopPropagation();
+   const menu=$('cortExportMenu');
+   if(!menu)return;
+   const willShow=menu.hidden;
+   menu.hidden=!willShow;
+   $('cortExportMenuBtn').setAttribute('aria-expanded',willShow?'true':'false');
+  });
+  if($('cortExportBtn'))$('cortExportBtn').addEventListener('click',()=>{
+   if($('cortExportMenu'))$('cortExportMenu').hidden=true;
+   exportCortesiasExcel();
+  });
+  if($('cortExportHtmlBtn'))$('cortExportHtmlBtn').addEventListener('click',()=>{
+   if($('cortExportMenu'))$('cortExportMenu').hidden=true;
+   exportCortesiasHtmlReport();
+  });
   if($('cortSearch'))$('cortSearch').addEventListener('input',renderCortesias);
   if($('cortAutoDesayunosBtn'))$('cortAutoDesayunosBtn').addEventListener('click',cortAutoImputarDesayunos);
-  document.querySelectorAll('#cortStateChips [data-cort-st]').forEach(b=>{
-   b.addEventListener('click',()=>{
-    cortState.stateFilter=b.dataset.cortSt||'ALL';
-    document.querySelectorAll('#cortStateChips [data-cort-st]').forEach(x=>x.classList.toggle('active',x.dataset.cortSt===cortState.stateFilter));
-    renderCortesias();
+  if($('cortClearColFiltersBtn'))$('cortClearColFiltersBtn').addEventListener('click',()=>cortClearAllColFilters('cmd'));
+  if($('cortClearItemFiltersBtn'))$('cortClearItemFiltersBtn').addEventListener('click',()=>cortClearAllColFilters('it'));
+  document.querySelectorAll('#viewCortesias [data-cort-tbl][data-cort-col]').forEach(btn=>{
+   btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    cortOpenColPop(btn.dataset.cortTbl,btn.dataset.cortCol,btn);
    });
+  });
+  document.addEventListener('click',e=>{
+   const expWrap=$('cortExportWrap');
+   const expMenu=$('cortExportMenu');
+   if(expMenu && !expMenu.hidden && expWrap && !expWrap.contains(e.target)){
+    expMenu.hidden=true;
+    $('cortExportMenuBtn')?.setAttribute('aria-expanded','false');
+   }
+   const pop=$('cortColPop');
+   if(pop && !pop.hidden && !pop.contains(e.target) && !e.target.closest('[data-cort-tbl][data-cort-col]')){
+    cortCloseColPop();
+   }
   });
 
   // Modal detalle & splits
@@ -28233,6 +28275,8 @@ async function loadCortesiasData(force=false){
     grupo:String(r[5]||'—').trim(),
     codPdv:String(r[6]||'').trim(),
     codBack:String(r[7]||'').trim(),
+    codAlmox:String(r[8]??'').trim(),
+    almox:String(r[9]??'').trim(),
     qty:Number(r[10]||0),
     valorVenta:Number(r[11]||0),
     valorCobrado:Number(r[12]||0),
@@ -28329,73 +28373,314 @@ function cortEstadoBadge(ctrl){
  return '<span class="cajaPill" style="background:var(--panel2);color:var(--muted)">Pendiente</span>';
 }
 
-function cortFilterComandas(comandas){
+function cortEstadoLabelText(ctrl){
+ const st=ctrl?.estado||'sin_clasificar';
+ if(st==='sin_comprobante')return 'Sin comprobante';
+ if(st==='a_confirmar')return 'A confirmar';
+ if(st==='a_verificar')return 'A verificar';
+ if(st==='ok' && cortIsClassified(ctrl)){
+  if(dashNorm(ctrl.firma||'').includes('sin firma'))return 'Sin firma';
+  return 'Clasificado OK';
+ }
+ return 'Sin clasificar';
+}
+
+function cortGetColMeta(tbl,col){
+ if(tbl==='cmd'){
+  const map={
+   fecha:{lbl:'Fecha',num:false,disp:c=>cajaFmtDate(c.fecha),sortVal:c=>c.fecha||''},
+   comprobante:{lbl:'Comprobante',num:false,disp:c=>c.comprobante||'—',sortVal:c=>c.comprobante||''},
+   pos:{lbl:'POS Original',num:false,disp:c=>c.beneficiario||'—',sortVal:c=>dashNorm(c.beneficiario||'')},
+   sector:{lbl:'Sector (Grupo)',num:false,disp:c=>{
+    const sp=cortGetCtrl(c).splits||[];
+    const secs=[...new Set(sp.map(s=>s.sector).filter(Boolean))];
+    return secs.length?secs.join(' / '):'Sin clasificar';
+   },sortVal:c=>{
+    const sp=cortGetCtrl(c).splits||[];
+    const secs=[...new Set(sp.map(s=>s.sector).filter(Boolean))];
+    return dashNorm(secs.join(' / ')||'zzz');
+   }},
+   usuario:{lbl:'Usuario(s) / Área',num:false,disp:c=>{
+    const sp=cortGetCtrl(c).splits||[];
+    const usrs=sp.map(s=>s.usuario).filter(Boolean);
+    return usrs.length?usrs.join(', '):'Sin asignar';
+   },sortVal:c=>{
+    const sp=cortGetCtrl(c).splits||[];
+    return dashNorm(sp.map(s=>s.usuario).filter(Boolean).join(', ')||'zzz');
+   }},
+   monto:{lbl:'Importe TOTVS',num:true,disp:c=>cajaFmtMoney(c.valorVenta),sortVal:c=>Number(c.valorVenta||0)},
+   estado:{lbl:'Firma / Estado',num:false,disp:c=>{
+    const ctrl=cortGetCtrl(c);
+    const st=cortEstadoLabelText(ctrl);
+    return ctrl.firma?`${st} · ${ctrl.firma}`:st;
+   },sortVal:c=>dashNorm(cortEstadoLabelText(cortGetCtrl(c))+' '+(cortGetCtrl(c).firma||''))},
+   fotos:{lbl:'Fotos',num:false,disp:c=>{
+    const n=(cortGetCtrl(c).fotos||[]).length;
+    return n?`${n} foto${n>1?'s':''}`:'Sin foto';
+   },sortVal:c=>(cortGetCtrl(c).fotos||[]).length}
+  };
+  return map[col]||null;
+ }
+ if(tbl==='it'){
+  const map={
+   fecha:{lbl:'Fecha',num:false,disp:it=>cajaFmtDate(it.fecha),sortVal:it=>it.fecha||''},
+   comprobante:{lbl:'Comprobante',num:false,disp:it=>it.comprobante||'—',sortVal:it=>it.comprobante||''},
+   pos:{lbl:'POS Original',num:false,disp:it=>it.beneficiario||'—',sortVal:it=>dashNorm(it.beneficiario||'')},
+   item:{lbl:'Ítem de venta',num:false,disp:it=>it.item||'—',sortVal:it=>dashNorm(it.item||'')},
+   grupo:{lbl:'Grupo',num:false,disp:it=>it.grupo||'—',sortVal:it=>dashNorm(it.grupo||'')},
+   qty:{lbl:'Cant.',num:true,disp:it=>String(it.qty||0),sortVal:it=>Number(it.qty||0)},
+   valor:{lbl:'Valor venta',num:true,disp:it=>cajaFmtMoney(it.valorVenta),sortVal:it=>Number(it.valorVenta||0)},
+   obs:{lbl:'Observación auditoría',num:false,disp:it=>{
+    const ctrl=cortState.ctrlMap[cortCtrlKey(it.hotel,it.comprobante)];
+    return (ctrl?.observacion||'').trim()||'Sin observación';
+   },sortVal:it=>{
+    const ctrl=cortState.ctrlMap[cortCtrlKey(it.hotel,it.comprobante)];
+    return dashNorm((ctrl?.observacion||'').trim()||'zzz');
+   }}
+  };
+  return map[col]||null;
+ }
+ return null;
+}
+
+function cortBaseSearchRows(tbl){
  const q=dashNorm($('cortSearch')?.value||'');
- const sf=cortState.stateFilter;
- return comandas.filter(cmd=>{
-  const ctrl=cortGetCtrl(cmd);
-  const clasif=cortIsClassified(ctrl);
-  const hasFoto=Array.isArray(ctrl.fotos)&&ctrl.fotos.length>0;
-  const alerta=cortHasAlert(ctrl);
-  if(sf==='SIN_CLASIF' && clasif)return false;
-  if(sf==='ALERTA' && !alerta && !ctrl.observacion)return false;
-  if(sf==='SIN_FOTO' && hasFoto)return false;
-  if(sf==='OK' && !(clasif && ctrl.estado==='ok'))return false;
-  if(q){
+ const allItems=cortGetHotelItems();
+ if(tbl==='cmd'){
+  const allCmds=cortBuildComandas(allItems);
+  if(!q)return allCmds;
+  return allCmds.filter(cmd=>{
+   const ctrl=cortGetCtrl(cmd);
    const splitsTxt=(ctrl.splits||[]).map(s=>`${s.usuario} ${s.area} ${s.sector}`).join(' ');
    const itemsTxt=cmd.items.map(i=>`${i.item} ${i.grupo}`).join(' ');
    const hay=dashNorm([cmd.comprobante,cmd.nota,cmd.beneficiario,splitsTxt,ctrl.firma,ctrl.observacion,itemsTxt,String(cmd.valorVenta)].join(' '));
-   if(!hay.includes(q))return false;
-  }
-  return true;
+   return hay.includes(q);
+  });
+ }
+ if(!q)return allItems;
+ return allItems.filter(it=>{
+  const ctrl=cortState.ctrlMap[cortCtrlKey(it.hotel,it.comprobante)];
+  const hay=dashNorm([it.comprobante,it.nota,it.beneficiario,it.item,it.grupo,it.codPdv,ctrl?.observacion||''].join(' '));
+  return hay.includes(q);
  });
+}
+
+function cortApplyColFilters(tbl,rows,excludeCol=null){
+ const filters=cortState.colFilters[tbl]||{};
+ const cols=Object.keys(filters).filter(c=>c!==excludeCol);
+ let out=rows;
+ if(cols.length){
+  out=rows.filter(r=>{
+   for(const col of cols){
+    const f=filters[col];
+    const meta=cortGetColMeta(tbl,col);
+    if(!f || !meta)continue;
+    const disp=meta.disp(r);
+    if(f.text && !dashNorm(disp).includes(dashNorm(f.text)))return false;
+    if(f.selected instanceof Set && !f.selected.has(disp))return false;
+   }
+   return true;
+  });
+ }
+ const srt=cortState.sort[tbl];
+ if(!excludeCol && srt && srt.col){
+  const meta=cortGetColMeta(tbl,srt.col);
+  if(meta){
+   const dir=srt.dir==='desc'?-1:1;
+   out=out.slice().sort((a,b)=>{
+    const va=meta.sortVal(a), vb=meta.sortVal(b);
+    if(typeof va==='number' && typeof vb==='number')return (va-vb)*dir;
+    return String(va).localeCompare(String(vb),'es',{numeric:true})*dir;
+   });
+  }
+ }
+ return out;
+}
+
+function cortUpdateHeaderStates(tbl){
+ const filters=cortState.colFilters[tbl]||{};
+ const srt=cortState.sort[tbl];
+ document.querySelectorAll(`#viewCortesias [data-cort-tbl="${tbl}"][data-cort-col]`).forEach(btn=>{
+  const col=btn.dataset.cortCol;
+  const isF=Boolean(filters[col]);
+  const isS=Boolean(srt && srt.col===col);
+  btn.classList.toggle('filtered',isF);
+  btn.classList.toggle('sorted',isS);
+  const ico=btn.querySelector('.ico');
+  if(ico){
+   if(isS && srt.dir==='asc')ico.textContent=isF?'▲•':'▲';
+   else if(isS && srt.dir==='desc')ico.textContent=isF?'▼•':'▼';
+   else ico.textContent=isF?'▾•':'▾';
+  }
+ });
+ const hasAny=Object.keys(filters).length>0 || Boolean(srt && srt.col);
+ if(tbl==='cmd' && $('cortClearColFiltersBtn'))$('cortClearColFiltersBtn').hidden=!hasAny;
+ if(tbl==='it' && $('cortClearItemFiltersBtn'))$('cortClearItemFiltersBtn').hidden=!hasAny;
+}
+
+function cortClearAllColFilters(tbl){
+ cortState.colFilters[tbl]={};
+ cortState.sort[tbl]=null;
+ cortCloseColPop();
+ renderCortesias();
+}
+
+let cortPopCtx=null;
+function cortCloseColPop(){
+ const pop=$('cortColPop');
+ if(pop)pop.hidden=true;
+ cortPopCtx=null;
+}
+
+function cortOpenColPop(tbl,col,anchorEl){
+ const pop=$('cortColPop');
+ const meta=cortGetColMeta(tbl,col);
+ if(!pop || !meta)return;
+ if(!pop.hidden && cortPopCtx && cortPopCtx.tbl===tbl && cortPopCtx.col===col){
+  cortCloseColPop();
+  return;
+ }
+ cortPopCtx={tbl,col};
+ const base=cortBaseSearchRows(tbl);
+ const visRows=cortApplyColFilters(tbl,base,col);
+ const counts=new Map();
+ visRows.forEach(r=>{
+  const v=meta.disp(r);
+  counts.set(v,(counts.get(v)||0)+1);
+ });
+ const allVals=[...counts.keys()].sort((a,b)=>{
+  if(meta.num){
+   const na=parseFloat(String(a).replace(/[^0-9,-]/g,'').replace(',','.'))||0;
+   const nb=parseFloat(String(b).replace(/[^0-9,-]/g,'').replace(',','.'))||0;
+   return na-nb;
+  }
+  return a.localeCompare(b,'es',{numeric:true});
+ });
+
+ const curF=cortState.colFilters[tbl]?.[col]||{text:'',selected:null};
+ const curSort=cortState.sort[tbl];
+ const isAsc=curSort && curSort.col===col && curSort.dir==='asc';
+ const isDesc=curSort && curSort.col===col && curSort.dir==='desc';
+ const tempSel=new Set(curF.selected instanceof Set ? curF.selected : allVals);
+
+ pop.innerHTML=`
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+   <strong style="font-size:12px">${esc(meta.lbl)}</strong>
+   <button type="button" class="secondary sm" id="cortPopCloseBtn" style="padding:1px 7px;min-height:22px;font-size:11px">✕</button>
+  </div>
+  <div class="cajaColPopSort">
+   <button type="button" class="secondary sm ${isAsc?'active':''}" id="cortPopSortAsc">${meta.num?'Menor → Mayor':'Orden A → Z'}</button>
+   <button type="button" class="secondary sm ${isDesc?'active':''}" id="cortPopSortDesc">${meta.num?'Mayor → Menor':'Orden Z → A'}</button>
+  </div>
+  <input type="text" id="cortPopTextInput" placeholder="Filtrar texto en ${esc(meta.lbl)}…" value="${esc(curF.text||'')}">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px">
+   <span style="color:var(--muted)">Opciones en vista (${allVals.length})</span>
+   <span style="display:inline-flex;gap:6px">
+    <a href="#" id="cortPopSelAll" style="color:var(--accent);font-weight:700;text-decoration:none">Todas</a>
+    <a href="#" id="cortPopSelNone" style="color:var(--muted);font-weight:700;text-decoration:none">Ninguna</a>
+   </span>
+  </div>
+  <div class="cajaColPopList" id="cortPopOptsList"></div>
+  <div class="cajaColPopFoot">
+   <button type="button" class="secondary sm" id="cortPopClearBtn">Limpiar</button>
+   <button type="button" class="sm" id="cortPopApplyBtn">Aplicar</button>
+  </div>
+ `;
+
+ const renderOpts=()=>{
+  const q=dashNorm($('cortPopTextInput')?.value||'');
+  const shown=q?allVals.filter(v=>dashNorm(v).includes(q)):allVals;
+  const box=$('cortPopOptsList');
+  if(!box)return;
+  if(!shown.length){
+   box.innerHTML='<div style="padding:8px;font-size:11.5px;color:var(--muted);text-align:center">Sin coincidencias</div>';
+   return;
+  }
+  box.innerHTML=shown.map((v,idx)=>`
+   <label class="cajaColPopOpt" title="${esc(v)}">
+    <input type="checkbox" data-cpop-val="${idx}" ${tempSel.has(v)?'checked':''}>
+    <span class="txt">${esc(v)}</span>
+    <span class="cnt">(${counts.get(v)})</span>
+   </label>
+  `).join('');
+  box.querySelectorAll('input[data-cpop-val]').forEach(cb=>{
+   cb.addEventListener('change',()=>{
+    const v=shown[Number(cb.dataset.cpopVal)];
+    if(cb.checked)tempSel.add(v);
+    else tempSel.delete(v);
+   });
+  });
+ };
+ renderOpts();
+
+ const applyAndRender=()=>{
+  const txt=($('cortPopTextInput')?.value||'').trim();
+  const allChecked=allVals.every(v=>tempSel.has(v));
+  if(!txt && allChecked)delete cortState.colFilters[tbl][col];
+  else cortState.colFilters[tbl][col]={text:txt,selected:allChecked?null:new Set(tempSel)};
+  renderCortesias();
+  cortCloseColPop();
+ };
+
+ $('cortPopCloseBtn')?.addEventListener('click',cortCloseColPop);
+ $('cortPopSortAsc')?.addEventListener('click',()=>{
+  cortState.sort[tbl]=(isAsc?null:{col,dir:'asc'});
+  renderCortesias();
+  cortCloseColPop();
+ });
+ $('cortPopSortDesc')?.addEventListener('click',()=>{
+  cortState.sort[tbl]=(isDesc?null:{col,dir:'desc'});
+  renderCortesias();
+  cortCloseColPop();
+ });
+ $('cortPopTextInput')?.addEventListener('input',renderOpts);
+ $('cortPopTextInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyAndRender();}});
+ $('cortPopSelAll')?.addEventListener('click',e=>{e.preventDefault();allVals.forEach(v=>tempSel.add(v));renderOpts();});
+ $('cortPopSelNone')?.addEventListener('click',e=>{e.preventDefault();tempSel.clear();renderOpts();});
+ $('cortPopClearBtn')?.addEventListener('click',()=>{
+  delete cortState.colFilters[tbl][col];
+  if(cortState.sort[tbl]?.col===col)cortState.sort[tbl]=null;
+  renderCortesias();
+  cortCloseColPop();
+ });
+ $('cortPopApplyBtn')?.addEventListener('click',applyAndRender);
+
+ pop.hidden=false;
+ const rect=anchorEl.getBoundingClientRect();
+ const pw=pop.offsetWidth||252, ph=pop.offsetHeight||320;
+ let left=Math.min(Math.max(10,rect.left),window.innerWidth-pw-10);
+ let top=rect.bottom+5;
+ if(top+ph>window.innerHeight-10)top=Math.max(10,rect.top-ph-5);
+ pop.style.left=left+'px';
+ pop.style.top=top+'px';
+ setTimeout(()=>$('cortPopTextInput')?.focus(),20);
 }
 
 function renderCortesias(){
  const allHotelItems=cortGetHotelItems();
  const allComandas=cortBuildComandas(allHotelItems);
 
- // KPIs globales del hotel/período
- let totalVal=0, clasifCount=0, clasifAmt=0, fotosCount=0, alertCount=0;
- let cntSinClasif=0, cntAlerta=0, cntSinFoto=0, cntOk=0;
+ // Estadísticas globales compactas (1 sola línea)
+ let totalVal=0, clasifCount=0, fotosCount=0;
  allComandas.forEach(cmd=>{
   totalVal+=cmd.valorVenta;
   const ctrl=cortGetCtrl(cmd);
-  const isCl=cortIsClassified(ctrl);
-  const hasF=Array.isArray(ctrl.fotos)&&ctrl.fotos.length>0;
-  const hasAl=cortHasAlert(ctrl);
-  if(isCl){
-   clasifCount++;
-   clasifAmt+=ctrl.splits.reduce((acc,s)=>acc+Number(s.monto||0),0);
-  }else{cntSinClasif++;}
-  if(hasF)fotosCount++; else cntSinFoto++;
-  if(hasAl){alertCount++;cntAlerta++;}else if(ctrl.observacion){cntAlerta++;}
-  if(isCl && ctrl.estado==='ok')cntOk++;
+  if(cortIsClassified(ctrl))clasifCount++;
+  if(Array.isArray(ctrl.fotos)&&ctrl.fotos.length>0)fotosCount++;
  });
- const sinClasifAmt=Math.max(0,Math.round((totalVal-clasifAmt)*100)/100);
 
- if($('cortMetTotal'))$('cortMetTotal').textContent=cajaFmtMoney(totalVal);
- if($('cortMetTotalSub'))$('cortMetTotalSub').textContent=`${allHotelItems.length} líneas · ${cortHotelLabel(cortState.hotel)}`;
- if($('cortMetComandas'))$('cortMetComandas').textContent=String(allComandas.length);
- if($('cortMetComandasSub'))$('cortMetComandasSub').textContent=`Valor unit. prom.: ${allComandas.length?cajaFmtMoney(totalVal/allComandas.length):'$ 0'}`;
- if($('cortMetClasif')){
-  $('cortMetClasif').textContent=`${clasifCount} / ${allComandas.length}`;
-  $('cortMetClasif').style.color=(allComandas.length && clasifCount===allComandas.length)?'var(--accent2)':'var(--warn)';
- }
- if($('cortMetClasifSub'))$('cortMetClasifSub').textContent=sinClasifAmt>0.01?`Sin clasificar: ${cajaFmtMoney(sinClasifAmt)}`:'100% clasificado';
- if($('cortMetFotos'))$('cortMetFotos').textContent=`${fotosCount} / ${allComandas.length}`;
- if($('cortMetFotosSub'))$('cortMetFotosSub').textContent=`${alertCount} alerta(s) documental(es)`;
-
- if($('cortCntAll'))$('cortCntAll').textContent=String(allComandas.length);
- if($('cortCntSinClasif'))$('cortCntSinClasif').textContent=String(cntSinClasif);
- if($('cortCntAlerta'))$('cortCntAlerta').textContent=String(cntAlerta);
- if($('cortCntSinFoto'))$('cortCntSinFoto').textContent=String(cntSinFoto);
- if($('cortCntOk'))$('cortCntOk').textContent=String(cntOk);
-
- const filteredComandas=cortFilterComandas(allComandas);
+ const filteredComandas=cortApplyColFilters('cmd',cortBaseSearchRows('cmd'));
  cortState.activeComandasList=filteredComandas;
- if($('cortCountLabel')){
-  $('cortCountLabel').textContent=`${filteredComandas.length} de ${allComandas.length} comprobante(s) en vista`;
+ cortUpdateHeaderStates('cmd');
+
+ if($('cortStatusStats')){
+  const visTotal=filteredComandas.reduce((a,c)=>a+Number(c.valorVenta||0),0);
+  const showingSub=filteredComandas.length!==allComandas.length;
+  $('cortStatusStats').innerHTML=
+   `<span id="cortCountLabel"><strong>${filteredComandas.length}</strong>${showingSub?` / ${allComandas.length}`:''} comprobantes</span>`+
+   `<span>Total TOTVS: <strong style="color:var(--accent)">${esc(cajaFmtMoney(showingSub?visTotal:totalVal))}</strong></span>`+
+   `<span>Clasificados: <strong style="color:${allComandas.length&&clasifCount===allComandas.length?'var(--accent2)':'var(--warn)'}">${clasifCount}/${allComandas.length}</strong></span>`+
+   `<span>Con foto: <strong>${fotosCount}/${allComandas.length}</strong></span>`;
  }
 
  // Render Sub A: Control de Comprobantes
@@ -28457,13 +28742,14 @@ function renderCortesias(){
 
  // Render Sub C: Detalle por Ítem
  if(cortState.sub==='items'){
-  const q=dashNorm($('cortSearch')?.value||'');
-  const items=allHotelItems.filter(it=>{
-   if(!q)return true;
-   const ctrl=cortState.ctrlMap[cortCtrlKey(it.hotel,it.comprobante)];
-   const hay=dashNorm([it.comprobante,it.nota,it.beneficiario,it.item,it.grupo,it.codPdv,ctrl?.observacion||''].join(' '));
-   return hay.includes(q);
-  });
+  const items=cortApplyColFilters('it',cortBaseSearchRows('it'));
+  cortUpdateHeaderStates('it');
+  if($('cortItemsStatusStats')){
+   const visSum=items.reduce((a,x)=>a+Number(x.valorVenta||0),0);
+   $('cortItemsStatusStats').innerHTML=
+    `<span><strong>${items.length}</strong>${items.length!==allHotelItems.length?` / ${allHotelItems.length}`:''} ítems</span>`+
+    `<span>Total en vista: <strong style="color:var(--accent)">${esc(cajaFmtMoney(visSum))}</strong></span>`;
+  }
   const iBody=$('cortItemsRows');
   const iEmpty=$('cortItemsEmpty');
   if(iBody){
@@ -29241,7 +29527,7 @@ async function cortAddMaestroUser(){
  cortShowToast(`Usuario "${usuario}" guardado en el maestro`);
 }
 
-// ==================== EXPORTACIÓN 1: EXCEL MULTI-HOJA PARA CONTABLE ====================
+// ==================== EXPORTACIÓN 1: EXCEL ÚNICO (Resultado da consulta + TD + INFORME) ====================
 function exportCortesiasExcel(){
  if(typeof XLSX==='undefined'){alert('Librería Excel no disponible.');return;}
  const items=cortGetHotelItems();
@@ -29256,82 +29542,120 @@ function exportCortesiasExcel(){
 
  const wb=XLSX.utils.book_new();
 
- // HOJA 1: INFORME (estructura equivalente al Excel del usuario, sin IPC)
- const infAoa=[
-  [`CORTESÍAS ${hLabel.toUpperCase()} · PERÍODO ${d} AL ${h}`],
-  [],
-  ['RESUMEN DE CONTROL','','','',''],
-  ['Total TOTVS POS',m.totalPos,'Comprobantes',m.tickets,'Valor Unitario Prom.',m.valUnit],
-  ['Total Clasificado',m.totalClasif,'Con Respaldo Foto',m.conFoto,'Sin Clasificar (Dif.)',m.sinClasif],
-  []
- ];
- const pushPivot=(title,piv)=>{
-  infAoa.push([title]);
-  infAoa.push(['USUARIO',...piv.cols,'Total general']);
-  piv.rows.forEach(r=>infAoa.push([r.usuario,...piv.cols.map(c=>r.vals[c]||0),r.total]));
-  infAoa.push(['Total general',...piv.cols.map(c=>piv.colTotals[c]||0),piv.grandTotal]);
-  infAoa.push([]);
- };
- pushPivot('PARTICULARES (ORDEN 1)',m.piv1);
- pushPivot('HOTELES (ORDEN 2)',m.piv2);
- pushPivot('ADM. CENTRAL Y EMPRESAS DEL GRUPO (ORDEN 3)',m.piv3);
- infAoa.push(['RESUMEN MENSUAL HISTÓRICO ('+hShort+')']);
- infAoa.push(['Período','Importe','Tickets','Valor Unitario']);
- m.hotelHist.forEach(x=>infAoa.push([x.ym,x.importe,x.tickets,x.tickets?Math.round((x.importe/x.tickets)*100)/100:0]));
- const wsInf=XLSX.utils.aoa_to_sheet(infAoa);
- wsInf['!cols']=[{wch:28},{wch:18},{wch:18},{wch:18},{wch:18},{wch:18}];
- XLSX.utils.book_append_sheet(wb,wsInf,'INFORME');
-
- // HOJA 2: BD (base imputada/desdoblada lista para tablas dinámicas de Contable)
- const bdData=m.bdRows.map(r=>({
-  ORDEN:r.orden,
-  SECTOR:r.sector,
-  FECHA:cajaFmtDateTime(r.fecha),
-  COMPROBANTE:r.comprobante,
-  USUARIO:r.usuario,
-  AREA:r.area,
-  MONTO:r.monto,
-  OBSERVACION:r.observacion,
-  'FIRMA/AUTORIZA':r.firma,
-  ESTADO:r.estado,
-  FOTOS_ADJUNTAS:r.fotos
+ // HOJA 1: Resultado da consulta (exacto como sale de TOTVS POS)
+ const rawData=items.map(it=>({
+  'Nome PDV':it.pdv,
+  'Data Fiscal':cajaFmtDateTime(it.fecha),
+  'Funcionário':it.beneficiario,
+  'Item de Venda':it.item,
+  'Grupo Fixo':it.grupoFixo,
+  'Grupo':it.grupo,
+  'Cod. Item PDV':it.codPdv,
+  'Cod. Item Back':it.codBack,
+  'Cod. Almoxarifado':it.codAlmox||'',
+  'Almoxarifado':it.almox||'',
+  'Qtd Vendida':it.qty,
+  'Valor para Venda (sem Taxa)':it.valorVenta,
+  'Valor Cobrado (com Taxa)':it.valorCobrado,
+  'Série':it.serie,
+  'Numero Nota':it.nota,
+  'Motivo Consumo Interno':it.motivo||'—'
  }));
- const wsBd=XLSX.utils.json_to_sheet(bdData);
- wsBd['!cols']=[{wch:8},{wch:26},{wch:19},{wch:16},{wch:24},{wch:22},{wch:14},{wch:34},{wch:24},{wch:16},{wch:12}];
- XLSX.utils.book_append_sheet(wb,wsBd,'BD');
+ const wsRaw=XLSX.utils.json_to_sheet(rawData);
+ wsRaw['!cols']=[{wch:22},{wch:18},{wch:24},{wch:34},{wch:16},{wch:24},{wch:12},{wch:12},{wch:12},{wch:16},{wch:10},{wch:16},{wch:14},{wch:8},{wch:12},{wch:22}];
+ XLSX.utils.book_append_sheet(wb,wsRaw,'Resultado da consulta');
 
- // HOJA 3: Trabajado (detalle ítem por ítem de TOTVS POS con comprobante y obs)
- const trabData=items.map(it=>{
-  const ctrl=cortState.ctrlMap[cortCtrlKey(it.hotel,it.comprobante)];
-  return {
-   'Nome PDV':it.pdv,
-   'Data Fiscal':cajaFmtDateTime(it.fecha),
-   'Funcionário POS':it.beneficiario,
-   'Item de Venda':it.item,
-   'Grupo Fixo':it.grupoFixo,
-   'Grupo':it.grupo,
-   'Cod. Item PDV':it.codPdv,
-   'Cod. Item Back':it.codBack,
-   'Qtd Vendida':it.qty,
-   'Valor para Venda':it.valorVenta,
-   'Valor Cobrado':it.valorCobrado,
-   'Série':it.serie,
-   'Numero Nota':it.nota,
-   'COMPROBANTE':it.comprobante,
-   'Observación Auditoría':ctrl?.observacion||''
-  };
+ // HOJA 2: TD (Izquierda: agrupación por comprobante/fecha; Derecha: base imputada/desdoblada con control)
+ const tdRows=[];
+ const tdMax=Math.max(comandas.length+2,m.bdRows.length+1);
+ for(let i=0;i<tdMax;i++)tdRows.push(new Array(15).fill(''));
+ // Encabezados izquierda (A:C) y derecha (E:O)
+ tdRows[0][0]='FECHA (Comprobante)';
+ tdRows[0][1]='COMPROBANTE';
+ tdRows[0][2]='Suma de Valor para Venda (sem Taxa)';
+ tdRows[0][4]='ORDEN';
+ tdRows[0][5]='SECTOR';
+ tdRows[0][6]='FECHA';
+ tdRows[0][7]='COMPROBANTE';
+ tdRows[0][8]='USUARIO';
+ tdRows[0][9]='AREA';
+ tdRows[0][10]='MONTO';
+ tdRows[0][11]='OBSERVACION';
+ tdRows[0][12]='FIRMA/AUTORIZA';
+ tdRows[0][13]='ESTADO';
+ tdRows[0][14]='FOTOS';
+
+ comandas.forEach((cmd,i)=>{
+  tdRows[i+1][0]=cajaFmtDateTime(cmd.fecha);
+  tdRows[i+1][1]=cmd.comprobante;
+  tdRows[i+1][2]=cmd.valorVenta;
  });
- const wsTrab=XLSX.utils.json_to_sheet(trabData);
- XLSX.utils.book_append_sheet(wb,wsTrab,'Trabajado');
+ tdRows[comandas.length+1][0]='Total general';
+ tdRows[comandas.length+1][2]=m.totalPos;
 
- // HOJA 4: DATOS (maestro usuarios)
- const datosData=cortState.maestroUsers.map(u=>({
-  'Nombre y Apellido':u.usuario,
-  'Área':u.area,
-  'Sector':u.sector,
-  'Orden':u.orden
- }));
- XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(datosData),'DATOS');
+ m.bdRows.forEach((r,i)=>{
+  tdRows[i+1][4]=r.orden;
+  tdRows[i+1][5]=r.sector;
+  tdRows[i+1][6]=cajaFmtDateTime(r.fecha);
+  tdRows[i+1][7]=r.comprobante;
+  tdRows[i+1][8]=r.usuario;
+  tdRows[i+1][9]=r.area;
+  tdRows[i+1][10]=r.monto;
+  tdRows[i+1][11]=r.observacion;
+  tdRows[i+1][12]=r.firma;
+  tdRows[i+1][13]=r.estado;
+  tdRows[i+1][14]=r.fotos;
+ });
+ const wsTd=XLSX.utils.aoa_to_sheet(tdRows);
+ wsTd['!cols']=[{wch:18},{wch:16},{wch:16},{wch:3},{wch:7},{wch:24},{wch:18},{wch:16},{wch:22},{wch:20},{wch:14},{wch:32},{wch:22},{wch:15},{wch:8}];
+ XLSX.utils.book_append_sheet(wb,wsTd,'TD');
+
+ // HOJA 3: INFORME (Izquierda: 3 tablas cruzadas Particulares / Hoteles / Adm. Central-Empresas; Derecha: detalle analítico + totales + resumen mensual)
+ const leftBlock=[];
+ leftBlock.push([`CORTESÍAS ${hLabel.toUpperCase()} · ${ym||d}`]);
+ leftBlock.push([]);
+ const appendPivot=(title,piv)=>{
+  leftBlock.push([title]);
+  const cols=piv.cols.length?piv.cols:['(Sin imputaciones)'];
+  leftBlock.push(['USUARIO',...cols,'Total general']);
+  piv.rows.forEach(r=>leftBlock.push([r.usuario,...piv.cols.map(c=>r.vals[c]||0),r.total]));
+  leftBlock.push(['Total general',...piv.cols.map(c=>piv.colTotals[c]||0),piv.grandTotal]);
+  leftBlock.push([]);
+ };
+ appendPivot('PARTICULARES',m.piv1);
+ appendPivot('HOTELES',m.piv2);
+ appendPivot('ADM. CENTRAL-BD-EB-SR',m.piv3);
+
+ const rightBlock=[];
+ rightBlock.push([`CORTESÍAS ${hLabel.toUpperCase()} · PERÍODO ${d} AL ${h}`]);
+ rightBlock.push([]);
+ rightBlock.push(['SECTOR','FECHA','COMPROBANTE','USUARIO','AREA','MONTO','OBSERVACION','FIRMA/AUTORIZA']);
+ m.bdRows.forEach(r=>rightBlock.push([r.sector,cajaFmtDateTime(r.fecha),r.comprobante,r.usuario,r.area,r.monto,r.observacion,r.firma]));
+ rightBlock.push(['','','','','TOTAL TOTVS',m.totalPos,'Clasificado:',m.totalClasif]);
+ rightBlock.push(['','','','','Sin clasificar (Dif.)',m.sinClasif,'Comprobantes:',m.tickets]);
+ rightBlock.push([]);
+ rightBlock.push(['RESUMEN MENSUAL ('+hShort+')']);
+ rightBlock.push(['Período','Importe','Tiques','Valor Unitario']);
+ m.hotelHist.forEach(x=>rightBlock.push([x.ym,x.importe,x.tickets,x.tickets?Math.round((x.importe/x.tickets)*100)/100:0]));
+
+ const leftW=Math.max(5,...leftBlock.map(r=>r.length));
+ const totalInfRows=Math.max(leftBlock.length,rightBlock.length);
+ const infAoa=[];
+ for(let i=0;i<totalInfRows;i++){
+  const row=new Array(leftW+1+8).fill('');
+  const lr=leftBlock[i]||[];
+  lr.forEach((v,c)=>row[c]=v);
+  const rr=rightBlock[i]||[];
+  rr.forEach((v,c)=>row[leftW+1+c]=v);
+  infAoa.push(row);
+ }
+ const wsInf=XLSX.utils.aoa_to_sheet(infAoa);
+ const colsInf=[];
+ for(let c=0;c<leftW;c++)colsInf.push({wch:c===0?24:16});
+ colsInf.push({wch:3});
+ colsInf.push({wch:24},{wch:18},{wch:16},{wch:22},{wch:20},{wch:14},{wch:28},{wch:20});
+ wsInf['!cols']=colsInf;
+ XLSX.utils.book_append_sheet(wb,wsInf,'INFORME');
 
  XLSX.writeFile(wb,`${hShort}-Cortesias_${ym||new Date().toISOString().slice(0,10)}.xlsx`);
 }
