@@ -1526,6 +1526,29 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
  #viewCaja .tablewrap{overflow-x:auto}
  #viewCaja .tablewrap table{min-width:780px!important}
 }
+#conexionesModal .dialog{max-width:860px!important;width:calc(100vw - 28px);padding:16px 18px!important}
+#conexionesModal h2{font-size:18px;margin-bottom:2px}
+#conexionesModal .extConnSub{font-size:12px;color:var(--muted);margin:0 0 12px}
+.extConnGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.extConnCard{padding:11px 13px!important;margin-bottom:0!important;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}
+.extConnHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.extConnHead strong{font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.extConnBadge{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.extConnFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.extConnStatus{font-size:11.5px;color:var(--muted);line-height:1.3;min-width:0;flex:1}
+.extConnForm{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.extConnForm input{padding:6px 8px!important;font-size:12px!important;min-height:0!important}
+.extConnForm button{grid-column:1 / -1;padding:6px 10px!important;font-size:12px!important}
+.extConnActions{display:none;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+.extConnActions button,.extConnWideActions button{padding:5px 10px!important;font-size:11.5px!important}
+.extConnCard--wide{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.extConnWideInfo{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.extConnWideActions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+@media(max-width:720px){
+ .extConnGrid{grid-template-columns:1fr}
+ .extConnForm{grid-template-columns:1fr}
+ .extConnCard--wide{flex-direction:column;align-items:stretch}
+}
 </style>
 <script>(function(){try{if(localStorage.getItem('hotelab_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0f171a');}}catch(e){}})();</script>
 </head>
@@ -4196,84 +4219,96 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
 </div>
 
 <div id="conexionesModal" class="overlay">
- <div class="dialog" style="max-width:560px">
+ <div class="dialog">
   <button class="secondary closeDialog" data-close="conexionesModal">Cerrar</button>
   <h2>Conexiones externas</h2>
-  <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Guardá tus credenciales una sola vez. La sesión se mantendrá activa y se reconectará automáticamente en cualquier dispositivo.</p>
+  <p class="extConnSub">Guardá tus credenciales una sola vez. La sesión se mantendrá activa y se reconectará automáticamente en cualquier dispositivo.</p>
 
-  <div class="card" style="padding:14px;margin-bottom:12px">
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-    <strong style="font-size:14px">Vesta HMS · Manantial del Silencio</strong>
-    <span id="vestaConnBadge" style="font-size:11.5px;font-weight:700;color:var(--muted)">Desconectado</span>
+  <div class="extConnGrid">
+   <div class="card extConnCard">
+    <div class="extConnHead">
+     <strong>Vesta HMS · Manantial del Silencio</strong>
+     <span id="vestaConnBadge" class="extConnBadge">Desconectado</span>
+    </div>
+    <div class="extConnFoot">
+     <div id="vestaConnStatus" class="extConnStatus">Desconectado. Iniciá sesión con tu usuario de Vesta HMS.</div>
+     <div id="vestaConnectedActions" class="extConnActions">
+      <button type="button" class="danger sm" id="vestaLogoutBtn">Desconectar</button>
+     </div>
+    </div>
+    <div id="vestaLoginForm" class="extConnForm">
+     <input id="vestaLoginUser" placeholder="Usuario Vesta HMS" autocomplete="off">
+     <input id="vestaLoginPass" type="password" placeholder="Contraseña" autocomplete="off">
+     <button type="button" class="sm" id="vestaLoginBtn">Guardar y conectar Vesta HMS</button>
+    </div>
    </div>
-   <div id="vestaConnStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px">Desconectado. Iniciá sesión con tu usuario de Vesta HMS.</div>
-   <div id="vestaLoginForm" style="display:grid;gap:8px">
-    <input id="vestaLoginUser" placeholder="Usuario Vesta HMS" autocomplete="off">
-    <input id="vestaLoginPass" type="password" placeholder="Contraseña Vesta HMS" autocomplete="off">
-    <button type="button" class="sm" id="vestaLoginBtn">Guardar y conectar Vesta HMS</button>
-   </div>
-   <div id="vestaConnectedActions" style="display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-    <button type="button" class="danger sm" id="vestaLogoutBtn">Desconectar</button>
-   </div>
-  </div>
 
-  <div class="card" style="padding:14px;margin-bottom:12px">
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-    <strong style="font-size:14px">Vesta MWR · Maimará Wine Resort</strong>
-    <span id="vestaMwrConnBadge" style="font-size:11.5px;font-weight:700;color:var(--muted)">Desconectado</span>
+   <div class="card extConnCard">
+    <div class="extConnHead">
+     <strong>Vesta MWR · Maimará Wine Resort</strong>
+     <span id="vestaMwrConnBadge" class="extConnBadge">Desconectado</span>
+    </div>
+    <div class="extConnFoot">
+     <div id="vestaMwrConnStatus" class="extConnStatus">Desconectado. Iniciá sesión con tu usuario de Vesta MWR.</div>
+     <div id="vestaMwrConnectedActions" class="extConnActions">
+      <button type="button" class="danger sm" id="vestaMwrLogoutBtn">Desconectar</button>
+     </div>
+    </div>
+    <div id="vestaMwrLoginForm" class="extConnForm">
+     <input id="vestaMwrLoginUser" placeholder="Usuario Vesta MWR" autocomplete="off">
+     <input id="vestaMwrLoginPass" type="password" placeholder="Contraseña" autocomplete="off">
+     <button type="button" class="sm" id="vestaMwrLoginBtn">Guardar y conectar Vesta MWR</button>
+    </div>
    </div>
-   <div id="vestaMwrConnStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px">Desconectado. Iniciá sesión con tu usuario de Vesta MWR.</div>
-   <div id="vestaMwrLoginForm" style="display:grid;gap:8px">
-    <input id="vestaMwrLoginUser" placeholder="Usuario Vesta MWR" autocomplete="off">
-    <input id="vestaMwrLoginPass" type="password" placeholder="Contraseña Vesta MWR" autocomplete="off">
-    <button type="button" class="sm" id="vestaMwrLoginBtn">Guardar y conectar Vesta MWR</button>
-   </div>
-   <div id="vestaMwrConnectedActions" style="display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-    <button type="button" class="danger sm" id="vestaMwrLogoutBtn">Desconectar</button>
-   </div>
-  </div>
 
-  <div class="card" style="padding:14px;margin-bottom:12px">
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-    <strong style="font-size:14px">Pago a proveedores (ACGM)</strong>
-    <span id="acgmConnBadge" style="font-size:11.5px;font-weight:700;color:var(--muted)">Desconectado</span>
+   <div class="card extConnCard">
+    <div class="extConnHead">
+     <strong>Pago a proveedores (ACGM)</strong>
+     <span id="acgmConnBadge" class="extConnBadge">Desconectado</span>
+    </div>
+    <div class="extConnFoot">
+     <div id="acgmConnStatus" class="extConnStatus">Desconectado. Iniciá sesión con tu usuario de Pago a proveedores.</div>
+     <div id="acgmConnectedActions" class="extConnActions">
+      <button type="button" class="danger sm" id="acgmLogoutBtn">Desconectar</button>
+     </div>
+    </div>
+    <div id="acgmLoginForm" class="extConnForm">
+     <input id="acgmLoginUser" placeholder="Usuario o Email ACGM" autocomplete="off">
+     <input id="acgmLoginPass" type="password" placeholder="Contraseña" autocomplete="off">
+     <button type="button" class="sm" id="acgmLoginBtn">Guardar y conectar ACGM</button>
+    </div>
    </div>
-   <div id="acgmConnStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px">Desconectado. Iniciá sesión con tu usuario de Pago a proveedores.</div>
-   <div id="acgmLoginForm" style="display:grid;gap:8px">
-    <input id="acgmLoginUser" placeholder="Usuario o Email ACGM" autocomplete="off">
-    <input id="acgmLoginPass" type="password" placeholder="Contraseña ACGM" autocomplete="off">
-    <button type="button" class="sm" id="acgmLoginBtn">Guardar y conectar ACGM</button>
-   </div>
-   <div id="acgmConnectedActions" style="display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-    <button type="button" class="danger sm" id="acgmLogoutBtn">Desconectar</button>
-   </div>
-  </div>
 
-  <div class="card" style="padding:14px;margin-bottom:12px">
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-    <strong style="font-size:14px">TOTVS Hotelaria POS (ThexPOS)</strong>
-    <span id="thexposConnBadge" style="font-size:11.5px;font-weight:700;color:var(--muted)">Desconectado</span>
+   <div class="card extConnCard">
+    <div class="extConnHead">
+     <strong>TOTVS Hotelaria POS (ThexPOS)</strong>
+     <span id="thexposConnBadge" class="extConnBadge">Desconectado</span>
+    </div>
+    <div class="extConnFoot">
+     <div id="thexposConnStatus" class="extConnStatus">Desconectado. Iniciá sesión con tu usuario de TOTVS POS (Manantial + Maimará).</div>
+     <div id="thexposConnectedActions" class="extConnActions">
+      <button type="button" class="danger sm" id="thexposLogoutBtn">Desconectar</button>
+     </div>
+    </div>
+    <div id="thexposLoginForm" class="extConnForm">
+     <input id="thexposLoginUser" placeholder="Usuario TOTVS POS" autocomplete="off">
+     <input id="thexposLoginPass" type="password" placeholder="Contraseña" autocomplete="off">
+     <button type="button" class="sm" id="thexposLoginBtn">Guardar y conectar TOTVS POS</button>
+    </div>
    </div>
-   <div id="thexposConnStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px">Desconectado. Iniciá sesión con tu usuario de TOTVS Hotelaria POS (Manantial + Maimará).</div>
-   <div id="thexposLoginForm" style="display:grid;gap:8px">
-    <input id="thexposLoginUser" placeholder="Usuario TOTVS POS (ej. usuario@hotel.com)" autocomplete="off">
-    <input id="thexposLoginPass" type="password" placeholder="Contraseña TOTVS POS" autocomplete="off">
-    <button type="button" class="sm" id="thexposLoginBtn">Guardar y conectar TOTVS POS</button>
-   </div>
-   <div id="thexposConnectedActions" style="display:none;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-    <button type="button" class="danger sm" id="thexposLogoutBtn">Desconectar</button>
-   </div>
-  </div>
 
-  <div class="card" style="padding:14px;margin-bottom:0">
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
-    <strong style="font-size:14px">Bejerman e-Flexware (BSU)</strong>
-    <span id="bejConnBadge" style="font-size:11.5px;font-weight:700;color:var(--muted)">Verificando…</span>
-   </div>
-   <div id="bejConnStatus" style="font-size:12px;color:var(--muted);margin-bottom:10px">Sincronización automática vía agente SQL (SV-BEJERBD · SBDAE002).</div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-    <button type="button" class="secondary sm" id="bejConnCheckBtn">↻ Verificar estado</button>
-    <button type="button" class="sm" id="bejConnSyncNowBtn">Sincronizar ahora</button>
+   <div class="card extConnCard extConnCard--wide">
+    <div class="extConnWideInfo">
+     <div class="extConnHead">
+      <strong>Bejerman e-Flexware (BSU)</strong>
+      <span id="bejConnBadge" class="extConnBadge">Verificando…</span>
+     </div>
+     <div id="bejConnStatus" class="extConnStatus">Sincronización automática vía agente SQL (SV-BEJERBD · SBDAE002).</div>
+    </div>
+    <div class="extConnWideActions">
+     <button type="button" class="secondary sm" id="bejConnCheckBtn">↻ Verificar estado</button>
+     <button type="button" class="sm" id="bejConnSyncNowBtn">Sincronizar ahora</button>
+    </div>
    </div>
   </div>
  </div>
@@ -27215,13 +27250,15 @@ function saveThexposSession(sess){
 function updateThexposAuthUI(){
  const conn=Boolean(thexposSession?.token);
  if($('thexposConnBadge')){
-  $('thexposConnBadge').textContent=conn?'Conectado':'Desconectado';
+  $('thexposConnBadge').textContent=conn?'• Conectado':'Desconectado';
   $('thexposConnBadge').style.color=conn?'var(--accent2)':'var(--muted)';
  }
  if($('thexposConnStatus')){
-  $('thexposConnStatus').textContent=conn
-   ? `Conectado como ${thexposSession?.user?.login||'usuario TOTVS POS'}.`
-   : 'Desconectado. Iniciá sesión con tu usuario de TOTVS Hotelaria POS (Manantial + Maimará).';
+  if(conn){
+   $('thexposConnStatus').innerHTML=`<span style="color:var(--accent2);font-weight:700">• Conectado</span> como <strong>${esc(thexposSession?.user?.login||'usuario TOTVS POS')}</strong>`;
+  }else{
+   $('thexposConnStatus').textContent='Desconectado. Iniciá sesión con tu usuario de TOTVS POS (Manantial + Maimará).';
+  }
  }
  if($('thexposLoginForm'))$('thexposLoginForm').style.display=conn?'none':'grid';
  if($('thexposConnectedActions'))$('thexposConnectedActions').style.display=conn?'flex':'none';
