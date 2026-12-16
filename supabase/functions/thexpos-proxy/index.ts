@@ -19,20 +19,25 @@ function jsonResp(body: unknown, status = 200): Response {
   });
 }
 
-function extractJwt(raw: unknown): string {
-  if (!raw) return "";
+function extractJwt(raw: unknown, depth = 0): string {
+  if (!raw || depth > 6) return "";
   if (typeof raw === "string") {
     const clean = raw.trim().replace(/^"|"$/g, "");
     const m = clean.match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
-    return m ? m[0] : clean;
+    return m ? m[0] : "";
+  }
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      const found = extractJwt(item, depth + 1);
+      if (found) return found;
+    }
+    return "";
   }
   if (typeof raw === "object") {
     const o = raw as Record<string, unknown>;
-    for (const k of ["token", "accessToken", "access_token", "jwt", "embedToken", "url", "data", "result"]) {
-      if (o[k]) {
-        const found = extractJwt(o[k]);
-        if (found) return found;
-      }
+    for (const v of Object.values(o)) {
+      const found = extractJwt(v, depth + 1);
+      if (found) return found;
     }
   }
   return "";
@@ -76,9 +81,19 @@ Deno.serve(async (req: Request) => {
         return jsonResp({ ok: false, status: res.status, error: String(errMsg) }, res.status);
       }
 
-      const token = extractJwt(parsed);
+      let token = extractJwt(parsed);
       if (!token) {
-        return jsonResp({ ok: false, error: "Login exitoso pero no se encontró el token JWT en la respuesta." }, 502);
+        for (const h of ["authorization", "x-access-token", "x-token", "token", "set-cookie"]) {
+          const hv = res.headers.get(h);
+          if (hv) {
+            token = extractJwt(hv);
+            if (token) break;
+          }
+        }
+      }
+      if (!token) {
+        const keys = typeof parsed === "object" && parsed ? Object.keys(parsed as Record<string, unknown>).join(", ") : typeof parsed;
+        return jsonResp({ ok: false, error: `Login exitoso (HTTP ${res.status}) pero no se halló JWT. Claves: [${keys}]` }, 502);
       }
 
       return jsonResp({
