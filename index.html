@@ -3186,18 +3186,17 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
         <label style="font-size:11px;font-weight:700;color:var(--muted)">Firma / Autoriza</label>
         <input id="cortDetFirma" style="width:100%;padding:5px 8px;font-size:12px" placeholder="Ej. Florencia Manzur · Sin firma · Autoriza Daniel Manzur">
        </div>
-       <div>
-        <label style="font-size:11px;font-weight:700;color:var(--muted)">Observación / Motivo / Diferencia con comprobante físico</label>
-        <select id="cortDetObsInput" style="width:100%;padding:5px 8px;font-size:12px">
-         <option value="">— Sin observación —</option>
-         <option value="SIN COMPROBANTE">SIN COMPROBANTE</option>
-         <option value="SIN INFORMACION">SIN INFORMACION</option>
-         <option value="CONSUMO X2">CONSUMO X2</option>
-         <option value="Diferencia de importe en comprobante físico">Diferencia de importe en comprobante físico</option>
-         <option value="Revisar importes del sistema">Revisar importes del sistema</option>
-         <option value="Sin firma">Sin firma</option>
-         <option value="Traslado de insumos">Traslado de insumos</option>
-        </select>
+       <div style="border-top:1px solid var(--line);padding-top:6px">
+        <button type="button" class="vDetObsToggle" id="cortDetObsToggle" aria-expanded="false">
+         <span class="vDetObsToggleLeft">
+          <span class="vDetObsArrow">▸</span>
+          <strong style="font-size:11.5px;color:var(--muted)">Observación</strong>
+         </span>
+         <span id="cortDetObsPreview" class="vDetObsPreview" hidden></span>
+        </button>
+        <div id="cortDetObsBody" class="vDetObsBody" hidden>
+         <textarea id="cortDetObsInput" rows="2" style="width:100%;font-size:12px;min-height:54px" placeholder="Escribir observación…"></textarea>
+        </div>
        </div>
       </div>
      </div>
@@ -28624,11 +28623,22 @@ function initCortesiasView(){
   if($('cortZoomInBtn'))$('cortZoomInBtn').addEventListener('click',()=>{cortState.viewerZoom=Math.min(5,Math.round((cortState.viewerZoom+0.25)*100)/100);cortApplyViewerTransform();});
   if($('cortRotateBtn'))$('cortRotateBtn').addEventListener('click',()=>{cortState.viewerRot=(cortState.viewerRot+90)%360;cortApplyViewerTransform();});
   if($('cortViewerDelBtn'))$('cortViewerDelBtn').addEventListener('click',cortDeleteActiveViewerPhoto);
-  if($('cortDetObsInput'))$('cortDetObsInput').addEventListener('change',e=>{
-   const v=e.target.value||'';
-   if(v==='SIN COMPROBANTE'){cortState.draftTagId='ctag_sin_comp';cortRenderDetTagBtn();}
-   else if(v==='Sin firma'){cortState.draftTagId='ctag_sin_firma';cortRenderDetTagBtn();}
-   else if(v.startsWith('Diferencia de importe')){cortState.draftTagId='ctag_dif';cortRenderDetTagBtn();}
+  if($('cortDetObsToggle'))$('cortDetObsToggle').addEventListener('click',()=>{
+   const body=$('cortDetObsBody');
+   const btn=$('cortDetObsToggle');
+   if(!body || !btn)return;
+   const willOpen=body.hidden;
+   body.hidden=!willOpen;
+   btn.classList.toggle('open',willOpen);
+   btn.setAttribute('aria-expanded',willOpen?'true':'false');
+   if(willOpen)$('cortDetObsInput')?.focus();
+  });
+  if($('cortDetObsInput'))$('cortDetObsInput').addEventListener('input',e=>{
+   const prev=$('cortDetObsPreview');
+   if(!prev)return;
+   const v=(e.target.value||'').trim();
+   prev.textContent=v;
+   prev.hidden=!v;
   });
   const vCanvas=$('cortViewerCanvas');
   if(vCanvas){
@@ -29547,16 +29557,11 @@ async function openCortComandaDetail(cmd){
 
  if($('cortDetFirma'))$('cortDetFirma').value=ctrl.firma||'';
  const obsEl=$('cortDetObsInput');
- if(obsEl){
-  const v=String(ctrl.observacion||'').trim();
-  obsEl.querySelectorAll('option[data-custom-obs]').forEach(o=>o.remove());
-  if(v && !Array.from(obsEl.options).some(o=>o.value===v)){
-   const opt=document.createElement('option');
-   opt.value=v; opt.textContent=v; opt.dataset.customObs='1';
-   obsEl.appendChild(opt);
-  }
-  obsEl.value=v;
- }
+ const obsVal=String(ctrl.observacion||'').trim();
+ if(obsEl)obsEl.value=obsVal;
+ if($('cortDetObsBody'))$('cortDetObsBody').hidden=true;
+ if($('cortDetObsToggle')){$('cortDetObsToggle').classList.remove('open');$('cortDetObsToggle').setAttribute('aria-expanded','false');}
+ if($('cortDetObsPreview')){$('cortDetObsPreview').textContent=obsVal;$('cortDetObsPreview').hidden=!obsVal;}
  if($('cortDetObsSaved'))$('cortDetObsSaved').hidden=true;
  if($('cortTagPop'))$('cortTagPop').hidden=true;
 
