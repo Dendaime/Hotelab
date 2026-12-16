@@ -6182,11 +6182,19 @@ function getHashRoute(){
   mode:p.get('mode')||'',
   hotel:p.get('hotel')||'',
   desde:p.get('desde')||'',
-  hasta:p.get('hasta')||''
+  hasta:p.get('hasta')||'',
+  at:p.get('at')||''
  };
 }
 
 const INITIAL_HASH_ROUTE=getHashRoute();
+
+window.addEventListener('hashchange',()=>{
+ const hr=getHashRoute();
+ if(hr.view==='cortesias' && hr.sub==='capture' && !(typeof cortState!=='undefined' && cortState.mobileOpen)){
+  location.reload();
+ }
+});
 
 function getSavedTabRoute(){
  try{
@@ -6421,6 +6429,14 @@ async function connect(){
 
   const {data:{session}}=await sb.auth.getSession();
   currentUser=session?.user||null;
+
+  // Deep link del QR móvil: abrir directo la captura de comprobantes (sin catálogo ni login)
+  if(INITIAL_HASH_ROUTE.view==='cortesias' && INITIAL_HASH_ROUTE.sub==='capture' && typeof cortBootMobileCaptureFromQr==='function'){
+   $('config').hidden=true;
+   $('workspace').hidden=false;
+   await cortBootMobileCaptureFromQr(url,key,INITIAL_HASH_ROUTE,session);
+   return;
+  }
 
   // Arranque instantáneo desde IndexedDB si ya hay caché local
   const [cachedAll,cachedEd,cachedRole]=await Promise.all([
@@ -29521,7 +29537,7 @@ function cortQrBatchKey(hotel,desde,hasta){
 }
 
 function cortBuildCaptureUrl(accessToken=''){
- const base=location.href.split('#')[0];
+ const base=`${location.origin}${location.pathname}?cap=${Date.now().toString(36)}`;
  const p=new URLSearchParams();
  p.set('view','cortesias');
  p.set('sub','capture');
@@ -29668,8 +29684,10 @@ async function cortReloadMobileBatch(){
   if($('cortHasta') && hasta)$('cortHasta').value=hasta;
   await loadCortesiasData(true);
  }
- if(!cortGetMobileComandas().length && !cortState.qrSb && !currentUser){
-  cortState.mobileAuthError='Este enlace requiere escanear un QR reciente desde la PC o iniciar sesión en Hotelab.';
+ if(!cortGetMobileComandas().length){
+  cortState.mobileAuthError=(!cortState.qrSb && !currentUser)
+   ? 'Este enlace requiere escanear un QR reciente desde la PC o iniciar sesión en Hotelab.'
+   : 'No se encontró el listado de comprobantes publicado desde la PC. En la PC cargá el período en Control de cortesías, abrí Acciones → QR Fotos móvil y volvé a escanear.';
  }
  renderCortMobileCapture();
 }
