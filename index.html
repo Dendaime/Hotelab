@@ -1623,6 +1623,25 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
 .cortQrBox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;margin:10px 0}
 .cortQrSvgWrap{background:#fff;padding:14px;border-radius:12px;border:1px solid #dce5e8;display:inline-flex;box-shadow:0 4px 14px rgba(0,0,0,.06)}
 .cortQrSvgWrap svg{width:264px;height:264px;max-width:74vw;max-height:74vw;display:block}
+/* Custom Date Calendar Popover */
+.cortCalPop{position:fixed;z-index:260;width:272px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:10px;user-select:none}
+.cortCalHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.cortCalTitle{font-size:13px;font-weight:700;color:var(--text);text-transform:capitalize;padding-left:4px}
+.cortCalNav{display:flex;gap:4px}
+.cortCalNav button{width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font-size:14px;line-height:1}
+.cortCalNav button:hover{border-color:var(--accent);color:var(--accent)}
+.cortCalDow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;text-align:center;font-size:10.5px;font-weight:700;color:var(--muted)}
+.cortCalGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cortCalDay{height:30px;border:none;border-radius:7px;background:transparent;color:var(--text);font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.cortCalDay:hover{background:var(--panel2)}
+.cortCalDay.out{color:var(--muted);opacity:.5}
+.cortCalDay.inRange{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--text);border-radius:4px}
+.cortCalDay.sel{background:var(--accent);color:#fff;font-weight:700;border-radius:7px}
+.cortCalDay.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.cortCalFoot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.cortCalFoot button{font-size:11.5px;font-weight:600;padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
+.cortCalFoot button:hover{border-color:var(--accent);color:var(--accent)}
+.cortCalFoot button.primaryQuick{background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:color-mix(in srgb,var(--accent) 35%,transparent);color:var(--accent)}
 /* Full-screen Mobile Rapid Photo Capture */
 #cortMobileCapture{position:fixed;inset:0;z-index:120;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .cortMobHead{background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
@@ -2953,6 +2972,7 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
    <div class="toolbar cajaToolbar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px">
     <input type="date" id="cortDesde" title="Fecha desde" style="width:134px;flex:0 0 auto">
     <input type="date" id="cortHasta" title="Fecha hasta" style="width:134px;flex:0 0 auto">
+    <div id="cortCalPop" class="cortCalPop" hidden></div>
     <input id="cortSearch" style="flex:1 1 200px;min-width:160px" placeholder="Buscar comprobante (ej. 5281), usuario, sector, área, ítem u observación…">
     <button type="button" class="sm" id="cortBuscarBtn">Buscar</button>
     <div class="cortDropWrap" id="cortActionsWrap">
@@ -28200,6 +28220,115 @@ function cortApplyPreset(preset,shouldLoad=true){
  if(shouldLoad)loadCortesiasData(true);
 }
 
+const cortCalState={targetId:'',year:0,month:0};
+const CORT_CAL_MONTHS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+function cortCloseCalPop(){
+ const pop=$('cortCalPop');
+ if(pop)pop.hidden=true;
+ cortCalState.targetId='';
+}
+
+function cortOpenCalPop(targetId){
+ const inp=$(targetId);
+ const pop=$('cortCalPop');
+ if(!inp || !pop)return;
+ if(!pop.hidden && cortCalState.targetId===targetId){cortCloseCalPop();return;}
+ cortCalState.targetId=targetId;
+ const val=inp.value||'';
+ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(val);
+ const base=m?new Date(Number(m[1]),Number(m[2])-1,1):new Date();
+ cortCalState.year=base.getFullYear();
+ cortCalState.month=base.getMonth();
+ cortRenderCalPop();
+ pop.hidden=false;
+ const r=inp.getBoundingClientRect();
+ const pw=272, ph=pop.offsetHeight||280;
+ let left=r.left;
+ if(left+pw>window.innerWidth-8)left=Math.max(8,window.innerWidth-pw-8);
+ let top=r.bottom+6;
+ if(top+ph>window.innerHeight-8)top=Math.max(8,r.top-ph-6);
+ pop.style.left=left+'px';
+ pop.style.top=top+'px';
+}
+
+function cortRenderCalPop(){
+ const pop=$('cortCalPop');
+ if(!pop)return;
+ const y=cortCalState.year, m=cortCalState.month;
+ const desde=$('cortDesde')?.value||'';
+ const hasta=$('cortHasta')?.value||'';
+ const activeVal=$(cortCalState.targetId)?.value||'';
+ const now=new Date();
+ const todayIso=dashFmtIso(new Date(now.getFullYear(),now.getMonth(),now.getDate()));
+ const firstDow=new Date(y,m,1).getDay();
+ const start=new Date(y,m,1-firstDow);
+ const days=[];
+ for(let i=0;i<42;i++){
+  const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
+  const iso=dashFmtIso(d);
+  const cls=['cortCalDay'];
+  if(d.getMonth()!==m)cls.push('out');
+  if(desde && hasta && iso>=desde && iso<=hasta)cls.push('inRange');
+  if(iso===activeVal || iso===desde || iso===hasta)cls.push('sel');
+  if(iso===todayIso)cls.push('today');
+  days.push(`<button type="button" class="${cls.join(' ')}" data-cal-iso="${iso}">${d.getDate()}</button>`);
+ }
+ pop.innerHTML=`
+  <div class="cortCalHead">
+   <span class="cortCalTitle">${CORT_CAL_MONTHS[m]} de ${y}</span>
+   <div class="cortCalNav">
+    <button type="button" data-cal-nav="-1" title="Mes anterior">‹</button>
+    <button type="button" data-cal-nav="1" title="Mes siguiente">›</button>
+   </div>
+  </div>
+  <div class="cortCalDow"><span>DO</span><span>LU</span><span>MA</span><span>MI</span><span>JU</span><span>VI</span><span>SA</span></div>
+  <div class="cortCalGrid">${days.join('')}</div>
+  <div class="cortCalFoot">
+   <button type="button" class="primaryQuick" data-cal-quick="prev_month">Mes anterior</button>
+   <button type="button" data-cal-quick="month">Mes actual</button>
+   <button type="button" data-cal-quick="today">Hoy</button>
+  </div>`;
+ pop.querySelectorAll('[data-cal-nav]').forEach(b=>b.addEventListener('click',e=>{
+  e.stopPropagation();
+  const dt=new Date(cortCalState.year,cortCalState.month+Number(b.dataset.calNav),1);
+  cortCalState.year=dt.getFullYear();
+  cortCalState.month=dt.getMonth();
+  cortRenderCalPop();
+ }));
+ pop.querySelectorAll('[data-cal-iso]').forEach(b=>b.addEventListener('click',e=>{
+  e.stopPropagation();
+  const iso=b.dataset.calIso;
+  const inp=$(cortCalState.targetId);
+  if(inp)inp.value=iso;
+  const dVal=$('cortDesde')?.value||'';
+  const hVal=$('cortHasta')?.value||'';
+  if(cortCalState.targetId==='cortDesde' && hVal && dVal>hVal && $('cortHasta'))$('cortHasta').value=dVal;
+  if(cortCalState.targetId==='cortHasta' && dVal && hVal<dVal && $('cortDesde'))$('cortDesde').value=hVal;
+  cortCloseCalPop();
+  loadCortesiasData(true);
+ }));
+ pop.querySelectorAll('[data-cal-quick]').forEach(b=>b.addEventListener('click',e=>{
+  e.stopPropagation();
+  const q=b.dataset.calQuick;
+  if(q==='prev_month' || q==='month'){
+   cortApplyPreset(q,true);
+  }else if(q==='today'){
+   const t=dashFmtIso(new Date());
+   const inp=$(cortCalState.targetId);
+   if(inp)inp.value=t;
+   const dVal=$('cortDesde')?.value||'';
+   const hVal=$('cortHasta')?.value||'';
+   if(dVal && hVal && dVal>hVal){
+    if(cortCalState.targetId==='cortDesde' && $('cortHasta'))$('cortHasta').value=dVal;
+    else if($('cortDesde'))$('cortDesde').value=hVal;
+   }
+   loadCortesiasData(true);
+  }
+  cortCloseCalPop();
+ }));
+}
+
 function switchCortSub(sub){
  const valid=['comandas','informe','items','maestro'];
  const s=valid.includes(sub)?sub:'comandas';
@@ -28222,6 +28351,21 @@ function initCortesiasView(){
   loadThexposSession();
   cortApplyPreset('month',false);
   cortRefreshDatalists();
+
+  ['cortDesde','cortHasta'].forEach(id=>{
+   const el=$(id);
+   if(!el)return;
+   el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();cortOpenCalPop(id);});
+   el.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();cortOpenCalPop(id);}
+   });
+  });
+  document.addEventListener('click',e=>{
+   const pop=$('cortCalPop');
+   if(!pop || pop.hidden)return;
+   if(!pop.contains(e.target) && e.target!==$('cortDesde') && e.target!==$('cortHasta'))cortCloseCalPop();
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')cortCloseCalPop();});
 
   document.querySelectorAll('#viewCortesias [data-cort-sub]').forEach(b=>b.addEventListener('click',()=>switchCortSub(b.dataset.cortSub)));
   document.querySelectorAll('#cortPresets [data-cort-preset]').forEach(b=>b.addEventListener('click',()=>cortApplyPreset(b.dataset.cortPreset,true)));
