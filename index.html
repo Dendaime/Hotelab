@@ -27586,7 +27586,14 @@ async function thexposLogin(){
 
 async function thexposSilentRelogin(){
  try{
-  const creds=(typeof loadExternalCreds==='function')?(await loadExternalCreds('thexpos')):null;
+  let creds=(typeof fetchExternalCreds==='function')?(await fetchExternalCreds('thexpos')):null;
+  if((!creds?.usuario || !creds?.password) && typeof cortGetSb==='function'){
+   const cl=cortGetSb();
+   if(cl){
+    const {data}=await cl.from('conexiones_externas').select('usuario,password').eq('sistema','thexpos').maybeSingle().catch(()=>({data:null}));
+    if(data?.usuario && data?.password)creds=data;
+   }
+  }
   if(!creds?.usuario || !creds?.password)return false;
   const res=await fetch(THEXPOS_PROXY_URL,{
    method:'POST',
@@ -27602,7 +27609,7 @@ async function thexposSilentRelogin(){
 
 function thexposLogout(clearCreds=true){
  saveThexposSession(null);
- if(clearCreds && typeof clearExternalCreds==='function')clearExternalCreds('thexpos');
+ if(clearCreds && typeof deleteExternalCreds==='function')deleteExternalCreds('thexpos');
 }
 
 async function thexposFetchReport(startDate,endDate,retry=true){
@@ -28180,34 +28187,13 @@ function initCortesiasView(){
    qm.addEventListener('click',e=>{if(e.target===qm)hide('cortQrModal');});
   }
   if($('cortQrCopyBtn'))$('cortQrCopyBtn').addEventListener('click',async()=>{
-   const url=$('cortQrUrlText')?.textContent||'';
-   try{await navigator.clipboard.writeText(url);cortShowToast('Enlace copiado al portapapeles');}
+   const url=cortState.qrFullUrl||$('cortQrUrlText')?.textContent||'';
+   try{await navigator.clipboard.writeText(url);cortShowToast('Enlace temporal copiado al portapapeles');}
    catch{prompt('Copiá este enlace:',url);}
   });
   if($('cortQrOpenHereBtn'))$('cortQrOpenHereBtn').addEventListener('click',()=>{hide('cortQrModal');openCortMobileCapture();});
 
-  // Mobile Capture events
-  if($('cortMobExitBtn'))$('cortMobExitBtn').addEventListener('click',closeCortMobileCapture);
-  if($('cortMobRefreshBtn'))$('cortMobRefreshBtn').addEventListener('click',async()=>{
-   await cortLoadCtrlState(true);
-   await loadCortesiasData(true);
-   renderCortMobileCapture();
-   cortShowToast('Listado actualizado');
-  });
-  if($('cortMobSearch'))$('cortMobSearch').addEventListener('input',renderCortMobileCapture);
-  if($('cortMobClearBtn'))$('cortMobClearBtn').addEventListener('click',()=>{
-   if($('cortMobSearch')){$('cortMobSearch').value='';$('cortMobSearch').focus();}
-   renderCortMobileCapture();
-  });
-  document.querySelectorAll('#cortMobFilterChips [data-cort-mf]').forEach(b=>{
-   b.addEventListener('click',()=>{
-    cortState.mobileFilter=b.dataset.cortMf||'SIN_FOTO';
-    document.querySelectorAll('#cortMobFilterChips [data-cort-mf]').forEach(x=>x.classList.toggle('active',x.dataset.cortMf===cortState.mobileFilter));
-    renderCortMobileCapture();
-   });
-  });
-  if($('cortMobCamInput'))$('cortMobCamInput').addEventListener('change',e=>{cortHandleMobilePhotoFiles(e.target.files);e.target.value='';});
-  if($('cortMobGalInput'))$('cortMobGalInput').addEventListener('change',e=>{cortHandleMobilePhotoFiles(e.target.files);e.target.value='';});
+  cortEnsureMobileListeners();
 
   // Lightbox
   if($('cortLightboxClose'))$('cortLightboxClose').addEventListener('click',()=>{if($('cortPhotoLightbox'))$('cortPhotoLightbox').hidden=true;});
@@ -28239,9 +28225,14 @@ function initCortesiasView(){
   if(dl.hotel)cortSetHotel(dl.hotel,false);
   if(dl.desde && $('cortDesde'))$('cortDesde').value=dl.desde;
   if(dl.hasta && $('cortHasta'))$('cortHasta').value=dl.hasta;
-  if(dl.desde && $('cortMonthPicker'))$('cortMonthPicker').value=dl.desde.slice(0,7);
   if(dl.sub==='capture'){
-   loadCortesiasData(true).then(()=>openCortMobileCapture());
+   cortState.mobilePeriod={hotel:cortState.hotel,desde:dl.desde||$('cortDesde')?.value||'',hasta:dl.hasta||$('cortHasta')?.value||''};
+   if(!cortState.mobileOpen){
+    openCortMobileCapture();
+    cortReloadMobileBatch();
+   }else if(!cortGetMobileComandas().length){
+    cortReloadMobileBatch();
+   }
    return;
   }
  }
@@ -30119,6 +30110,26 @@ cfgLoad();
   switchView('cortesias');
   switchCortSub(sub);
   closeSideDrawer();
+ });
+});
+
+cfgLoad();
+</script>
+</body>
+</html>otelitoNewTab('cortesias',sub);
+   closeSideDrawer();
+   return;
+  }
+  switchView('cortesias');
+  switchCortSub(sub);
+  closeSideDrawer();
+ });
+});
+
+cfgLoad();
+</script>
+</body>
+</html>r();
  });
 });
 
