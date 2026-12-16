@@ -25669,6 +25669,127 @@ async function aiExecuteTool(name,args={}){
   };
  }
 
+ if(name==='consultar_cortesias'){
+  const {desde,hasta}=aiResolveDateRange(args);
+  await cortLoadCtrlState(false);
+  if(!thexposSession?.token){
+   const ok=await thexposSilentRelogin().catch(()=>false);
+   if(!ok){
+    return {label:'Control de cortesías',sheetName:'Cortesias',excelName:'Cortesias',rows:[],modelPayload:{error:'TOTVS Hotelaria POS (ThexPOS) no está conectado. Conectalo desde Conexiones externas.'}};
+   }
+  }
+  const res=await thexposFetchReport(desde,hasta,true);
+  const rawRows=Array.isArray(res.rows)?res.rows:[];
+  const rawItems=rawRows.map(r=>{
+   const pdv=String(r[0]||'—').trim();
+   const serie=String(r[13]??'').trim();
+   const nota=String(r[14]||'—').trim();
+   return {
+    pdv,hotel:cortClassifyPdv(pdv),fecha:String(r[1]||''),
+    beneficiario:String(r[2]||'Sin asignar').trim(),
+    item:String(r[3]||'—').trim(),grupoFixo:String(r[4]||'').trim(),grupo:String(r[5]||'—').trim(),
+    qty:Number(r[10]||0),valorVenta:Number(r[11]||0),valorCobrado:Number(r[12]||0),
+    serie,nota,comprobante:cortFmtComp(serie,nota),motivo:String(r[15]||'').trim()
+   };
+  });
+  const hotelArg=String(args.hotel||'ambos').trim().toUpperCase();
+  const hItems=(hotelArg==='HMS'||hotelArg==='MWR')?rawItems.filter(x=>x.hotel===hotelArg):rawItems;
+  let comandas=cortBuildComandas(hItems);
+  const isDesayunoCmd=(cmd,ctrl)=>{
+   const splits=Array.isArray(ctrl.splits)?ctrl.splits:[];
+   if(splits.some(s=>/desayuno/i.test(String(s.sector||'')+' '+String(s.area||'')+' '+String(s.usuario||''))))return true;
+   const items=Array.isArray(cmd.items)?cmd.items:[];
+   if(items.length && items.every(it=>/desayuno/i.test(String(it.item||'')+' '+String(it.grupo||'')+' '+String(it.grupoFixo||''))))return true;
+   if(/desayuno/i.test(String(cmd.beneficiario||'')+' '+String(ctrl.observacion||'')))return true;
+   return false;
+  };
+  let desayunosExcluidos=0;
+  if(args.excluir_desayunos){
+   const kept=[];
+   comandas.forEach(cmd=>{
+    if(isDesayunoCmd(cmd,cortGetCtrl(cmd)))desayunosExcluidos++;
+    else kept.push(cmd);
+   });
+   comandas=kept;
+  }
+  const fUsr=String(args.usuario||'').trim().toLowerCase();
+  const fArea=String(args.area||'').trim().toLowerCase();
+  const fSec=String(args.sector||'').trim().toLowerCase();
+  const fTag=String(args.etiqueta||'').trim().toLowerCase();
+  const fBusq=String(args.busqueda||'').trim().toLowerCase();
+  const out=[];
+  const porHotel={}, porSector={}, porArea={}, porUsuario={}, porEtiqueta={};
+  let totalImporte=0, clasifCount=0, fotoCount=0;
+  comandas.forEach(cmd=>{
+   const ctrl=cortGetCtrl(cmd);
+   const splits=Array.isArray(ctrl.splits)?ctrl.splits:[];
+   const tag=cortResolveTag(ctrl);
+   const usrs=[...new Set(splits.map(s=>s.usuario).filter(Boolean))];
+   const areas=[...new Set(splits.map(s=>s.area).filter(Boolean))];
+   const secs=[...new Set(splits.map(s=>s.sector).filter(Boolean))];
+   const usrTxt=usrs.join(', ')||'Sin asignar';
+   const areaTxt=areas.join(', ')||'Sin asignar';
+   const secTxt=secs.join(', ')||'Sin clasificar';
+   const tagTxt=tag?tag.name:'Sin etiqueta';
+   const itemsTxt=(cmd.items||[]).map(it=>it.item).join(' · ');
+   if(fUsr && !usrTxt.toLowerCase().includes(fUsr) && !String(cmd.beneficiario||'').toLowerCase().includes(fUsr))return;
+   if(fArea && !areaTxt.toLowerCase().includes(fArea))return;
+   if(fSec && !secTxt.toLowerCase().includes(fSec))return;
+   if(fTag && !tagTxt.toLowerCase().includes(fTag))return;
+   if(fBusq){
+    const hay=`${cmd.comprobante} ${cmd.beneficiario} ${usrTxt} ${areaTxt} ${secTxt} ${tagTxt} ${ctrl.firma||''} ${ctrl.observacion||''} ${itemsTxt}`.toLowerCase();
+    if(!hay.includes(fBusq))return;
+   }
+   const monto=Number(cmd.valorVenta||0);
+   totalImporte+=monto;
+   if(cortIsClassified(ctrl))clasifCount++;
+   const fotos=(Array.isArray(ctrl.fotos)?ctrl.fotos:[]).length;
+   if(fotos>0)fotoCount++;
+   const addAgg=(obj,k)=>{if(!obj[k])obj[k]={cantidad:0,importe:0};obj[k].cantidad++;obj[k].importe+=monto;};
+   addAgg(porHotel,cmd.hotel);
+   addAgg(porSector,secTxt);
+   addAgg(porArea,areaTxt);
+   addAgg(porUsuario,usrTxt);
+   addAgg(porEtiqueta,tagTxt);
+   out.push({
+    Fecha:cajaFmtDate(cmd.fecha),
+    Hotel:cmd.hotel,
+    Comprobante:cmd.comprobante,
+    'POS Original':cmd.beneficiario,
+    Usuario:usrTxt,
+    'Área':areaTxt,
+    Sector:secTxt,
+    'Importe TOTVS':Math.round(monto*100)/100,
+    Etiqueta:tagTxt,
+    Firma:ctrl.firma||'',
+    'Observación':ctrl.observacion||'',
+    Fotos:fotos,
+    'Ítems':itemsTxt.slice(0,200)
+   });
+  });
+  const topAgg=obj=>Object.entries(obj).map(([nombre,v])=>({nombre,cantidad:v.cantidad,importe:Math.round(v.importe*100)/100})).sort((a,b)=>b.importe-a.importe).slice(0,15);
+  return {
+   label:`Cortesías (${hotelArg})`,
+   sheetName:'Cortesias',
+   excelName:`Cortesias_${hotelArg}_${desde}_${hasta}`,
+   rows:out,
+   modelPayload:{
+    periodo:{desde,hasta,hotel:hotelArg,excluir_desayunos:Boolean(args.excluir_desayunos)},
+    cantidad_comprobantes:out.length,
+    desayunos_excluidos:desayunosExcluidos,
+    total_importe_totvs:Math.round(totalImporte*100)/100,
+    clasificados:clasifCount,
+    con_foto:fotoCount,
+    por_hotel:topAgg(porHotel),
+    por_sector:topAgg(porSector),
+    por_area:topAgg(porArea),
+    por_usuario:topAgg(porUsuario),
+    por_etiqueta:topAgg(porEtiqueta),
+    muestra:out.slice(0,35)
+   }
+  };
+ }
+
  return {label:name,sheetName:'Datos',excelName:'Datos',rows:[],modelPayload:{error:`Herramienta desconocida: ${name}`}};
 }
 
@@ -25680,7 +25801,8 @@ const AI_TOOL_LABELS={
  consultar_bejerman_bsu:'BSU (Bejerman)',
  consultar_compras_gastos_adm:'Compras y Gastos Adm.',
  consultar_planificacion_tareas:'Planificación / Eisenhower',
- consultar_recuentos_y_prealtas:'Recuentos y Pre-altas'
+ consultar_recuentos_y_prealtas:'Recuentos y Pre-altas',
+ consultar_cortesias:'Control de cortesías (TOTVS)'
 };
 
 async function sendAiChatMessage(rawText){

@@ -168,6 +168,26 @@ const TOOL_DECLARATIONS = [
       },
     },
   },
+  {
+    name: "consultar_cortesias",
+    description:
+      "Consulta el módulo Controles Hotelería → Control de cortesías (Consumo Interno de TOTVS Hotelaria POS para HMS y MWR), con sus clasificaciones de auditoría (usuario, área, sector, etiqueta, firma, observación, fotos) e ítems. Usar SIEMPRE para cualquier pregunta sobre cortesías, consumos internos, desayunos de cortesía, gastos de cortesías por usuario/área/sector o comprobantes de cortesías.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        hotel: { type: "STRING", description: "'ambos', 'HMS' (Manantial del Silencio) o 'MWR' (Maimará Wine Resort). Default 'ambos'." },
+        dias: { type: "NUMBER", description: "Últimos N días desde hoy (opcional)." },
+        desde: { type: "STRING", description: "Fecha inicio YYYY-MM-DD (opcional; si se omite usa mes actual)." },
+        hasta: { type: "STRING", description: "Fecha fin YYYY-MM-DD (opcional; si se omite usa hoy)." },
+        excluir_desayunos: { type: "BOOLEAN", description: "Si es true, descuenta/excluye las cortesías de desayunos." },
+        usuario: { type: "STRING", description: "Filtro opcional por usuario/beneficiario." },
+        area: { type: "STRING", description: "Filtro opcional por área." },
+        sector: { type: "STRING", description: "Filtro opcional por sector (ej. Dirección, Gerencia, Eventos, Desayuno)." },
+        etiqueta: { type: "STRING", description: "Filtro opcional por etiqueta de auditoría (ej. Controlado OK, Sin comprobante, Sin firma)." },
+        busqueda: { type: "STRING", description: "Filtro opcional de texto libre por comprobante, ítem, usuario, área, sector u observación." },
+      },
+    },
+  },
 ];
 
 function jsonResp(body: unknown, status = 200): Response {
