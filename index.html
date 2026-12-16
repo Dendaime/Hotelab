@@ -1742,25 +1742,11 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    <button type="button" class="drawerSubItem" data-drawer-caja="cierres"><span>Cierres de caja</span><span class="drawerOpenNewTab" data-open-new-tab="caja" data-open-new-sub="cierres" title="Abrir en nueva pestaña">↗</span></button>
   </div>
 
-  <button type="button" class="sideDrawerItem" id="drawerTabCortesias" data-drawer-view="cortesias" hidden>
-   <span class="sideDrawerItemLeft"><span>Control de Cortesías</span></span>
-   <span style="display:inline-flex;align-items:center;gap:4px">
-    <span class="drawerExpandBtn" data-drawer-toggle="drawerSubCortesias" title="Desplegar submódulos de Cortesías">▸</span>
-    <span class="drawerOpenNewTab" data-open-new-tab="cortesias" title="Abrir Control de Cortesías en nueva pestaña">↗</span>
-   </span>
-  </button>
-  <div class="drawerSubList" id="drawerSubCortesias" hidden>
-   <button type="button" class="drawerSubItem" data-drawer-cort="comandas"><span>Control de Comprobantes</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="comandas" title="Abrir en nueva pestaña">↗</span></button>
-   <button type="button" class="drawerSubItem" data-drawer-cort="informe"><span>Informe y Resumen</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="informe" title="Abrir en nueva pestaña">↗</span></button>
-   <button type="button" class="drawerSubItem" data-drawer-cort="items"><span>Detalle por Ítem</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="items" title="Abrir en nueva pestaña">↗</span></button>
-   <button type="button" class="drawerSubItem" data-drawer-cort="maestro"><span>Maestro Usuarios</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="maestro" title="Abrir en nueva pestaña">↗</span></button>
-  </div>
-
   <button type="button" class="sideDrawerItem" id="drawerTabMovimientos" data-drawer-view="movimientos" hidden>
-   <span class="sideDrawerItemLeft"><span>Insumos, Mercadería y Pre-elaborados</span></span>
+   <span class="sideDrawerItemLeft"><span>Stocks IMP</span></span>
    <span style="display:inline-flex;align-items:center;gap:4px">
-    <span class="drawerExpandBtn" data-drawer-toggle="drawerSubMovimientos" title="Desplegar submódulos de Insumos, Mercadería y Pre-elaborados">▸</span>
-    <span class="drawerOpenNewTab" data-open-new-tab="movimientos" title="Abrir en nueva pestaña">↗</span>
+    <span class="drawerExpandBtn" data-drawer-toggle="drawerSubMovimientos" title="Desplegar submódulos de Stocks IMP">▸</span>
+    <span class="drawerOpenNewTab" data-open-new-tab="movimientos" title="Abrir Stocks IMP en nueva pestaña">↗</span>
    </span>
   </button>
   <div class="drawerSubList" id="drawerSubMovimientos" hidden>
@@ -1794,6 +1780,20 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    <button type="button" class="drawerSubItem" data-drawer-acgm="ambas">Ambas (ACGM + Solicitudes)</button>
    <button type="button" class="drawerSubItem" data-drawer-acgm="acgm">ACGM</button>
    <button type="button" class="drawerSubItem" data-drawer-acgm="solicitud">Solicitudes</button>
+  </div>
+
+  <button type="button" class="sideDrawerItem" id="drawerTabCortesias" data-drawer-view="cortesias" hidden>
+   <span class="sideDrawerItemLeft"><span>Otros controles</span></span>
+   <span style="display:inline-flex;align-items:center;gap:4px">
+    <span class="drawerExpandBtn" data-drawer-toggle="drawerSubCortesias" title="Desplegar submódulos de Otros controles">▸</span>
+    <span class="drawerOpenNewTab" data-open-new-tab="cortesias" title="Abrir Otros controles en nueva pestaña">↗</span>
+   </span>
+  </button>
+  <div class="drawerSubList" id="drawerSubCortesias" hidden>
+   <button type="button" class="drawerSubItem" data-drawer-cort="comandas"><span>Cortesías · Comprobantes</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="comandas" title="Abrir en nueva pestaña">↗</span></button>
+   <button type="button" class="drawerSubItem" data-drawer-cort="informe"><span>Cortesías · Informe y Resumen</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="informe" title="Abrir en nueva pestaña">↗</span></button>
+   <button type="button" class="drawerSubItem" data-drawer-cort="items"><span>Cortesías · Detalle por Ítem</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="items" title="Abrir en nueva pestaña">↗</span></button>
+   <button type="button" class="drawerSubItem" data-drawer-cort="maestro"><span>Cortesías · Maestro Usuarios</span><span class="drawerOpenNewTab" data-open-new-tab="cortesias" data-open-new-sub="maestro" title="Abrir en nueva pestaña">↗</span></button>
   </div>
  </nav>
 
@@ -1853,10 +1853,10 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
     Pre-altas pendientes <span class="badgeCount" id="prealtasBadge" hidden>0</span>
    </button>
    <button class="navTab" id="tabCaja" data-view="caja">Caja</button>
-   <button class="navTab" id="tabCortesias" data-view="cortesias">Cortesías</button>
-   <button class="navTab" id="tabMovimientos" data-view="movimientos">Insumos, Mercadería y Pre-elaborados</button>
+   <button class="navTab" id="tabMovimientos" data-view="movimientos">Stocks IMP</button>
    <button class="navTab" id="tabCatalogo" data-view="catalogo">Bienes de uso</button>
    <button class="navTab" id="tabCompras" data-view="compras">Compras y gastos Adm.</button>
+   <button class="navTab" id="tabCortesias" data-view="cortesias">Otros controles</button>
   </nav>
 
   <!-- VISTA 0: DASHBOARD -->
@@ -3325,7 +3325,7 @@ html[data-theme="dark"] .aiStatusPill.err{background:#3b1c1b;color:#f29b96;borde
    </div>
 
    <div id="movMobileNavBar" class="movMobileNavBar">
-    <select id="movSubSelect" class="movSubSelect" aria-label="Sub-módulo de Insumos, Mercadería y Pre-elaborados">
+    <select id="movSubSelect" class="movSubSelect" aria-label="Sub-módulo de Stocks IMP">
      <option value="recepciones">Planillas de recepción</option>
      <option value="preelab">Mov. Pre-Elaborados</option>
      <option value="produccion">Mov. Producción</option>
@@ -6162,7 +6162,7 @@ function syncUrlAndTitle(){
   cruce:'Hotelab · Cruce Mov. vs Recuentos',
   prealtas:'Hotelab · Pre-altas',
   caja:sub==='cierres'?'Hotelab · Cierres de caja':'Hotelab · Movimientos de caja',
-  cortesias:sub==='items'?'Hotelab · Cortesías (Ítems)':'Hotelab · Control de Cortesías',
+  cortesias:sub==='items'?'Hotelab · Otros controles (Cortesías · Ítems)':'Hotelab · Otros controles (Cortesías)',
   compras:'Hotelab · Compras (ACGM)',
   movimientos:sub==='kardexvesta'
    ?'Hotelab · I/M/P Vesta'
@@ -16888,7 +16888,7 @@ function renderAcgmCatFilterUI(){
 function renderAcgmCatManageList(){
  const isVesta=catModalScope==='vesta';
  const titleEl=$('acgmCatModal')?.querySelector('h2');
- if(titleEl)titleEl.textContent=isVesta?'Categorías · Insumos, Mercadería y Pre-elaborados':'Categorías · Compras y gastos Adm.';
+ if(titleEl)titleEl.textContent=isVesta?'Categorías · Stocks IMP':'Categorías · Compras y gastos Adm.';
  const list=isVesta?vestaAuditCats:acgmAuditCats;
  const box=$('acgmCatManageList');
  if(!list.length){
@@ -26392,7 +26392,7 @@ function renderDashboard(){
      </div>
 
      <div class="dashSecBlock symVesta">
-      <div class="dashSecHead"><span>Insumos, Mercadería y Pre-elaborados · Vesta</span></div>
+      <div class="dashSecHead"><span>Stocks IMP · Vesta</span></div>
       ${vestaBlock}
      </div>
 
