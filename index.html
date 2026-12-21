@@ -15518,27 +15518,31 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
 
  const items=Array.isArray(r.items)?r.items:[];
  const planillaMarkKey=vestaCurrentDetailKey||getVestaRecordKey(r);
- const vCatList=(typeof getVestaCatalogForUnit==='function')?getVestaCatalogForUnit(vestaActiveUnit):[];
- const vCatByName=new Map();
- vCatList.forEach(c=>{
-  const nm=String(c.descripcion||c.nombre_insumo||'').trim().toLowerCase();
-  const cd=String(c.codigo||'').trim();
-  if(nm && cd && !vCatByName.has(nm))vCatByName.set(nm,cd);
- });
+ const normVName=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
+ const buildVCatMap=()=>{
+  const list=(typeof getVestaCatalogForUnit==='function')?getVestaCatalogForUnit(vestaActiveUnit):[];
+  const m=new Map();
+  list.forEach(c=>{
+   const nm=normVName(c.descripcion||c.nombre_insumo||'');
+   const cd=String(c.codigo||'').trim();
+   if(nm && cd && !m.has(nm))m.set(nm,cd);
+  });
+  return m;
+ };
+ const vCatByName=buildVCatMap();
+ const renderCodeCell=rawCode=>rawCode
+  ? `<span class="code">${esc(rawCode)}</span>`
+  : '<span style="font-size:10.5px;font-weight:700;color:var(--warn)">SIN CODIGO</span>';
  $('vDetItemsRows').innerHTML=items.length
   ? items.map((it,idx)=>{
      const hasDiff=it.cantidad_real!=null && Number(it.cantidad)!==Number(it.cantidad_real);
      const mKey=getVestaItemMarkKey(planillaMarkKey,it,idx);
      const insumoName=it.nombre_insumo||it.insumo||'—';
-     const rawCode=String(it.codigo||it.codigo_insumo||it.cod_insumo||it.insumo_codigo||'').trim()
-      || vCatByName.get(String(insumoName||'').trim().toLowerCase())
-      || '';
-     const codeHtml=rawCode
-      ? `<span class="code">${esc(rawCode)}</span>`
-      : '<span style="font-size:10.5px;font-weight:700;color:var(--warn)">SIN CODIGO</span>';
+     const directCode=String(it.codigo||it.codigo_insumo||it.cod_insumo||it.insumo_codigo||'').trim();
+     const rawCode=directCode || vCatByName.get(normVName(insumoName)) || '';
      return `
       <tr class="vDetItemRow" data-vitem-mark-key="${esc(mKey)}" data-vitem-name="${esc(insumoName)}" title="Clic/toque corto: Verde · Mantener presionado: Naranja">
-       <td style="white-space:nowrap">${codeHtml}</td>
+       <td class="vDetCodeCell" data-vitem-direct-code="${esc(directCode)}" style="white-space:nowrap">${renderCodeCell(rawCode)}</td>
        <td class="vDetInsumoCell"><strong>${esc(insumoName)}</strong></td>
        <td>${esc(it.unidad_medida||it.unidad||'—')}</td>
        <td class="num">${hasDiff?`<span class="qtyOld">${formatQty(it.cantidad)}</span>`:formatQty(it.cantidad)}</td>
@@ -15547,6 +15551,21 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
      `;
     }).join('')
   : '<tr><td colspan="5" style="text-align:center;color:var(--muted)">Sin ítems detallados</td></tr>';
+ if(items.length && !vCatByName.size && typeof loadVestaRecuentoCatalog==='function'){
+  const unitSnap=vestaActiveUnit;
+  const keySnap=planillaMarkKey;
+  loadVestaRecuentoCatalog(false,unitSnap).then(()=>{
+   if((vestaCurrentDetailKey||'')!==keySnap)return;
+   const freshMap=buildVCatMap();
+   if(!freshMap.size)return;
+   $('vDetItemsRows')?.querySelectorAll('tr.vDetItemRow').forEach(tr=>{
+    const td=tr.querySelector('td.vDetCodeCell');
+    if(!td || td.dataset.vitemDirectCode)return;
+    const found=freshMap.get(normVName(tr.dataset.vitemName||''));
+    if(found)td.innerHTML=renderCodeCell(found);
+   });
+  }).catch(()=>{});
+ }
 
  applyVestaItemMarksToDom($('vDetItemsRows'));
  updateVDetReconBanner(r);
