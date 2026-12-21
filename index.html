@@ -16118,9 +16118,25 @@ async function loadAcgmAuditState(){
   return;
  }
  try{
+  const fetchAllAuditMeta=async(cols)=>{
+   const allRows=[];
+   const pageSize=1000;
+   for(let from=0;from<25000;from+=pageSize){
+    const {data,error}=await sb
+     .from('acgm_auditoria_registros')
+     .select(cols)
+     .order('registro_key',{ascending:true})
+     .range(from,from+pageSize-1);
+    if(error)return {data:null,error};
+    if(!Array.isArray(data) || !data.length)break;
+    allRows.push(...data);
+    if(data.length<pageSize)break;
+   }
+   return {data:allRows,error:null};
+  };
   const [resCats,resMeta]=await Promise.all([
    sb.from('acgm_auditoria_categorias').select('id,nombre,color').order('created_at',{ascending:true}),
-   sb.from('acgm_auditoria_registros').select('registro_key,categoria_id,observacion,snapshot')
+   fetchAllAuditMeta('registro_key,categoria_id,observacion,snapshot')
   ]);
   if(!resCats.error && Array.isArray(resCats.data)){
    const allCats=resCats.data.map(r=>({id:r.id,name:r.nombre,color:r.color}));
@@ -16131,7 +16147,7 @@ async function loadAcgmAuditState(){
   }
   let metaRows=resMeta.data;
   if(resMeta.error){
-   const fb=await sb.from('acgm_auditoria_registros').select('registro_key,categoria_id,observacion');
+   const fb=await fetchAllAuditMeta('registro_key,categoria_id,observacion');
    metaRows=fb.data;
   }
   if(Array.isArray(metaRows)){
@@ -28191,11 +28207,20 @@ async function cortLoadCtrlState(force=false){
  const client=cortGetSb();
  if(!client){cortState.ctrlLoaded=true;return {ok:false,error:'Sin conexión a Supabase'};}
  try{
-  const {data,error}=await client
-   .from('acgm_auditoria_registros')
-   .select('registro_key,observacion,snapshot,updated_at')
-   .like('registro_key','cortesia_%');
-  if(error)return {ok:false,error:error.message||String(error)};
+  const data=[];
+  const pageSize=1000;
+  for(let from=0;from<25000;from+=pageSize){
+   const {data:batch,error}=await client
+    .from('acgm_auditoria_registros')
+    .select('registro_key,observacion,snapshot,updated_at')
+    .like('registro_key','cortesia_%')
+    .order('registro_key',{ascending:true})
+    .range(from,from+pageSize-1);
+   if(error)return {ok:false,error:error.message||String(error)};
+   if(!Array.isArray(batch) || !batch.length)break;
+   data.push(...batch);
+   if(batch.length<pageSize)break;
+  }
   if(Array.isArray(data)){
    const nextCtrl={...cortState.ctrlMap};
    data.forEach(r=>{
