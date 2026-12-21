@@ -4272,11 +4272,11 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
      <table style="min-width:500px">
       <thead>
        <tr>
+        <th>Código</th>
         <th>Insumo</th>
         <th>Unidad</th>
         <th>Cant. Facturada</th>
         <th>Cant. Real</th>
-        <th>Precio</th>
        </tr>
       </thead>
       <tbody id="vDetItemsRows"></tbody>
@@ -15233,7 +15233,7 @@ function applyVestaItemMarksToDom(tbody){
   const m=parseVestaItemMark(vestaItemMarksMap[k]);
   tr.classList.toggle('markGreen',m.color==='green');
   tr.classList.toggle('markOrange',m.color==='orange');
-  const firstTd=tr.querySelector('td');
+  const firstTd=tr.querySelector('td.vDetInsumoCell') || tr.querySelector('td');
   if(firstTd){
    const baseName=tr.dataset.vitemName || firstTd.querySelector('strong')?.textContent || '—';
    const badgeHtml=(m.color && m.ai)
@@ -15518,18 +15518,31 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
 
  const items=Array.isArray(r.items)?r.items:[];
  const planillaMarkKey=vestaCurrentDetailKey||getVestaRecordKey(r);
+ const vCatList=(typeof getVestaCatalogForUnit==='function')?getVestaCatalogForUnit(vestaActiveUnit):[];
+ const vCatByName=new Map();
+ vCatList.forEach(c=>{
+  const nm=String(c.descripcion||c.nombre_insumo||'').trim().toLowerCase();
+  const cd=String(c.codigo||'').trim();
+  if(nm && cd && !vCatByName.has(nm))vCatByName.set(nm,cd);
+ });
  $('vDetItemsRows').innerHTML=items.length
   ? items.map((it,idx)=>{
      const hasDiff=it.cantidad_real!=null && Number(it.cantidad)!==Number(it.cantidad_real);
      const mKey=getVestaItemMarkKey(planillaMarkKey,it,idx);
      const insumoName=it.nombre_insumo||it.insumo||'—';
+     const rawCode=String(it.codigo||it.codigo_insumo||it.cod_insumo||it.insumo_codigo||'').trim()
+      || vCatByName.get(String(insumoName||'').trim().toLowerCase())
+      || '';
+     const codeHtml=rawCode
+      ? `<span class="code">${esc(rawCode)}</span>`
+      : '<span style="font-size:10.5px;font-weight:700;color:var(--warn)">SIN CODIGO</span>';
      return `
       <tr class="vDetItemRow" data-vitem-mark-key="${esc(mKey)}" data-vitem-name="${esc(insumoName)}" title="Clic/toque corto: Verde · Mantener presionado: Naranja">
-       <td><strong>${esc(insumoName)}</strong></td>
+       <td style="white-space:nowrap">${codeHtml}</td>
+       <td class="vDetInsumoCell"><strong>${esc(insumoName)}</strong></td>
        <td>${esc(it.unidad_medida||it.unidad||'—')}</td>
        <td class="num">${hasDiff?`<span class="qtyOld">${formatQty(it.cantidad)}</span>`:formatQty(it.cantidad)}</td>
        <td class="num ${hasDiff?'qtyDiff':''}">${it.cantidad_real!=null?formatQty(it.cantidad_real):'—'}</td>
-       <td class="num">${it.precio!=null?'$ '+formatQty(it.precio):'—'}</td>
       </tr>
      `;
     }).join('')
