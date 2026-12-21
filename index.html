@@ -15520,7 +15520,7 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
  const planillaMarkKey=vestaCurrentDetailKey||getVestaRecordKey(r);
  const normVName=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
  const buildVCatMap=()=>{
-  const list=(typeof getVestaCatalogForUnit==='function')?getVestaCatalogForUnit(vestaActiveUnit):[];
+  const list=(typeof getVestaCatalogForUnit==='function')?getVestaCatalogForUnit(activeVestaUnit):[];
   const m=new Map();
   list.forEach(c=>{
    const nm=normVName(c.descripcion||c.nombre_insumo||'');
@@ -15552,7 +15552,7 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
     }).join('')
   : '<tr><td colspan="5" style="text-align:center;color:var(--muted)">Sin ítems detallados</td></tr>';
  if(items.length && !vCatByName.size && typeof loadVestaRecuentoCatalog==='function'){
-  const unitSnap=vestaActiveUnit;
+  const unitSnap=activeVestaUnit;
   const keySnap=planillaMarkKey;
   loadVestaRecuentoCatalog(false,unitSnap).then(()=>{
    if((vestaCurrentDetailKey||'')!==keySnap)return;
