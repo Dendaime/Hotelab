@@ -55,6 +55,8 @@ const TOOL_DECLARATIONS = [
         solo_sin_auditar: { type: "BOOLEAN", description: "Si es true, devuelve solo planillas sin categorizar/auditar." },
         proveedor: { type: "STRING", description: "Filtro opcional por nombre de proveedor." },
         insumo: { type: "STRING", description: "Filtro opcional por nombre de insumo contenido en la planilla." },
+        incluir_detalle_items: { type: "BOOLEAN", description: "Si es true, devuelve una fila por cada artículo recibido con su código de Vesta (cruzado con el maestro de insumos y pre-elaborados) y todos los datos del movimiento." },
+        solo_sin_codigo: { type: "BOOLEAN", description: "Si es true, devuelve únicamente los artículos que no tienen código ('SIN CODIGO') en el maestro de Vesta, con todas las columnas que identifican el movimiento." },
       },
     },
   },

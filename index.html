@@ -25294,11 +25294,37 @@ async function aiExecuteTool(name,args={}){
   const provQ=String(args?.proveedor||'').trim().toLocaleLowerCase('es');
   const insQ=String(args?.insumo||'').trim().toLocaleLowerCase('es');
   const onlyUncat=!!args?.solo_sin_auditar;
+  const onlyNoCode=!!args?.solo_sin_codigo;
+  const includeItems=onlyNoCode || !!args?.incluir_detalle_items;
+  const exactVName=s=>String(s||'').replace(/\s+/g,' ').trim();
+  const normVName=s=>exactVName(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const rows=[];
+  const itemRows=[];
+  const sinCodigoRows=[];
   const warnings=[];
   for(const unit of units){
    if(!isVestaUnitConnected(unit)){warnings.push(`Vesta ${unit} desconectado.`);continue;}
    try{
+    if(!(vestaCatalogByUnit?.[unit]?.length) && typeof loadVestaRecuentoCatalog==='function'){
+     await loadVestaRecuentoCatalog(false,unit).catch(()=>{});
+    }
+    const catList=(vestaCatalogByUnit && Array.isArray(vestaCatalogByUnit[unit]))?vestaCatalogByUnit[unit]:[];
+    const exactMap=new Map(), normMap=new Map();
+    catList.forEach(c=>{
+     const rn=exactVName(c.descripcion||c.nombre_insumo||c.nombre||'');
+     const cd=String(c.codigo||c.codigo_preelaborado||'').trim();
+     if(!rn || !cd)return;
+     if(!exactMap.has(rn))exactMap.set(rn,cd);
+     const nn=normVName(rn);
+     if(nn && !normMap.has(nn))normMap.set(nn,cd);
+    });
+    const resolveCode=it=>{
+     const direct=String(it?.codigo||it?.codigo_insumo||it?.cod_insumo||it?.insumo_codigo||'').trim();
+     if(direct)return direct;
+     const ex=exactVName(it?.nombre_insumo||it?.insumo||'');
+     if(!ex || ex==='—')return '';
+     return exactMap.get(ex) || normMap.get(normVName(ex)) || '';
+    };
     const res=await vestaFetchForUnit(unit,'/planilla-recepcion/historial?page=1&limit=200');
     const json=await res.json().catch(()=>({}));
     if(!res.ok)continue;
@@ -25316,6 +25342,32 @@ async function aiExecuteTool(name,args={}){
      const items=Array.isArray(r.items)?r.items:[];
      if(insQ && !items.some(it=>String(it.nombre_insumo||it.insumo||'').toLocaleLowerCase('es').includes(insQ)))return;
      const diffs=items.filter(it=>it.cantidad_real!=null && Number(it.cantidad)!==Number(it.cantidad_real));
+     let cmdSinCodigo=0;
+     items.forEach(it=>{
+      const insName=String(it.nombre_insumo||it.insumo||'—').trim();
+      if(insQ && !insName.toLocaleLowerCase('es').includes(insQ))return;
+      const code=resolveCode(it);
+      const isDiff=it.cantidad_real!=null && Number(it.cantidad)!==Number(it.cantidad_real);
+      const rowObj={
+       Unidad:unit,
+       FechaRecepcion:String(r.fecha_recepcion||'').slice(0,10),
+       FechaDocumento:String(r.fecha_documento||'').slice(0,10),
+       Tipo:String(r.tipo_ingreso||''),
+       Documento:String(r.numero_documento||''),
+       Proveedor:prov,
+       Estado:String(r.estado||''),
+       Codigo:code||'SIN CODIGO',
+       Insumo:insName,
+       UnidadMedida:String(it.unidad_medida||it.unidad||''),
+       CantFacturada:it.cantidad!=null?Number(it.cantidad):'',
+       CantReal:it.cantidad_real!=null?Number(it.cantidad_real):'',
+       ConDiferencia:isDiff?'Sí':'No',
+       CategoriaAuditoria:catName||'Sin categorizar',
+       Observacion:meta.obs||''
+      };
+      itemRows.push(rowObj);
+      if(!code){cmdSinCodigo++;sinCodigoRows.push(rowObj);}
+     });
      rows.push({
       Unidad:unit,
       FechaRecepcion:String(fRaw).slice(0,10),
@@ -25323,6 +25375,7 @@ async function aiExecuteTool(name,args={}){
       Documento:String(r.numero_documento||''),
       Proveedor:prov,
       Items:items.length,
+      SinCodigo:cmdSinCodigo,
       ConDiferencia:diffs.length,
       DetalleItems:items.map(it=>`${it.nombre_insumo||it.insumo}: ${it.cantidad_real??it.cantidad} ${it.unidad_medida||''}`).join(' | ').slice(0,220),
       CategoriaAuditoria:catName||'Sin categorizar',
@@ -25331,12 +25384,23 @@ async function aiExecuteTool(name,args={}){
     });
    }catch(e){warnings.push(`Error en ${unit}: ${e.message||e}`);}
   }
+  const finalRows=onlyNoCode?sinCodigoRows:(includeItems?itemRows:rows);
   return {
-   label:`Planillas recepción (${units.join('+')})`,
-   sheetName:'Planillas_Recepcion',
-   excelName:`Planillas_Recepcion_${units.join('_')}`,
-   rows,
-   modelPayload:{rango:{desde:desde||'todos',hasta:hasta||'hoy'},unidades:units,total_planillas:rows.length,con_diferencias:rows.filter(r=>r.ConDiferencia>0).length,advertencias:warnings,planillas:rows.slice(0,100)}
+   label:onlyNoCode?`Artículos SIN CODIGO (${units.join('+')})`:`Planillas recepción (${units.join('+')})`,
+   sheetName:onlyNoCode?'Sin_Codigo':'Planillas_Recepcion',
+   excelName:onlyNoCode?`Planillas_Sin_Codigo_${units.join('_')}`:`Planillas_Recepcion_${units.join('_')}`,
+   rows:finalRows,
+   modelPayload:{
+    rango:{desde:desde||'todos',hasta:hasta||'hoy'},
+    unidades:units,
+    total_planillas:rows.length,
+    con_diferencias:rows.filter(r=>r.ConDiferencia>0).length,
+    total_items:itemRows.length,
+    total_items_sin_codigo:sinCodigoRows.length,
+    advertencias:warnings,
+    items_sin_codigo:sinCodigoRows.slice(0,150),
+    planillas:onlyNoCode?[]:rows.slice(0,80)
+   }
   };
  }
 
