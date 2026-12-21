@@ -15518,18 +15518,31 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
 
  const items=Array.isArray(r.items)?r.items:[];
  const planillaMarkKey=vestaCurrentDetailKey||getVestaRecordKey(r);
- const normVName=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
- const buildVCatMap=()=>{
-  const list=(typeof getVestaCatalogForUnit==='function')?getVestaCatalogForUnit(activeVestaUnit):[];
-  const m=new Map();
+ const unitKey=(typeof normalizeVestaUnit==='function')?normalizeVestaUnit(r._vestaUnit||activeVestaUnit):'HMS';
+ const exactVName=s=>String(s||'').replace(/\s+/g,' ').trim();
+ const normVName=s=>exactVName(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const buildVCatMaps=()=>{
+  const list=(typeof vestaCatalogByUnit==='object' && vestaCatalogByUnit && Array.isArray(vestaCatalogByUnit[unitKey]))
+   ? vestaCatalogByUnit[unitKey]
+   : [];
+  const exactMap=new Map();
+  const normMap=new Map();
   list.forEach(c=>{
-   const nm=normVName(c.descripcion||c.nombre_insumo||'');
-   const cd=String(c.codigo||'').trim();
-   if(nm && cd && !m.has(nm))m.set(nm,cd);
+   const rawNm=exactVName(c.descripcion||c.nombre_insumo||c.nombre||'');
+   const cd=String(c.codigo||c.codigo_preelaborado||'').trim();
+   if(!rawNm || !cd)return;
+   if(!exactMap.has(rawNm))exactMap.set(rawNm,cd);
+   const nNm=normVName(rawNm);
+   if(nNm && !normMap.has(nNm))normMap.set(nNm,cd);
   });
-  return m;
+  return {exactMap,normMap,size:exactMap.size};
  };
- const vCatByName=buildVCatMap();
+ const lookupVCatCode=(maps,name)=>{
+  const ex=exactVName(name);
+  if(!ex || ex==='—')return '';
+  return maps.exactMap.get(ex) || maps.normMap.get(normVName(ex)) || '';
+ };
+ const vCatMaps=buildVCatMaps();
  const renderCodeCell=rawCode=>rawCode
   ? `<span class="code">${esc(rawCode)}</span>`
   : '<span style="font-size:10.5px;font-weight:700;color:var(--warn)">SIN CODIGO</span>';
@@ -15539,7 +15552,7 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
      const mKey=getVestaItemMarkKey(planillaMarkKey,it,idx);
      const insumoName=it.nombre_insumo||it.insumo||'—';
      const directCode=String(it.codigo||it.codigo_insumo||it.cod_insumo||it.insumo_codigo||'').trim();
-     const rawCode=directCode || vCatByName.get(normVName(insumoName)) || '';
+     const rawCode=directCode || lookupVCatCode(vCatMaps,insumoName);
      return `
       <tr class="vDetItemRow" data-vitem-mark-key="${esc(mKey)}" data-vitem-name="${esc(insumoName)}" title="Clic/toque corto: Verde · Mantener presionado: Naranja">
        <td class="vDetCodeCell" data-vitem-direct-code="${esc(directCode)}" style="white-space:nowrap">${renderCodeCell(rawCode)}</td>
@@ -15551,17 +15564,16 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
      `;
     }).join('')
   : '<tr><td colspan="5" style="text-align:center;color:var(--muted)">Sin ítems detallados</td></tr>';
- if(items.length && !vCatByName.size && typeof loadVestaRecuentoCatalog==='function'){
-  const unitSnap=activeVestaUnit;
+ if(items.length && !vCatMaps.size && typeof loadVestaRecuentoCatalog==='function'){
   const keySnap=planillaMarkKey;
-  loadVestaRecuentoCatalog(false,unitSnap).then(()=>{
+  loadVestaRecuentoCatalog(false,unitKey).then(()=>{
    if((vestaCurrentDetailKey||'')!==keySnap)return;
-   const freshMap=buildVCatMap();
-   if(!freshMap.size)return;
+   const freshMaps=buildVCatMaps();
+   if(!freshMaps.size)return;
    $('vDetItemsRows')?.querySelectorAll('tr.vDetItemRow').forEach(tr=>{
     const td=tr.querySelector('td.vDetCodeCell');
     if(!td || td.dataset.vitemDirectCode)return;
-    const found=freshMap.get(normVName(tr.dataset.vitemName||''));
+    const found=lookupVCatCode(freshMaps,tr.dataset.vitemName||'');
     if(found)td.innerHTML=renderCodeCell(found);
    });
   }).catch(()=>{});
