@@ -326,8 +326,7 @@ input::placeholder{color:#9aa8ad}
 .cronoCuatSeg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
 .cronoCuatSeg button{border:0;background:transparent;color:var(--muted);padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;min-height:0;white-space:nowrap}
 .cronoCuatSeg button.active{background:var(--panel);color:var(--accent);box-shadow:0 1px 4px #26363d14}
-.cronoCalGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:14px}
-@media(max-width:980px){.cronoCalGrid{grid-template-columns:1fr}}
+.cronoCalGrid{display:grid;grid-template-columns:1fr;gap:16px;padding:14px}
 .cronoMonthCard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .cronoMonthTitle{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--panel2);border-bottom:1px solid var(--line);font:800 13.5px Manrope,sans-serif;color:var(--text)}
 .cronoMonthTitle small{font-size:11px;font-weight:700;color:var(--muted)}
@@ -3624,22 +3623,15 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
     </div>
    </div>
 
-   <!-- MODAL: CUADRO DE FRECUENCIAS, RIESGOS Y ÚLTIMO RECUENTO -->
+   <!-- MODAL: CUADRO DE FRECUENCIAS, RIESGOS Y REFERENCIAS -->
    <div id="cronoFreqModal" class="overlay">
     <div class="dialog wide">
      <button type="button" class="secondary closeDialog" data-close="cronoFreqModal">Cerrar</button>
      <h2>Frecuencias y matriz de riesgo</h2>
-     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-      <p style="margin:0">Definí la fecha del <strong>último recuento</strong> de cada categoría para proyectar el calendario.</p>
-      <div class="cronoUnitSeg" id="cronoUnitSeg" role="group" aria-label="Unidad de negocio">
-       <button type="button" class="active" data-crono-unit="HMS">HMS</button>
-       <button type="button" data-crono-unit="MWR">MWR</button>
-      </div>
-      <select id="cronoUnidad" hidden aria-hidden="true"><option value="HMS">HMS</option><option value="MWR">MWR</option></select>
-     </div>
+     <p style="margin:0 0 12px">Definí la fecha de <strong>Referencia</strong> de cada categoría para <strong>HMS</strong> y <strong>MWR</strong> (por ejemplo <code>01/01/2027</code> para planificar 2027 desde cero).</p>
      <div class="tablewrap" style="margin-top:0">
       <table class="cronoTabla">
-       <thead><tr><th>Categoría</th><th>Tipo</th><th class="cronoC">Exposición</th><th class="cronoC">Impacto</th><th class="cronoC">Riesgo</th><th class="cronoC">Frecuencia</th><th class="cronoC">Segmento</th><th class="cronoC">Último recuento</th><th class="cronoC">Próximo tentativo</th></tr></thead>
+       <thead><tr><th>Categoría</th><th>Tipo</th><th class="cronoC">Exposición</th><th class="cronoC">Impacto</th><th class="cronoC">Riesgo</th><th class="cronoC">Frecuencia</th><th class="cronoC">Seg.</th><th class="cronoC" style="color:#1e40af">Referencia HMS</th><th class="cronoC" style="color:#166534">Referencia MWR</th></tr></thead>
        <tbody id="cronoCuadroRows"></tbody>
       </table>
      </div>
@@ -13259,10 +13251,10 @@ function renderCronograma(){
  document.querySelectorAll('#cronoCuatSeg [data-crono-cuat]').forEach(b=>b.classList.toggle('active',Number(b.dataset.cronoCuat)===cuat));
  if($('cronoCalTitulo'))$('cronoCalTitulo').textContent=`Calendario de auditoría · ${cuatLabels[cuat]} ${anio}`;
 
- // Cuadro de frecuencias y matriz de riesgo (en modal)
+ // Cuadro de frecuencias y matriz de riesgo (vista unificada HMS y MWR)
  $('cronoCuadroRows').innerHTML=CRONO_CATEGORIAS.map(c=>{
-  const r=cronoRec(c.key,cronoState.unidad);
-  const prox=r.ultimo?(r.ajustes[1]||cronoSnapToRule(cronoAdd(r.ultimo,c.dias))):'';
+  const rH=cronoRec(c.key,'HMS');
+  const rM=cronoRec(c.key,'MWR');
   return `<tr>
    <td><strong>${esc(c.nombre)}</strong></td>
    <td style="font-size:12px;color:var(--muted);white-space:nowrap">${esc(c.tipo||'')}</td>
@@ -13271,8 +13263,8 @@ function renderCronograma(){
    <td class="cronoC"><span class="cronoRiesgo ${c.riesgo.toLowerCase()}">${c.riesgo}</span></td>
    <td class="cronoC">${c.dias} días</td>
    <td class="cronoC"><strong>${esc(c.segmento||'')}</strong></td>
-   <td class="cronoC"><input type="date" data-crono-ultimo="${c.key}" value="${esc(r.ultimo)}" max="${hoy}" aria-label="Último recuento de ${esc(c.nombre)}"></td>
-   <td class="cronoC">${prox?`${cronoFmt(prox)}${prox<hoy?' <span class="cronoRiesgo alto">VENCIDO</span>':''}`:'—'}</td>
+   <td class="cronoC"><input type="date" data-crono-ultimo="${c.key}" data-crono-unit="HMS" value="${esc(rH.ultimo)}" aria-label="Referencia HMS de ${esc(c.nombre)}"></td>
+   <td class="cronoC"><input type="date" data-crono-ultimo="${c.key}" data-crono-unit="MWR" value="${esc(rM.ultimo)}" aria-label="Referencia MWR de ${esc(c.nombre)}"></td>
   </tr>`;
  }).join('');
 
@@ -13482,16 +13474,13 @@ if($('cronoNewSaveBtn'))$('cronoNewSaveBtn').addEventListener('click',()=>{
 const onCronoChange=e=>{
  const t=e.target;
  if(t.dataset.cronoUltimo){
-  const r=cronoRec(t.dataset.cronoUltimo);
-  if(Object.keys(r.ajustes).length && !confirm('Al cambiar el último recuento se recalculan las fechas y se pierden los ajustes manuales de esta categoría. ¿Continuar?')){renderCronograma();return;}
-  cronoSet(t.dataset.cronoUltimo,t.value,{});
+  const u=t.dataset.cronoUnit||cronoState.unidad;
+  const r=cronoRec(t.dataset.cronoUltimo,u);
+  if(Object.keys(r.ajustes).length && !confirm(`Al cambiar la referencia (${u}) se recalculan las fechas y se pierden los ajustes manuales de esta categoría. ¿Continuar?`)){renderCronograma();return;}
+  cronoSet(t.dataset.cronoUltimo,t.value,{},u);
  }else if(t.dataset.cronoFecha){
   if(t.value)cronoMover(t.dataset.cronoFecha,Number(t.dataset.cronoN),t.value);
   else renderCronograma();
- }else if(t.id==='cronoUnidad'){
-  cronoState.unidad=t.value;
-  document.querySelectorAll('#cronoUnitSeg [data-crono-unit]').forEach(b=>b.classList.toggle('active',b.dataset.cronoUnit===t.value));
-  renderCronograma();
  }
 };
 $('viewPlanCronoWrap').addEventListener('change',onCronoChange);
