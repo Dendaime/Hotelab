@@ -326,39 +326,47 @@ input::placeholder{color:#9aa8ad}
 .cronoCuatSeg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
 .cronoCuatSeg button{border:0;background:transparent;color:var(--muted);padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;min-height:0;white-space:nowrap}
 .cronoCuatSeg button.active{background:var(--panel);color:var(--accent);box-shadow:0 1px 4px #26363d14}
-.cronoCalGrid{display:grid;grid-template-columns:1fr;gap:16px;padding:14px}
-.cronoMonthCard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.cronoMonthTitle{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--panel2);border-bottom:1px solid var(--line);font:800 13.5px Manrope,sans-serif;color:var(--text)}
-.cronoMonthTitle small{font-size:11px;font-weight:700;color:var(--muted)}
-.cronoDowRow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--panel);border-bottom:1px solid var(--line);text-align:center;font-size:10.5px;font-weight:800;color:var(--muted);padding:5px 0}
-.cronoDowRow span.wknd{color:var(--danger);opacity:.75}
-.cronoDaysGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line)}
-.cronoDayCell{background:var(--panel);min-height:84px;padding:4px;display:flex;flex-direction:column;gap:3px;position:relative;transition:background .12s,box-shadow .12s;min-width:0}
-.cronoDayCell.out{background:var(--panel2);opacity:.45}
-.cronoDayCell.weekend{background:color-mix(in srgb,var(--panel2) 65%,var(--panel))}
-.cronoDayCell.holiday{background:color-mix(in srgb,#dc2626 9%,var(--panel))}
-.cronoDayCell.today{box-shadow:inset 0 0 0 2px var(--accent)}
-.cronoDayCell.dragOver{background:color-mix(in srgb,var(--accent) 18%,var(--panel))!important;box-shadow:inset 0 0 0 2px var(--accent)!important}
+.cronoCalGrid{display:grid;grid-template-columns:1fr;gap:18px;padding:16px}
+.cronoMonthCard{background:var(--panel);border:1.5px solid #96b88e;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #26363d0b;display:flex;flex-direction:column}
+.cronoMonthTitle{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--panel);border-bottom:1.5px solid #96b88e;font:800 15px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.8px;color:#4f7a38}
+.cronoMonthTitle small{font-size:11px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--muted)}
+.cronoDowRow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#e6f0c8;border-bottom:1px solid #96b88e;text-align:center;font-size:11px;font-weight:800;color:#4f7a38;padding:7px 0;letter-spacing:.5px}
+.cronoDowRow span.wknd{color:#5e8c3e}
+.cronoDaysGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(96px,1fr);gap:1px;background:#c9dbb8;flex:1}
+.cronoDayCell{background:var(--panel);min-height:96px;padding:5px 6px;display:flex;flex-direction:column;gap:3px;position:relative;transition:background .12s,box-shadow .12s;min-width:0;box-sizing:border-box}
+.cronoDayCell.out{background:#f7faf4;opacity:.55}
+.cronoDayCell.weekend{background:#f4f8ef}
+.cronoDayCell.holiday{background:#fef2f2}
+.cronoDayCell.today{box-shadow:inset 0 0 0 2px #4f7a38}
+.cronoDayCell.dragOver{background:#dff0d8!important;box-shadow:inset 0 0 0 2px #4f7a38!important}
 .cronoDayTop{display:flex;align-items:center;justify-content:space-between;gap:2px}
-.cronoDayNum{font-size:11px;font-weight:700;color:var(--text);line-height:1.1}
-.cronoDayCell.weekend .cronoDayNum,.cronoDayCell.holiday .cronoDayNum{color:#b91c1c}
-.cronoHolLabel{font-size:9px;font-weight:700;color:#b91c1c;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
-.cronoDayChip{border:1px solid transparent;border-radius:6px;padding:3px 5px;font-size:9.5px;font-weight:700;line-height:1.2;text-align:left;cursor:grab;white-space:normal;overflow-wrap:anywhere;word-break:break-word;width:100%;min-height:0;display:block;box-sizing:border-box}
+.cronoDayNum{font-size:12px;font-weight:700;color:var(--text);line-height:1.1}
+.cronoDayCell.weekend .cronoDayNum{color:#5e8c3e}
+.cronoDayCell.holiday .cronoDayNum{color:#b91c1c}
+.cronoHolLabel{font-size:9.5px;font-weight:700;color:#b91c1c;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+.cronoDayChip{border:1px solid transparent;border-radius:6px;padding:3px 6px;font-size:10px;font-weight:700;line-height:1.2;text-align:left;cursor:grab;white-space:normal;overflow-wrap:anywhere;word-break:break-word;width:100%;min-height:0;display:block;box-sizing:border-box}
 .cronoDayChip:active{cursor:grabbing}
 .cronoDayChip.hms{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
 .cronoDayChip.mwr{background:#dcfce7;color:#166534;border-color:#86efac}
 .cronoDayChip.cm{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
 .cronoDayChip.manual{border-width:1.5px;border-style:solid;border-color:var(--accent)}
 .cronoDayChip.vencido{border-width:1.5px;border-style:dashed;border-color:var(--danger)}
-.cronoDayChip.ultimo{background:var(--panel2);color:var(--muted);border:1px dashed var(--line);cursor:default;font-weight:600}
+.cronoDayChip.ultimo{background:#f1f5f9;color:#475569;border:1px dashed #cbd5e1;cursor:default;font-weight:600}
 .cronoDayChip.custom{box-shadow:inset 3px 0 0 currentColor}
 .cronoLegendDot.hms{background:#2563eb}
 .cronoLegendDot.mwr{background:#16a34a}
 .cronoLegendDot.cm{background:#7c3aed}
 .cronoLegendDot.feriado{background:#b91c1c}
 .cronoRuleGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
-.cronoRuleDay{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);cursor:pointer;font-size:12px;font-weight:700;color:var(--text)}
-.cronoRuleDay input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.cronoRuleDay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);cursor:pointer;font-size:12px;font-weight:700;color:var(--text);margin:0;text-align:center}
+.cronoRuleDay input{width:16px;height:16px;accent-color:var(--accent);margin:0;flex:0 0 auto}
+html[data-theme="dark"] .cronoMonthCard{border-color:#4b6b45}
+html[data-theme="dark"] .cronoMonthTitle{border-bottom-color:#4b6b45;color:#a9d18e}
+html[data-theme="dark"] .cronoDowRow{background:#243322;border-bottom-color:#4b6b45;color:#b8db9f}
+html[data-theme="dark"] .cronoDaysGrid{background:#324232}
+html[data-theme="dark"] .cronoDayCell.out{background:#17211d}
+html[data-theme="dark"] .cronoDayCell.weekend{background:#1d2a24}
+html[data-theme="dark"] .cronoDayCell.holiday{background:#361f22}
 
 .plannerBoardWrap{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 18px;align-items:flex-start;min-height:460px;scroll-behavior:smooth}
 .plannerBucket{flex:0 0 320px;width:320px;background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:13px;display:flex;flex-direction:column;gap:10px;max-height:76vh;box-shadow:0 3px 12px #26363d08;transition:border-color .15s,background .15s}
@@ -13340,6 +13348,9 @@ function renderCronograma(){
     ${chips}
    </div>`);
   }
+  while(cells.length<42){
+   cells.push('<div class="cronoDayCell out"></div>');
+  }
   monthCards.push(`<div class="cronoMonthCard">
    <div class="cronoMonthTitle"><span>${CRONO_MESES[m]} ${anio}</span><small>${mCount?`${mCount} control${mCount>1?'es':''}`:'Sin controles'}</small></div>
    <div class="cronoDowRow"><span class="wknd">DO</span><span>LU</span><span>MA</span><span>MI</span><span>JU</span><span>VI</span><span class="wknd">SA</span></div>
@@ -13444,6 +13455,25 @@ if($('cronoRulesSaveBtn'))$('cronoRulesSaveBtn').addEventListener('click',()=>{
  if(!days.length){alert('Seleccioná al menos un día de la semana.');return;}
  cronoState.rules={allowedDays:days,skipHolidays:Boolean($('cronoRuleSkipHolidays')?.checked)};
  cronoSaveRules();
+ // Ajustar también fechas movidas manualmente que violen la nueva regla
+ ['HMS','MWR'].forEach(u=>{
+  CRONO_CATEGORIAS.forEach(c=>{
+   const k=`${u}|${c.key}`;
+   const r=cronoState.data[k];
+   if(!r || !r.ajustes)return;
+   let changed=false;
+   const nextAj={...r.ajustes};
+   Object.keys(nextAj).forEach(n=>{
+    const snapped=cronoSnapToRule(nextAj[n]);
+    if(snapped!==nextAj[n]){nextAj[n]=snapped;changed=true;}
+   });
+   if(changed){
+    cronoState.data[k]={...r,ajustes:nextAj,pendiente:true};
+    cronoPush(k);
+   }
+  });
+ });
+ cronoSaveLocal();
  hide('cronoRulesModal');
  renderCronograma();
 });
