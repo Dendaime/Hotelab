@@ -322,6 +322,40 @@ input::placeholder{color:#9aa8ad}
 .cronoVacio{position:absolute;top:20px;left:12px;font-size:12px;color:var(--muted)}
 #cronoTip{position:fixed;z-index:9999;background:#1f2d33;color:#fff;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700;pointer-events:none;white-space:nowrap;box-shadow:0 6px 18px #0005}
 #cronoTip[hidden]{display:none}
+/* Vista calendario cuatrimestral */
+.cronoCuatSeg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.cronoCuatSeg button{border:0;background:transparent;color:var(--muted);padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;min-height:0;white-space:nowrap}
+.cronoCuatSeg button.active{background:var(--panel);color:var(--accent);box-shadow:0 1px 4px #26363d14}
+.cronoCalGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:14px}
+@media(max-width:980px){.cronoCalGrid{grid-template-columns:1fr}}
+.cronoMonthCard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cronoMonthTitle{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--panel2);border-bottom:1px solid var(--line);font:800 13.5px Manrope,sans-serif;color:var(--text)}
+.cronoMonthTitle small{font-size:11px;font-weight:700;color:var(--muted)}
+.cronoDowRow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--panel);border-bottom:1px solid var(--line);text-align:center;font-size:10.5px;font-weight:800;color:var(--muted);padding:5px 0}
+.cronoDowRow span.wknd{color:var(--danger);opacity:.75}
+.cronoDaysGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line)}
+.cronoDayCell{background:var(--panel);min-height:76px;padding:4px;display:flex;flex-direction:column;gap:3px;position:relative;transition:background .12s,box-shadow .12s}
+.cronoDayCell.out{background:var(--panel2);opacity:.45}
+.cronoDayCell.weekend{background:color-mix(in srgb,var(--panel2) 65%,var(--panel))}
+.cronoDayCell.holiday{background:color-mix(in srgb,#dc2626 9%,var(--panel))}
+.cronoDayCell.overlap{background:color-mix(in srgb,#f59e0b 14%,var(--panel));box-shadow:inset 0 0 0 2px #d97706}
+.cronoDayCell.today{box-shadow:inset 0 0 0 2px var(--accent)}
+.cronoDayCell.dragOver{background:color-mix(in srgb,var(--accent) 18%,var(--panel))!important;box-shadow:inset 0 0 0 2px var(--accent)!important}
+.cronoDayTop{display:flex;align-items:center;justify-content:space-between;gap:2px}
+.cronoDayNum{font-size:11px;font-weight:700;color:var(--text);line-height:1.1}
+.cronoDayCell.weekend .cronoDayNum,.cronoDayCell.holiday .cronoDayNum{color:#b91c1c}
+.cronoOverlapBadge{font-size:9px;font-weight:800;background:#d97706;color:#fff;padding:1px 4px;border-radius:99px;line-height:1.2}
+.cronoHolLabel{font-size:9px;font-weight:700;color:#b91c1c;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cronoDayChip{border:1px solid transparent;border-radius:6px;padding:2px 4px;font-size:9.5px;font-weight:800;line-height:1.15;text-align:left;cursor:grab;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;min-height:0;display:block}
+.cronoDayChip:active{cursor:grabbing}
+.cronoDayChip.alto{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.cronoDayChip.medio{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.cronoDayChip.bajo{background:#dcfce7;color:#166534;border-color:#86efac}
+.cronoDayChip.manual{border:1.5px solid var(--accent)}
+.cronoDayChip.vencido{border:1.5px dashed var(--danger)}
+.cronoDayChip.ultimo{background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent);cursor:default}
+.cronoLegendDot.feriado{background:#b91c1c}
+.cronoLegendDot.overlap{background:#d97706}
 
 .plannerBoardWrap{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 18px;align-items:flex-start;min-height:460px;scroll-behavior:smooth}
 .plannerBucket{flex:0 0 320px;width:320px;background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:13px;display:flex;flex-direction:column;gap:10px;max-height:76vh;box-shadow:0 3px 12px #26363d08;transition:border-color .15s,background .15s}
@@ -3494,6 +3528,11 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
        <strong id="cronoAnio"></strong>
        <button type="button" class="secondary sm" id="cronoNextAnio" aria-label="Año siguiente">›</button>
       </div>
+      <div class="cronoCuatSeg" id="cronoCuatSeg" role="group" aria-label="Cuatrimestre">
+       <button type="button" class="active" data-crono-cuat="0">Ene – Abr</button>
+       <button type="button" data-crono-cuat="1">May – Ago</button>
+       <button type="button" data-crono-cuat="2">Sep – Dic</button>
+      </div>
      </div>
      <div class="cronoToolbarRight">
       <label class="cronoCascadaLabel" title="Al mover una fecha, desplazar también las siguientes de esa categoría">
@@ -3509,15 +3548,17 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
 
     <div class="cronoCard">
      <div class="cronoCardHead">
-      <h3>Calendario anual de recuentos</h3>
+      <h3 id="cronoCalTitulo">Calendario cuatrimestral de recuentos</h3>
       <div class="cronoLegend">
        <span class="cronoLegendItem"><span class="cronoLegendDot alto"></span>Alto</span>
        <span class="cronoLegendItem"><span class="cronoLegendDot medio"></span>Medio</span>
        <span class="cronoLegendItem"><span class="cronoLegendDot bajo"></span>Bajo</span>
-       <span style="color:var(--muted);font-weight:500">· Arrastrá las fechas para reprogramar</span>
+       <span class="cronoLegendItem"><span class="cronoLegendDot feriado"></span>Feriado AR</span>
+       <span class="cronoLegendItem"><span class="cronoLegendDot overlap"></span>Superposición</span>
+       <span style="color:var(--muted);font-weight:500">· Arrastrá cada control a otro día</span>
       </div>
      </div>
-     <div class="cronoScrollBody" id="cronoLinea"></div>
+     <div id="cronoLinea"></div>
     </div>
 
     <div class="cronoCard">
@@ -12921,11 +12962,62 @@ const CRONO_DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
 const cronoState={
  unidad:'HMS',
  anio:new Date().getMonth()===11?new Date().getFullYear()+1:new Date().getFullYear(),
+ cuat:new Date().getMonth()===11?0:Math.floor(new Date().getMonth()/4), // 0: Ene-Abr, 1: May-Ago, 2: Sep-Dic
  data:{},          // 'UNIDAD|categoria' -> {ultimo, ajustes:{n:fecha}, pendiente}
  loaded:false,
  loading:false,
  soloLocal:''
 };
+
+// Cálculo de Pascua (algoritmo de Gauss / Meeus) para feriados móviles de Argentina
+function cronoEasterDate(year){
+ const a=year%19, b=Math.floor(year/100), c=year%100;
+ const d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25);
+ const g=Math.floor((b-f+1)/3), h=(19*a+b-d-g+15)%30;
+ const i=Math.floor(c/4), k=c%4;
+ const l=(32+2*e+2*i-h-k)%7;
+ const m=Math.floor((a+11*h+22*l)/451);
+ const month=Math.floor((h+l-7*m+114)/31);
+ const day=((h+l-7*m+114)%31)+1;
+ return new Date(Date.UTC(year,month-1,day)).toISOString().slice(0,10);
+}
+
+function cronoGetFeriadosAR(year){
+ const map={};
+ const pad=n=>String(n).padStart(2,'0');
+ const add=(mm,dd,name)=>{map[`${year}-${pad(mm)}-${pad(dd)}`]=name;};
+ // Feriados inamovibles
+ add(1,1,'Año Nuevo');
+ add(3,24,'Día de la Memoria');
+ add(4,2,'Malvinas');
+ add(5,1,'Día del Trabajador');
+ add(5,25,'Revolución de Mayo');
+ add(6,20,'Paso a la Inmortalidad de Belgrano');
+ add(7,9,'Día de la Independencia');
+ add(12,8,'Inmaculada Concepción');
+ add(12,25,'Navidad');
+ // Feriados basados en Pascua (Carnaval, Jueves/Viernes Santo)
+ const easter=cronoEasterDate(year);
+ map[cronoAdd(easter,-48)]='Carnaval';
+ map[cronoAdd(easter,-47)]='Carnaval';
+ map[cronoAdd(easter,-3)]='Jueves Santo (no laborable)';
+ map[cronoAdd(easter,-2)]='Viernes Santo';
+ // Feriados trasladables principales (referencia 2025/2026/2027)
+ const movables={
+  2025:[[6,16,'Güemes'],[8,17,'San Martín'],[10,12,'Diversidad Cultural'],[11,24,'Soberanía Nacional']],
+  2026:[[6,15,'Güemes'],[8,17,'San Martín'],[10,12,'Diversidad Cultural'],[11,23,'Soberanía Nacional']],
+  2027:[[6,21,'Güemes'],[8,16,'San Martín'],[10,11,'Diversidad Cultural'],[11,22,'Soberanía Nacional']]
+ };
+ if(movables[year]){
+  movables[year].forEach(([mm,dd,nm])=>add(mm,dd,nm));
+ }else{
+  add(6,17,'Güemes');
+  add(8,17,'San Martín');
+  add(10,12,'Diversidad Cultural');
+  add(11,20,'Soberanía Nacional');
+ }
+ return map;
+}
 
 // Fechas como 'AAAA-MM-DD', calculadas en UTC para evitar corrimientos de zona horaria
 const cronoMs=iso=>Date.parse(iso+'T00:00:00Z');
@@ -13054,10 +13146,17 @@ function renderCronograma(){
  if(!cronoState.loaded){cronoLoad();return;}
  cronoRenderAviso();
  const anio=cronoState.anio, ini=`${anio}-01-01`, hoy=cronoHoy();
- const largo=cronoDiff(ini,`${anio+1}-01-01`);
- const x=iso=>cronoDiff(ini,iso)*CRONO_PX;
+ const cuat=Number(cronoState.cuat)||0;
+ const mStart=cuat*4;
+ const cuatLabels=['Ene – Abr','May – Ago','Sep – Dic'];
+ const cuatStartIso=new Date(Date.UTC(anio,mStart,1)).toISOString().slice(0,10);
+ const cuatEndIso=new Date(Date.UTC(anio,mStart+4,0)).toISOString().slice(0,10);
+ const feriados=cronoGetFeriadosAR(anio);
  $('cronoAnio').textContent=anio;
  $('cronoUnidad').value=cronoState.unidad;
+ document.querySelectorAll('#cronoUnitSeg [data-crono-unit]').forEach(b=>b.classList.toggle('active',b.dataset.cronoUnit===cronoState.unidad));
+ document.querySelectorAll('#cronoCuatSeg [data-crono-cuat]').forEach(b=>b.classList.toggle('active',Number(b.dataset.cronoCuat)===cuat));
+ if($('cronoCalTitulo'))$('cronoCalTitulo').textContent=`Calendario ${cuatLabels[cuat]} ${anio} · ${cronoState.unidad}`;
 
  $('cronoCuadroRows').innerHTML=CRONO_CATEGORIAS.map(c=>{
   const r=cronoRec(c.key);
@@ -13071,89 +13170,133 @@ function renderCronograma(){
   </tr>`;
  }).join('');
 
- const meses=CRONO_MESES.map((m,i)=>{
-  const desde=new Date(Date.UTC(anio,i,1)).toISOString().slice(0,10);
-  const dias=new Date(Date.UTC(anio,i+1,0)).getUTCDate();
-  return `<div class="cronoMes" style="left:${x(desde)}px;width:${dias*CRONO_PX}px">${m}</div>`;
- }).join('');
- const lineaHoy=hoy.startsWith(String(anio))?`<div class="cronoHoy" style="left:${x(hoy)}px" title="Hoy"></div>`:'';
-
- const filas=CRONO_CATEGORIAS.map(c=>{
+ // Agrupar controles tentativos y últimos recuentos por fecha
+ const allEvents=CRONO_CATEGORIAS.flatMap(c=>cronoFechas(c).filter(f=>f.fecha>=cuatStartIso && f.fecha<=cuatEndIso).map(f=>({...f,cat:c})));
+ const byDate={};
+ allEvents.forEach(ev=>{
+  if(!byDate[ev.fecha])byDate[ev.fecha]=[];
+  byDate[ev.fecha].push(ev);
+ });
+ const ultByDate={};
+ CRONO_CATEGORIAS.forEach(c=>{
   const r=cronoRec(c.key);
-  const fechas=cronoFechas(c).filter(f=>f.fecha>=ini);
-  let html=lineaHoy;
-  if(r.ultimo && r.ultimo.startsWith(String(anio)))html+=`<div class="cronoUltimo" style="left:${x(r.ultimo)}px" title="Último recuento: ${cronoFmt(r.ultimo)}">◆</div>`;
-  fechas.forEach(f=>{
-   const medio=(Math.max(x(f.prev),0)+x(f.fecha))/2;
-   if(x(f.fecha)-Math.max(x(f.prev),0)>=50)html+=`<span class="cronoGap ${cronoGapCls(f.gap,c.dias)}" style="left:${medio}px">${f.gap} d</span>`;
-   html+=`<button type="button" class="cronoPunto ${c.riesgo.toLowerCase()}${f.manual?' manual':''}${f.fecha<hoy?' vencido':''}" style="left:${x(f.fecha)}px" data-crono-key="${c.key}" data-crono-n="${f.n}" title="${esc(c.nombre)} · ${cronoFmt(f.fecha)} · ${f.gap} días desde el anterior">${f.fecha.slice(8)}/${f.fecha.slice(5,7)}</button>`;
-  });
-  if(!r.ultimo)html+='<span class="cronoVacio">Cargá el último recuento para generar las fechas</span>';
-  return `<div class="cronoFila"><div class="cronoNombre">${esc(c.nombre)}<small>cada ${c.dias} días</small></div><div class="cronoPista" style="width:${largo*CRONO_PX}px">${html}</div></div>`;
- }).join('');
- const scroll=$('cronoLinea').scrollLeft;
- $('cronoLinea').innerHTML=`<div class="cronoFila cronoCab"><div class="cronoNombre">Categoría</div><div class="cronoPista" style="width:${largo*CRONO_PX}px">${meses}</div></div>${filas}`;
- $('cronoLinea').scrollLeft=scroll;
+  if(r.ultimo && r.ultimo>=cuatStartIso && r.ultimo<=cuatEndIso){
+   if(!ultByDate[r.ultimo])ultByDate[r.ultimo]=[];
+   ultByDate[r.ultimo].push(c);
+  }
+ });
 
- const agenda=CRONO_CATEGORIAS.flatMap(c=>cronoFechas(c).filter(f=>f.fecha>=ini).map(f=>({...f,cat:c})))
-  .sort((a,b)=>a.fecha.localeCompare(b.fecha));
- $('cronoAgendaTitulo').textContent=`Agenda ${anio} · ${agenda.length} recuento(s) tentativo(s)`;
- $('cronoAgendaRows').innerHTML=agenda.map(f=>`<tr>
+ const pad=n=>String(n).padStart(2,'0');
+ const monthCards=[];
+ for(let m=mStart;m<mStart+4;m++){
+  const daysInMonth=new Date(Date.UTC(anio,m+1,0)).getUTCDate();
+  const firstDow=new Date(Date.UTC(anio,m,1)).getUTCDay(); // 0=Dom..6=Sáb
+  const mPrefix=`${anio}-${pad(m+1)}-`;
+  const mCount=allEvents.filter(e=>e.fecha.startsWith(mPrefix)).length;
+  const cells=[];
+  for(let b=0;b<firstDow;b++){
+   cells.push('<div class="cronoDayCell out"></div>');
+  }
+  for(let d=1;d<=daysInMonth;d++){
+   const iso=`${anio}-${pad(m+1)}-${pad(d)}`;
+   const dow=(firstDow+d-1)%7;
+   const isWknd=(dow===0||dow===6);
+   const hol=feriados[iso]||'';
+   const evs=byDate[iso]||[];
+   const ults=ultByDate[iso]||[];
+   const isOverlap=evs.length>1;
+   const cls=['cronoDayCell'];
+   if(isWknd)cls.push('weekend');
+   if(hol)cls.push('holiday');
+   if(isOverlap)cls.push('overlap');
+   if(iso===hoy)cls.push('today');
+   const chips=[
+    ...ults.map(c=>`<div class="cronoDayChip ultimo" title="Último recuento realizado: ${esc(c.nombre)}">◆ ${esc(c.nombre)}</div>`),
+    ...evs.map(ev=>`<button type="button" class="cronoDayChip ${ev.cat.riesgo.toLowerCase()}${ev.manual?' manual':''}${ev.fecha<hoy?' vencido':''}" draggable="true" data-crono-key="${ev.cat.key}" data-crono-n="${ev.n}" title="${esc(ev.cat.nombre)} · ${cronoFmt(ev.fecha)} · ${ev.gap} días desde el anterior (arrastrá para mover)">${esc(ev.cat.nombre)}</button>`)
+   ].join('');
+   cells.push(`<div class="${cls.join(' ')}" data-crono-date="${iso}">
+    <div class="cronoDayTop">
+     <span class="cronoDayNum">${d}</span>
+     ${isOverlap?`<span class="cronoOverlapBadge" title="${evs.length} controles superpuestos">⚠ ${evs.length}</span>`:''}
+    </div>
+    ${hol?`<div class="cronoHolLabel" title="Feriado Argentina: ${esc(hol)}">${esc(hol)}</div>`:''}
+    ${chips}
+   </div>`);
+  }
+  monthCards.push(`<div class="cronoMonthCard">
+   <div class="cronoMonthTitle"><span>${CRONO_MESES[m]} ${anio}</span><small>${mCount?`${mCount} control${mCount>1?'es':''}`:'Sin controles'}</small></div>
+   <div class="cronoDowRow"><span class="wknd">DO</span><span>LU</span><span>MA</span><span>MI</span><span>JU</span><span>VI</span><span class="wknd">SA</span></div>
+   <div class="cronoDaysGrid">${cells.join('')}</div>
+  </div>`);
+ }
+ $('cronoLinea').innerHTML=`<div class="cronoCalGrid">${monthCards.join('')}</div>`;
+
+ const agenda=allEvents.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+ const overlapsCount=Object.values(byDate).filter(arr=>arr.length>1).length;
+ $('cronoAgendaTitulo').textContent=`Agenda ${cuatLabels[cuat]} ${anio} · ${agenda.length} recuento(s)${overlapsCount?` · ${overlapsCount} día(s) con superposición`:''}`;
+ $('cronoAgendaRows').innerHTML=agenda.length?agenda.map(f=>{
+  const hol=feriados[f.fecha]||'';
+  const dup=(byDate[f.fecha]||[]).length>1;
+  return `<tr>
    <td><input type="date" data-crono-fecha="${f.cat.key}" data-crono-n="${f.n}" value="${f.fecha}" aria-label="Fecha de ${esc(f.cat.nombre)}"></td>
-   <td class="cronoC">${CRONO_DIAS[new Date(cronoMs(f.fecha)).getUTCDay()]}${cronoFinde(f.fecha)?' <span class="cronoRiesgo medio">FIN DE SEMANA</span>':''}</td>
-   <td>${esc(f.cat.nombre)}</td>
+   <td class="cronoC">${CRONO_DIAS[new Date(cronoMs(f.fecha)).getUTCDay()]}${cronoFinde(f.fecha)?' <span class="cronoRiesgo medio">FINDE</span>':''}${hol?` <span class="cronoRiesgo alto" title="${esc(hol)}">FERIADO</span>`:''}</td>
+   <td>${esc(f.cat.nombre)}${dup?' <span class="cronoOverlapBadge">SUPERPUESTO</span>':''}</td>
    <td class="cronoC"><span class="cronoGap static ${cronoGapCls(f.gap,f.cat.dias)}">${f.gap} d</span></td>
-  </tr>`).join('');
+  </tr>`;
+ }).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:18px">No hay recuentos programados en este cuatrimestre. Cargá las fechas en <strong>Frecuencias y riesgos</strong>.</td></tr>';
 }
 
-// Arrastre con mouse o dedo
-let cronoDrag=null;
-$('cronoLinea').addEventListener('pointerdown',e=>{
- const el=e.target.closest('.cronoPunto');
- if(!el||e.button!==0)return;
- const key=el.dataset.cronoKey, n=Number(el.dataset.cronoN);
- const cat=CRONO_CATEGORIAS.find(c=>c.key===key);
- const {fechas,i,min,max}=cronoLimites(cat,n);
- cronoDrag={el,key,n,min,max,x0:e.clientX,left0:parseFloat(el.style.left),orig:fechas[i].fecha,prev:fechas[i].prev,next:fechas[i+1]?.fecha,nueva:fechas[i].fecha};
- el.setPointerCapture(e.pointerId);
- el.classList.add('dragging');
+// Drag & drop de controles entre días del calendario cuatrimestral
+let cronoDragPayload=null;
+$('cronoLinea').addEventListener('dragstart',e=>{
+ const chip=e.target.closest('.cronoDayChip[data-crono-key]');
+ if(!chip)return;
+ cronoDragPayload={key:chip.dataset.cronoKey,n:Number(chip.dataset.cronoN)};
+ if(e.dataTransfer){
+  e.dataTransfer.effectAllowed='move';
+  e.dataTransfer.setData('text/plain',`${cronoDragPayload.key}|${cronoDragPayload.n}`);
+ }
+});
+$('cronoLinea').addEventListener('dragover',e=>{
+ const cell=e.target.closest('.cronoDayCell[data-crono-date]');
+ if(!cell || !cronoDragPayload)return;
  e.preventDefault();
+ if(!cell.classList.contains('dragOver')){
+  $('cronoLinea').querySelectorAll('.cronoDayCell.dragOver').forEach(x=>x.classList.remove('dragOver'));
+  cell.classList.add('dragOver');
+ }
 });
-$('cronoLinea').addEventListener('pointermove',e=>{
- const d=cronoDrag;
- if(!d)return;
- let nueva=cronoAdd(d.orig,Math.round((e.clientX-d.x0)/CRONO_PX));
- if(nueva<d.min)nueva=d.min;
- if(nueva>d.max)nueva=d.max;
- d.nueva=nueva;
- d.el.style.left=`${d.left0+cronoDiff(d.orig,nueva)*CRONO_PX}px`;
- const tip=$('cronoTip');
- const sigue=(!$('cronoCascada').checked && d.next)?` · ${cronoDiff(nueva,d.next)} d hasta el siguiente`:'';
- tip.textContent=`${cronoFmt(nueva)} · ${cronoDiff(d.prev,nueva)} d desde el anterior${sigue}`;
- tip.hidden=false;
- tip.style.left=`${Math.min(e.clientX+12,window.innerWidth-tip.offsetWidth-8)}px`;
- tip.style.top=`${e.clientY-44}px`;
+$('cronoLinea').addEventListener('dragleave',e=>{
+ const cell=e.target.closest('.cronoDayCell.dragOver');
+ if(cell && !cell.contains(e.relatedTarget))cell.classList.remove('dragOver');
 });
-function cronoFinDrag(cancelado){
- const d=cronoDrag;
- if(!d)return;
- cronoDrag=null;
- $('cronoTip').hidden=true;
- if(cancelado||d.nueva===d.orig)renderCronograma();
- else cronoMover(d.key,d.n,d.nueva);
-}
-$('cronoLinea').addEventListener('pointerup',()=>cronoFinDrag(false));
-$('cronoLinea').addEventListener('pointercancel',()=>cronoFinDrag(true));
+$('cronoLinea').addEventListener('drop',e=>{
+ const cell=e.target.closest('.cronoDayCell[data-crono-date]');
+ $('cronoLinea').querySelectorAll('.cronoDayCell.dragOver').forEach(x=>x.classList.remove('dragOver'));
+ if(!cell || !cronoDragPayload)return;
+ e.preventDefault();
+ const {key,n}=cronoDragPayload;
+ cronoDragPayload=null;
+ cronoMover(key,n,cell.dataset.cronoDate);
+});
+$('cronoLinea').addEventListener('dragend',()=>{
+ cronoDragPayload=null;
+ $('cronoLinea').querySelectorAll('.cronoDayCell.dragOver').forEach(x=>x.classList.remove('dragOver'));
+});
 // Teclado: flechas mueven 1 día, con Shift 7
 $('cronoLinea').addEventListener('keydown',e=>{
- const el=e.target.closest('.cronoPunto');
+ const el=e.target.closest('.cronoDayChip[data-crono-key]');
  if(!el||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;
  e.preventDefault();
  const key=el.dataset.cronoKey, n=Number(el.dataset.cronoN);
  const f=cronoFechas(CRONO_CATEGORIAS.find(c=>c.key===key)).find(v=>v.n===n);
- cronoMover(key,n,cronoAdd(f.fecha,(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?7:1)));
+ if(f)cronoMover(key,n,cronoAdd(f.fecha,(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?7:1)));
  $('cronoLinea').querySelector(`[data-crono-key="${key}"][data-crono-n="${n}"]`)?.focus();
 });
+document.querySelectorAll('#cronoCuatSeg [data-crono-cuat]').forEach(b=>b.addEventListener('click',()=>{
+ cronoState.cuat=Number(b.dataset.cronoCuat)||0;
+ renderCronograma();
+}));
 
 const onCronoChange=e=>{
  const t=e.target;
