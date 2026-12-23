@@ -326,10 +326,36 @@ input::placeholder{color:#9aa8ad}
 .cronoCuatSeg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
 .cronoCuatSeg button{border:0;background:transparent;color:var(--muted);padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;min-height:0;white-space:nowrap}
 .cronoCuatSeg button.active{background:var(--panel);color:var(--accent);box-shadow:0 1px 4px #26363d14}
-.cronoCalGrid{display:grid;grid-template-columns:1fr;gap:18px;padding:16px}
+.cronoCalGrid{display:grid;grid-template-columns:1fr;gap:14px;padding:14px}
+.cronoDeckWrap{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:stretch;overflow:hidden}
+@media(max-width:720px){.cronoDeckWrap{grid-template-columns:32px minmax(0,1fr) 32px;gap:6px}}
+.cronoEdgeZone{border:1.5px solid #c9dbb8;background:#f4f8ef;color:#4f7a38;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;padding:0;transition:background .15s,border-color .15s,color .15s,transform .15s;user-select:none}
+.cronoEdgeZone:hover{background:#e6f0c8;border-color:#4f7a38}
+.cronoEdgeZone.dragHover{background:#4f7a38!important;border-color:#4f7a38!important;color:#fff!important;transform:scale(1.03);box-shadow:0 4px 14px rgba(79,122,56,.35)}
 .cronoMonthCard{background:var(--panel);border:1.5px solid #96b88e;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #26363d0b;display:flex;flex-direction:column}
-.cronoMonthTitle{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--panel);border-bottom:1.5px solid #96b88e;font:800 15px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.8px;color:#4f7a38}
+@keyframes cronoSlideNext{from{opacity:.25;transform:translateX(36px) scale(.985)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes cronoSlidePrev{from{opacity:.25;transform:translateX(-36px) scale(.985)}to{opacity:1;transform:translateX(0) scale(1)}}
+.cronoMonthCard.animNext{animation:cronoSlideNext .32s cubic-bezier(.22,.61,.36,1)}
+.cronoMonthCard.animPrev{animation:cronoSlidePrev .32s cubic-bezier(.22,.61,.36,1)}
+.cronoMonthTitle{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--panel);border-bottom:1.5px solid #96b88e;font:800 15px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.8px;color:#4f7a38}
+.cronoMonthTitleLeft{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cronoMonthLegend{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;text-transform:none;letter-spacing:0}
+.cronoUnitRef{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;line-height:1.2;border:1px solid transparent}
+.cronoUnitRef.hms{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+.cronoUnitRef.mwr{background:#dcfce7;color:#166534;border-color:#86efac}
+.cronoUnitRefDot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.cronoUnitRef.hms .cronoUnitRefDot{background:#2563eb}
+.cronoUnitRef.mwr .cronoUnitRefDot{background:#16a34a}
+.cronoMonthTitleRight{display:flex;align-items:center;gap:10px}
 .cronoMonthTitle small{font-size:11px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--muted)}
+.cronoMonthDots{display:flex;align-items:center;justify-content:center;gap:6px;padding:2px 0 4px}
+.cronoMonthDot{border:1px solid #c9dbb8;background:var(--panel);color:#4f7a38;border-radius:99px;padding:4px 12px;font-size:11.5px;font-weight:700;cursor:pointer;min-height:0;transition:all .15s}
+.cronoMonthDot:hover{background:#e6f0c8}
+.cronoMonthDot.active{background:#4f7a38;border-color:#4f7a38;color:#fff}
+html[data-theme="dark"] .cronoEdgeZone{background:#1d2a24;border-color:#4b6b45;color:#b8db9f}
+html[data-theme="dark"] .cronoEdgeZone:hover{background:#243322;border-color:#7ca86e}
+html[data-theme="dark"] .cronoMonthDot{border-color:#4b6b45;color:#b8db9f}
+html[data-theme="dark"] .cronoMonthDot.active{background:#4f7a38;color:#fff}
 .cronoDowRow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#e6f0c8;border-bottom:1px solid #96b88e;text-align:center;font-size:11px;font-weight:800;color:#4f7a38;padding:7px 0;letter-spacing:.5px}
 .cronoDowRow span.wknd{color:#5e8c3e}
 .cronoDaysGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(96px,1fr);gap:1px;background:#c9dbb8;flex:1}
@@ -13045,6 +13071,8 @@ const cronoState={
  unidad:'HMS',
  anio:new Date().getMonth()===11?new Date().getFullYear()+1:new Date().getFullYear(),
  cuat:new Date().getMonth()===11?0:Math.floor(new Date().getMonth()/4), // 0: Ene-Abr, 1: May-Ago, 2: Sep-Dic
+ mes:new Date().getMonth()===11?0:new Date().getMonth(), // 0..11
+ animDir:'',
  data:{},          // 'UNIDAD|categoria' -> {ultimo, ajustes:{n:fecha}, pendiente}
  rules:cronoLoadRules(),
  customEvents:cronoLoadCustom(), // [{id,unidad,title,date,notes}]
@@ -13300,8 +13328,12 @@ function renderCronograma(){
  });
 
  const pad=n=>String(n).padStart(2,'0');
- const monthCards=[];
- for(let m=mStart;m<mStart+4;m++){
+ const activeMes=(cronoState.mes>=mStart && cronoState.mes<mStart+4)?cronoState.mes:mStart;
+ cronoState.mes=activeMes;
+ const animCls=cronoState.animDir==='next'?' animNext':(cronoState.animDir==='prev'?' animPrev':'');
+ cronoState.animDir='';
+
+ const buildMonthCard=(m)=>{
   const daysInMonth=new Date(Date.UTC(anio,m+1,0)).getUTCDate();
   const firstDow=new Date(Date.UTC(anio,m,1)).getUTCDay(); // 0=Dom..6=Sáb
   const mPrefix=`${anio}-${pad(m+1)}-`;
@@ -13340,17 +13372,60 @@ function renderCronograma(){
   while(cells.length<42){
    cells.push('<div class="cronoDayCell out"></div>');
   }
-  monthCards.push(`<div class="cronoMonthCard">
-   <div class="cronoMonthTitle"><span>${CRONO_MESES[m]} ${anio}</span><small>${mCount?`${mCount} control${mCount>1?'es':''}`:'Sin controles'}</small></div>
+  return `<div class="cronoMonthCard${animCls}">
+   <div class="cronoMonthTitle">
+    <div class="cronoMonthTitleLeft">
+     <div class="cronoMonthLegend">
+      <span class="cronoUnitRef hms"><span class="cronoUnitRefDot"></span>Hotel Manantial del Silencio</span>
+      <span class="cronoUnitRef mwr"><span class="cronoUnitRefDot"></span>Maimará Wine Resort</span>
+     </div>
+    </div>
+    <div class="cronoMonthTitleRight">
+     <span>${CRONO_MESES[m]} ${anio}</span>
+     <small>${mCount?`${mCount} control${mCount>1?'es':''}`:'Sin controles'}</small>
+    </div>
+   </div>
    <div class="cronoDowRow"><span class="wknd">DO</span><span>LU</span><span>MA</span><span>MI</span><span>JU</span><span>VI</span><span class="wknd">SA</span></div>
    <div class="cronoDaysGrid">${cells.join('')}</div>
-  </div>`);
+  </div>`;
+ };
+
+ const dots=[];
+ for(let m=mStart;m<mStart+4;m++){
+  dots.push(`<button type="button" class="cronoMonthDot${m===activeMes?' active':''}" data-crono-goto-mes="${m}">${CRONO_MESES[m]}</button>`);
  }
- $('cronoLinea').innerHTML=`<div class="cronoCalGrid">${monthCards.join('')}</div>`;
+ $('cronoLinea').innerHTML=`<div class="cronoCalGrid">
+  <div class="cronoDeckWrap">
+   <button type="button" class="cronoEdgeZone" data-crono-step="-1" title="Mes anterior (también podés arrastrar un control acá)">‹</button>
+   ${buildMonthCard(activeMes)}
+   <button type="button" class="cronoEdgeZone" data-crono-step="1" title="Mes siguiente (también podés arrastrar un control acá)">›</button>
+  </div>
+  <div class="cronoMonthDots">${dots.join('')}</div>
+ </div>`;
 }
 
-// Drag & drop de controles entre días del calendario cuatrimestral
+function cronoStepMes(delta){
+ let m=Number(cronoState.mes)||0;
+ let y=Number(cronoState.anio)||new Date().getFullYear();
+ m+=delta;
+ if(m<0){m=11;y--;}
+ else if(m>11){m=0;y++;}
+ cronoState.anio=y;
+ cronoState.mes=m;
+ cronoState.cuat=Math.floor(m/4);
+ cronoState.animDir=delta>0?'next':'prev';
+ renderCronograma();
+}
+
+// Drag & drop de controles entre días del calendario y entre meses
 let cronoDragPayload=null;
+let cronoEdgeTimer=null;
+let cronoEdgeActiveBtn=null;
+function cronoClearEdgeHover(){
+ if(cronoEdgeTimer){clearTimeout(cronoEdgeTimer);cronoEdgeTimer=null;}
+ cronoEdgeActiveBtn=null;
+ $('cronoLinea').querySelectorAll('.cronoEdgeZone.dragHover').forEach(x=>x.classList.remove('dragHover'));
+}
 $('cronoLinea').addEventListener('dragstart',e=>{
  const customChip=e.target.closest('.cronoDayChip[data-crono-custom-id]');
  if(customChip){
@@ -13367,8 +13442,25 @@ $('cronoLinea').addEventListener('dragstart',e=>{
  }
 });
 $('cronoLinea').addEventListener('dragover',e=>{
+ if(!cronoDragPayload)return;
+ const edge=e.target.closest('.cronoEdgeZone[data-crono-step]');
+ if(edge){
+  e.preventDefault();
+  if(cronoEdgeActiveBtn!==edge){
+   cronoClearEdgeHover();
+   cronoEdgeActiveBtn=edge;
+   edge.classList.add('dragHover');
+   const step=Number(edge.dataset.cronoStep)||1;
+   cronoEdgeTimer=setTimeout(()=>{
+    cronoClearEdgeHover();
+    cronoStepMes(step);
+   },450);
+  }
+  return;
+ }
+ cronoClearEdgeHover();
  const cell=e.target.closest('.cronoDayCell[data-crono-date]');
- if(!cell || !cronoDragPayload)return;
+ if(!cell)return;
  e.preventDefault();
  if(!cell.classList.contains('dragOver')){
   $('cronoLinea').querySelectorAll('.cronoDayCell.dragOver').forEach(x=>x.classList.remove('dragOver'));
@@ -13376,10 +13468,13 @@ $('cronoLinea').addEventListener('dragover',e=>{
  }
 });
 $('cronoLinea').addEventListener('dragleave',e=>{
+ const edge=e.target.closest('.cronoEdgeZone.dragHover');
+ if(edge && !edge.contains(e.relatedTarget))cronoClearEdgeHover();
  const cell=e.target.closest('.cronoDayCell.dragOver');
  if(cell && !cell.contains(e.relatedTarget))cell.classList.remove('dragOver');
 });
 $('cronoLinea').addEventListener('drop',e=>{
+ cronoClearEdgeHover();
  const cell=e.target.closest('.cronoDayCell[data-crono-date]');
  $('cronoLinea').querySelectorAll('.cronoDayCell.dragOver').forEach(x=>x.classList.remove('dragOver'));
  if(!cell || !cronoDragPayload)return;
@@ -13394,11 +13489,24 @@ $('cronoLinea').addEventListener('drop',e=>{
  cronoMover(payload.key,payload.n,cell.dataset.cronoDate,payload.unit);
 });
 $('cronoLinea').addEventListener('dragend',()=>{
+ cronoClearEdgeHover();
  cronoDragPayload=null;
  $('cronoLinea').querySelectorAll('.cronoDayCell.dragOver').forEach(x=>x.classList.remove('dragOver'));
 });
-// Clic en visita puntual para eliminarla
+// Navegación de meses + clic en visita puntual para eliminarla
 $('cronoLinea').addEventListener('click',e=>{
+ const stepBtn=e.target.closest('[data-crono-step]');
+ if(stepBtn){cronoStepMes(Number(stepBtn.dataset.cronoStep)||1);return;}
+ const dotBtn=e.target.closest('[data-crono-goto-mes]');
+ if(dotBtn){
+  const target=Number(dotBtn.dataset.cronoGotoMes)||0;
+  if(target!==cronoState.mes){
+   cronoState.animDir=target>cronoState.mes?'next':'prev';
+   cronoState.mes=target;
+   renderCronograma();
+  }
+  return;
+ }
  const customChip=e.target.closest('.cronoDayChip[data-crono-custom-id]');
  if(!customChip)return;
  const id=customChip.dataset.cronoCustomId;
@@ -13421,7 +13529,12 @@ $('cronoLinea').addEventListener('keydown',e=>{
  $('cronoLinea').querySelector(`[data-crono-unit="${u}"][data-crono-key="${key}"][data-crono-n="${n}"]`)?.focus();
 });
 document.querySelectorAll('#cronoCuatSeg [data-crono-cuat]').forEach(b=>b.addEventListener('click',()=>{
- cronoState.cuat=Number(b.dataset.cronoCuat)||0;
+ const nextCuat=Number(b.dataset.cronoCuat)||0;
+ if(nextCuat!==cronoState.cuat){
+  cronoState.animDir=nextCuat>cronoState.cuat?'next':'prev';
+  cronoState.cuat=nextCuat;
+  cronoState.mes=nextCuat*4;
+ }
  renderCronograma();
 }));
 
