@@ -3919,6 +3919,10 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
     <input type="checkbox" id="recExpShowRef" checked style="width:16px;height:16px;accent-color:var(--accent)">
     <span>Mostrar diferencias con referencia</span>
    </label>
+   <label id="recExpShowParcialesWrap" style="display:flex;align-items:center;gap:9px;margin:0;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text)">
+    <input type="checkbox" id="recExpShowParciales" checked style="width:16px;height:16px;accent-color:var(--accent)">
+    <span>Mostrar parciales</span>
+   </label>
    <label style="display:flex;align-items:center;gap:9px;margin:0;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text)">
     <input type="checkbox" id="recExpOnlyCounted" style="width:16px;height:16px;accent-color:var(--accent)">
     <span>Exportar sólo recontados</span>
@@ -8874,6 +8878,7 @@ function generateExcelForSingleRecuento(rec,items,refRec=null,refItems=null,opts
   return;
  }
  const showRef=opts.showRef!==false;
+ const showParciales=opts.showParciales!==false;
  const onlyCounted=Boolean(opts.onlyCounted);
  const sortBy=opts.sortBy==='codigo'?'codigo':'descripcion';
  const isDecomiso=isDecomisoRecuento(rec);
@@ -8890,6 +8895,19 @@ function generateExcelForSingleRecuento(rec,items,refRec=null,refItems=null,opts
  }
 
  const wb=XLSX.utils.book_new();
+
+ const resumenColsHeader=[
+  'Código','Descripción','Categoría','Cantidad Total',
+  ...(hasRef?['Cant. Referencia','Diferencia']:[]),
+  ...(showParciales?['Cant. Parciales']:[]),
+  'Es Pre-alta','Estado Pre-alta','Descripción Original (Pre-alta)'
+ ];
+ const resumenColsWidths=[
+  {wch:18},{wch:44},{wch:24},{wch:15},
+  ...(hasRef?[{wch:16},{wch:14}]:[]),
+  ...(showParciales?[{wch:14}]:[]),
+  {wch:12},{wch:18},{wch:38}
+ ];
 
  const resumenHeader=isDecomiso?[
   ['Reporte de decomiso de bienes de uso'],
@@ -8910,9 +8928,7 @@ function generateExcelForSingleRecuento(rec,items,refRec=null,refItems=null,opts
   ['Fecha de cierre:',rec.cerrado_en?formatDate(rec.cerrado_en):'—'],
   ...(hasRef?[['Recuento de referencia:',refRec.nombre]]:[]),
   [],
-  hasRef
-   ? ['Código','Descripción','Categoría','Cantidad Total','Cant. Referencia','Diferencia','Cant. Parciales','Es Pre-alta','Estado Pre-alta','Descripción Original (Pre-alta)']
-   : ['Código','Descripción','Categoría','Cantidad Total','Cant. Parciales','Es Pre-alta','Estado Pre-alta','Descripción Original (Pre-alta)']
+  resumenColsHeader
  ];
 
  const resumenBody=isDecomiso
@@ -8922,23 +8938,13 @@ function generateExcelForSingleRecuento(rec,items,refRec=null,refItems=null,opts
      it.categoria,
      it.total
     ])
-  : summaryItems.map(it=>hasRef?[
+  : summaryItems.map(it=>[
      it.codigo,
      it.descripcion,
      it.categoria,
      it.total,
-     it.refTotal,
-     it.diff,
-     it.parciales.length,
-     it.esPrealta,
-     it.estadoPrealta,
-     it.esPrealta==='Sí'?(it.descripcionOriginal||''):''
-    ]:[
-     it.codigo,
-     it.descripcion,
-     it.categoria,
-     it.total,
-     it.parciales.length,
+     ...(hasRef?[it.refTotal,it.diff]:[]),
+     ...(showParciales?[it.parciales.length]:[]),
      it.esPrealta,
      it.estadoPrealta,
      it.esPrealta==='Sí'?(it.descripcionOriginal||''):''
@@ -8947,12 +8953,10 @@ function generateExcelForSingleRecuento(rec,items,refRec=null,refItems=null,opts
  const wsResumen=XLSX.utils.aoa_to_sheet([...resumenHeader,...resumenBody]);
  wsResumen['!cols']=isDecomiso
   ? [{wch:18},{wch:46},{wch:26},{wch:14}]
-  : (hasRef
-   ? [{wch:18},{wch:44},{wch:24},{wch:15},{wch:16},{wch:14},{wch:14},{wch:12},{wch:18},{wch:38}]
-   : [{wch:18},{wch:44},{wch:24},{wch:16},{wch:15},{wch:13},{wch:18},{wch:40}]);
+  : resumenColsWidths;
  XLSX.utils.book_append_sheet(wb,wsResumen,'Resumen');
 
- if(!isDecomiso){
+ if(!isDecomiso && showParciales){
   const detalleHeader=[
    ['Reporte de recuento físico · Detalle de parciales'],
    ['Recuento:',rec.nombre],
@@ -9098,6 +9102,7 @@ function generateSignablePdfReport({tituloReporte='Reporte de recuento físico',
 
 function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null,opts={}){
  const showRef=opts.showRef!==false;
+ const showParciales=opts.showParciales!==false;
  const onlyCounted=Boolean(opts.onlyCounted);
  const sortBy=opts.sortBy==='codigo'?'codigo':'descripcion';
  const isDecomiso=isDecomisoRecuento(rec);
@@ -9119,21 +9124,41 @@ function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null,opts={
      it.categoria,
      formatQty(it.total)
     ])
-  : summaryItems.map(it=>hasRef?[
+  : summaryItems.map(it=>[
      it.codigo,
      it.descripcion,
      it.categoria,
-     String(it.parciales.length),
+     ...(showParciales?[String(it.parciales.length)]:[]),
      formatQty(it.total),
-     formatQty(it.refTotal),
-     (it.diff>0?'+':'')+formatQty(it.diff)
-    ]:[
-     it.codigo,
-     it.descripcion,
-     it.categoria,
-     String(it.parciales.length),
-     formatQty(it.total)
+     ...(hasRef?[formatQty(it.refTotal),(it.diff>0?'+':'')+formatQty(it.diff)]:[])
     ]);
+
+ const pdfCols=isDecomiso
+  ? ['Código','Descripción','Categoría','Cantidad']
+  : [
+     'Código','Descripción','Categoría',
+     ...(showParciales?[hasRef?'Parc.':'Parciales']:[]),
+     hasRef?'Total':'Cantidad Total',
+     ...(hasRef?['Ref.','Dif.']:[])
+    ];
+ const pdfColStyles={};
+ if(isDecomiso){
+  pdfColStyles[0]={cellWidth:28,fontStyle:'bold'};
+  pdfColStyles[1]={cellWidth:'auto'};
+  pdfColStyles[2]={cellWidth:44};
+  pdfColStyles[3]={cellWidth:24,halign:'right',fontStyle:'bold'};
+ }else{
+  let ci=0;
+  pdfColStyles[ci++]={cellWidth:hasRef?24:28,fontStyle:'bold'};
+  pdfColStyles[ci++]={cellWidth:'auto'};
+  pdfColStyles[ci++]={cellWidth:hasRef?32:38};
+  if(showParciales)pdfColStyles[ci++]={cellWidth:hasRef?12:18,halign:'center'};
+  pdfColStyles[ci++]={cellWidth:hasRef?18:26,halign:'right',fontStyle:'bold'};
+  if(hasRef){
+   pdfColStyles[ci++]={cellWidth:18,halign:'right'};
+   pdfColStyles[ci++]={cellWidth:18,halign:'right',fontStyle:'bold'};
+  }
+ }
 
  const safeName=rec.nombre
   .replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ _-]/g,'')
@@ -9147,32 +9172,9 @@ function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null,opts={
   auditores:rec.responsable||'—',
   fechaCreacion:formatDate(rec.creado_en),
   estadoTexto:rec.estado.toUpperCase(),
-  headColumns:isDecomiso
-   ? ['Código','Descripción','Categoría','Cantidad']
-   : (hasRef
-    ? ['Código','Descripción','Categoría','Parc.','Total','Ref.','Dif.']
-    : ['Código','Descripción','Categoría','Parciales','Cantidad Total']),
+  headColumns:pdfCols,
   bodyRows,
-  columnStyles:isDecomiso?{
-   0:{cellWidth:28,fontStyle:'bold'},
-   1:{cellWidth:'auto'},
-   2:{cellWidth:44},
-   3:{cellWidth:24,halign:'right',fontStyle:'bold'}
-  }:(hasRef?{
-   0:{cellWidth:24,fontStyle:'bold'},
-   1:{cellWidth:'auto'},
-   2:{cellWidth:32},
-   3:{cellWidth:12,halign:'center'},
-   4:{cellWidth:18,halign:'right',fontStyle:'bold'},
-   5:{cellWidth:18,halign:'right'},
-   6:{cellWidth:18,halign:'right',fontStyle:'bold'}
-  }:{
-   0:{cellWidth:28,fontStyle:'bold'},
-   1:{cellWidth:'auto'},
-   2:{cellWidth:38},
-   3:{cellWidth:18,halign:'center'},
-   4:{cellWidth:26,halign:'right',fontStyle:'bold'}
-  }),
+  columnStyles:pdfColStyles,
   fileName:`${isDecomiso?'Decomiso':'Reporte'}_${safeName}.pdf`
  });
 }
@@ -9186,11 +9188,12 @@ function loadRecExportOpts(){
   const parsed=raw?JSON.parse(raw):null;
   return {
    showRef:parsed?.showRef!==false,
+   showParciales:parsed?.showParciales!==false,
    onlyCounted:Boolean(parsed?.onlyCounted),
    sortBy:parsed?.sortBy==='codigo'?'codigo':'descripcion'
   };
  }catch{
-  return {showRef:true,onlyCounted:false,sortBy:'descripcion'};
+  return {showRef:true,showParciales:true,onlyCounted:false,sortBy:'descripcion'};
  }
 }
 
@@ -9207,6 +9210,8 @@ function openRecuentoExportModal(rec,format,triggerBtn=null){
  if($('recExportSub'))$('recExportSub').textContent=`${rec.nombre||'Recuento'} · Elegí qué opciones aplicar al archivo.`;
  if($('recExpShowRefWrap'))$('recExpShowRefWrap').hidden=isDec;
  if($('recExpShowRef'))$('recExpShowRef').checked=isDec?false:opts.showRef;
+ if($('recExpShowParcialesWrap'))$('recExpShowParcialesWrap').hidden=isDec;
+ if($('recExpShowParciales'))$('recExpShowParciales').checked=isDec?false:opts.showParciales;
  if($('recExpOnlyCounted'))$('recExpOnlyCounted').checked=opts.onlyCounted;
  if($('recExpSortBy'))$('recExpSortBy').value=opts.sortBy;
  if($('recExpConfirmBtn'))$('recExpConfirmBtn').textContent=format==='pdf'?'Exportar PDF':'Exportar Excel';
@@ -12831,10 +12836,16 @@ if($('recExpConfirmBtn'))$('recExpConfirmBtn').addEventListener('click',async()=
  const isDec=isDecomisoRecuento(rec);
  const opts={
   showRef:isDec?false:Boolean($('recExpShowRef')?.checked),
+  showParciales:isDec?false:Boolean($('recExpShowParciales')?.checked),
   onlyCounted:Boolean($('recExpOnlyCounted')?.checked),
   sortBy:$('recExpSortBy')?.value==='codigo'?'codigo':'descripcion'
  };
- saveRecExportOpts({showRef:Boolean($('recExpShowRef')?.checked),onlyCounted:opts.onlyCounted,sortBy:opts.sortBy});
+ saveRecExportOpts({
+  showRef:Boolean($('recExpShowRef')?.checked),
+  showParciales:Boolean($('recExpShowParciales')?.checked),
+  onlyCounted:opts.onlyCounted,
+  sortBy:opts.sortBy
+ });
  hide('recExportModal');
  const confirmBtn=$('recExpConfirmBtn');
  if(triggerBtn)triggerBtn.disabled=true;
