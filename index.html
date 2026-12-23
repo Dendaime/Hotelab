@@ -3633,13 +3633,13 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
 
    <!-- MODAL: CUADRO DE FRECUENCIAS, RIESGOS Y REFERENCIAS -->
    <div id="cronoFreqModal" class="overlay">
-    <div class="dialog wide">
+    <div class="dialog wide" style="max-width:min(1260px,96vw);width:96vw">
      <button type="button" class="secondary closeDialog" data-close="cronoFreqModal">Cerrar</button>
      <h2>Frecuencias y matriz de riesgo</h2>
      <p style="margin:0 0 12px">Definí la fecha de <strong>Referencia</strong> de cada categoría para <strong>HMS</strong> y <strong>MWR</strong> (por ejemplo <code>01/01/2027</code> para planificar 2027 desde cero).</p>
-     <div class="tablewrap" style="margin-top:0">
-      <table class="cronoTabla">
-       <thead><tr><th>Categoría</th><th>Tipo</th><th class="cronoC">Exposición</th><th class="cronoC">Impacto</th><th class="cronoC">Riesgo</th><th class="cronoC">Frecuencia</th><th class="cronoC">Seg.</th><th class="cronoC" style="color:#1e40af">Referencia HMS</th><th class="cronoC" style="color:#166534">Referencia MWR</th></tr></thead>
+     <div class="tablewrap" style="margin-top:0;overflow-x:auto">
+      <table class="cronoTabla" style="font-size:12px;min-width:0;width:100%">
+       <thead><tr><th style="padding:7px 8px">Categoría</th><th style="padding:7px 8px">Tipo</th><th class="cronoC" style="padding:7px 6px">Exposición</th><th class="cronoC" style="padding:7px 6px">Impacto</th><th class="cronoC" style="padding:7px 6px">Riesgo</th><th class="cronoC" style="padding:7px 6px">Frec.</th><th class="cronoC" style="padding:7px 6px">Seg.</th><th class="cronoC" style="padding:7px 6px;color:#1e40af">Ref. HMS</th><th class="cronoC" style="padding:7px 6px;color:#166534">Ref. MWR</th></tr></thead>
        <tbody id="cronoCuadroRows"></tbody>
       </table>
      </div>
@@ -13264,15 +13264,15 @@ function renderCronograma(){
   const rH=cronoRec(c.key,'HMS');
   const rM=cronoRec(c.key,'MWR');
   return `<tr>
-   <td><strong>${esc(c.nombre)}</strong></td>
-   <td style="font-size:12px;color:var(--muted);white-space:nowrap">${esc(c.tipo||'')}</td>
-   <td class="cronoC">${esc(c.rotacion)}</td>
-   <td class="cronoC">${esc(c.valor)}</td>
-   <td class="cronoC"><span class="cronoRiesgo ${c.riesgo.toLowerCase()}">${c.riesgo}</span></td>
-   <td class="cronoC">${c.dias} días</td>
-   <td class="cronoC"><strong>${esc(c.segmento||'')}</strong></td>
-   <td class="cronoC"><input type="date" data-crono-ultimo="${c.key}" data-crono-unit="HMS" value="${esc(rH.ultimo)}" aria-label="Referencia HMS de ${esc(c.nombre)}"></td>
-   <td class="cronoC"><input type="date" data-crono-ultimo="${c.key}" data-crono-unit="MWR" value="${esc(rM.ultimo)}" aria-label="Referencia MWR de ${esc(c.nombre)}"></td>
+   <td style="padding:6px 8px;white-space:nowrap"><strong>${esc(c.nombre)}</strong></td>
+   <td style="padding:6px 8px;font-size:11.5px;color:var(--muted);white-space:nowrap">${esc(c.tipo||'')}</td>
+   <td class="cronoC" style="padding:6px 6px">${esc(c.rotacion)}</td>
+   <td class="cronoC" style="padding:6px 6px">${esc(c.valor)}</td>
+   <td class="cronoC" style="padding:6px 6px"><span class="cronoRiesgo ${c.riesgo.toLowerCase()}">${c.riesgo}</span></td>
+   <td class="cronoC" style="padding:6px 6px">${c.dias} d</td>
+   <td class="cronoC" style="padding:6px 6px"><strong>${esc(c.segmento||'')}</strong></td>
+   <td class="cronoC" style="padding:4px 6px"><input type="date" style="padding:4px 6px;font-size:12px;width:128px" data-crono-ultimo="${c.key}" data-crono-unit="HMS" value="${esc(rH.ultimo)}" aria-label="Referencia HMS de ${esc(c.nombre)}"></td>
+   <td class="cronoC" style="padding:4px 6px"><input type="date" style="padding:4px 6px;font-size:12px;width:128px" data-crono-ultimo="${c.key}" data-crono-unit="MWR" value="${esc(rM.ultimo)}" aria-label="Referencia MWR de ${esc(c.nombre)}"></td>
   </tr>`;
  }).join('');
 
@@ -13292,20 +13292,11 @@ function renderCronograma(){
  });
  const customByDate={};
  (cronoState.customEvents||[]).forEach(ce=>{
+  if(ce.unidad==='CM')return;
   if(ce.date>=cuatStartIso && ce.date<=cuatEndIso){
    if(!customByDate[ce.date])customByDate[ce.date]=[];
    customByDate[ce.date].push(ce);
   }
- });
- const ultByDate={};
- units.forEach(u=>{
-  CRONO_CATEGORIAS.forEach(c=>{
-   const r=cronoRec(c.key,u);
-   if(r.ultimo && r.ultimo>=cuatStartIso && r.ultimo<=cuatEndIso){
-    if(!ultByDate[r.ultimo])ultByDate[r.ultimo]=[];
-    ultByDate[r.ultimo].push({cat:c,unidad:u});
-   }
-  });
  });
 
  const pad=n=>String(n).padStart(2,'0');
@@ -13314,7 +13305,7 @@ function renderCronograma(){
   const daysInMonth=new Date(Date.UTC(anio,m+1,0)).getUTCDate();
   const firstDow=new Date(Date.UTC(anio,m,1)).getUTCDay(); // 0=Dom..6=Sáb
   const mPrefix=`${anio}-${pad(m+1)}-`;
-  const mCount=allEvents.filter(e=>e.fecha.startsWith(mPrefix)).length + (cronoState.customEvents||[]).filter(e=>e.date.startsWith(mPrefix)).length;
+  const mCount=allEvents.filter(e=>e.fecha.startsWith(mPrefix)).length + (cronoState.customEvents||[]).filter(e=>e.unidad!=='CM' && e.date.startsWith(mPrefix)).length;
   const cells=[];
   for(let b=0;b<firstDow;b++){
    cells.push('<div class="cronoDayCell out"></div>');
@@ -13326,13 +13317,11 @@ function renderCronograma(){
    const hol=feriados[iso]||'';
    const evs=byDate[iso]||[];
    const cevs=customByDate[iso]||[];
-   const ults=ultByDate[iso]||[];
    const cls=['cronoDayCell'];
    if(isWknd)cls.push('weekend');
    if(hol)cls.push('holiday');
    if(iso===hoy)cls.push('today');
    const chips=[
-    ...ults.map(u=>`<div class="cronoDayChip ultimo" title="Último recuento (${u.unidad}): ${esc(u.cat.nombre)}">◆ ${esc(u.unidad)} · ${esc(u.cat.nombre)}</div>`),
     ...evs.map(ev=>{
      const uCls=ev.unidad.toLowerCase();
      return `<button type="button" class="cronoDayChip ${uCls}${ev.manual?' manual':''}${ev.fecha<hoy?' vencido':''}" draggable="true" data-crono-key="${ev.cat.key}" data-crono-n="${ev.n}" data-crono-unit="${ev.unidad}" title="${esc(ev.unidad)} · ${esc(ev.cat.nombre)} · ${cronoFmt(ev.fecha)} (${ev.gap} días desde el anterior · arrastrá para mover)">${esc(ev.cat.nombre)} (${ev.gap}d)</button>`;
