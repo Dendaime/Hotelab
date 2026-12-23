@@ -3440,8 +3440,8 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
    <!-- NIVEL SUPERIOR: ÚNICOS DOS SUBMÓDULOS DE PLANIFICACIÓN -->
    <div class="planSubNavBar">
     <div class="subNavTabs" role="tablist" aria-label="Submódulos de Planificación">
-     <button type="button" class="subNavTab active" id="planSubPlannerBtn" data-plan-sub="planner">Planner</button>
-     <button type="button" class="subNavTab" id="planViewCronoBtn" data-plan-sub="cronograma">Cronograma</button>
+     <button type="button" class="subNavTab active" id="planViewCronoBtn" data-plan-sub="cronograma">Cronograma</button>
+     <button type="button" class="subNavTab" id="planSubPlannerBtn" data-plan-sub="planner">Planner</button>
     </div>
    </div>
 
@@ -3602,7 +3602,7 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
      <div style="display:grid;gap:10px">
       <div>
        <label for="cronoNewUnidad">Unidad</label>
-       <select id="cronoNewUnidad"><option value="HMS">HMS</option><option value="MWR">MWR</option><option value="CM">CM</option></select>
+       <select id="cronoNewUnidad"><option value="HMS">HMS</option><option value="MWR">MWR</option></select>
       </div>
       <div>
        <label for="cronoNewTitle">Descripción</label>
@@ -3634,13 +3634,12 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
       <div class="cronoUnitSeg" id="cronoUnitSeg" role="group" aria-label="Unidad de negocio">
        <button type="button" class="active" data-crono-unit="HMS">HMS</button>
        <button type="button" data-crono-unit="MWR">MWR</button>
-       <button type="button" data-crono-unit="CM">CM</button>
       </div>
-      <select id="cronoUnidad" hidden aria-hidden="true"><option value="HMS">HMS</option><option value="MWR">MWR</option><option value="CM">CM</option></select>
+      <select id="cronoUnidad" hidden aria-hidden="true"><option value="HMS">HMS</option><option value="MWR">MWR</option></select>
      </div>
      <div class="tablewrap" style="margin-top:0">
       <table class="cronoTabla">
-       <thead><tr><th>Categoría de bienes</th><th>Rotación / exposición</th><th>Valor unitario / impacto</th><th class="cronoC">Riesgo</th><th class="cronoC">Frecuencia</th><th class="cronoC">Último recuento</th><th class="cronoC">Próximo tentativo</th></tr></thead>
+       <thead><tr><th>Categoría</th><th>Tipo</th><th class="cronoC">Exposición</th><th class="cronoC">Impacto</th><th class="cronoC">Riesgo</th><th class="cronoC">Frecuencia</th><th class="cronoC">Segmento</th><th class="cronoC">Último recuento</th><th class="cronoC">Próximo tentativo</th></tr></thead>
        <tbody id="cronoCuadroRows"></tbody>
       </table>
      </div>
@@ -11449,7 +11448,7 @@ function renderWorkSummary(){
    MÓDULO DE PLANIFICACIÓN (ESTILO MICROSOFT PLANNER)
    ========================================================= */
 let plannerPlanes=[], activePlanId=null, plannerDepositos=[], plannerTareas=[];
-let plannerViewMode='matrix';
+let plannerViewMode='cronograma';
 let editingTask=null, tempSubtasks=[], tempComments=[], tempSelectedLabels=new Set(), tempCardBgColor='', tempTaskQuadrant='q2', tempTaskBucketId='';
 let editingBucket=null, editingPlanObj=null, draggedTaskId=null;
 
@@ -13000,17 +12999,19 @@ $('planViewListBtn').addEventListener('click',()=>{
 // PLANIFICACIÓN · SUBMÓDULO CRONOGRAMA DE RECUENTOS
 // ============================================================================
 const CRONO_CATEGORIAS=[
- // [clave, categoría, rotación, valor unitario, riesgo inherente, frecuencia en días]
- ['vajilla','Vajilla','ALTA','MEDIA','ALTO',60],
- ['cuberteria','Cubertería','ALTA','MEDIA','ALTO',60],
- ['cristaleria','Cristalería','ALTA','MEDIA','ALTO',60],
- ['ropa_blanca','Ropa blanca','MEDIA','MEDIA','MEDIO',90],
- ['maquinarias_cocina','Maquinarias/Equipamiento de cocina','BAJA','ALTA','MEDIO',90],
- ['electrodomesticos','Electrodomésticos','MEDIA','MEDIA','MEDIO',90],
- ['muebles','Muebles','BAJA','MEDIA','BAJO',120],
- ['insumos','Insumos','ALTA','MEDIA','ALTO',60],
- ['preelaborados','Preelaborados','ALTA','MEDIA','ALTO',60]
-].map(([key,nombre,rotacion,valor,riesgo,dias])=>({key,nombre,rotacion,valor,riesgo,dias}));
+ // [clave, categoría, tipo, exposición, impacto, riesgo, frecuencia en días, segmento]
+ ['insumos','Insumos','Bienes de cambio - BSC','ALTA','MEDIO','ALTO',60,'A'],
+ ['mercaderia','Mercadería','Bienes de cambio - BSC','ALTA','MEDIO','ALTO',60,'A'],
+ ['preelaborados','Preelaborados','Bienes de cambio - BSC','ALTA','MEDIO','ALTO',60,'A'],
+ ['vajilla','Vajilla','Bienes de uso - BSU','ALTA','MEDIO','ALTO',60,'A'],
+ ['cuberteria','Cubertería','Bienes de uso - BSU','ALTA','MEDIO','ALTO',60,'A'],
+ ['cristaleria','Cristalería','Bienes de uso - BSU','ALTA','MEDIO','ALTO',60,'A'],
+ ['ropa_blanca','Ropa blanca','Bienes de uso - BSU','MEDIA','MEDIO','MEDIO',90,'B'],
+ ['cocina_mozos','Cocina y mozos','Bienes de uso - BSU','MEDIA','MEDIO','MEDIO',90,'B'],
+ ['electrodomesticos','Electrodomésticos','Bienes de uso - BSU','MEDIA','MEDIA','MEDIO',90,'B'],
+ ['maquinarias','Maquinarias','Bienes de uso - BSU','BAJA','ALTA','MEDIO',90,'B'],
+ ['mobiliario','Mobiliario','Bienes de uso - BSU','BAJA','MEDIA','BAJO',120,'C']
+].map(([key,nombre,tipo,rotacion,valor,riesgo,dias,segmento])=>({key,nombre,tipo,rotacion,valor,riesgo,dias,segmento}));
 
 const CRONO_PX=4; // píxeles por día en la línea de tiempo
 const CRONO_MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -13263,16 +13264,20 @@ function renderCronograma(){
   const r=cronoRec(c.key,cronoState.unidad);
   const prox=r.ultimo?(r.ajustes[1]||cronoSnapToRule(cronoAdd(r.ultimo,c.dias))):'';
   return `<tr>
-   <td>${esc(c.nombre)}</td><td class="cronoC">${c.rotacion}</td><td class="cronoC">${c.valor}</td>
+   <td><strong>${esc(c.nombre)}</strong></td>
+   <td style="font-size:12px;color:var(--muted);white-space:nowrap">${esc(c.tipo||'')}</td>
+   <td class="cronoC">${esc(c.rotacion)}</td>
+   <td class="cronoC">${esc(c.valor)}</td>
    <td class="cronoC"><span class="cronoRiesgo ${c.riesgo.toLowerCase()}">${c.riesgo}</span></td>
    <td class="cronoC">${c.dias} días</td>
+   <td class="cronoC"><strong>${esc(c.segmento||'')}</strong></td>
    <td class="cronoC"><input type="date" data-crono-ultimo="${c.key}" value="${esc(r.ultimo)}" max="${hoy}" aria-label="Último recuento de ${esc(c.nombre)}"></td>
    <td class="cronoC">${prox?`${cronoFmt(prox)}${prox<hoy?' <span class="cronoRiesgo alto">VENCIDO</span>':''}`:'—'}</td>
   </tr>`;
  }).join('');
 
- // Calendario unificado: HMS (azul) + MWR (verde) + CM (violeta)
- const units=['HMS','MWR','CM'];
+ // Calendario unificado: HMS (azul) + MWR (verde)
+ const units=['HMS','MWR'];
  const allEvents=units.flatMap(u=>
   CRONO_CATEGORIAS.flatMap(c=>
    cronoFechas(c,u)
