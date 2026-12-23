@@ -261,6 +261,44 @@ input::placeholder{color:#9aa8ad}
 .plannerControlsRight{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
 .plannerControlsRight select{padding:9px 12px;font-size:13px}
 .plannerViewSwitch{display:flex;gap:6px;align-items:center}
+/* Cronograma de recuentos */
+#viewPlanificacion.cronoMode > .metrics,#viewPlanificacion.cronoMode > .meta{display:none}
+#viewPlanificacion.cronoMode .plannerActionsLeft,#viewPlanificacion.cronoMode .plannerControlsRight > select{display:none!important}
+.cronoBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:13px}
+.cronoBar select{width:auto}
+.cronoCard{background:var(--panel);border:1px solid var(--line);border-radius:13px;margin-bottom:14px;overflow:auto}
+.cronoCard h3{margin:0;padding:12px 14px;font-size:14px}
+.cronoTabla{width:100%;border-collapse:collapse;font-size:13px}
+.cronoTabla th,.cronoTabla td{padding:7px 10px;border-bottom:1px solid var(--line)}
+.cronoTabla .cronoC{text-align:center;white-space:nowrap}
+.cronoTabla input[type=date]{width:auto;padding:5px 8px;font-size:12.5px}
+.cronoRiesgo{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800}
+.cronoRiesgo.alto{background:#fee2e2;color:#991b1b}
+.cronoRiesgo.medio{background:#fef3c7;color:#92400e}
+.cronoRiesgo.bajo{background:#dcfce7;color:#166534}
+.cronoFila{display:flex;width:max-content;border-bottom:1px solid var(--line)}
+.cronoNombre{position:sticky;left:0;z-index:3;width:170px;flex:none;box-sizing:border-box;padding:8px 10px;background:var(--panel);border-right:1px solid var(--line);font-size:12.5px;font-weight:700;overflow-wrap:anywhere}
+.cronoNombre small{display:block;color:var(--muted);font-weight:400}
+.cronoPista{position:relative;min-height:54px;margin-right:30px}
+.cronoCab .cronoPista{min-height:32px}
+.cronoMes{position:absolute;top:0;bottom:0;box-sizing:border-box;border-left:1px solid var(--line);padding:8px 6px;font-size:12px;font-weight:700;color:var(--muted)}
+.cronoPunto{position:absolute;top:22px;transform:translateX(-50%);z-index:2;min-height:0;width:44px;padding:5px 0;border-radius:8px;border:1px solid transparent;font-size:11px;font-weight:800;cursor:grab;touch-action:none;user-select:none}
+.cronoPunto.alto{background:#fee2e2;color:#991b1b}
+.cronoPunto.medio{background:#fef3c7;color:#92400e}
+.cronoPunto.bajo{background:#dcfce7;color:#166534}
+.cronoPunto.manual{border:2px solid var(--accent)}
+.cronoPunto.vencido{border:2px dashed var(--danger)}
+.cronoPunto.dragging{cursor:grabbing;z-index:4;box-shadow:0 4px 12px #0004}
+.cronoGap{position:absolute;top:4px;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.cronoGap.static{position:static;transform:none}
+.cronoGap.over{color:var(--danger);font-weight:800}
+.cronoGap.under{color:var(--accent);font-weight:800}
+.cronoUltimo{position:absolute;top:26px;transform:translateX(-50%);color:var(--accent);z-index:1}
+.cronoHoy{position:absolute;top:0;bottom:0;border-left:2px dashed var(--danger);opacity:.5}
+.cronoVacio{position:absolute;top:18px;left:10px;font-size:12px;color:var(--muted)}
+#cronoTip{position:fixed;z-index:9999;background:#26363d;color:#fff;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700;pointer-events:none;white-space:nowrap}
+#cronoTip[hidden]{display:none}
+
 .plannerBoardWrap{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 18px;align-items:flex-start;min-height:460px;scroll-behavior:smooth}
 .plannerBucket{flex:0 0 320px;width:320px;background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:13px;display:flex;flex-direction:column;gap:10px;max-height:76vh;box-shadow:0 3px 12px #26363d08;transition:border-color .15s,background .15s}
 .plannerBucket.dragOver{border-color:var(--accent);background:#e3f1f0}
@@ -881,6 +919,9 @@ input::placeholder{color:#9aa8ad}
  #exportExecutiveReportBtn{grid-column:span 3;width:100%;padding:9px 6px;font-size:12.5px;text-align:center;white-space:nowrap}
  #planStatusFilter{grid-column:span 3;width:100%;min-width:0;padding:8px 9px;font-size:12.5px}
  #planPrioFilter{grid-column:span 3;width:100%;min-width:0;padding:8px 9px;font-size:12.5px}
+ #planViewCronoBtn,#planViewMatrixBtn,#planViewBoardBtn,#planViewListBtn{grid-column:span 3!important}
+ .cronoNombre{width:110px}
+ #planViewCronoBtn{width:100%;padding:8px 6px;font-size:12px;white-space:nowrap}
  #planViewMatrixBtn{grid-column:span 2;width:100%;padding:8px 6px;font-size:12px;text-align:center;white-space:nowrap}
  #planViewBoardBtn{grid-column:span 2;width:100%;padding:8px 6px;font-size:12px;text-align:center;white-space:nowrap}
  #planViewListBtn{grid-column:span 2;width:100%;padding:8px 6px;font-size:12px;text-align:center;white-space:nowrap}
@@ -1754,6 +1795,7 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
    <button type="button" class="drawerSubItem" data-drawer-plan="matrix">Matriz de Eisenhower</button>
    <button type="button" class="drawerSubItem" data-drawer-plan="board">Tablero por depósitos</button>
    <button type="button" class="drawerSubItem" data-drawer-plan="list">Vista lista / agenda</button>
+   <button type="button" class="drawerSubItem" data-drawer-plan="cronograma">Cronograma de recuentos</button>
   </div>
 
   <button type="button" class="sideDrawerItem" id="drawerTabRecuentos" data-drawer-view="recuentos" hidden>
@@ -3366,6 +3408,7 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
       <button type="button" class="secondary sm" id="planViewMatrixBtn" style="border-color:var(--accent);font-weight:800">⊞ Matriz</button>
       <button type="button" class="secondary sm" id="planViewBoardBtn">▦ Tablero</button>
       <button type="button" class="secondary sm" id="planViewListBtn">Lista</button>
+      <button type="button" class="secondary sm" id="planViewCronoBtn">Cronograma</button>
      </div>
     </div>
    </div>
@@ -3403,6 +3446,32 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
      </table>
      <div class="empty" id="planListEmpty" hidden>No hay tareas que coincidan con los filtros seleccionados.</div>
     </div>
+   </div>
+
+   <!-- SUBVISTA C: CRONOGRAMA ANUAL DE RECUENTOS -->
+   <div id="viewPlanCronoWrap" hidden>
+    <div class="cronoBar">
+     <label>Unidad <select id="cronoUnidad"><option value="HMS">HMS</option><option value="MWR">MWR</option><option value="CM">CM</option></select></label>
+     <span><button type="button" class="secondary sm" id="cronoPrevAnio" aria-label="Año anterior">‹</button> <strong id="cronoAnio"></strong> <button type="button" class="secondary sm" id="cronoNextAnio" aria-label="Año siguiente">›</button></span>
+     <label><input type="checkbox" id="cronoCascada" checked style="width:auto"> Al mover una fecha, correr también las siguientes</label>
+     <button type="button" class="secondary sm" id="cronoRestablecer">Quitar ajustes manuales</button>
+    </div>
+    <div class="notice warn" id="cronoAviso" hidden></div>
+    <div class="cronoCard">
+     <table class="cronoTabla">
+      <thead><tr><th>Categoría de bienes</th><th>Rotación / exposición a pérdida</th><th>Valor unitario / impacto</th><th>Riesgo inherente</th><th>Frecuencia asignada</th><th>Último recuento</th><th>Próximo tentativo</th></tr></thead>
+      <tbody id="cronoCuadroRows"></tbody>
+     </table>
+    </div>
+    <div class="cronoCard" id="cronoLinea"></div>
+    <div class="cronoCard">
+     <h3 id="cronoAgendaTitulo">Agenda</h3>
+     <table class="cronoTabla">
+      <thead><tr><th>Fecha tentativa</th><th>Día</th><th>Categoría</th><th>Días desde el anterior</th></tr></thead>
+      <tbody id="cronoAgendaRows"></tbody>
+     </table>
+    </div>
+    <div id="cronoTip" hidden></div>
    </div>
   </div>
 
@@ -11440,6 +11509,11 @@ function renderPlannerView(){
  if($('viewPlanMatrixWrap'))$('viewPlanMatrixWrap').hidden=!isMatrix;
  $('viewPlanBoardWrap').hidden=!isBoard;
  $('viewPlanListWrap').hidden=!isList;
+ const isCrono=plannerViewMode==='cronograma';
+ $('viewPlanificacion').classList.toggle('cronoMode',isCrono);
+ $('viewPlanCronoWrap').hidden=!isCrono;
+ $('planViewCronoBtn').style.borderColor=isCrono?'var(--accent)':'var(--line)';
+ $('planViewCronoBtn').style.fontWeight=isCrono?'800':'600';
 
  if($('planViewMatrixBtn')){
   $('planViewMatrixBtn').style.borderColor=isMatrix?'var(--accent)':'var(--line)';
@@ -11456,7 +11530,9 @@ function renderPlannerView(){
    : 'Tocá el círculo de una tarjeta para avanzar su estado · Tocá la tarjeta para abrir el detalle completo';
  }
 
- if(isMatrix){
+ if(isCrono){
+  renderCronograma();
+ }else if(isMatrix){
   renderPlannerMatrixView(filteredTasks);
  }else if(isBoard){
   renderPlannerKanbanBoard(filteredTasks);
@@ -12744,6 +12820,291 @@ $('planViewListBtn').addEventListener('click',()=>{
  plannerViewMode='list';
  renderPlannerView();
 });
+// ============================================================================
+// PLANIFICACIÓN · SUBMÓDULO CRONOGRAMA DE RECUENTOS
+// ============================================================================
+const CRONO_CATEGORIAS=[
+ // [clave, categoría, rotación, valor unitario, riesgo inherente, frecuencia en días]
+ ['vajilla','Vajilla','ALTA','MEDIA','ALTO',60],
+ ['cuberteria','Cubertería','ALTA','MEDIA','ALTO',60],
+ ['cristaleria','Cristalería','ALTA','MEDIA','ALTO',60],
+ ['ropa_blanca','Ropa blanca','MEDIA','MEDIA','MEDIO',90],
+ ['maquinarias_cocina','Maquinarias/Equipamiento de cocina','BAJA','ALTA','MEDIO',90],
+ ['electrodomesticos','Electrodomésticos','MEDIA','MEDIA','MEDIO',90],
+ ['muebles','Muebles','BAJA','MEDIA','BAJO',120],
+ ['insumos','Insumos','ALTA','MEDIA','ALTO',60],
+ ['preelaborados','Preelaborados','ALTA','MEDIA','ALTO',60]
+].map(([key,nombre,rotacion,valor,riesgo,dias])=>({key,nombre,rotacion,valor,riesgo,dias}));
+
+const CRONO_PX=4; // píxeles por día en la línea de tiempo
+const CRONO_MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const CRONO_DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
+const cronoState={
+ unidad:'HMS',
+ anio:new Date().getMonth()===11?new Date().getFullYear()+1:new Date().getFullYear(),
+ data:{},          // 'UNIDAD|categoria' -> {ultimo, ajustes:{n:fecha}, pendiente}
+ loaded:false,
+ loading:false,
+ soloLocal:''
+};
+
+// Fechas como 'AAAA-MM-DD', calculadas en UTC para evitar corrimientos de zona horaria
+const cronoMs=iso=>Date.parse(iso+'T00:00:00Z');
+const cronoAdd=(iso,n)=>new Date(cronoMs(iso)+n*864e5).toISOString().slice(0,10);
+const cronoDiff=(a,b)=>Math.round((cronoMs(b)-cronoMs(a))/864e5);
+const cronoFmt=iso=>iso.split('-').reverse().join('/');
+const cronoFinde=iso=>[0,6].includes(new Date(cronoMs(iso)).getUTCDay());
+const cronoHoy=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);};
+const cronoRec=key=>cronoState.data[`${cronoState.unidad}|${key}`]||{ultimo:'',ajustes:{}};
+
+// Fechas tentativas encadenadas desde el último recuento hasta el fin del año elegido
+function cronoFechas(cat){
+ const r=cronoRec(cat.key);
+ if(!r.ultimo)return [];
+ const fin=`${cronoState.anio}-12-31`;
+ const out=[];
+ let prev=r.ultimo;
+ for(let n=1;n<=500;n++){
+  const fecha=r.ajustes[n]||cronoAdd(prev,cat.dias);
+  if(fecha>fin)break;
+  out.push({n,fecha,prev,gap:cronoDiff(prev,fecha),manual:!!r.ajustes[n]});
+  prev=fecha;
+ }
+ return out;
+}
+
+function cronoSaveLocal(){
+ try{localStorage.setItem('hotelab_cronograma',JSON.stringify(cronoState.data));}catch{}
+}
+
+async function cronoLoad(){
+ if(cronoState.loading)return;
+ cronoState.loading=true;
+ let local={};
+ try{local=JSON.parse(localStorage.getItem('hotelab_cronograma')||'{}')||{};}catch{}
+ cronoState.data=local;
+ cronoState.soloLocal='';
+ try{
+  if(!navigator.onLine)throw new Error('sin conexión');
+  const {data,error}=await sb.from('planificacion_cronograma').select('unidad_negocio,categoria,ultimo_recuento,ajustes');
+  if(error)throw error;
+  const nube={};
+  (data||[]).forEach(x=>{nube[`${x.unidad_negocio}|${x.categoria}`]={ultimo:x.ultimo_recuento||'',ajustes:x.ajustes||{}};});
+  const pendientes=Object.keys(local).filter(k=>local[k].pendiente);
+  pendientes.forEach(k=>{nube[k]=local[k];});
+  cronoState.data=nube;
+  cronoSaveLocal();
+  for(const k of pendientes)await cronoPush(k);
+ }catch(e){
+  cronoState.soloLocal=e.message||String(e);
+ }
+ cronoState.loaded=true;
+ cronoState.loading=false;
+ renderCronograma();
+}
+
+async function cronoPush(k){
+ const r=cronoState.data[k];
+ const [unidad_negocio,categoria]=k.split('|');
+ try{
+  if(!navigator.onLine)throw new Error('sin conexión');
+  const {error}=await sb.from('planificacion_cronograma').upsert({
+   unidad_negocio,categoria,ultimo_recuento:r.ultimo||null,ajustes:r.ajustes,
+   actualizado_por:currentUser?.id||null,actualizado_en:new Date().toISOString()
+  },{onConflict:'unidad_negocio,categoria'});
+  if(error)throw error;
+  delete r.pendiente;
+  cronoState.soloLocal='';
+ }catch(e){
+  cronoState.soloLocal=e.message||String(e);
+ }
+ cronoSaveLocal();
+ cronoRenderAviso();
+}
+
+function cronoSet(key,ultimo,ajustes){
+ const k=`${cronoState.unidad}|${key}`;
+ cronoState.data[k]={ultimo,ajustes,pendiente:true};
+ cronoSaveLocal();
+ renderCronograma();
+ cronoPush(k);
+}
+
+// Límites permitidos para mover la fecha n
+function cronoLimites(cat,n){
+ const fechas=cronoFechas(cat);
+ const i=fechas.findIndex(f=>f.n===n);
+ const ini=`${cronoState.anio}-01-01`, fin=`${cronoState.anio}-12-31`;
+ let min=cronoAdd(fechas[i].prev,1), max=fin;
+ if(min<ini)min=ini;
+ if(!$('cronoCascada').checked && fechas[i+1])max=cronoAdd(fechas[i+1].fecha,-1);
+ return {fechas,i,min,max};
+}
+
+function cronoMover(key,n,nueva){
+ const cat=CRONO_CATEGORIAS.find(c=>c.key===key);
+ const {fechas,i,min,max}=cronoLimites(cat,n);
+ if(nueva<min)nueva=min;
+ if(nueva>max)nueva=max;
+ const delta=cronoDiff(fechas[i].fecha,nueva);
+ if(!delta){renderCronograma();return;}
+ const r=cronoRec(key);
+ const ajustes={...r.ajustes};
+ if($('cronoCascada').checked){
+  // Las siguientes se corren junto con esta, incluidas las ajustadas a mano
+  Object.keys(ajustes).forEach(k=>{if(Number(k)>n)ajustes[k]=cronoAdd(ajustes[k],delta);});
+ }else{
+  // La siguiente queda fija donde está
+  ajustes[n+1]=r.ajustes[n+1]||cronoAdd(fechas[i].fecha,cat.dias);
+ }
+ ajustes[n]=nueva;
+ cronoSet(key,r.ultimo,ajustes);
+}
+
+function cronoRenderAviso(){
+ const el=$('cronoAviso');
+ el.hidden=!cronoState.soloLocal;
+ el.textContent=cronoState.soloLocal
+  ?`Los cambios se están guardando solo en este dispositivo (${cronoState.soloLocal}).`
+  :'';
+}
+
+const cronoGapCls=(gap,dias)=>gap>dias?'over':(gap<dias?'under':'');
+
+function renderCronograma(){
+ if(!cronoState.loaded){cronoLoad();return;}
+ cronoRenderAviso();
+ const anio=cronoState.anio, ini=`${anio}-01-01`, hoy=cronoHoy();
+ const largo=cronoDiff(ini,`${anio+1}-01-01`);
+ const x=iso=>cronoDiff(ini,iso)*CRONO_PX;
+ $('cronoAnio').textContent=anio;
+ $('cronoUnidad').value=cronoState.unidad;
+
+ $('cronoCuadroRows').innerHTML=CRONO_CATEGORIAS.map(c=>{
+  const r=cronoRec(c.key);
+  const prox=r.ultimo?(r.ajustes[1]||cronoAdd(r.ultimo,c.dias)):'';
+  return `<tr>
+   <td>${esc(c.nombre)}</td><td class="cronoC">${c.rotacion}</td><td class="cronoC">${c.valor}</td>
+   <td class="cronoC"><span class="cronoRiesgo ${c.riesgo.toLowerCase()}">${c.riesgo}</span></td>
+   <td class="cronoC">${c.dias} días</td>
+   <td class="cronoC"><input type="date" data-crono-ultimo="${c.key}" value="${esc(r.ultimo)}" max="${hoy}" aria-label="Último recuento de ${esc(c.nombre)}"></td>
+   <td class="cronoC">${prox?`${cronoFmt(prox)}${prox<hoy?' <span class="cronoRiesgo alto">VENCIDO</span>':''}`:'—'}</td>
+  </tr>`;
+ }).join('');
+
+ const meses=CRONO_MESES.map((m,i)=>{
+  const desde=new Date(Date.UTC(anio,i,1)).toISOString().slice(0,10);
+  const dias=new Date(Date.UTC(anio,i+1,0)).getUTCDate();
+  return `<div class="cronoMes" style="left:${x(desde)}px;width:${dias*CRONO_PX}px">${m}</div>`;
+ }).join('');
+ const lineaHoy=hoy.startsWith(String(anio))?`<div class="cronoHoy" style="left:${x(hoy)}px" title="Hoy"></div>`:'';
+
+ const filas=CRONO_CATEGORIAS.map(c=>{
+  const r=cronoRec(c.key);
+  const fechas=cronoFechas(c).filter(f=>f.fecha>=ini);
+  let html=lineaHoy;
+  if(r.ultimo && r.ultimo.startsWith(String(anio)))html+=`<div class="cronoUltimo" style="left:${x(r.ultimo)}px" title="Último recuento: ${cronoFmt(r.ultimo)}">◆</div>`;
+  fechas.forEach(f=>{
+   const medio=(Math.max(x(f.prev),0)+x(f.fecha))/2;
+   if(x(f.fecha)-Math.max(x(f.prev),0)>=50)html+=`<span class="cronoGap ${cronoGapCls(f.gap,c.dias)}" style="left:${medio}px">${f.gap} d</span>`;
+   html+=`<button type="button" class="cronoPunto ${c.riesgo.toLowerCase()}${f.manual?' manual':''}${f.fecha<hoy?' vencido':''}" style="left:${x(f.fecha)}px" data-crono-key="${c.key}" data-crono-n="${f.n}" title="${esc(c.nombre)} · ${cronoFmt(f.fecha)} · ${f.gap} días desde el anterior">${f.fecha.slice(8)}/${f.fecha.slice(5,7)}</button>`;
+  });
+  if(!r.ultimo)html+='<span class="cronoVacio">Cargá el último recuento para generar las fechas</span>';
+  return `<div class="cronoFila"><div class="cronoNombre">${esc(c.nombre)}<small>cada ${c.dias} días</small></div><div class="cronoPista" style="width:${largo*CRONO_PX}px">${html}</div></div>`;
+ }).join('');
+ const scroll=$('cronoLinea').scrollLeft;
+ $('cronoLinea').innerHTML=`<div class="cronoFila cronoCab"><div class="cronoNombre">Categoría</div><div class="cronoPista" style="width:${largo*CRONO_PX}px">${meses}</div></div>${filas}`;
+ $('cronoLinea').scrollLeft=scroll;
+
+ const agenda=CRONO_CATEGORIAS.flatMap(c=>cronoFechas(c).filter(f=>f.fecha>=ini).map(f=>({...f,cat:c})))
+  .sort((a,b)=>a.fecha.localeCompare(b.fecha));
+ $('cronoAgendaTitulo').textContent=`Agenda ${anio} · ${agenda.length} recuento(s) tentativo(s)`;
+ $('cronoAgendaRows').innerHTML=agenda.map(f=>`<tr>
+   <td><input type="date" data-crono-fecha="${f.cat.key}" data-crono-n="${f.n}" value="${f.fecha}" aria-label="Fecha de ${esc(f.cat.nombre)}"></td>
+   <td class="cronoC">${CRONO_DIAS[new Date(cronoMs(f.fecha)).getUTCDay()]}${cronoFinde(f.fecha)?' <span class="cronoRiesgo medio">FIN DE SEMANA</span>':''}</td>
+   <td>${esc(f.cat.nombre)}</td>
+   <td class="cronoC"><span class="cronoGap static ${cronoGapCls(f.gap,f.cat.dias)}">${f.gap} d</span></td>
+  </tr>`).join('');
+}
+
+// Arrastre con mouse o dedo
+let cronoDrag=null;
+$('cronoLinea').addEventListener('pointerdown',e=>{
+ const el=e.target.closest('.cronoPunto');
+ if(!el||e.button!==0)return;
+ const key=el.dataset.cronoKey, n=Number(el.dataset.cronoN);
+ const cat=CRONO_CATEGORIAS.find(c=>c.key===key);
+ const {fechas,i,min,max}=cronoLimites(cat,n);
+ cronoDrag={el,key,n,min,max,x0:e.clientX,left0:parseFloat(el.style.left),orig:fechas[i].fecha,prev:fechas[i].prev,next:fechas[i+1]?.fecha,nueva:fechas[i].fecha};
+ el.setPointerCapture(e.pointerId);
+ el.classList.add('dragging');
+ e.preventDefault();
+});
+$('cronoLinea').addEventListener('pointermove',e=>{
+ const d=cronoDrag;
+ if(!d)return;
+ let nueva=cronoAdd(d.orig,Math.round((e.clientX-d.x0)/CRONO_PX));
+ if(nueva<d.min)nueva=d.min;
+ if(nueva>d.max)nueva=d.max;
+ d.nueva=nueva;
+ d.el.style.left=`${d.left0+cronoDiff(d.orig,nueva)*CRONO_PX}px`;
+ const tip=$('cronoTip');
+ const sigue=(!$('cronoCascada').checked && d.next)?` · ${cronoDiff(nueva,d.next)} d hasta el siguiente`:'';
+ tip.textContent=`${cronoFmt(nueva)} · ${cronoDiff(d.prev,nueva)} d desde el anterior${sigue}`;
+ tip.hidden=false;
+ tip.style.left=`${Math.min(e.clientX+12,window.innerWidth-tip.offsetWidth-8)}px`;
+ tip.style.top=`${e.clientY-44}px`;
+});
+function cronoFinDrag(cancelado){
+ const d=cronoDrag;
+ if(!d)return;
+ cronoDrag=null;
+ $('cronoTip').hidden=true;
+ if(cancelado||d.nueva===d.orig)renderCronograma();
+ else cronoMover(d.key,d.n,d.nueva);
+}
+$('cronoLinea').addEventListener('pointerup',()=>cronoFinDrag(false));
+$('cronoLinea').addEventListener('pointercancel',()=>cronoFinDrag(true));
+// Teclado: flechas mueven 1 día, con Shift 7
+$('cronoLinea').addEventListener('keydown',e=>{
+ const el=e.target.closest('.cronoPunto');
+ if(!el||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;
+ e.preventDefault();
+ const key=el.dataset.cronoKey, n=Number(el.dataset.cronoN);
+ const f=cronoFechas(CRONO_CATEGORIAS.find(c=>c.key===key)).find(v=>v.n===n);
+ cronoMover(key,n,cronoAdd(f.fecha,(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?7:1)));
+ $('cronoLinea').querySelector(`[data-crono-key="${key}"][data-crono-n="${n}"]`)?.focus();
+});
+
+$('viewPlanCronoWrap').addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.cronoUltimo){
+  const r=cronoRec(t.dataset.cronoUltimo);
+  if(Object.keys(r.ajustes).length && !confirm('Al cambiar el último recuento se recalculan las fechas y se pierden los ajustes manuales de esta categoría. ¿Continuar?')){renderCronograma();return;}
+  cronoSet(t.dataset.cronoUltimo,t.value,{});
+ }else if(t.dataset.cronoFecha){
+  if(t.value)cronoMover(t.dataset.cronoFecha,Number(t.dataset.cronoN),t.value);
+  else renderCronograma();
+ }else if(t.id==='cronoUnidad'){
+  cronoState.unidad=t.value;
+  renderCronograma();
+ }
+});
+$('cronoPrevAnio').addEventListener('click',()=>{cronoState.anio--;renderCronograma();});
+$('cronoNextAnio').addEventListener('click',()=>{cronoState.anio++;renderCronograma();});
+$('cronoRestablecer').addEventListener('click',()=>{
+ if(!confirm(`¿Quitar todos los ajustes manuales de ${cronoState.unidad}?`))return;
+ CRONO_CATEGORIAS.forEach(c=>{
+  const r=cronoRec(c.key);
+  if(Object.keys(r.ajustes).length)cronoSet(c.key,r.ultimo,{});
+ });
+});
+$('planViewCronoBtn').addEventListener('click',()=>{
+ plannerViewMode='cronograma';
+ cronoState.loaded=false; // vuelve a leer la nube al entrar
+ renderPlannerView();
+});
+
 $('drawerOpenSyncBtn').addEventListener('click',()=>{
  closeSideDrawer();
  openSyncQueueModal();
@@ -24219,6 +24580,7 @@ document.querySelectorAll('[data-drawer-plan]').forEach(btn=>{
   if(mode==='matrix' && $('planViewMatrixBtn'))$('planViewMatrixBtn').click();
   if(mode==='board' && $('planViewBoardBtn'))$('planViewBoardBtn').click();
   if(mode==='list' && $('planViewListBtn'))$('planViewListBtn').click();
+  if(mode==='cronograma')$('planViewCronoBtn').click();
   closeSideDrawer();
  });
 });
