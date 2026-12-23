@@ -262,41 +262,65 @@ input::placeholder{color:#9aa8ad}
 .plannerControlsRight select{padding:9px 12px;font-size:13px}
 .plannerViewSwitch{display:flex;gap:6px;align-items:center}
 /* Cronograma de recuentos */
-#viewPlanificacion.cronoMode > .metrics,#viewPlanificacion.cronoMode > .meta{display:none}
-#viewPlanificacion.cronoMode .plannerActionsLeft,#viewPlanificacion.cronoMode .plannerControlsRight > select{display:none!important}
-.cronoBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:13px}
-.cronoBar select{width:auto}
-.cronoCard{background:var(--panel);border:1px solid var(--line);border-radius:13px;margin-bottom:14px;overflow:auto}
-.cronoCard h3{margin:0;padding:12px 14px;font-size:14px}
+#viewPlanificacion.cronoMode > .metrics,#viewPlanificacion.cronoMode > .meta,#viewPlanificacion.cronoMode #plannerToolbar{display:none!important}
+.planSubNavBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.planSubNavBar .subNavTabs{margin-bottom:0}
+.cronoToolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;margin-bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 14px #26363d0a}
+.cronoToolbarLeft,.cronoToolbarRight{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cronoUnitSeg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.cronoUnitSeg button{border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:0}
+.cronoUnitSeg button.active{background:var(--panel);color:var(--accent);box-shadow:0 1px 4px #26363d14}
+.cronoYearCtrl{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px 6px}
+.cronoYearCtrl button{min-height:0;padding:4px 9px;border-radius:7px}
+.cronoYearCtrl strong{font:800 14px Manrope,sans-serif;min-width:44px;text-align:center;color:var(--text)}
+.cronoCascadaLabel{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;padding:6px 10px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);margin:0}
+.cronoCascadaLabel input{width:15px;height:15px;accent-color:var(--accent);margin:0}
+.cronoCard{background:var(--panel);border:1px solid var(--line);border-radius:15px;margin-bottom:14px;box-shadow:0 3px 14px #26363d0a;overflow:hidden}
+.cronoCardHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 15px;border-bottom:1px solid var(--line);background:var(--panel)}
+.cronoCardHead h3{margin:0;font:800 14px Manrope,sans-serif;color:var(--text)}
+.cronoLegend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;font-weight:700;color:var(--muted)}
+.cronoLegendItem{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
+.cronoLegendDot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.cronoLegendDot.alto{background:#dc2626}
+.cronoLegendDot.medio{background:#d97706}
+.cronoLegendDot.bajo{background:#16a34a}
+.cronoScrollBody{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .cronoTabla{width:100%;border-collapse:collapse;font-size:13px}
-.cronoTabla th,.cronoTabla td{padding:7px 10px;border-bottom:1px solid var(--line)}
+.cronoTabla th{padding:10px 12px;background:var(--panel2);border-bottom:1px solid var(--line);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.35px;color:var(--muted);text-align:left;white-space:nowrap}
+.cronoTabla td{padding:9px 12px;border-bottom:1px solid var(--line);color:var(--text)}
+.cronoTabla tbody tr:last-child td{border-bottom:0}
+.cronoTabla tbody tr:hover{background:var(--hover-bg,var(--panel2))}
 .cronoTabla .cronoC{text-align:center;white-space:nowrap}
-.cronoTabla input[type=date]{width:auto;padding:5px 8px;font-size:12.5px}
-.cronoRiesgo{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800}
+.cronoTabla input[type=date]{width:auto;padding:5px 8px;font-size:12.5px;border-radius:8px}
+.cronoRiesgo{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.2px}
 .cronoRiesgo.alto{background:#fee2e2;color:#991b1b}
 .cronoRiesgo.medio{background:#fef3c7;color:#92400e}
 .cronoRiesgo.bajo{background:#dcfce7;color:#166534}
 .cronoFila{display:flex;width:max-content;border-bottom:1px solid var(--line)}
-.cronoNombre{position:sticky;left:0;z-index:3;width:170px;flex:none;box-sizing:border-box;padding:8px 10px;background:var(--panel);border-right:1px solid var(--line);font-size:12.5px;font-weight:700;overflow-wrap:anywhere}
-.cronoNombre small{display:block;color:var(--muted);font-weight:400}
-.cronoPista{position:relative;min-height:54px;margin-right:30px}
-.cronoCab .cronoPista{min-height:32px}
-.cronoMes{position:absolute;top:0;bottom:0;box-sizing:border-box;border-left:1px solid var(--line);padding:8px 6px;font-size:12px;font-weight:700;color:var(--muted)}
-.cronoPunto{position:absolute;top:22px;transform:translateX(-50%);z-index:2;min-height:0;width:44px;padding:5px 0;border-radius:8px;border:1px solid transparent;font-size:11px;font-weight:800;cursor:grab;touch-action:none;user-select:none}
-.cronoPunto.alto{background:#fee2e2;color:#991b1b}
-.cronoPunto.medio{background:#fef3c7;color:#92400e}
-.cronoPunto.bajo{background:#dcfce7;color:#166534}
+.cronoFila:last-child{border-bottom:0}
+.cronoFila.cronoCab{background:var(--panel2)}
+.cronoFila.cronoCab .cronoNombre{background:var(--panel2);font-size:11px;text-transform:uppercase;letter-spacing:.35px;color:var(--muted);display:flex;align-items:center}
+.cronoNombre{position:sticky;left:0;z-index:3;width:190px;flex:none;box-sizing:border-box;padding:10px 12px;background:var(--panel);border-right:1px solid var(--line);font-size:12.5px;font-weight:700;overflow-wrap:anywhere}
+.cronoNombre small{display:block;color:var(--muted);font-weight:500;font-size:11px;margin-top:2px}
+.cronoPista{position:relative;min-height:58px;margin-right:30px}
+.cronoCab .cronoPista{min-height:36px}
+.cronoMes{position:absolute;top:0;bottom:0;box-sizing:border-box;border-left:1px solid var(--line);padding:10px 8px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.35px;color:var(--muted)}
+.cronoPunto{position:absolute;top:24px;transform:translateX(-50%);z-index:2;min-height:0;width:46px;padding:5px 0;border-radius:8px;border:1px solid transparent;font-size:11px;font-weight:800;cursor:grab;touch-action:none;user-select:none;box-shadow:0 1px 4px #10202614;transition:transform .1s,box-shadow .1s}
+.cronoPunto:hover{box-shadow:0 3px 10px #10202624}
+.cronoPunto.alto{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.cronoPunto.medio{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.cronoPunto.bajo{background:#dcfce7;color:#166534;border-color:#86efac}
 .cronoPunto.manual{border:2px solid var(--accent)}
 .cronoPunto.vencido{border:2px dashed var(--danger)}
-.cronoPunto.dragging{cursor:grabbing;z-index:4;box-shadow:0 4px 12px #0004}
-.cronoGap{position:absolute;top:4px;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
-.cronoGap.static{position:static;transform:none}
+.cronoPunto.dragging{cursor:grabbing;z-index:4;box-shadow:0 6px 16px #0004}
+.cronoGap{position:absolute;top:5px;transform:translateX(-50%);font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.cronoGap.static{position:static;transform:none;padding:2px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
 .cronoGap.over{color:var(--danger);font-weight:800}
 .cronoGap.under{color:var(--accent);font-weight:800}
-.cronoUltimo{position:absolute;top:26px;transform:translateX(-50%);color:var(--accent);z-index:1}
-.cronoHoy{position:absolute;top:0;bottom:0;border-left:2px dashed var(--danger);opacity:.5}
-.cronoVacio{position:absolute;top:18px;left:10px;font-size:12px;color:var(--muted)}
-#cronoTip{position:fixed;z-index:9999;background:#26363d;color:#fff;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700;pointer-events:none;white-space:nowrap}
+.cronoUltimo{position:absolute;top:28px;transform:translateX(-50%);color:var(--accent);z-index:1;font-size:12px}
+.cronoHoy{position:absolute;top:0;bottom:0;border-left:2px dashed var(--danger);opacity:.55}
+.cronoVacio{position:absolute;top:20px;left:12px;font-size:12px;color:var(--muted)}
+#cronoTip{position:fixed;z-index:9999;background:#1f2d33;color:#fff;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700;pointer-events:none;white-space:nowrap;box-shadow:0 6px 18px #0005}
 #cronoTip[hidden]{display:none}
 
 .plannerBoardWrap{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 18px;align-items:flex-start;min-height:460px;scroll-behavior:smooth}
@@ -3375,13 +3399,21 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
   </div>
 
   <div id="viewPlanificacion" hidden>
+   <!-- NIVEL SUPERIOR: ÚNICOS DOS SUBMÓDULOS DE PLANIFICACIÓN -->
+   <div class="planSubNavBar">
+    <div class="subNavTabs" role="tablist" aria-label="Submódulos de Planificación">
+     <button type="button" class="subNavTab active" id="planSubPlannerBtn" data-plan-sub="planner">Planner</button>
+     <button type="button" class="subNavTab" id="planViewCronoBtn" data-plan-sub="cronograma">Cronograma</button>
+    </div>
+   </div>
+
    <section class="metrics">
     <div class="metric"><div class="k">Pendientes / En curso</div><div class="v teal" id="planMetricPending">0</div></div>
     <div class="metric"><div class="k">Vencidas o vencen hoy</div><div class="v" id="planMetricOverdue" style="color:var(--danger)">0</div></div>
     <div class="metric"><div class="k">Completadas</div><div class="v" id="planMetricDone" style="color:var(--accent2)">0</div></div>
    </section>
 
-   <div class="plannerUnifiedToolbar">
+   <div class="plannerUnifiedToolbar" id="plannerToolbar">
     <div class="plannerActionsLeft">
      <button type="button" id="openNewTaskModalBtn">+ Nueva tarea</button>
      <button type="button" class="secondary" id="openNewBucketModalBtn">+ Nuevo depósito</button>
@@ -3408,7 +3440,6 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
       <button type="button" class="secondary sm" id="planViewMatrixBtn" style="border-color:var(--accent);font-weight:800">⊞ Matriz</button>
       <button type="button" class="secondary sm" id="planViewBoardBtn">▦ Tablero</button>
       <button type="button" class="secondary sm" id="planViewListBtn">Lista</button>
-      <button type="button" class="secondary sm" id="planViewCronoBtn">Cronograma</button>
      </div>
     </div>
    </div>
@@ -3448,30 +3479,78 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
     </div>
    </div>
 
-   <!-- SUBVISTA C: CRONOGRAMA ANUAL DE RECUENTOS -->
+   <!-- SUBMÓDULO: CRONOGRAMA ANUAL DE RECUENTOS -->
    <div id="viewPlanCronoWrap" hidden>
-    <div class="cronoBar">
-     <label>Unidad <select id="cronoUnidad"><option value="HMS">HMS</option><option value="MWR">MWR</option><option value="CM">CM</option></select></label>
-     <span><button type="button" class="secondary sm" id="cronoPrevAnio" aria-label="Año anterior">‹</button> <strong id="cronoAnio"></strong> <button type="button" class="secondary sm" id="cronoNextAnio" aria-label="Año siguiente">›</button></span>
-     <label><input type="checkbox" id="cronoCascada" checked style="width:auto"> Al mover una fecha, correr también las siguientes</label>
-     <button type="button" class="secondary sm" id="cronoRestablecer">Quitar ajustes manuales</button>
+    <div class="cronoToolbar">
+     <div class="cronoToolbarLeft">
+      <div class="cronoUnitSeg" id="cronoUnitSeg" role="group" aria-label="Unidad de negocio">
+       <button type="button" class="active" data-crono-unit="HMS">HMS</button>
+       <button type="button" data-crono-unit="MWR">MWR</button>
+       <button type="button" data-crono-unit="CM">CM</button>
+      </div>
+      <select id="cronoUnidad" hidden aria-hidden="true"><option value="HMS">HMS</option><option value="MWR">MWR</option><option value="CM">CM</option></select>
+      <div class="cronoYearCtrl">
+       <button type="button" class="secondary sm" id="cronoPrevAnio" aria-label="Año anterior">‹</button>
+       <strong id="cronoAnio"></strong>
+       <button type="button" class="secondary sm" id="cronoNextAnio" aria-label="Año siguiente">›</button>
+      </div>
+     </div>
+     <div class="cronoToolbarRight">
+      <label class="cronoCascadaLabel" title="Al mover una fecha, desplazar también las siguientes de esa categoría">
+       <input type="checkbox" id="cronoCascada" checked>
+       <span>Correr fechas siguientes</span>
+      </label>
+      <button type="button" class="secondary sm" id="cronoOpenFreqBtn">Frecuencias y riesgos</button>
+      <button type="button" class="secondary sm" id="cronoRestablecer">Restablecer ajustes</button>
+     </div>
     </div>
-    <div class="notice warn" id="cronoAviso" hidden></div>
+
+    <div class="notice warn" id="cronoAviso" style="margin-bottom:12px" hidden></div>
+
     <div class="cronoCard">
-     <table class="cronoTabla">
-      <thead><tr><th>Categoría de bienes</th><th>Rotación / exposición a pérdida</th><th>Valor unitario / impacto</th><th>Riesgo inherente</th><th>Frecuencia asignada</th><th>Último recuento</th><th>Próximo tentativo</th></tr></thead>
-      <tbody id="cronoCuadroRows"></tbody>
-     </table>
+     <div class="cronoCardHead">
+      <h3>Calendario anual de recuentos</h3>
+      <div class="cronoLegend">
+       <span class="cronoLegendItem"><span class="cronoLegendDot alto"></span>Alto</span>
+       <span class="cronoLegendItem"><span class="cronoLegendDot medio"></span>Medio</span>
+       <span class="cronoLegendItem"><span class="cronoLegendDot bajo"></span>Bajo</span>
+       <span style="color:var(--muted);font-weight:500">· Arrastrá las fechas para reprogramar</span>
+      </div>
+     </div>
+     <div class="cronoScrollBody" id="cronoLinea"></div>
     </div>
-    <div class="cronoCard" id="cronoLinea"></div>
+
     <div class="cronoCard">
-     <h3 id="cronoAgendaTitulo">Agenda</h3>
-     <table class="cronoTabla">
-      <thead><tr><th>Fecha tentativa</th><th>Día</th><th>Categoría</th><th>Días desde el anterior</th></tr></thead>
-      <tbody id="cronoAgendaRows"></tbody>
-     </table>
+     <div class="cronoCardHead">
+      <h3 id="cronoAgendaTitulo">Agenda</h3>
+     </div>
+     <div class="cronoScrollBody">
+      <table class="cronoTabla">
+       <thead><tr><th>Fecha tentativa</th><th class="cronoC">Día</th><th>Categoría</th><th class="cronoC">Días desde el anterior</th></tr></thead>
+       <tbody id="cronoAgendaRows"></tbody>
+      </table>
+     </div>
     </div>
+
     <div id="cronoTip" hidden></div>
+   </div>
+
+   <!-- MODAL: CUADRO DE FRECUENCIAS, RIESGOS Y ÚLTIMO RECUENTO -->
+   <div id="cronoFreqModal" class="overlay">
+    <div class="dialog wide">
+     <button type="button" class="secondary closeDialog" data-close="cronoFreqModal">Cerrar</button>
+     <h2>Frecuencias y matriz de riesgo</h2>
+     <p style="margin-bottom:12px">Definí la fecha del <strong>último recuento</strong> de cada categoría para proyectar el cronograma anual de la unidad seleccionada.</p>
+     <div class="tablewrap" style="margin-top:0">
+      <table class="cronoTabla">
+       <thead><tr><th>Categoría de bienes</th><th>Rotación / exposición</th><th>Valor unitario / impacto</th><th class="cronoC">Riesgo</th><th class="cronoC">Frecuencia</th><th class="cronoC">Último recuento</th><th class="cronoC">Próximo tentativo</th></tr></thead>
+       <tbody id="cronoCuadroRows"></tbody>
+      </table>
+     </div>
+     <div style="display:flex;justify-content:flex-end;margin-top:14px">
+      <button type="button" class="secondary" data-close="cronoFreqModal">Listo</button>
+     </div>
+    </div>
    </div>
   </div>
 
@@ -11512,8 +11591,8 @@ function renderPlannerView(){
  const isCrono=plannerViewMode==='cronograma';
  $('viewPlanificacion').classList.toggle('cronoMode',isCrono);
  $('viewPlanCronoWrap').hidden=!isCrono;
- $('planViewCronoBtn').style.borderColor=isCrono?'var(--accent)':'var(--line)';
- $('planViewCronoBtn').style.fontWeight=isCrono?'800':'600';
+ if($('planSubPlannerBtn'))$('planSubPlannerBtn').classList.toggle('active',!isCrono);
+ if($('planViewCronoBtn'))$('planViewCronoBtn').classList.toggle('active',isCrono);
 
  if($('planViewMatrixBtn')){
   $('planViewMatrixBtn').style.borderColor=isMatrix?'var(--accent)':'var(--line)';
@@ -13076,7 +13155,7 @@ $('cronoLinea').addEventListener('keydown',e=>{
  $('cronoLinea').querySelector(`[data-crono-key="${key}"][data-crono-n="${n}"]`)?.focus();
 });
 
-$('viewPlanCronoWrap').addEventListener('change',e=>{
+const onCronoChange=e=>{
  const t=e.target;
  if(t.dataset.cronoUltimo){
   const r=cronoRec(t.dataset.cronoUltimo);
@@ -13087,7 +13166,27 @@ $('viewPlanCronoWrap').addEventListener('change',e=>{
   else renderCronograma();
  }else if(t.id==='cronoUnidad'){
   cronoState.unidad=t.value;
+  document.querySelectorAll('#cronoUnitSeg [data-crono-unit]').forEach(b=>b.classList.toggle('active',b.dataset.cronoUnit===t.value));
   renderCronograma();
+ }
+};
+$('viewPlanCronoWrap').addEventListener('change',onCronoChange);
+if($('cronoFreqModal'))$('cronoFreqModal').addEventListener('change',onCronoChange);
+document.querySelectorAll('#cronoUnitSeg [data-crono-unit]').forEach(b=>b.addEventListener('click',()=>{
+ const u=b.dataset.cronoUnit||'HMS';
+ cronoState.unidad=u;
+ if($('cronoUnidad'))$('cronoUnidad').value=u;
+ document.querySelectorAll('#cronoUnitSeg [data-crono-unit]').forEach(x=>x.classList.toggle('active',x.dataset.cronoUnit===u));
+ renderCronograma();
+}));
+if($('cronoOpenFreqBtn'))$('cronoOpenFreqBtn').addEventListener('click',()=>{
+ renderCronograma();
+ show('cronoFreqModal');
+});
+if($('planSubPlannerBtn'))$('planSubPlannerBtn').addEventListener('click',()=>{
+ if(plannerViewMode==='cronograma'){
+  plannerViewMode='matrix';
+  renderPlannerView();
  }
 });
 $('cronoPrevAnio').addEventListener('click',()=>{cronoState.anio--;renderCronograma();});
