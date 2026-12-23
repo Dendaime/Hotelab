@@ -3907,6 +3907,38 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
  </div>
 </div>
 
+<!-- MODAL: OPCIONES DE EXPORTACIÓN DE RECUENTO -->
+<div id="recExportModal" class="overlay">
+ <div class="dialog" style="max-width:440px">
+  <button type="button" class="secondary closeDialog" data-close="recExportModal">Cerrar</button>
+  <h2 id="recExportTitle">Opciones de exportación</h2>
+  <p id="recExportSub" style="margin-bottom:14px">Elegí qué información incluir en el archivo.</p>
+
+  <div style="display:flex;flex-direction:column;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px">
+   <label id="recExpShowRefWrap" style="display:flex;align-items:center;gap:9px;margin:0;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text)">
+    <input type="checkbox" id="recExpShowRef" checked style="width:16px;height:16px;accent-color:var(--accent)">
+    <span>Mostrar diferencias con referencia</span>
+   </label>
+   <label style="display:flex;align-items:center;gap:9px;margin:0;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text)">
+    <input type="checkbox" id="recExpOnlyCounted" style="width:16px;height:16px;accent-color:var(--accent)">
+    <span>Exportar sólo recontados</span>
+   </label>
+   <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:2px">
+    <label for="recExpSortBy" style="margin-bottom:6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.35px">Orden</label>
+    <select id="recExpSortBy" style="width:100%">
+     <option value="descripcion">Alfabético por descripción</option>
+     <option value="codigo">Alfabético por código</option>
+    </select>
+   </div>
+  </div>
+
+  <div style="display:flex;justify-content:flex-end;gap:8px">
+   <button type="button" class="secondary" data-close="recExportModal">Cancelar</button>
+   <button type="button" id="recExpConfirmBtn">Exportar</button>
+  </div>
+ </div>
+</div>
+
 <!-- MODAL: COMPARAR DOS RECUENTOS -->
 <div id="compareModal" class="overlay">
  <div class="dialog wide">
@@ -5063,7 +5095,7 @@ function isDecomisoRecuento(rec=activeRecuento){
 }
 function getWorkRefShortLabel(refRec=workRefRecuento){
  if(!refRec)return '';
- if(refRec._isBejermanRef)return 'Bejerman';
+ if(refRec._isBejermanRef)return 'Referencia';
  return cleanRecuentoNombre(refRec.nombre||'Referencia')||'Referencia';
 }
 function recTipoPill(tipo,unidad){
@@ -8159,9 +8191,7 @@ function initRecDlPop(){
   closeRecDlPop();
   const rec=recuentos.find(x=>x.id===recId);
   if(!rec)return;
-  if(triggerBtn)triggerBtn.disabled=true;
-  try{await exportRecuentoById(rec,fmt);}
-  finally{if(triggerBtn)triggerBtn.disabled=false;}
+  openRecuentoExportModal(rec,fmt,triggerBtn);
  });
  document.addEventListener('click',e=>{
   if(!pop.hidden && !e.target.closest('#recDlPop') && !e.target.closest('[data-dl-menu]'))closeRecDlPop();
@@ -8823,16 +8853,39 @@ function mergeItemsWithReference(items,refItems){
  return merged;
 }
 
-function generateExcelForSingleRecuento(rec,items,refRec=null,refItems=null){
+function recSortItems(list,sortBy='descripcion'){
+ const arr=[...list];
+ arr.sort((a,b)=>{
+  if(sortBy==='codigo'){
+   const c=(String(a.codigo||'')).localeCompare(String(b.codigo||''),'es',{numeric:true,sensitivity:'base'});
+   if(c!==0)return c;
+   return (String(a.descripcion||'')).localeCompare(String(b.descripcion||''),'es',{numeric:true,sensitivity:'base'});
+  }
+  const d=(String(a.descripcion||'')).localeCompare(String(b.descripcion||''),'es',{numeric:true,sensitivity:'base'});
+  if(d!==0)return d;
+  return (String(a.codigo||'')).localeCompare(String(b.codigo||''),'es',{numeric:true,sensitivity:'base'});
+ });
+ return arr;
+}
+
+function generateExcelForSingleRecuento(rec,items,refRec=null,refItems=null,opts={}){
  if(!window.XLSX){
   alert('No se pudo cargar la librería de Excel (SheetJS).');
   return;
  }
+ const showRef=opts.showRef!==false;
+ const onlyCounted=Boolean(opts.onlyCounted);
+ const sortBy=opts.sortBy==='codigo'?'codigo':'descripcion';
  const isDecomiso=isDecomisoRecuento(rec);
- const hasRef=!isDecomiso && !!(refRec && refItems);
- const summaryItems=hasRef?mergeItemsWithReference(items,refItems):items;
+ const hasRef=!isDecomiso && showRef && !!(refRec && refItems);
+ let summaryItems=hasRef?mergeItemsWithReference(items,refItems):[...items];
+ if(onlyCounted){
+  summaryItems=summaryItems.filter(it=>(Array.isArray(it.parciales)&&it.parciales.length>0)||Number(it.total||0)>0);
+ }
+ summaryItems=recSortItems(summaryItems,sortBy);
+ const sortedDetailItems=recSortItems(items,sortBy);
  if(!summaryItems.length){
-  alert('Este recuento todavía no tiene cantidades registradas para exportar.');
+  alert('Este recuento todavía no tiene cantidades registradas para exportar con las opciones elegidas.');
   return;
  }
 
@@ -8911,7 +8964,7 @@ function generateExcelForSingleRecuento(rec,items,refRec=null,refItems=null){
   ];
 
   const detalleBody=[];
-  items.forEach(it=>{
+  sortedDetailItems.forEach(it=>{
    it.parciales.forEach(p=>{
     detalleBody.push([
      it.codigo,
@@ -9043,12 +9096,19 @@ function generateSignablePdfReport({tituloReporte='Reporte de recuento físico',
  doc.save(fileName);
 }
 
-function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null){
+function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null,opts={}){
+ const showRef=opts.showRef!==false;
+ const onlyCounted=Boolean(opts.onlyCounted);
+ const sortBy=opts.sortBy==='codigo'?'codigo':'descripcion';
  const isDecomiso=isDecomisoRecuento(rec);
- const hasRef=!isDecomiso && !!(refRec && refItems);
- const summaryItems=hasRef?mergeItemsWithReference(items,refItems):items;
+ const hasRef=!isDecomiso && showRef && !!(refRec && refItems);
+ let summaryItems=hasRef?mergeItemsWithReference(items,refItems):[...items];
+ if(onlyCounted){
+  summaryItems=summaryItems.filter(it=>(Array.isArray(it.parciales)&&it.parciales.length>0)||Number(it.total||0)>0);
+ }
+ summaryItems=recSortItems(summaryItems,sortBy);
  if(!summaryItems.length){
-  alert('Este recuento todavía no tiene cantidades registradas para generar PDF.');
+  alert('Este recuento todavía no tiene cantidades registradas para generar PDF con las opciones elegidas.');
   return;
  }
 
@@ -9117,14 +9177,51 @@ function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null){
  });
 }
 
-async function exportRecuentoById(rec,format){
+const REC_EXPORT_OPTS_KEY='hotelab_rec_export_opts_v1';
+let pendingRecExport={rec:null,format:'excel',triggerBtn:null};
+
+function loadRecExportOpts(){
+ try{
+  const raw=localStorage.getItem(REC_EXPORT_OPTS_KEY);
+  const parsed=raw?JSON.parse(raw):null;
+  return {
+   showRef:parsed?.showRef!==false,
+   onlyCounted:Boolean(parsed?.onlyCounted),
+   sortBy:parsed?.sortBy==='codigo'?'codigo':'descripcion'
+  };
+ }catch{
+  return {showRef:true,onlyCounted:false,sortBy:'descripcion'};
+ }
+}
+
+function saveRecExportOpts(opts){
+ try{localStorage.setItem(REC_EXPORT_OPTS_KEY,JSON.stringify(opts));}catch{}
+}
+
+function openRecuentoExportModal(rec,format,triggerBtn=null){
+ if(!rec)return;
+ pendingRecExport={rec,format:format==='pdf'?'pdf':'excel',triggerBtn};
+ const opts=loadRecExportOpts();
+ const isDec=isDecomisoRecuento(rec);
+ if($('recExportTitle'))$('recExportTitle').textContent=format==='pdf'?'Exportar recuento a PDF':'Exportar recuento a Excel';
+ if($('recExportSub'))$('recExportSub').textContent=`${rec.nombre||'Recuento'} · Elegí qué opciones aplicar al archivo.`;
+ if($('recExpShowRefWrap'))$('recExpShowRefWrap').hidden=isDec;
+ if($('recExpShowRef'))$('recExpShowRef').checked=isDec?false:opts.showRef;
+ if($('recExpOnlyCounted'))$('recExpOnlyCounted').checked=opts.onlyCounted;
+ if($('recExpSortBy'))$('recExpSortBy').value=opts.sortBy;
+ if($('recExpConfirmBtn'))$('recExpConfirmBtn').textContent=format==='pdf'?'Exportar PDF':'Exportar Excel';
+ show('recExportModal');
+}
+
+async function exportRecuentoById(rec,format,opts={}){
  try{
   const items=(activeRecuento && activeRecuento.id===rec.id)
    ? buildRecuentoConsolidatedItems(workRecuentoArticulos,workParciales,workPrealtas)
    : (await fetchFullRecuentoDetails(rec.id)).items;
 
+  const showRef=opts.showRef!==false;
   let refRec=null, refItems=null;
-  if(!isDecomisoRecuento(rec)){
+  if(showRef && !isDecomisoRecuento(rec)){
    const refId=getRecuentoRefId(rec.id);
    if(refId && refId!==rec.id){
     refRec=recuentos.find(r=>r.id===refId)||null;
@@ -9146,8 +9243,8 @@ async function exportRecuentoById(rec,format){
    }
   }
 
-  if(format==='excel')generateExcelForSingleRecuento(rec,items,refRec,refItems);
-  else generatePdfForSingleRecuento(rec,items,refRec,refItems);
+  if(format==='excel')generateExcelForSingleRecuento(rec,items,refRec,refItems,opts);
+  else generatePdfForSingleRecuento(rec,items,refRec,refItems,opts);
  }catch(e){
   alert('No se pudo generar el reporte: '+(e.message||e));
  }
@@ -12726,8 +12823,29 @@ $('closeRecuentoBtn').addEventListener('click',handleCerrarRecuento);
 $('reopenRecuentoBtn').addEventListener('click',openReopenRecuentoModal);
 $('confirmReopenBtn').addEventListener('click',confirmReopenRecuento);
 $('openRecHistorialBtn').addEventListener('click',openRecHistorialModal);
-$('exportRecuentoExcelBtn').addEventListener('click',()=>{if(activeRecuento)exportRecuentoById(activeRecuento,'excel');});
-$('exportRecuentoPdfBtn').addEventListener('click',()=>{if(activeRecuento)exportRecuentoById(activeRecuento,'pdf');});
+$('exportRecuentoExcelBtn').addEventListener('click',()=>{if(activeRecuento)openRecuentoExportModal(activeRecuento,'excel',$('exportRecuentoExcelBtn'));});
+$('exportRecuentoPdfBtn').addEventListener('click',()=>{if(activeRecuento)openRecuentoExportModal(activeRecuento,'pdf',$('exportRecuentoPdfBtn'));});
+if($('recExpConfirmBtn'))$('recExpConfirmBtn').addEventListener('click',async()=>{
+ const {rec,format,triggerBtn}=pendingRecExport||{};
+ if(!rec)return;
+ const isDec=isDecomisoRecuento(rec);
+ const opts={
+  showRef:isDec?false:Boolean($('recExpShowRef')?.checked),
+  onlyCounted:Boolean($('recExpOnlyCounted')?.checked),
+  sortBy:$('recExpSortBy')?.value==='codigo'?'codigo':'descripcion'
+ };
+ saveRecExportOpts({showRef:Boolean($('recExpShowRef')?.checked),onlyCounted:opts.onlyCounted,sortBy:opts.sortBy});
+ hide('recExportModal');
+ const confirmBtn=$('recExpConfirmBtn');
+ if(triggerBtn)triggerBtn.disabled=true;
+ if(confirmBtn)confirmBtn.disabled=true;
+ try{await exportRecuentoById(rec,format,opts);}
+ finally{
+  if(triggerBtn)triggerBtn.disabled=false;
+  if(confirmBtn)confirmBtn.disabled=false;
+  pendingRecExport={rec:null,format:'excel',triggerBtn:null};
+ }
+});
 
 $('openCompareRecuentosBtn').addEventListener('click',openCompareRecuentosModal);
 $('runCompareBtn').addEventListener('click',runRecuentosComparison);
