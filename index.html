@@ -383,6 +383,14 @@ html[data-theme="dark"] .cronoMonthDot.active{background:#4f7a38;color:#fff}
 .cronoLegendDot.mwr{background:#16a34a}
 .cronoLegendDot.cm{background:#7c3aed}
 .cronoLegendDot.feriado{background:#b91c1c}
+.cronoLegendDot.bebidas{background:#7e22ce}
+.cronoDayCell.bebidas{background:#faf5ff}
+.cronoDayChip.bebidas{background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe;cursor:default;font-weight:700}
+html[data-theme="dark"] .cronoDayCell.bebidas{background:#2d1f3a}
+html[data-theme="dark"] .cronoDayChip.bebidas{background:#3b2152;color:#e9d5ff;border-color:#7e22ce}
+.cronoBebidasList{display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow-y:auto;padding:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.cronoBebidaPill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:99px;font-size:11.5px;font-weight:700;background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe}
+.cronoBebidaPill button{border:0;background:transparent;color:#6b21a8;font-weight:900;cursor:pointer;padding:0;line-height:1;font-size:12px;min-height:0}
 .cronoRuleGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
 .cronoRuleDay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);cursor:pointer;font-size:12px;font-weight:700;color:var(--text);margin:0;text-align:center}
 .cronoRuleDay input{width:16px;height:16px;accent-color:var(--accent);margin:0;flex:0 0 auto}
@@ -3571,6 +3579,7 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
        <span>Correr siguientes</span>
       </label>
       <button type="button" class="sm" id="cronoNewBtn">+ Nuevo</button>
+      <button type="button" class="secondary sm" id="cronoBebidasBtn">Importar bebidas</button>
       <button type="button" class="secondary sm" id="cronoRulesBtn">Reglas</button>
       <button type="button" class="secondary sm" id="cronoOpenFreqBtn">Frecuencias y riesgos</button>
       <button type="button" class="secondary sm" id="cronoRestablecer">Restablecer</button>
@@ -3585,6 +3594,7 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
       <div class="cronoLegend">
        <span class="cronoLegendItem"><span class="cronoLegendDot hms"></span>HMS</span>
        <span class="cronoLegendItem"><span class="cronoLegendDot mwr"></span>MWR</span>
+       <span class="cronoLegendItem"><span class="cronoLegendDot bebidas"></span>Balance bebidas</span>
        <span class="cronoLegendItem"><span class="cronoLegendDot feriado"></span>Feriado AR</span>
        <span style="color:var(--muted);font-weight:500">· Arrastrá cada control a otro día</span>
       </div>
@@ -3622,6 +3632,43 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
      <div style="display:flex;justify-content:flex-end;gap:8px">
       <button type="button" class="secondary" data-close="cronoRulesModal">Cancelar</button>
       <button type="button" id="cronoRulesSaveBtn">Aplicar reglas</button>
+     </div>
+    </div>
+   </div>
+
+   <!-- MODAL: IMPORTAR CRONOGRAMA DE BALANCES DE BEBIDAS -->
+   <div id="cronoBebidasModal" class="overlay">
+    <div class="dialog" style="max-width:520px">
+     <button type="button" class="secondary closeDialog" data-close="cronoBebidasModal">Cerrar</button>
+     <h2>Importar balances de bebidas</h2>
+     <p style="margin-bottom:12px">Subí un archivo <strong>Excel (.xlsx / .xls)</strong> o <strong>CSV</strong>, o pegá las fechas. El calendario las marcará en violeta y evitará superponer controles en esos días.</p>
+     <div style="display:grid;gap:10px">
+      <div>
+       <label for="cronoBebidasFile">Archivo de cronograma (.xlsx, .xls, .csv, .txt)</label>
+       <input type="file" id="cronoBebidasFile" accept=".xlsx,.xls,.csv,.txt">
+      </div>
+      <div>
+       <label for="cronoBebidasPaste">O pegá las fechas (una por línea o separadas por coma)</label>
+       <textarea id="cronoBebidasPaste" rows="3" placeholder="Ej.&#10;15/01/2027&#10;12/02/2027&#10;10/03/2027"></textarea>
+       <div style="display:flex;justify-content:flex-end;margin-top:4px">
+        <button type="button" class="secondary sm" id="cronoBebidasAddPasteBtn">+ Agregar fechas pegadas</button>
+       </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin:2px 0;cursor:pointer;font-size:13px;font-weight:600;color:var(--text)">
+       <input type="checkbox" id="cronoBebidasAvoid" checked style="width:16px;height:16px;accent-color:var(--accent)">
+       <span>Evitar superposición con estos balances</span>
+      </label>
+      <div>
+       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span style="font-size:12px;font-weight:700;color:var(--muted)" id="cronoBebidasCount">0 fechas cargadas</span>
+        <button type="button" class="secondary sm" id="cronoBebidasClearBtn" style="color:var(--danger)">Limpiar todo</button>
+       </div>
+       <div class="cronoBebidasList" id="cronoBebidasList"></div>
+      </div>
+     </div>
+     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button type="button" class="secondary" data-close="cronoBebidasModal">Cancelar</button>
+      <button type="button" id="cronoBebidasSaveBtn">Guardar y aplicar</button>
      </div>
     </div>
    </div>
@@ -13044,15 +13091,16 @@ const CRONO_MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','
 const CRONO_DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
 const CRONO_RULES_LS='hotelab_crono_rules_v1';
 const CRONO_CUSTOM_LS='hotelab_crono_custom_v1';
+const CRONO_BEBIDAS_LS='hotelab_crono_bebidas_v1';
 
 function cronoLoadRules(){
  try{
   const r=JSON.parse(localStorage.getItem(CRONO_RULES_LS)||'null');
   if(r && Array.isArray(r.allowedDays) && r.allowedDays.length){
-   return {allowedDays:r.allowedDays.map(Number),skipHolidays:Boolean(r.skipHolidays)};
+   return {allowedDays:r.allowedDays.map(Number),skipHolidays:Boolean(r.skipHolidays),skipBebidas:r.skipBebidas!==false};
   }
  }catch{}
- return {allowedDays:[0,1,2,3,4,5,6],skipHolidays:false};
+ return {allowedDays:[0,1,2,3,4,5,6],skipHolidays:false,skipBebidas:true};
 }
 function cronoSaveRules(){
  try{localStorage.setItem(CRONO_RULES_LS,JSON.stringify(cronoState.rules));}catch{}
@@ -13066,6 +13114,15 @@ function cronoLoadCustom(){
 function cronoSaveCustom(){
  try{localStorage.setItem(CRONO_CUSTOM_LS,JSON.stringify(cronoState.customEvents));}catch{}
 }
+function cronoLoadBebidas(){
+ try{
+  const arr=JSON.parse(localStorage.getItem(CRONO_BEBIDAS_LS)||'[]');
+  return Array.isArray(arr)?[...new Set(arr.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x))))].sort():[];
+ }catch{return [];}
+}
+function cronoSaveBebidas(){
+ try{localStorage.setItem(CRONO_BEBIDAS_LS,JSON.stringify(cronoState.bebidasDates));}catch{}
+}
 
 const cronoState={
  unidad:'HMS',
@@ -13076,6 +13133,7 @@ const cronoState={
  data:{},          // 'UNIDAD|categoria' -> {ultimo, ajustes:{n:fecha}, pendiente}
  rules:cronoLoadRules(),
  customEvents:cronoLoadCustom(), // [{id,unidad,title,date,notes}]
+ bebidasDates:cronoLoadBebidas(), // ['YYYY-MM-DD', ...]
  loaded:false,
  loading:false,
  soloLocal:''
@@ -13083,18 +13141,41 @@ const cronoState={
 
 function cronoSnapToRule(iso){
  if(!iso)return iso;
- const rules=cronoState.rules||{allowedDays:[0,1,2,3,4,5,6],skipHolidays:false};
+ const rules=cronoState.rules||{allowedDays:[0,1,2,3,4,5,6],skipHolidays:false,skipBebidas:true};
  const allowed=Array.isArray(rules.allowedDays)&&rules.allowedDays.length?rules.allowedDays:[0,1,2,3,4,5,6];
- if(allowed.length===7 && !rules.skipHolidays)return iso;
+ const bebidasSet=(rules.skipBebidas!==false && Array.isArray(cronoState.bebidasDates))?new Set(cronoState.bebidasDates):null;
+ if(allowed.length===7 && !rules.skipHolidays && (!bebidasSet || !bebidasSet.size))return iso;
  let cur=iso;
- for(let i=0;i<30;i++){
+ for(let i=0;i<45;i++){
   const yr=Number(cur.slice(0,4));
   const dow=new Date(cronoMs(cur)).getUTCDay();
   const isHol=rules.skipHolidays && Boolean(cronoGetFeriadosAR(yr)[cur]);
-  if(allowed.includes(dow) && !isHol)return cur;
+  const isBeb=bebidasSet && bebidasSet.has(cur);
+  if(allowed.includes(dow) && !isHol && !isBeb)return cur;
   cur=cronoAdd(cur,1);
  }
  return cur;
+}
+
+function cronoReapplyRulesToAdjustments(){
+ ['HMS','MWR'].forEach(u=>{
+  CRONO_CATEGORIAS.forEach(c=>{
+   const k=`${u}|${c.key}`;
+   const r=cronoState.data[k];
+   if(!r || !r.ajustes)return;
+   let changed=false;
+   const nextAj={...r.ajustes};
+   Object.keys(nextAj).forEach(n=>{
+    const snapped=cronoSnapToRule(nextAj[n]);
+    if(snapped!==nextAj[n]){nextAj[n]=snapped;changed=true;}
+   });
+   if(changed){
+    cronoState.data[k]={...r,ajustes:nextAj,pendiente:true};
+    cronoPush(k);
+   }
+  });
+ });
+ cronoSaveLocal();
 }
 
 // Cálculo de Pascua (algoritmo de Gauss / Meeus) para feriados móviles de Argentina
@@ -13347,13 +13428,16 @@ function renderCronograma(){
    const dow=(firstDow+d-1)%7;
    const isWknd=(dow===0||dow===6);
    const hol=feriados[iso]||'';
+   const isBeb=(cronoState.bebidasDates||[]).includes(iso);
    const evs=byDate[iso]||[];
    const cevs=customByDate[iso]||[];
    const cls=['cronoDayCell'];
    if(isWknd)cls.push('weekend');
    if(hol)cls.push('holiday');
+   if(isBeb)cls.push('bebidas');
    if(iso===hoy)cls.push('today');
    const chips=[
+    ...(isBeb?[`<div class="cronoDayChip bebidas" title="Balance de bebidas (${cronoFmt(iso)}) · reservado para evitar superposición">Balance bebidas</div>`]:[]),
     ...evs.map(ev=>{
      const uCls=ev.unidad.toLowerCase();
      return `<button type="button" class="cronoDayChip ${uCls}${ev.manual?' manual':''}${ev.fecha<hoy?' vencido':''}" draggable="true" data-crono-key="${ev.cat.key}" data-crono-n="${ev.n}" data-crono-unit="${ev.unidad}" title="${esc(ev.unidad)} · ${esc(ev.cat.nombre)} · ${cronoFmt(ev.fecha)} (${ev.gap} días desde el anterior · arrastrá para mover)">${esc(ev.cat.nombre)} (${ev.gap}d)</button>`;
@@ -13555,28 +13639,129 @@ document.querySelectorAll('[data-crono-rule-preset]').forEach(b=>b.addEventListe
 if($('cronoRulesSaveBtn'))$('cronoRulesSaveBtn').addEventListener('click',()=>{
  const days=[...document.querySelectorAll('#cronoRuleDays input[type="checkbox"]:checked')].map(cb=>Number(cb.value));
  if(!days.length){alert('Seleccioná al menos un día de la semana.');return;}
- cronoState.rules={allowedDays:days,skipHolidays:Boolean($('cronoRuleSkipHolidays')?.checked)};
+ cronoState.rules={
+  allowedDays:days,
+  skipHolidays:Boolean($('cronoRuleSkipHolidays')?.checked),
+  skipBebidas:cronoState.rules?.skipBebidas!==false
+ };
  cronoSaveRules();
- // Ajustar también fechas movidas manualmente que violen la nueva regla
- ['HMS','MWR'].forEach(u=>{
-  CRONO_CATEGORIAS.forEach(c=>{
-   const k=`${u}|${c.key}`;
-   const r=cronoState.data[k];
-   if(!r || !r.ajustes)return;
-   let changed=false;
-   const nextAj={...r.ajustes};
-   Object.keys(nextAj).forEach(n=>{
-    const snapped=cronoSnapToRule(nextAj[n]);
-    if(snapped!==nextAj[n]){nextAj[n]=snapped;changed=true;}
-   });
-   if(changed){
-    cronoState.data[k]={...r,ajustes:nextAj,pendiente:true};
-    cronoPush(k);
-   }
-  });
- });
- cronoSaveLocal();
+ cronoReapplyRulesToAdjustments();
  hide('cronoRulesModal');
+ renderCronograma();
+});
+
+// Modal Importar cronograma de balances de bebidas
+let cronoBebidasDraft=[];
+function cronoParseDatesFromText(raw){
+ const out=new Set();
+ const txt=String(raw||'');
+ // YYYY-MM-DD
+ for(const m of txt.matchAll(/\b(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/g)){
+  const mo=Number(m[2]), dy=Number(m[3]);
+  if(mo>=1 && mo<=12 && dy>=1 && dy<=31)out.add(`${m[1]}-${String(mo).padStart(2,'0')}-${String(dy).padStart(2,'0')}`);
+ }
+ // DD/MM/YYYY o DD-MM-YY
+ for(const m of txt.matchAll(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})\b/g)){
+  const dy=Number(m[1]), mo=Number(m[2]);
+  let yr=Number(m[3]);
+  if(yr<100)yr+=2000;
+  if(yr>=2020 && yr<=2099 && mo>=1 && mo<=12 && dy>=1 && dy<=31){
+   out.add(`${yr}-${String(mo).padStart(2,'0')}-${String(dy).padStart(2,'0')}`);
+  }
+ }
+ return [...out];
+}
+function cronoExcelSerialToIso(num){
+ if(typeof num!=='number' || !isFinite(num) || num<40000 || num>70000)return '';
+ const d=new Date(Date.UTC(1899,11,30)+Math.round(num)*864e5);
+ return d.toISOString().slice(0,10);
+}
+function cronoRenderBebidasDraft(){
+ const list=$('cronoBebidasList');
+ const cnt=$('cronoBebidasCount');
+ const sorted=[...new Set(cronoBebidasDraft)].sort();
+ cronoBebidasDraft=sorted;
+ if(cnt)cnt.textContent=`${sorted.length} fecha${sorted.length===1?'':'s'} cargada${sorted.length===1?'':'s'}`;
+ if(!list)return;
+ list.innerHTML=sorted.length
+  ? sorted.map(iso=>`<span class="cronoBebidaPill">${cronoFmt(iso)} <button type="button" data-del-bebida="${iso}" title="Quitar">×</button></span>`).join('')
+  : '<span style="font-size:12px;color:var(--muted)">Sin fechas cargadas todavía.</span>';
+ list.querySelectorAll('[data-del-bebida]').forEach(b=>b.addEventListener('click',()=>{
+  cronoBebidasDraft=cronoBebidasDraft.filter(x=>x!==b.dataset.delBebida);
+  cronoRenderBebidasDraft();
+ }));
+}
+if($('cronoBebidasBtn'))$('cronoBebidasBtn').addEventListener('click',()=>{
+ cronoBebidasDraft=[...(cronoState.bebidasDates||[])];
+ if($('cronoBebidasFile'))$('cronoBebidasFile').value='';
+ if($('cronoBebidasPaste'))$('cronoBebidasPaste').value='';
+ if($('cronoBebidasAvoid'))$('cronoBebidasAvoid').checked=cronoState.rules?.skipBebidas!==false;
+ cronoRenderBebidasDraft();
+ show('cronoBebidasModal');
+});
+if($('cronoBebidasFile'))$('cronoBebidasFile').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];
+ if(!file)return;
+ try{
+  const found=new Set(cronoBebidasDraft);
+  if(/\.(xlsx|xls)$/i.test(file.name) && window.XLSX){
+   const buf=await file.arrayBuffer();
+   const wb=XLSX.read(buf,{type:'array',cellDates:true});
+   wb.SheetNames.forEach(sn=>{
+    const ws=wb.Sheets[sn];
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true});
+    rows.forEach(row=>{
+     (Array.isArray(row)?row:[]).forEach(cell=>{
+      if(cell instanceof Date && !isNaN(cell.getTime())){
+       found.add(cell.toISOString().slice(0,10));
+      }else if(typeof cell==='number'){
+       const iso=cronoExcelSerialToIso(cell);
+       if(iso)found.add(iso);
+      }else if(cell!=null){
+       cronoParseDatesFromText(String(cell)).forEach(d=>found.add(d));
+      }
+     });
+    });
+   });
+  }else{
+   const txt=await file.text();
+   cronoParseDatesFromText(txt).forEach(d=>found.add(d));
+  }
+  cronoBebidasDraft=[...found].sort();
+  cronoRenderBebidasDraft();
+ }catch(err){
+  alert('No se pudo leer el archivo: '+(err?.message||err));
+ }
+});
+if($('cronoBebidasAddPasteBtn'))$('cronoBebidasAddPasteBtn').addEventListener('click',()=>{
+ const raw=$('cronoBebidasPaste')?.value||'';
+ const parsed=cronoParseDatesFromText(raw);
+ if(!parsed.length){alert('No se detectaron fechas válidas. Usá formato DD/MM/AAAA o AAAA-MM-DD.');return;}
+ cronoBebidasDraft=[...new Set([...cronoBebidasDraft,...parsed])].sort();
+ if($('cronoBebidasPaste'))$('cronoBebidasPaste').value='';
+ cronoRenderBebidasDraft();
+});
+if($('cronoBebidasClearBtn'))$('cronoBebidasClearBtn').addEventListener('click',()=>{
+ if(!cronoBebidasDraft.length)return;
+ if(confirm('¿Quitar todas las fechas de balances de bebidas?')){
+  cronoBebidasDraft=[];
+  cronoRenderBebidasDraft();
+ }
+});
+if($('cronoBebidasSaveBtn'))$('cronoBebidasSaveBtn').addEventListener('click',()=>{
+ const rawPaste=($('cronoBebidasPaste')?.value||'').trim();
+ if(rawPaste){
+  cronoBebidasDraft=[...new Set([...cronoBebidasDraft,...cronoParseDatesFromText(rawPaste)])].sort();
+ }
+ cronoState.bebidasDates=[...new Set(cronoBebidasDraft)].sort();
+ cronoSaveBebidas();
+ cronoState.rules={
+  ...(cronoState.rules||{allowedDays:[0,1,2,3,4,5,6],skipHolidays:false}),
+  skipBebidas:Boolean($('cronoBebidasAvoid')?.checked)
+ };
+ cronoSaveRules();
+ if(cronoState.rules.skipBebidas)cronoReapplyRulesToAdjustments();
+ hide('cronoBebidasModal');
  renderCronograma();
 });
 
