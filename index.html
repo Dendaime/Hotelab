@@ -13479,7 +13479,8 @@ function renderCronograma(){
    const chips=[
     ...bebs.map(b=>{
      const uLbl=cronoBebidaUnitLabel(b.unidad);
-     return `<div class="cronoDayChip bebidas" title="Balance de bebidas · ${esc(uLbl)} (${cronoFmt(iso)}) · reservado para evitar superposición">Balance bebidas · ${esc(uLbl)}</div>`;
+     const lbl=b.unidad && b.unidad.toUpperCase()!=='AMBAS'?`Balance · ${uLbl}`:'Balance';
+     return `<div class="cronoDayChip bebidas" title="Balance de bebidas · ${esc(uLbl)} (${cronoFmt(iso)}) · reservado para evitar superposición">${esc(lbl)}</div>`;
     }),
     ...evs.map(ev=>{
      const uCls=ev.unidad.toLowerCase();
@@ -13826,7 +13827,9 @@ if($('cronoBebidasFile'))$('cronoBebidasFile').addEventListener('change',async e
    const txt=await file.text();
    cronoParseBebidaEntriesFromText(txt).forEach(en=>newEntries.push(en));
   }
-  cronoBebidasDraft=cronoNormalizeBebidasList([...cronoBebidasDraft,...newEntries]);
+  const importedDates=new Set(newEntries.filter(x=>x.unidad).map(x=>x.date));
+  const keptOld=cronoBebidasDraft.filter(x=>x.unidad || !importedDates.has(x.date));
+  cronoBebidasDraft=cronoNormalizeBebidasList([...keptOld,...newEntries]);
   cronoRenderBebidasDraft();
  }catch(err){
   alert('No se pudo leer el archivo: '+(err?.message||err));
@@ -13982,7 +13985,7 @@ function cronoCollectYearEvents(anio){
     fecha:iso,
     unidad:uLbl,
     tipo:'Balance de bebidas',
-    categoria:`Balance bebidas · ${uLbl}`,
+    categoria:(typeof b==='object' && b.unidad && b.unidad.toUpperCase()!=='AMBAS')?`Balance · ${uLbl}`:'Balance',
     tipoBien:'Reservado',
     riesgo:'',
     segmento:'',
