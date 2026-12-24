@@ -3651,6 +3651,14 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
      <p style="margin-bottom:12px">Subí un archivo <strong>Excel (.xlsx / .xls)</strong> o <strong>CSV</strong>, o pegá las fechas. El calendario las marcará en violeta y evitará superponer controles en esos días.</p>
      <div style="display:grid;gap:10px">
       <div>
+       <label for="cronoBebidasUnidad">Sucursal correspondiente</label>
+       <select id="cronoBebidasUnidad">
+        <option value="AMBAS">Ambas (HMS y MWR)</option>
+        <option value="HMS">HMS · Hotel Manantial del Silencio</option>
+        <option value="MWR">MWR · Maimará Wine Resort</option>
+       </select>
+      </div>
+      <div>
        <label for="cronoBebidasFile">Archivo de cronograma (.xlsx, .xls, .csv, .txt)</label>
        <input type="file" id="cronoBebidasFile" accept=".xlsx,.xls,.csv,.txt">
       </div>
@@ -13121,14 +13129,40 @@ function cronoLoadCustom(){
 function cronoSaveCustom(){
  try{localStorage.setItem(CRONO_CUSTOM_LS,JSON.stringify(cronoState.customEvents));}catch{}
 }
+function cronoNormBebidaUnit(u){
+ const s=String(u||'AMBAS').trim().toUpperCase();
+ return (s==='HMS'||s==='MWR')?s:'AMBAS';
+}
+function cronoBebidaUnitLabel(u){
+ const nu=cronoNormBebidaUnit(u);
+ return nu==='AMBAS'?'HMS/MWR':nu;
+}
+function cronoNormalizeBebidasList(arr){
+ const byKey=new Map();
+ (Array.isArray(arr)?arr:[]).forEach(x=>{
+  if(typeof x==='string' && /^\d{4}-\d{2}-\d{2}$/.test(x)){
+   const k=`${x}|AMBAS`;
+   byKey.set(k,{date:x,unidad:'AMBAS'});
+  }else if(x && typeof x==='object' && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date||''))){
+   const u=cronoNormBebidaUnit(x.unidad);
+   const k=`${x.date}|${u}`;
+   byKey.set(k,{date:String(x.date),unidad:u});
+  }
+ });
+ return [...byKey.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.unidad.localeCompare(b.unidad));
+}
 function cronoLoadBebidas(){
  try{
   const arr=JSON.parse(localStorage.getItem(CRONO_BEBIDAS_LS)||'[]');
-  return Array.isArray(arr)?[...new Set(arr.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x))))].sort():[];
+  return cronoNormalizeBebidasList(arr);
  }catch{return [];}
 }
 function cronoSaveBebidas(){
+ cronoState.bebidasDates=cronoNormalizeBebidasList(cronoState.bebidasDates);
  try{localStorage.setItem(CRONO_BEBIDAS_LS,JSON.stringify(cronoState.bebidasDates));}catch{}
+}
+function cronoBebidasForDate(iso){
+ return (cronoState.bebidasDates||[]).filter(b=>b && b.date===iso);
 }
 
 const cronoState={
@@ -13140,7 +13174,7 @@ const cronoState={
  data:{},          // 'UNIDAD|categoria' -> {ultimo, ajustes:{n:fecha}, pendiente}
  rules:cronoLoadRules(),
  customEvents:cronoLoadCustom(), // [{id,unidad,title,date,notes}]
- bebidasDates:cronoLoadBebidas(), // ['YYYY-MM-DD', ...]
+ bebidasDates:cronoLoadBebidas(), // [{date:'YYYY-MM-DD', unidad:'HMS'|'MWR'|'AMBAS'}]
  loaded:false,
  loading:false,
  soloLocal:''
@@ -13150,7 +13184,9 @@ function cronoSnapToRule(iso){
  if(!iso)return iso;
  const rules=cronoState.rules||{allowedDays:[0,1,2,3,4,5,6],skipHolidays:false,skipBebidas:true};
  const allowed=Array.isArray(rules.allowedDays)&&rules.allowedDays.length?rules.allowedDays:[0,1,2,3,4,5,6];
- const bebidasSet=(rules.skipBebidas!==false && Array.isArray(cronoState.bebidasDates))?new Set(cronoState.bebidasDates):null;
+ const bebidasSet=(rules.skipBebidas!==false && Array.isArray(cronoState.bebidasDates))
+  ? new Set(cronoState.bebidasDates.map(x=>typeof x==='string'?x:x.date))
+  : null;
  if(allowed.length===7 && !rules.skipHolidays && (!bebidasSet || !bebidasSet.size))return iso;
  let cur=iso;
  for(let i=0;i<45;i++){
@@ -13249,13 +13285,16 @@ function cronoFechas(cat,unitArg=cronoState.unidad){
  const r=cronoRec(cat.key,unitArg);
  if(!r.ultimo)return [];
  const fin=`${cronoState.anio}-12-31`;
+ const yearPrefix=`${cronoState.anio}-`;
  const out=[];
  let prev=r.ultimo;
+ let yearCount=0;
  for(let n=1;n<=500;n++){
   const baseFecha=r.ajustes[n]||cronoAdd(prev,cat.dias);
   const fecha=r.ajustes[n]?baseFecha:cronoSnapToRule(baseFecha);
   if(fecha>fin)break;
-  out.push({n,unidad:unitArg,fecha,prev,gap:cronoDiff(prev,fecha),manual:!!r.ajustes[n]});
+  const numAnio=fecha.startsWith(yearPrefix)?(++yearCount):0;
+  out.push({n,numAnio,unidad:unitArg,fecha,prev,gap:cronoDiff(prev,fecha),manual:!!r.ajustes[n]});
   prev=fecha;
  }
  return out;
@@ -13435,7 +13474,8 @@ function renderCronograma(){
    const dow=(firstDow+d-1)%7;
    const isWknd=(dow===0||dow===6);
    const hol=feriados[iso]||'';
-   const isBeb=(cronoState.bebidasDates||[]).includes(iso);
+   const bebs=cronoBebidasForDate(iso);
+   const isBeb=bebs.length>0;
    const evs=byDate[iso]||[];
    const cevs=customByDate[iso]||[];
    const cls=['cronoDayCell'];
@@ -13444,10 +13484,14 @@ function renderCronograma(){
    if(isBeb)cls.push('bebidas');
    if(iso===hoy)cls.push('today');
    const chips=[
-    ...(isBeb?[`<div class="cronoDayChip bebidas" title="Balance de bebidas (${cronoFmt(iso)}) · reservado para evitar superposición">Balance bebidas</div>`]:[]),
+    ...bebs.map(b=>{
+     const uLbl=cronoBebidaUnitLabel(b.unidad);
+     return `<div class="cronoDayChip bebidas" title="Balance de bebidas · ${esc(uLbl)} (${cronoFmt(iso)}) · reservado para evitar superposición">Balance bebidas · ${esc(uLbl)}</div>`;
+    }),
     ...evs.map(ev=>{
      const uCls=ev.unidad.toLowerCase();
-     return `<button type="button" class="cronoDayChip ${uCls}${ev.manual?' manual':''}${ev.fecha<hoy?' vencido':''}" draggable="true" data-crono-key="${ev.cat.key}" data-crono-n="${ev.n}" data-crono-unit="${ev.unidad}" title="${esc(ev.unidad)} · ${esc(ev.cat.nombre)} · ${cronoFmt(ev.fecha)} (${ev.gap} días desde el anterior · arrastrá para mover)">${esc(ev.cat.nombre)} (${ev.gap}d)</button>`;
+     const lbl=`${ev.cat.nombre}${ev.numAnio?` ${ev.numAnio}`:''}`;
+     return `<button type="button" class="cronoDayChip ${uCls}${ev.manual?' manual':''}${ev.fecha<hoy?' vencido':''}" draggable="true" data-crono-key="${ev.cat.key}" data-crono-n="${ev.n}" data-crono-unit="${ev.unidad}" title="${esc(ev.unidad)} · ${esc(lbl)} · ${cronoFmt(ev.fecha)} (${ev.gap} días desde el anterior · arrastrá para mover)">${esc(lbl)} (${ev.gap}d)</button>`;
     }),
     ...cevs.map(ce=>{
      const uCls=(ce.unidad||'HMS').toLowerCase();
@@ -13686,20 +13730,25 @@ function cronoExcelSerialToIso(num){
 function cronoRenderBebidasDraft(){
  const list=$('cronoBebidasList');
  const cnt=$('cronoBebidasCount');
- const sorted=[...new Set(cronoBebidasDraft)].sort();
- cronoBebidasDraft=sorted;
+ cronoBebidasDraft=cronoNormalizeBebidasList(cronoBebidasDraft);
+ const sorted=cronoBebidasDraft;
  if(cnt)cnt.textContent=`${sorted.length} fecha${sorted.length===1?'':'s'} cargada${sorted.length===1?'':'s'}`;
  if(!list)return;
  list.innerHTML=sorted.length
-  ? sorted.map(iso=>`<span class="cronoBebidaPill">${cronoFmt(iso)} <button type="button" data-del-bebida="${iso}" title="Quitar">×</button></span>`).join('')
+  ? sorted.map(b=>{
+     const uLbl=cronoBebidaUnitLabel(b.unidad);
+     const k=`${b.date}|${cronoNormBebidaUnit(b.unidad)}`;
+     return `<span class="cronoBebidaPill">${cronoFmt(b.date)} · ${esc(uLbl)} <button type="button" data-del-bebida="${esc(k)}" title="Quitar">×</button></span>`;
+    }).join('')
   : '<span style="font-size:12px;color:var(--muted)">Sin fechas cargadas todavía.</span>';
  list.querySelectorAll('[data-del-bebida]').forEach(b=>b.addEventListener('click',()=>{
-  cronoBebidasDraft=cronoBebidasDraft.filter(x=>x!==b.dataset.delBebida);
+  const [dt,un]=String(b.dataset.delBebida||'').split('|');
+  cronoBebidasDraft=cronoBebidasDraft.filter(x=>!(x.date===dt && cronoNormBebidaUnit(x.unidad)===un));
   cronoRenderBebidasDraft();
  }));
 }
 if($('cronoBebidasBtn'))$('cronoBebidasBtn').addEventListener('click',()=>{
- cronoBebidasDraft=[...(cronoState.bebidasDates||[])];
+ cronoBebidasDraft=cronoNormalizeBebidasList(cronoState.bebidasDates||[]);
  if($('cronoBebidasFile'))$('cronoBebidasFile').value='';
  if($('cronoBebidasPaste'))$('cronoBebidasPaste').value='';
  if($('cronoBebidasAvoid'))$('cronoBebidasAvoid').checked=cronoState.rules?.skipBebidas!==false;
@@ -13709,8 +13758,9 @@ if($('cronoBebidasBtn'))$('cronoBebidasBtn').addEventListener('click',()=>{
 if($('cronoBebidasFile'))$('cronoBebidasFile').addEventListener('change',async e=>{
  const file=e.target.files?.[0];
  if(!file)return;
+ const selUnidad=cronoNormBebidaUnit($('cronoBebidasUnidad')?.value||'AMBAS');
  try{
-  const found=new Set(cronoBebidasDraft);
+  const newDates=[];
   if(/\.(xlsx|xls)$/i.test(file.name) && window.XLSX){
    const buf=await file.arrayBuffer();
    const wb=XLSX.read(buf,{type:'array',cellDates:true});
@@ -13720,21 +13770,24 @@ if($('cronoBebidasFile'))$('cronoBebidasFile').addEventListener('change',async e
     rows.forEach(row=>{
      (Array.isArray(row)?row:[]).forEach(cell=>{
       if(cell instanceof Date && !isNaN(cell.getTime())){
-       found.add(cell.toISOString().slice(0,10));
+       newDates.push(cell.toISOString().slice(0,10));
       }else if(typeof cell==='number'){
        const iso=cronoExcelSerialToIso(cell);
-       if(iso)found.add(iso);
+       if(iso)newDates.push(iso);
       }else if(cell!=null){
-       cronoParseDatesFromText(String(cell)).forEach(d=>found.add(d));
+       cronoParseDatesFromText(String(cell)).forEach(d=>newDates.push(d));
       }
      });
     });
    });
   }else{
    const txt=await file.text();
-   cronoParseDatesFromText(txt).forEach(d=>found.add(d));
+   cronoParseDatesFromText(txt).forEach(d=>newDates.push(d));
   }
-  cronoBebidasDraft=[...found].sort();
+  cronoBebidasDraft=cronoNormalizeBebidasList([
+   ...cronoBebidasDraft,
+   ...newDates.map(d=>({date:d,unidad:selUnidad}))
+  ]);
   cronoRenderBebidasDraft();
  }catch(err){
   alert('No se pudo leer el archivo: '+(err?.message||err));
@@ -13744,7 +13797,11 @@ if($('cronoBebidasAddPasteBtn'))$('cronoBebidasAddPasteBtn').addEventListener('c
  const raw=$('cronoBebidasPaste')?.value||'';
  const parsed=cronoParseDatesFromText(raw);
  if(!parsed.length){alert('No se detectaron fechas válidas. Usá formato DD/MM/AAAA o AAAA-MM-DD.');return;}
- cronoBebidasDraft=[...new Set([...cronoBebidasDraft,...parsed])].sort();
+ const selUnidad=cronoNormBebidaUnit($('cronoBebidasUnidad')?.value||'AMBAS');
+ cronoBebidasDraft=cronoNormalizeBebidasList([
+  ...cronoBebidasDraft,
+  ...parsed.map(d=>({date:d,unidad:selUnidad}))
+ ]);
  if($('cronoBebidasPaste'))$('cronoBebidasPaste').value='';
  cronoRenderBebidasDraft();
 });
@@ -13758,9 +13815,13 @@ if($('cronoBebidasClearBtn'))$('cronoBebidasClearBtn').addEventListener('click',
 if($('cronoBebidasSaveBtn'))$('cronoBebidasSaveBtn').addEventListener('click',()=>{
  const rawPaste=($('cronoBebidasPaste')?.value||'').trim();
  if(rawPaste){
-  cronoBebidasDraft=[...new Set([...cronoBebidasDraft,...cronoParseDatesFromText(rawPaste)])].sort();
+  const selUnidad=cronoNormBebidaUnit($('cronoBebidasUnidad')?.value||'AMBAS');
+  cronoBebidasDraft=cronoNormalizeBebidasList([
+   ...cronoBebidasDraft,
+   ...cronoParseDatesFromText(rawPaste).map(d=>({date:d,unidad:selUnidad}))
+  ]);
  }
- cronoState.bebidasDates=[...new Set(cronoBebidasDraft)].sort();
+ cronoState.bebidasDates=cronoNormalizeBebidasList(cronoBebidasDraft);
  cronoSaveBebidas();
  cronoState.rules={
   ...(cronoState.rules||{allowedDays:[0,1,2,3,4,5,6],skipHolidays:false}),
@@ -13849,7 +13910,7 @@ function cronoCollectYearEvents(anio){
      fecha:f.fecha,
      unidad:u,
      tipo:'Recuento programado',
-     categoria:c.nombre,
+     categoria:`${c.nombre}${f.numAnio?` ${f.numAnio}`:''}`,
      tipoBien:c.tipo||'',
      riesgo:c.riesgo||'',
      segmento:c.segmento||'',
@@ -13879,13 +13940,15 @@ function cronoCollectYearEvents(anio){
    });
   }
  });
- (cronoState.bebidasDates||[]).forEach(iso=>{
+ (cronoState.bebidasDates||[]).forEach(b=>{
+  const iso=typeof b==='string'?b:b.date;
+  const uLbl=cronoBebidaUnitLabel(typeof b==='string'?'AMBAS':b.unidad);
   if(iso>=ini && iso<=fin){
    items.push({
     fecha:iso,
-    unidad:'BEBIDAS',
+    unidad:uLbl,
     tipo:'Balance de bebidas',
-    categoria:'Balance de bebidas',
+    categoria:`Balance bebidas · ${uLbl}`,
     tipoBien:'Reservado',
     riesgo:'',
     segmento:'',
@@ -13921,7 +13984,7 @@ function cronoExportExcel(){
  const rows=items.map(it=>[
   cronoFmt(it.fecha),
   CRONO_DIAS[new Date(cronoMs(it.fecha)).getUTCDay()],
-  it.esBebida?'—':it.unidad,
+  it.unidad,
   it.tipo,
   it.categoria,
   it.tipoBien,
@@ -13978,7 +14041,7 @@ function cronoExportHtml(){
    const isBeb=evs.some(x=>x.esBebida);
    const cls=['d',isWknd?'wk':'',hol?'hol':'',isBeb?'beb':''].filter(Boolean).join(' ');
    const chips=evs.map(ev=>{
-    if(ev.esBebida)return `<div class="c beb">Balance bebidas</div>`;
+    if(ev.esBebida)return `<div class="c beb">${esc(ev.categoria)}</div>`;
     const uc=ev.unidad==='MWR'?'mwr':'hms';
     const lbl=ev.esCustom?ev.categoria:`${ev.categoria} (${ev.diasDesdeAnt}d)`;
     return `<div class="c ${uc}">${esc(lbl)}</div>`;
