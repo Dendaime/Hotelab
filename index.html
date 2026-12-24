@@ -3651,20 +3651,13 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
      <p style="margin-bottom:12px">Subí un archivo <strong>Excel (.xlsx / .xls)</strong> o <strong>CSV</strong>, o pegá las fechas. El calendario las marcará en violeta y evitará superponer controles en esos días.</p>
      <div style="display:grid;gap:10px">
       <div>
-       <label for="cronoBebidasUnidad">Sucursal correspondiente</label>
-       <select id="cronoBebidasUnidad">
-        <option value="AMBAS">Ambas (HMS y MWR)</option>
-        <option value="HMS">HMS · Hotel Manantial del Silencio</option>
-        <option value="MWR">MWR · Maimará Wine Resort</option>
-       </select>
-      </div>
-      <div>
        <label for="cronoBebidasFile">Archivo de cronograma (.xlsx, .xls, .csv, .txt)</label>
        <input type="file" id="cronoBebidasFile" accept=".xlsx,.xls,.csv,.txt">
+       <div style="font-size:11.5px;color:var(--muted);margin-top:4px">Detecta automáticamente las columnas <strong>FECHA</strong> y <strong>SUCURSAL</strong> del Excel.</div>
       </div>
       <div>
-       <label for="cronoBebidasPaste">O pegá las fechas (una por línea o separadas por coma)</label>
-       <textarea id="cronoBebidasPaste" rows="3" placeholder="Ej.&#10;15/01/2027&#10;12/02/2027&#10;10/03/2027"></textarea>
+       <label for="cronoBebidasPaste">O pegá las fechas y sucursal (una por línea)</label>
+       <textarea id="cronoBebidasPaste" rows="3" placeholder="Ej.&#10;11/01/2027 MAIMARA&#10;11/01/2027 HUMAHUACA&#10;12/01/2027 TARTAGAL"></textarea>
        <div style="display:flex;justify-content:flex-end;margin-top:4px">
         <button type="button" class="secondary sm" id="cronoBebidasAddPasteBtn">+ Agregar fechas pegadas</button>
        </div>
@@ -13130,26 +13123,26 @@ function cronoSaveCustom(){
  try{localStorage.setItem(CRONO_CUSTOM_LS,JSON.stringify(cronoState.customEvents));}catch{}
 }
 function cronoNormBebidaUnit(u){
- const s=String(u||'AMBAS').trim().toUpperCase();
- return (s==='HMS'||s==='MWR')?s:'AMBAS';
+ return String(u||'').trim().toUpperCase();
 }
 function cronoBebidaUnitLabel(u){
- const nu=cronoNormBebidaUnit(u);
- return nu==='AMBAS'?'HMS/MWR':nu;
+ const s=String(u||'').trim();
+ if(!s || s.toUpperCase()==='AMBAS')return 'General';
+ return s;
 }
 function cronoNormalizeBebidasList(arr){
  const byKey=new Map();
  (Array.isArray(arr)?arr:[]).forEach(x=>{
   if(typeof x==='string' && /^\d{4}-\d{2}-\d{2}$/.test(x)){
-   const k=`${x}|AMBAS`;
-   byKey.set(k,{date:x,unidad:'AMBAS'});
+   const k=`${x}|`;
+   byKey.set(k,{date:x,unidad:''});
   }else if(x && typeof x==='object' && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date||''))){
-   const u=cronoNormBebidaUnit(x.unidad);
-   const k=`${x.date}|${u}`;
-   byKey.set(k,{date:String(x.date),unidad:u});
+   const rawU=String(x.sucursal||x.unidad||'').trim();
+   const k=`${x.date}|${rawU.toUpperCase()}`;
+   byKey.set(k,{date:String(x.date),unidad:rawU});
   }
  });
- return [...byKey.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.unidad.localeCompare(b.unidad));
+ return [...byKey.values()].sort((a,b)=>a.date.localeCompare(b.date)||String(a.unidad||'').localeCompare(String(b.unidad||''),'es'));
 }
 function cronoLoadBebidas(){
  try{
@@ -13755,39 +13748,85 @@ if($('cronoBebidasBtn'))$('cronoBebidasBtn').addEventListener('click',()=>{
  cronoRenderBebidasDraft();
  show('cronoBebidasModal');
 });
+function cronoParseBebidaEntriesFromText(raw){
+ const out=[];
+ String(raw||'').split(/\r?\n/).forEach(line=>{
+  const trimmed=line.trim();
+  if(!trimmed)return;
+  const dates=cronoParseDatesFromText(trimmed);
+  if(!dates.length)return;
+  // Extraer texto de sucursal quitando la fecha y separadores iniciales
+  const rest=trimmed
+   .replace(/\b20\d{2}[\/\-]\d{1,2}[\/\-]\d{1,2}\b/g,'')
+   .replace(/\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b/g,'')
+   .replace(/^[\s,;|\-–—]+|[\s,;|\-–—]+$/g,'')
+   .trim();
+  dates.forEach(d=>out.push({date:d,unidad:rest}));
+ });
+ return out;
+}
+function cronoCellToIso(cell){
+ if(cell instanceof Date && !isNaN(cell.getTime())){
+  return cell.toISOString().slice(0,10);
+ }
+ if(typeof cell==='number'){
+  return cronoExcelSerialToIso(cell);
+ }
+ if(cell!=null){
+  const list=cronoParseDatesFromText(String(cell));
+  if(list.length)return list[0];
+ }
+ return '';
+}
 if($('cronoBebidasFile'))$('cronoBebidasFile').addEventListener('change',async e=>{
  const file=e.target.files?.[0];
  if(!file)return;
- const selUnidad=cronoNormBebidaUnit($('cronoBebidasUnidad')?.value||'AMBAS');
  try{
-  const newDates=[];
+  const newEntries=[];
   if(/\.(xlsx|xls)$/i.test(file.name) && window.XLSX){
    const buf=await file.arrayBuffer();
    const wb=XLSX.read(buf,{type:'array',cellDates:true});
    wb.SheetNames.forEach(sn=>{
     const ws=wb.Sheets[sn];
     const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true});
+    let fechaCol=-1, sucCol=-1;
     rows.forEach(row=>{
-     (Array.isArray(row)?row:[]).forEach(cell=>{
-      if(cell instanceof Date && !isNaN(cell.getTime())){
-       newDates.push(cell.toISOString().slice(0,10));
-      }else if(typeof cell==='number'){
-       const iso=cronoExcelSerialToIso(cell);
-       if(iso)newDates.push(iso);
-      }else if(cell!=null){
-       cronoParseDatesFromText(String(cell)).forEach(d=>newDates.push(d));
+     if(!Array.isArray(row) || !row.length)return;
+     // Detectar fila de encabezados FECHA / SUCURSAL
+     const normCells=row.map(c=>String(c??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase());
+     const fIdx=normCells.findIndex(t=>t==='FECHA'||t.startsWith('FECHA'));
+     const sIdx=normCells.findIndex(t=>t==='SUCURSAL'||t.startsWith('SUCURSAL')||t==='LUGAR'||t==='SEDE');
+     if(fIdx>=0 && sIdx>=0){
+      fechaCol=fIdx; sucCol=sIdx;
+      return;
+     }
+     if(fechaCol>=0){
+      const iso=cronoCellToIso(row[fechaCol]);
+      if(iso){
+       const suc=(sucCol>=0 && row[sucCol]!=null)?String(row[sucCol]).trim():'';
+       newEntries.push({date:iso,unidad:suc});
       }
-     });
+      return;
+     }
+     // Respaldo si no hay encabezado: buscar fecha y tomar texto adyacente
+     for(let c=0;c<row.length;c++){
+      const iso=cronoCellToIso(row[c]);
+      if(iso){
+       let suc='';
+       if(c+1<row.length && row[c+1]!=null && !cronoCellToIso(row[c+1])){
+        suc=String(row[c+1]).trim();
+       }
+       newEntries.push({date:iso,unidad:suc});
+       break;
+      }
+     }
     });
    });
   }else{
    const txt=await file.text();
-   cronoParseDatesFromText(txt).forEach(d=>newDates.push(d));
+   cronoParseBebidaEntriesFromText(txt).forEach(en=>newEntries.push(en));
   }
-  cronoBebidasDraft=cronoNormalizeBebidasList([
-   ...cronoBebidasDraft,
-   ...newDates.map(d=>({date:d,unidad:selUnidad}))
-  ]);
+  cronoBebidasDraft=cronoNormalizeBebidasList([...cronoBebidasDraft,...newEntries]);
   cronoRenderBebidasDraft();
  }catch(err){
   alert('No se pudo leer el archivo: '+(err?.message||err));
@@ -13795,13 +13834,9 @@ if($('cronoBebidasFile'))$('cronoBebidasFile').addEventListener('change',async e
 });
 if($('cronoBebidasAddPasteBtn'))$('cronoBebidasAddPasteBtn').addEventListener('click',()=>{
  const raw=$('cronoBebidasPaste')?.value||'';
- const parsed=cronoParseDatesFromText(raw);
- if(!parsed.length){alert('No se detectaron fechas válidas. Usá formato DD/MM/AAAA o AAAA-MM-DD.');return;}
- const selUnidad=cronoNormBebidaUnit($('cronoBebidasUnidad')?.value||'AMBAS');
- cronoBebidasDraft=cronoNormalizeBebidasList([
-  ...cronoBebidasDraft,
-  ...parsed.map(d=>({date:d,unidad:selUnidad}))
- ]);
+ const parsed=cronoParseBebidaEntriesFromText(raw);
+ if(!parsed.length){alert('No se detectaron fechas válidas. Usá formato DD/MM/AAAA SUCURSAL.');return;}
+ cronoBebidasDraft=cronoNormalizeBebidasList([...cronoBebidasDraft,...parsed]);
  if($('cronoBebidasPaste'))$('cronoBebidasPaste').value='';
  cronoRenderBebidasDraft();
 });
@@ -13815,10 +13850,9 @@ if($('cronoBebidasClearBtn'))$('cronoBebidasClearBtn').addEventListener('click',
 if($('cronoBebidasSaveBtn'))$('cronoBebidasSaveBtn').addEventListener('click',()=>{
  const rawPaste=($('cronoBebidasPaste')?.value||'').trim();
  if(rawPaste){
-  const selUnidad=cronoNormBebidaUnit($('cronoBebidasUnidad')?.value||'AMBAS');
   cronoBebidasDraft=cronoNormalizeBebidasList([
    ...cronoBebidasDraft,
-   ...cronoParseDatesFromText(rawPaste).map(d=>({date:d,unidad:selUnidad}))
+   ...cronoParseBebidaEntriesFromText(rawPaste)
   ]);
  }
  cronoState.bebidasDates=cronoNormalizeBebidasList(cronoBebidasDraft);
