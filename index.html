@@ -3583,6 +3583,13 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
       <button type="button" class="secondary sm" id="cronoRulesBtn">Reglas</button>
       <button type="button" class="secondary sm" id="cronoOpenFreqBtn">Frecuencias y riesgos</button>
       <button type="button" class="secondary sm" id="cronoRestablecer">Restablecer</button>
+      <div class="cortDropWrap" id="cronoExportWrap">
+       <button type="button" class="sm" id="cronoExportMenuBtn" aria-haspopup="true" aria-expanded="false">Exportar ▾</button>
+       <div class="cortDropMenu" id="cronoExportMenu" hidden style="min-width:170px">
+        <button type="button" class="cortDropItem" id="cronoExportHtmlBtn">Calendario HTML (.html)</button>
+        <button type="button" class="cortDropItem" id="cronoExportExcelBtn">Cuadro Excel (.xlsx)</button>
+       </div>
+      </div>
      </div>
     </div>
 
@@ -13827,6 +13834,210 @@ $('cronoRestablecer').addEventListener('click',()=>{
   const r=cronoRec(c.key);
   if(Object.keys(r.ajustes).length)cronoSet(c.key,r.ultimo,{});
  });
+});
+
+function cronoCollectYearEvents(anio){
+ const prevAnio=cronoState.anio;
+ cronoState.anio=anio;
+ const ini=`${anio}-01-01`, fin=`${anio}-12-31`;
+ const feriados=cronoGetFeriadosAR(anio);
+ const items=[];
+ ['HMS','MWR'].forEach(u=>{
+  CRONO_CATEGORIAS.forEach(c=>{
+   cronoFechas(c,u).filter(f=>f.fecha>=ini && f.fecha<=fin).forEach(f=>{
+    items.push({
+     fecha:f.fecha,
+     unidad:u,
+     tipo:'Recuento programado',
+     categoria:c.nombre,
+     tipoBien:c.tipo||'',
+     riesgo:c.riesgo||'',
+     segmento:c.segmento||'',
+     frecuencia:c.dias,
+     diasDesdeAnt:f.gap,
+     notas:f.manual?'Ajuste manual':'',
+     esCustom:false
+    });
+   });
+  });
+ });
+ (cronoState.customEvents||[]).forEach(ce=>{
+  if(ce.unidad==='CM')return;
+  if(ce.date>=ini && ce.date<=fin){
+   items.push({
+    fecha:ce.date,
+    unidad:ce.unidad||'HMS',
+    tipo:'Visita puntual',
+    categoria:ce.title||'',
+    tipoBien:'',
+    riesgo:'',
+    segmento:'',
+    frecuencia:'',
+    diasDesdeAnt:'',
+    notas:ce.notes||'',
+    esCustom:true
+   });
+  }
+ });
+ (cronoState.bebidasDates||[]).forEach(iso=>{
+  if(iso>=ini && iso<=fin){
+   items.push({
+    fecha:iso,
+    unidad:'BEBIDAS',
+    tipo:'Balance de bebidas',
+    categoria:'Balance de bebidas',
+    tipoBien:'Reservado',
+    riesgo:'',
+    segmento:'',
+    frecuencia:'',
+    diasDesdeAnt:'',
+    notas:'Fecha bloqueada para evitar superposición',
+    esCustom:false,
+    esBebida:true
+   });
+  }
+ });
+ cronoState.anio=prevAnio;
+ items.sort((a,b)=>a.fecha.localeCompare(b.fecha)||a.unidad.localeCompare(b.unidad)||a.categoria.localeCompare(b.categoria,'es'));
+ return {items,feriados};
+}
+
+function cronoDownloadBlob(content,mime,filename){
+ const blob=new Blob([content],{type:mime});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download=filename;
+ document.body.appendChild(a);a.click();
+ setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},250);
+}
+
+function cronoExportExcel(){
+ if(!window.XLSX){alert('No se pudo cargar la librería de Excel (SheetJS).');return;}
+ const anio=cronoState.anio;
+ const {items,feriados}=cronoCollectYearEvents(anio);
+ const wb=XLSX.utils.book_new();
+
+ const header=['Fecha','Día','Unidad','Tipo','Categoría / Descripción','Tipo de bien','Riesgo','Segmento','Frec. (días)','Días desde ant.','Feriado AR','Notas'];
+ const rows=items.map(it=>[
+  cronoFmt(it.fecha),
+  CRONO_DIAS[new Date(cronoMs(it.fecha)).getUTCDay()],
+  it.esBebida?'—':it.unidad,
+  it.tipo,
+  it.categoria,
+  it.tipoBien,
+  it.riesgo,
+  it.segmento,
+  it.frecuencia,
+  it.diasDesdeAnt,
+  feriados[it.fecha]||'',
+  it.notas
+ ]);
+ const ws=XLSX.utils.aoa_to_sheet([
+  [`Cronograma de auditoría ${anio} · Hotelab`],
+  [`Generado el ${cronoFmt(cronoHoy())} · Total registros: ${rows.length}`],
+  [],
+  header,
+  ...rows
+ ]);
+ ws['!cols']=[{wch:12},{wch:6},{wch:8},{wch:20},{wch:32},{wch:22},{wch:10},{wch:10},{wch:12},{wch:14},{wch:24},{wch:32}];
+ XLSX.utils.book_append_sheet(wb,ws,'Cronograma');
+
+ const freqRows=CRONO_CATEGORIAS.map(c=>[
+  c.nombre,c.tipo||'',c.rotacion,c.valor,c.riesgo,c.dias,c.segmento||'',
+  cronoRec(c.key,'HMS').ultimo?cronoFmt(cronoRec(c.key,'HMS').ultimo):'',
+  cronoRec(c.key,'MWR').ultimo?cronoFmt(cronoRec(c.key,'MWR').ultimo):''
+ ]);
+ const wsF=XLSX.utils.aoa_to_sheet([
+  ['Categoría','Tipo','Exposición','Impacto','Riesgo','Frecuencia (días)','Segmento','Referencia HMS','Referencia MWR'],
+  ...freqRows
+ ]);
+ wsF['!cols']=[{wch:22},{wch:24},{wch:12},{wch:10},{wch:10},{wch:16},{wch:10},{wch:16},{wch:16}];
+ XLSX.utils.book_append_sheet(wb,wsF,'Frecuencias');
+
+ XLSX.writeFile(wb,`Cronograma_Auditoria_${anio}.xlsx`);
+}
+
+function cronoExportHtml(){
+ const anio=cronoState.anio;
+ const {items,feriados}=cronoCollectYearEvents(anio);
+ const byDate={};
+ items.forEach(it=>{if(!byDate[it.fecha])byDate[it.fecha]=[];byDate[it.fecha].push(it);});
+ const pad=n=>String(n).padStart(2,'0');
+ const monthNames=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+ const monthsHtml=monthNames.map((mName,m)=>{
+  const daysInMonth=new Date(Date.UTC(anio,m+1,0)).getUTCDate();
+  const firstDow=new Date(Date.UTC(anio,m,1)).getUTCDay();
+  const cells=[];
+  for(let b=0;b<firstDow;b++)cells.push('<div class="d out"></div>');
+  for(let d=1;d<=daysInMonth;d++){
+   const iso=`${anio}-${pad(m+1)}-${pad(d)}`;
+   const dow=(firstDow+d-1)%7;
+   const isWknd=(dow===0||dow===6);
+   const hol=feriados[iso]||'';
+   const evs=byDate[iso]||[];
+   const isBeb=evs.some(x=>x.esBebida);
+   const cls=['d',isWknd?'wk':'',hol?'hol':'',isBeb?'beb':''].filter(Boolean).join(' ');
+   const chips=evs.map(ev=>{
+    if(ev.esBebida)return `<div class="c beb">Balance bebidas</div>`;
+    const uc=ev.unidad==='MWR'?'mwr':'hms';
+    const lbl=ev.esCustom?ev.categoria:`${ev.categoria} (${ev.diasDesdeAnt}d)`;
+    return `<div class="c ${uc}">${esc(lbl)}</div>`;
+   }).join('');
+   cells.push(`<div class="${cls}"><div class="dn">${d}</div>${hol?`<div class="hl">${esc(hol)}</div>`:''}${chips}</div>`);
+  }
+  while(cells.length<42)cells.push('<div class="d out"></div>');
+  return `<section class="mc"><div class="mt"><span>${mName} ${anio}</span><div class="lg"><span class="lb hms"><i></i>Hotel Manantial del Silencio</span><span class="lb mwr"><i></i>Maimará Wine Resort</span></div></div><div class="dw"><span class="wk">DO</span><span>LU</span><span>MA</span><span>MI</span><span>JU</span><span>VI</span><span class="wk">SA</span></div><div class="dg">${cells.join('')}</div></section>`;
+ }).join('');
+
+ const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cronograma de Auditoría ${anio} · Hotelab</title><style>
+ *{box-sizing:border-box}body{margin:0;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f7f2;color:#1e293b}
+ header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #96b88e}
+ h1{margin:0;font-size:22px;color:#4f7a38}header p{margin:2px 0 0;font-size:12px;color:#64748b}
+ .leg{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:700}.lb{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px}.lb i{width:8px;height:8px;border-radius:50%;display:inline-block}
+ .lb.hms{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}.lb.hms i{background:#2563eb}
+ .lb.mwr{background:#dcfce7;color:#166534;border:1px solid #86efac}.lb.mwr i{background:#16a34a}
+ .lb.beb{background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe}.lb.beb i{background:#7e22ce}
+ .lb.hol{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}.lb.hol i{background:#b91c1c}
+ .mc{background:#fff;border:1.5px solid #96b88e;border-radius:12px;overflow:hidden;margin-bottom:20px;page-break-inside:avoid}
+ .mt{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1.5px solid #96b88e;font-weight:800;font-size:15px;text-transform:uppercase;color:#4f7a38}
+ .mt .lg{display:flex;gap:6px;flex-wrap:wrap;text-transform:none;font-size:10.5px}
+ .dw{display:grid;grid-template-columns:repeat(7,1fr);background:#e6f0c8;border-bottom:1px solid #96b88e;text-align:center;font-size:10.5px;font-weight:800;color:#4f7a38;padding:6px 0}
+ .dg{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:minmax(84px,1fr);gap:1px;background:#c9dbb8}
+ .d{background:#fff;padding:4px 5px;display:flex;flex-direction:column;gap:2px;min-width:0}
+ .d.out{background:#f7faf4;opacity:.5}.d.wk{background:#f4f8ef}.d.hol{background:#fef2f2}.d.beb{background:#faf5ff}
+ .dn{font-size:11px;font-weight:700}.d.wk .dn{color:#5e8c3e}.d.hol .dn{color:#b91c1c}
+ .hl{font-size:9px;font-weight:700;color:#b91c1c;line-height:1.15}
+ .c{border-radius:5px;padding:2px 5px;font-size:9.5px;font-weight:700;line-height:1.2;word-break:break-word}
+ .c.hms{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}
+ .c.mwr{background:#dcfce7;color:#166534;border:1px solid #86efac}
+ .c.beb{background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe}
+ @media print{body{padding:8px;background:#fff}.mc{margin-bottom:12px}}
+ </style></head><body><header><div><h1>Cronograma de Auditoría ${anio}</h1><p>Hotelab · Generado el ${cronoFmt(cronoHoy())}</p></div><div class="leg"><span class="lb hms"><i></i>Hotel Manantial del Silencio</span><span class="lb mwr"><i></i>Maimará Wine Resort</span><span class="lb beb"><i></i>Balance bebidas</span><span class="lb hol"><i></i>Feriado AR</span></div></header>${monthsHtml}</body></html>`;
+ cronoDownloadBlob(html,'text/html;charset=utf-8',`Cronograma_Auditoria_${anio}.html`);
+}
+
+if($('cronoExportMenuBtn'))$('cronoExportMenuBtn').addEventListener('click',e=>{
+ e.stopPropagation();
+ const m=$('cronoExportMenu');
+ if(!m)return;
+ const willShow=m.hidden;
+ m.hidden=!willShow;
+ $('cronoExportMenuBtn').setAttribute('aria-expanded',willShow?'true':'false');
+});
+document.addEventListener('click',e=>{
+ const m=$('cronoExportMenu');
+ if(m && !m.hidden && !e.target.closest('#cronoExportWrap')){
+  m.hidden=true;
+  $('cronoExportMenuBtn')?.setAttribute('aria-expanded','false');
+ }
+});
+if($('cronoExportHtmlBtn'))$('cronoExportHtmlBtn').addEventListener('click',()=>{
+ if($('cronoExportMenu'))$('cronoExportMenu').hidden=true;
+ cronoExportHtml();
+});
+if($('cronoExportExcelBtn'))$('cronoExportExcelBtn').addEventListener('click',()=>{
+ if($('cronoExportMenu'))$('cronoExportMenu').hidden=true;
+ cronoExportExcel();
 });
 $('planViewCronoBtn').addEventListener('click',()=>{
  plannerViewMode='cronograma';
