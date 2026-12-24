@@ -379,6 +379,8 @@ html[data-theme="dark"] .cronoMonthDot.active{background:#4f7a38;color:#fff}
 .cronoDayChip.vencido{border-width:1.5px;border-style:dashed;border-color:var(--danger)}
 .cronoDayChip.ultimo{background:#f1f5f9;color:#475569;border:1px dashed #cbd5e1;cursor:default;font-weight:600}
 .cronoDayChip.custom{box-shadow:inset 3px 0 0 currentColor}
+.cronoDayChip.multiSel{outline:2px solid #0f766e!important;outline-offset:1px;box-shadow:0 0 0 3px rgba(15,118,110,.22)!important;transform:scale(1.01)}
+.cronoMarquee{position:fixed;z-index:200;pointer-events:none;border:1.5px solid #2563eb;background:rgba(37,99,235,.14);border-radius:4px}
 .cronoLegendDot.hms{background:#2563eb}
 .cronoLegendDot.mwr{background:#16a34a}
 .cronoLegendDot.cm{background:#7c3aed}
@@ -13546,28 +13548,102 @@ function cronoStepMes(delta){
  renderCronograma();
 }
 
-// Drag & drop de controles entre días del calendario y entre meses
+// Selección múltiple en cuadrícula (tipo Windows) y Drag & drop de uno o varios controles
 let cronoDragPayload=null;
 let cronoEdgeTimer=null;
 let cronoEdgeActiveBtn=null;
+const cronoMultiSel=new Set(); // 'rec|UNIT|KEY|N' o 'cus|ID'
+
+function cronoGetChipSelId(el){
+ if(!el)return '';
+ if(el.dataset.cronoCustomId)return `cus|${el.dataset.cronoCustomId}`;
+ if(el.dataset.cronoKey)return `rec|${el.dataset.cronoUnit||cronoState.unidad}|${el.dataset.cronoKey}|${el.dataset.cronoN}`;
+ return '';
+}
+function cronoApplyMultiSelUI(){
+ $('cronoLinea')?.querySelectorAll('.cronoDayChip').forEach(el=>{
+  const id=cronoGetChipSelId(el);
+  el.classList.toggle('multiSel',Boolean(id && cronoMultiSel.has(id)));
+ });
+}
 function cronoClearEdgeHover(){
  if(cronoEdgeTimer){clearTimeout(cronoEdgeTimer);cronoEdgeTimer=null;}
  cronoEdgeActiveBtn=null;
  $('cronoLinea').querySelectorAll('.cronoEdgeZone.dragHover').forEach(x=>x.classList.remove('dragHover'));
 }
+
+// Marquee (cuadrícula de selección) arrastrando sobre áreas vacías del calendario
+let cronoMarquee=null;
+$('cronoLinea').addEventListener('mousedown',e=>{
+ if(e.button!==0)return;
+ if(e.target.closest('.cronoDayChip,.cronoEdgeZone,.cronoMonthDot,button,input,select'))return;
+ const grid=e.target.closest('.cronoDaysGrid');
+ if(!grid)return;
+ e.preventDefault();
+ const additive=(e.ctrlKey||e.metaKey||e.shiftKey);
+ if(!additive){cronoMultiSel.clear();cronoApplyMultiSelUI();}
+ const box=document.createElement('div');
+ box.className='cronoMarquee';
+ box.style.left=e.clientX+'px';
+ box.style.top=e.clientY+'px';
+ box.style.width='0px';
+ box.style.height='0px';
+ document.body.appendChild(box);
+ cronoMarquee={x0:e.clientX,y0:e.clientY,box,baseSel:new Set(cronoMultiSel)};
+});
+window.addEventListener('mousemove',e=>{
+ if(!cronoMarquee)return;
+ const m=cronoMarquee;
+ const l=Math.min(m.x0,e.clientX), t=Math.min(m.y0,e.clientY);
+ const r=Math.max(m.x0,e.clientX), b=Math.max(m.y0,e.clientY);
+ m.box.style.left=l+'px';
+ m.box.style.top=t+'px';
+ m.box.style.width=(r-l)+'px';
+ m.box.style.height=(b-t)+'px';
+ cronoMultiSel.clear();
+ m.baseSel.forEach(x=>cronoMultiSel.add(x));
+ $('cronoLinea')?.querySelectorAll('.cronoDayChip[data-crono-key],.cronoDayChip[data-crono-custom-id]').forEach(el=>{
+  const cr=el.getBoundingClientRect();
+  const hit=!(cr.right<l || cr.left>r || cr.bottom<t || cr.top>b);
+  if(hit){
+   const id=cronoGetChipSelId(el);
+   if(id)cronoMultiSel.add(id);
+  }
+ });
+ cronoApplyMultiSelUI();
+});
+window.addEventListener('mouseup',()=>{
+ if(!cronoMarquee)return;
+ cronoMarquee.box.remove();
+ cronoMarquee=null;
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape' && cronoMultiSel.size){
+  cronoMultiSel.clear();
+  cronoApplyMultiSelUI();
+ }
+});
+
 $('cronoLinea').addEventListener('dragstart',e=>{
  const customChip=e.target.closest('.cronoDayChip[data-crono-custom-id]');
- if(customChip){
-  cronoDragPayload={customId:customChip.dataset.cronoCustomId};
-  if(e.dataTransfer){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',cronoDragPayload.customId);}
-  return;
- }
  const chip=e.target.closest('.cronoDayChip[data-crono-key]');
- if(!chip)return;
- cronoDragPayload={key:chip.dataset.cronoKey,n:Number(chip.dataset.cronoN),unit:chip.dataset.cronoUnit||cronoState.unidad};
+ const target=customChip||chip;
+ if(!target)return;
+ const selId=cronoGetChipSelId(target);
+ const cell=target.closest('.cronoDayCell[data-crono-date]');
+ const fromDate=cell?cell.dataset.cronoDate:'';
+ if(selId && cronoMultiSel.has(selId) && cronoMultiSel.size>1 && fromDate){
+  cronoDragPayload={multi:true,fromDate,ids:[...cronoMultiSel]};
+ }else if(customChip){
+  cronoMultiSel.clear();cronoApplyMultiSelUI();
+  cronoDragPayload={customId:customChip.dataset.cronoCustomId};
+ }else{
+  cronoMultiSel.clear();cronoApplyMultiSelUI();
+  cronoDragPayload={key:chip.dataset.cronoKey,n:Number(chip.dataset.cronoN),unit:chip.dataset.cronoUnit||cronoState.unidad};
+ }
  if(e.dataTransfer){
   e.dataTransfer.effectAllowed='move';
-  e.dataTransfer.setData('text/plain',`${cronoDragPayload.unit}|${cronoDragPayload.key}|${cronoDragPayload.n}`);
+  e.dataTransfer.setData('text/plain',selId||'crono');
  }
 });
 $('cronoLinea').addEventListener('dragover',e=>{
@@ -13609,20 +13685,49 @@ $('cronoLinea').addEventListener('drop',e=>{
  if(!cell || !cronoDragPayload)return;
  e.preventDefault();
  const payload=cronoDragPayload;
+ const dropDate=cell.dataset.cronoDate;
  cronoDragPayload=null;
- if(payload.customId){
-  const ev=(cronoState.customEvents||[]).find(x=>x.id===payload.customId);
-  if(ev){ev.date=cell.dataset.cronoDate;cronoSaveCustom();renderCronograma();}
+ if(payload.multi && payload.fromDate){
+  const delta=cronoDiff(payload.fromDate,dropDate);
+  if(!delta)return;
+  const nextSel=new Set();
+  payload.ids.forEach(sid=>{
+   if(sid.startsWith('cus|')){
+    const id=sid.slice(4);
+    const ev=(cronoState.customEvents||[]).find(x=>x.id===id);
+    if(ev){ev.date=cronoAdd(ev.date,delta);nextSel.add(sid);}
+   }else if(sid.startsWith('rec|')){
+    const [,u,key,nStr]=sid.split('|');
+    const n=Number(nStr);
+    const cat=CRONO_CATEGORIAS.find(c=>c.key===key);
+    if(!cat)return;
+    const f=cronoFechas(cat,u).find(v=>v.n===n);
+    if(f){
+     cronoMover(key,n,cronoAdd(f.fecha,delta),u);
+     nextSel.add(sid);
+    }
+   }
+  });
+  cronoSaveCustom();
+  cronoMultiSel.clear();
+  nextSel.forEach(x=>cronoMultiSel.add(x));
+  renderCronograma();
+  cronoApplyMultiSelUI();
   return;
  }
- cronoMover(payload.key,payload.n,cell.dataset.cronoDate,payload.unit);
+ if(payload.customId){
+  const ev=(cronoState.customEvents||[]).find(x=>x.id===payload.customId);
+  if(ev){ev.date=dropDate;cronoSaveCustom();renderCronograma();}
+  return;
+ }
+ cronoMover(payload.key,payload.n,dropDate,payload.unit);
 });
 $('cronoLinea').addEventListener('dragend',()=>{
  cronoClearEdgeHover();
  cronoDragPayload=null;
  $('cronoLinea').querySelectorAll('.cronoDayCell.dragOver').forEach(x=>x.classList.remove('dragOver'));
 });
-// Navegación de meses + clic en visita puntual para eliminarla
+// Navegación de meses + Ctrl/Shift clic para selección múltiple + clic en visita puntual para eliminarla
 $('cronoLinea').addEventListener('click',e=>{
  const stepBtn=e.target.closest('[data-crono-step]');
  if(stepBtn){cronoStepMes(Number(stepBtn.dataset.cronoStep)||1);return;}
@@ -13633,6 +13738,18 @@ $('cronoLinea').addEventListener('click',e=>{
    cronoState.animDir=target>cronoState.mes?'next':'prev';
    cronoState.mes=target;
    renderCronograma();
+   cronoApplyMultiSelUI();
+  }
+  return;
+ }
+ const anyChip=e.target.closest('.cronoDayChip[data-crono-key],.cronoDayChip[data-crono-custom-id]');
+ if(anyChip && (e.ctrlKey||e.metaKey||e.shiftKey)){
+  e.preventDefault();
+  const id=cronoGetChipSelId(anyChip);
+  if(id){
+   if(cronoMultiSel.has(id))cronoMultiSel.delete(id);
+   else cronoMultiSel.add(id);
+   cronoApplyMultiSelUI();
   }
   return;
  }
@@ -13643,6 +13760,7 @@ $('cronoLinea').addEventListener('click',e=>{
  if(!ev)return;
  if(confirm(`¿Eliminar la visita "${ev.title}" (${ev.unidad} · ${cronoFmt(ev.date)})?`)){
   cronoState.customEvents=cronoState.customEvents.filter(x=>x.id!==id);
+  cronoMultiSel.delete(`cus|${id}`);
   cronoSaveCustom();
   renderCronograma();
  }
@@ -13768,7 +13886,8 @@ function cronoParseBebidaEntriesFromText(raw){
 }
 function cronoCellToIso(cell){
  if(cell instanceof Date && !isNaN(cell.getTime())){
-  return cell.toISOString().slice(0,10);
+  const y=cell.getFullYear(), m=String(cell.getMonth()+1).padStart(2,'0'), d=String(cell.getDate()).padStart(2,'0');
+  return `${y}-${m}-${d}`;
  }
  if(typeof cell==='number'){
   return cronoExcelSerialToIso(cell);
@@ -13789,7 +13908,7 @@ if($('cronoBebidasFile'))$('cronoBebidasFile').addEventListener('change',async e
    const wb=XLSX.read(buf,{type:'array',cellDates:true});
    wb.SheetNames.forEach(sn=>{
     const ws=wb.Sheets[sn];
-    const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true});
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
     let fechaCol=-1, sucCol=-1;
     rows.forEach(row=>{
      if(!Array.isArray(row) || !row.length)return;
