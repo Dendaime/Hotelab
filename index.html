@@ -3574,6 +3574,11 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
        <button type="button" data-crono-cuat="1">May – Ago</button>
        <button type="button" data-crono-cuat="2">Sep – Dic</button>
       </div>
+      <div class="cronoCuatSeg" id="cronoFilterUnitSeg" role="group" aria-label="Filtrar unidad">
+       <button type="button" class="active" data-crono-filter="ALL">Todos</button>
+       <button type="button" data-crono-filter="HMS">HMS</button>
+       <button type="button" data-crono-filter="MWR">MWR</button>
+      </div>
      </div>
      <div class="cronoToolbarRight">
       <label class="cronoCascadaLabel" title="Al mover una fecha, desplazar también las siguientes de esa categoría">
@@ -13165,6 +13170,7 @@ const cronoState={
  anio:new Date().getMonth()===11?new Date().getFullYear()+1:new Date().getFullYear(),
  cuat:new Date().getMonth()===11?0:Math.floor(new Date().getMonth()/4), // 0: Ene-Abr, 1: May-Ago, 2: Sep-Dic
  mes:new Date().getMonth()===11?0:new Date().getMonth(), // 0..11
+ filterUnit:'ALL', // 'ALL' | 'HMS' | 'MWR'
  animDir:'',
  data:{},          // 'UNIDAD|categoria' -> {ultimo, ajustes:{n:fecha}, pendiente}
  rules:cronoLoadRules(),
@@ -13407,7 +13413,10 @@ function renderCronograma(){
  if($('cronoUnidad'))$('cronoUnidad').value=cronoState.unidad;
  document.querySelectorAll('#cronoUnitSeg [data-crono-unit]').forEach(b=>b.classList.toggle('active',b.dataset.cronoUnit===cronoState.unidad));
  document.querySelectorAll('#cronoCuatSeg [data-crono-cuat]').forEach(b=>b.classList.toggle('active',Number(b.dataset.cronoCuat)===cuat));
- if($('cronoCalTitulo'))$('cronoCalTitulo').textContent=`Calendario de auditoría · ${cuatLabels[cuat]} ${anio}`;
+ const fu=cronoState.filterUnit||'ALL';
+ document.querySelectorAll('#cronoFilterUnitSeg [data-crono-filter]').forEach(b=>b.classList.toggle('active',b.dataset.cronoFilter===fu));
+ const fuTitle=fu==='HMS'?' · Hotel Manantial del Silencio':(fu==='MWR'?' · Maimará Wine Resort':'');
+ if($('cronoCalTitulo'))$('cronoCalTitulo').textContent=`Calendario de auditoría · ${cuatLabels[cuat]} ${anio}${fuTitle}`;
 
  // Cuadro de frecuencias y matriz de riesgo (vista unificada HMS y MWR)
  $('cronoCuadroRows').innerHTML=CRONO_CATEGORIAS.map(c=>{
@@ -13426,8 +13435,9 @@ function renderCronograma(){
   </tr>`;
  }).join('');
 
- // Calendario unificado: HMS (azul) + MWR (verde)
- const units=['HMS','MWR'];
+ // Calendario unificado o filtrado por unidad
+ const units=(fu==='HMS'||fu==='MWR')?[fu]:['HMS','MWR'];
+ const showBebidas=(fu==='ALL');
  const allEvents=units.flatMap(u=>
   CRONO_CATEGORIAS.flatMap(c=>
    cronoFechas(c,u)
@@ -13443,6 +13453,7 @@ function renderCronograma(){
  const customByDate={};
  (cronoState.customEvents||[]).forEach(ce=>{
   if(ce.unidad==='CM')return;
+  if(fu!=='ALL' && (ce.unidad||'HMS')!==fu)return;
   if(ce.date>=cuatStartIso && ce.date<=cuatEndIso){
    if(!customByDate[ce.date])customByDate[ce.date]=[];
    customByDate[ce.date].push(ce);
@@ -13459,7 +13470,7 @@ function renderCronograma(){
   const daysInMonth=new Date(Date.UTC(anio,m+1,0)).getUTCDate();
   const firstDow=new Date(Date.UTC(anio,m,1)).getUTCDay(); // 0=Dom..6=Sáb
   const mPrefix=`${anio}-${pad(m+1)}-`;
-  const mCount=allEvents.filter(e=>e.fecha.startsWith(mPrefix)).length + (cronoState.customEvents||[]).filter(e=>e.unidad!=='CM' && e.date.startsWith(mPrefix)).length;
+  const mCount=allEvents.filter(e=>e.fecha.startsWith(mPrefix)).length + (cronoState.customEvents||[]).filter(e=>e.unidad!=='CM' && (fu==='ALL'||(e.unidad||'HMS')===fu) && e.date.startsWith(mPrefix)).length;
   const cells=[];
   for(let b=0;b<firstDow;b++){
    cells.push('<div class="cronoDayCell out"></div>');
@@ -13469,7 +13480,7 @@ function renderCronograma(){
    const dow=(firstDow+d-1)%7;
    const isWknd=(dow===0||dow===6);
    const hol=feriados[iso]||'';
-   const bebs=cronoBebidasForDate(iso);
+   const bebs=showBebidas?cronoBebidasForDate(iso):[];
    const isBeb=bebs.length>0;
    const evs=byDate[iso]||[];
    const cevs=customByDate[iso]||[];
@@ -13503,13 +13514,15 @@ function renderCronograma(){
   while(cells.length<42){
    cells.push('<div class="cronoDayCell out"></div>');
   }
+  const legHtml=(fu==='HMS'
+   ? '<span class="cronoUnitRef hms"><span class="cronoUnitRefDot"></span>Hotel Manantial del Silencio</span>'
+   : fu==='MWR'
+    ? '<span class="cronoUnitRef mwr"><span class="cronoUnitRefDot"></span>Maimará Wine Resort</span>'
+    : '<span class="cronoUnitRef hms"><span class="cronoUnitRefDot"></span>Hotel Manantial del Silencio</span><span class="cronoUnitRef mwr"><span class="cronoUnitRefDot"></span>Maimará Wine Resort</span>');
   return `<div class="cronoMonthCard${animCls}">
    <div class="cronoMonthTitle">
     <div class="cronoMonthTitleLeft">
-     <div class="cronoMonthLegend">
-      <span class="cronoUnitRef hms"><span class="cronoUnitRefDot"></span>Hotel Manantial del Silencio</span>
-      <span class="cronoUnitRef mwr"><span class="cronoUnitRefDot"></span>Maimará Wine Resort</span>
-     </div>
+     <div class="cronoMonthLegend">${legHtml}</div>
     </div>
     <div class="cronoMonthTitleRight">
      <span>${CRONO_MESES[m]} ${anio}</span>
@@ -13784,6 +13797,14 @@ document.querySelectorAll('#cronoCuatSeg [data-crono-cuat]').forEach(b=>b.addEve
  }
  renderCronograma();
 }));
+document.querySelectorAll('#cronoFilterUnitSeg [data-crono-filter]').forEach(b=>b.addEventListener('click',()=>{
+ const f=b.dataset.cronoFilter||'ALL';
+ if(f!==cronoState.filterUnit){
+  cronoState.filterUnit=f;
+  cronoMultiSel.clear();
+  renderCronograma();
+ }
+}));
 
 // Modal Reglas de redistribución
 if($('cronoRulesBtn'))$('cronoRulesBtn').addEventListener('click',()=>{
@@ -14056,10 +14077,13 @@ $('cronoRestablecer').addEventListener('click',()=>{
 function cronoCollectYearEvents(anio){
  const prevAnio=cronoState.anio;
  cronoState.anio=anio;
+ const fu=cronoState.filterUnit||'ALL';
+ const units=(fu==='HMS'||fu==='MWR')?[fu]:['HMS','MWR'];
+ const showBebidas=(fu==='ALL');
  const ini=`${anio}-01-01`, fin=`${anio}-12-31`;
  const feriados=cronoGetFeriadosAR(anio);
  const items=[];
- ['HMS','MWR'].forEach(u=>{
+ units.forEach(u=>{
   CRONO_CATEGORIAS.forEach(c=>{
    cronoFechas(c,u).filter(f=>f.fecha>=ini && f.fecha<=fin).forEach(f=>{
     items.push({
@@ -14080,6 +14104,7 @@ function cronoCollectYearEvents(anio){
  });
  (cronoState.customEvents||[]).forEach(ce=>{
   if(ce.unidad==='CM')return;
+  if(fu!=='ALL' && (ce.unidad||'HMS')!==fu)return;
   if(ce.date>=ini && ce.date<=fin){
    items.push({
     fecha:ce.date,
@@ -14096,29 +14121,31 @@ function cronoCollectYearEvents(anio){
    });
   }
  });
- (cronoState.bebidasDates||[]).forEach(b=>{
-  const iso=typeof b==='string'?b:b.date;
-  const uLbl=cronoBebidaUnitLabel(typeof b==='string'?'AMBAS':b.unidad);
-  if(iso>=ini && iso<=fin){
-   items.push({
-    fecha:iso,
-    unidad:uLbl,
-    tipo:'Balance de bebidas',
-    categoria:(typeof b==='object' && b.unidad && b.unidad.toUpperCase()!=='AMBAS')?`Balance · ${uLbl}`:'Balance',
-    tipoBien:'Reservado',
-    riesgo:'',
-    segmento:'',
-    frecuencia:'',
-    diasDesdeAnt:'',
-    notas:'Fecha bloqueada para evitar superposición',
-    esCustom:false,
-    esBebida:true
-   });
-  }
- });
+ if(showBebidas){
+  (cronoState.bebidasDates||[]).forEach(b=>{
+   const iso=typeof b==='string'?b:b.date;
+   const uLbl=cronoBebidaUnitLabel(typeof b==='string'?'AMBAS':b.unidad);
+   if(iso>=ini && iso<=fin){
+    items.push({
+     fecha:iso,
+     unidad:uLbl,
+     tipo:'Balance de bebidas',
+     categoria:(typeof b==='object' && b.unidad && b.unidad.toUpperCase()!=='AMBAS')?`Balance · ${uLbl}`:'Balance',
+     tipoBien:'Reservado',
+     riesgo:'',
+     segmento:'',
+     frecuencia:'',
+     diasDesdeAnt:'',
+     notas:'Fecha bloqueada para evitar superposición',
+     esCustom:false,
+     esBebida:true
+    });
+   }
+  });
+ }
  cronoState.anio=prevAnio;
  items.sort((a,b)=>a.fecha.localeCompare(b.fecha)||a.unidad.localeCompare(b.unidad)||a.categoria.localeCompare(b.categoria,'es'));
- return {items,feriados};
+ return {items,feriados,filterUnit:fu};
 }
 
 function cronoDownloadBlob(content,mime,filename){
@@ -14173,19 +14200,32 @@ function cronoExportExcel(){
  wsF['!cols']=[{wch:22},{wch:24},{wch:12},{wch:10},{wch:10},{wch:16},{wch:10},{wch:16},{wch:16}];
  XLSX.utils.book_append_sheet(wb,wsF,'Frecuencias');
 
- XLSX.writeFile(wb,`Cronograma_Auditoria_${anio}.xlsx`);
+ const suffix=cronoState.filterUnit&&cronoState.filterUnit!=='ALL'?`_${cronoState.filterUnit}`:'';
+ XLSX.writeFile(wb,`Cronograma_Auditoria_${anio}${suffix}.xlsx`);
 }
 
 function cronoExportHtml(){
  const anio=cronoState.anio;
- const {items,feriados}=cronoCollectYearEvents(anio);
+ const {items,feriados,filterUnit}=cronoCollectYearEvents(anio);
+ const fu=filterUnit||'ALL';
  const byDate={};
  items.forEach(it=>{if(!byDate[it.fecha])byDate[it.fecha]=[];byDate[it.fecha].push(it);});
  const pad=n=>String(n).padStart(2,'0');
  const monthNames=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+ const shortNames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+ const legHtml=(fu==='HMS'
+  ? '<span class="lb hms"><i></i>Hotel Manantial del Silencio</span>'
+  : fu==='MWR'
+   ? '<span class="lb mwr"><i></i>Maimará Wine Resort</span>'
+   : '<span class="lb hms"><i></i>Hotel Manantial del Silencio</span><span class="lb mwr"><i></i>Maimará Wine Resort</span>');
+ const headLegHtml=legHtml + (fu==='ALL'?'<span class="lb beb"><i></i>Balance</span>':'') + '<span class="lb hol"><i></i>Feriado AR</span>';
+ const subLabel=fu==='HMS'?'Hotel Manantial del Silencio':(fu==='MWR'?'Maimará Wine Resort':'HMS + MWR');
+
  const monthsHtml=monthNames.map((mName,m)=>{
   const daysInMonth=new Date(Date.UTC(anio,m+1,0)).getUTCDate();
   const firstDow=new Date(Date.UTC(anio,m,1)).getUTCDay();
+  const mPrefix=`${anio}-${pad(m+1)}-`;
+  const mCount=items.filter(x=>!x.esBebida && x.fecha.startsWith(mPrefix)).length;
   const cells=[];
   for(let b=0;b<firstDow;b++)cells.push('<div class="d out"></div>');
   for(let d=1;d<=daysInMonth;d++){
@@ -14205,34 +14245,58 @@ function cronoExportHtml(){
    cells.push(`<div class="${cls}"><div class="dn">${d}</div>${hol?`<div class="hl">${esc(hol)}</div>`:''}${chips}</div>`);
   }
   while(cells.length<42)cells.push('<div class="d out"></div>');
-  return `<section class="mc"><div class="mt"><span>${mName} ${anio}</span><div class="lg"><span class="lb hms"><i></i>Hotel Manantial del Silencio</span><span class="lb mwr"><i></i>Maimará Wine Resort</span></div></div><div class="dw"><span class="wk">DO</span><span>LU</span><span>MA</span><span>MI</span><span>JU</span><span>VI</span><span class="wk">SA</span></div><div class="dg">${cells.join('')}</div></section>`;
+  return `<section class="mc${m===0?' active':''}" data-m="${m}"><div class="mt"><div class="lg">${legHtml}</div><div class="mr"><span>${mName} ${anio}</span><small>${mCount?`${mCount} control${mCount>1?'es':''}`:'Sin controles'}</small></div></div><div class="dw"><span class="wk">DO</span><span>LU</span><span>MA</span><span>MI</span><span>JU</span><span>VI</span><span class="wk">SA</span></div><div class="dg">${cells.join('')}</div></section>`;
  }).join('');
 
- const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cronograma de Auditoría ${anio} · Hotelab</title><style>
- *{box-sizing:border-box}body{margin:0;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f7f2;color:#1e293b}
- header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #96b88e}
- h1{margin:0;font-size:22px;color:#4f7a38}header p{margin:2px 0 0;font-size:12px;color:#64748b}
- .leg{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:700}.lb{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px}.lb i{width:8px;height:8px;border-radius:50%;display:inline-block}
+ const dotsHtml=shortNames.map((sn,m)=>`<button type="button" class="dot${m===0?' active':''}" data-go="${m}">${sn}</button>`).join('');
+ const suffix=fu!=='ALL'?`_${fu}`:'';
+ const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cronograma de Auditoría ${anio} · ${esc(subLabel)}</title><style>
+ *{box-sizing:border-box}body{margin:0;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef4f5;color:#1e293b}
+ .wrap{max-width:1180px;margin:0 auto}
+ header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding:14px 18px;background:#fff;border:1px solid #d7e2e4;border-radius:15px;box-shadow:0 3px 14px #26363d0a}
+ h1{margin:0;font-size:20px;color:#1f3b40}header p{margin:2px 0 0;font-size:12px;color:#64748b}
+ .leg{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;font-weight:700;align-items:center}
+ .lb{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px}.lb i{width:8px;height:8px;border-radius:50%;display:inline-block}
  .lb.hms{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}.lb.hms i{background:#2563eb}
  .lb.mwr{background:#dcfce7;color:#166534;border:1px solid #86efac}.lb.mwr i{background:#16a34a}
  .lb.beb{background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe}.lb.beb i{background:#7e22ce}
  .lb.hol{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}.lb.hol i{background:#b91c1c}
- .mc{background:#fff;border:1.5px solid #96b88e;border-radius:12px;overflow:hidden;margin-bottom:20px;page-break-inside:avoid}
- .mt{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1.5px solid #96b88e;font-weight:800;font-size:15px;text-transform:uppercase;color:#4f7a38}
- .mt .lg{display:flex;gap:6px;flex-wrap:wrap;text-transform:none;font-size:10.5px}
- .dw{display:grid;grid-template-columns:repeat(7,1fr);background:#e6f0c8;border-bottom:1px solid #96b88e;text-align:center;font-size:10.5px;font-weight:800;color:#4f7a38;padding:6px 0}
- .dg{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:minmax(84px,1fr);gap:1px;background:#c9dbb8}
- .d{background:#fff;padding:4px 5px;display:flex;flex-direction:column;gap:2px;min-width:0}
- .d.out{background:#f7faf4;opacity:.5}.d.wk{background:#f4f8ef}.d.hol{background:#fef2f2}.d.beb{background:#faf5ff}
- .dn{font-size:11px;font-weight:700}.d.wk .dn{color:#5e8c3e}.d.hol .dn{color:#b91c1c}
- .hl{font-size:9px;font-weight:700;color:#b91c1c;line-height:1.15}
- .c{border-radius:5px;padding:2px 5px;font-size:9.5px;font-weight:700;line-height:1.2;word-break:break-word}
+ .deck{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:10px;align-items:stretch}
+ .nav{border:1.5px solid #c9dbb8;background:#f4f8ef;color:#4f7a38;border-radius:12px;cursor:pointer;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0;transition:.15s}
+ .nav:hover{background:#e6f0c8;border-color:#4f7a38}
+ .stage{min-width:0}
+ .mc{display:none;background:#fff;border:1.5px solid #96b88e;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px #26363d0f;page-break-inside:avoid}
+ .mc.active{display:block;animation:slideIn .28s cubic-bezier(.22,.61,.36,1)}
+ body.showAll .deck{display:block}body.showAll .nav,body.showAll .dots{display:none}body.showAll .mc{display:block;margin-bottom:18px;animation:none}
+ @keyframes slideIn{from{opacity:.25;transform:translateX(24px) scale(.99)}to{opacity:1;transform:translateX(0) scale(1)}}
+ .mt{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:11px 16px;border-bottom:1.5px solid #96b88e;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:#4f7a38}
+ .mt .lg{display:flex;gap:6px;flex-wrap:wrap;text-transform:none;letter-spacing:0;font-size:11px}
+ .mr{display:flex;align-items:center;gap:10px}.mr small{font-size:11px;font-weight:700;text-transform:none;letter-spacing:0;color:#64748b}
+ .dw{display:grid;grid-template-columns:repeat(7,1fr);background:#e6f0c8;border-bottom:1px solid #96b88e;text-align:center;font-size:11px;font-weight:800;color:#4f7a38;padding:7px 0;letter-spacing:.5px}
+ .dg{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:minmax(96px,1fr);gap:1px;background:#c9dbb8}
+ .d{background:#fff;padding:5px 6px;display:flex;flex-direction:column;gap:3px;min-width:0}
+ .d.out{background:#f7faf4;opacity:.55}.d.wk{background:#f4f8ef}.d.hol{background:#fef2f2}.d.beb{background:#faf5ff}
+ .dn{font-size:12px;font-weight:700}.d.wk .dn{color:#5e8c3e}.d.hol .dn{color:#b91c1c}
+ .hl{font-size:9.5px;font-weight:700;color:#b91c1c;line-height:1.15}
+ .c{border-radius:6px;padding:3px 6px;font-size:10px;font-weight:700;line-height:1.2;word-break:break-word}
  .c.hms{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}
  .c.mwr{background:#dcfce7;color:#166534;border:1px solid #86efac}
  .c.beb{background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe}
- @media print{body{padding:8px;background:#fff}.mc{margin-bottom:12px}}
- </style></head><body><header><div><h1>Cronograma de Auditoría ${anio}</h1><p>Hotelab · Generado el ${cronoFmt(cronoHoy())}</p></div><div class="leg"><span class="lb hms"><i></i>Hotel Manantial del Silencio</span><span class="lb mwr"><i></i>Maimará Wine Resort</span><span class="lb beb"><i></i>Balance bebidas</span><span class="lb hol"><i></i>Feriado AR</span></div></header>${monthsHtml}</body></html>`;
- cronoDownloadBlob(html,'text/html;charset=utf-8',`Cronograma_Auditoria_${anio}.html`);
+ .dots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+ .dot{border:1px solid #c9dbb8;background:#fff;color:#4f7a38;border-radius:99px;padding:5px 12px;font-size:11.5px;font-weight:700;cursor:pointer}
+ .dot:hover{background:#e6f0c8}.dot.active{background:#4f7a38;border-color:#4f7a38;color:#fff}
+ .modeBtn{border:1px solid #c9dbb8;background:#f4f8ef;color:#4f7a38;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+ .modeBtn:hover{background:#e6f0c8}
+ @media print{body{padding:0;background:#fff}.deck{display:block}.nav,.dots,.modeBtn{display:none}.mc{display:block!important;margin-bottom:14px;box-shadow:none}.dg{grid-auto-rows:minmax(78px,1fr)}}
+ </style></head><body><div class="wrap"><header><div><h1>Cronograma de Auditoría ${anio} · ${esc(subLabel)}</h1><p>Hotelab · Generado el ${cronoFmt(cronoHoy())}</p></div><div class="leg">${headLegHtml}<button type="button" class="modeBtn" id="toggleAllBtn">Ver todo el año</button></div></header><div class="deck"><button type="button" class="nav" id="prevBtn" aria-label="Mes anterior">‹</button><div class="stage">${monthsHtml}</div><button type="button" class="nav" id="nextBtn" aria-label="Mes siguiente">›</button></div><div class="dots">${dotsHtml}</div></div><script>
+ let cur=0;const cards=[...document.querySelectorAll('.mc')];const dots=[...document.querySelectorAll('.dot')];
+ function show(m){cur=(m+12)%12;cards.forEach((c,i)=>c.classList.toggle('active',i===cur));dots.forEach((d,i)=>d.classList.toggle('active',i===cur));}
+ document.getElementById('prevBtn').onclick=()=>show(cur-1);
+ document.getElementById('nextBtn').onclick=()=>show(cur+1);
+ dots.forEach(d=>d.onclick=()=>show(Number(d.dataset.go)));
+ document.getElementById('toggleAllBtn').onclick=function(){const all=document.body.classList.toggle('showAll');this.textContent=all?'Vista por mes':'Ver todo el año';};
+ <\/script></body></html>`;
+ cronoDownloadBlob(html,'text/html;charset=utf-8',`Cronograma_Auditoria_${anio}${suffix}.html`);
 }
 
 if($('cronoExportMenuBtn'))$('cronoExportMenuBtn').addEventListener('click',e=>{
