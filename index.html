@@ -2188,6 +2188,7 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
       <button type="button" class="dropdownItem" id="importSystemListBtn">Listado sistema</button>
       <button type="button" class="dropdownItem" id="bulkPhotos">Carga masiva de fotos</button>
       <button type="button" class="dropdownItem" id="bulkFolder">Cargar carpeta</button>
+      <button type="button" class="dropdownItem" id="optimizePhotosBtn">Optimizar fotos pesadas</button>
      </div>
     </div>
     <input id="systemListInput" type="file" accept=".xlsx,.xls,.csv" hidden>
@@ -5392,6 +5393,74 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
  </div>
 </div>
 
+<div id="optimizePhotosModal" class="overlay">
+ <div class="dialog" style="max-width:640px">
+  <button type="button" class="secondary closeDialog" data-close="optimizePhotosModal" id="optPhotosCloseTopBtn">Cerrar</button>
+  <h2>Optimizar fotos pesadas del Maestro</h2>
+  <p style="margin-bottom:12px">Comprime en el lugar las imágenes existentes que superen el tamaño elegido, <b>sin eliminar ni perder ninguna foto</b> y manteniendo las mismas rutas y referencias. Solo se reemplaza un archivo si la versión optimizada ahorra al menos un 15% de peso.</p>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px">
+   <div>
+    <label for="optMinKb" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase">Umbral mínimo</label>
+    <select id="optMinKb" style="width:100%">
+     <option value="250" selected>Mayores a 250 KB</option>
+     <option value="400">Mayores a 400 KB</option>
+     <option value="700">Mayores a 700 KB</option>
+     <option value="1024">Mayores a 1 MB</option>
+    </select>
+   </div>
+   <div>
+    <label for="optMaxSide" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase">Resolución máx.</label>
+    <select id="optMaxSide" style="width:100%">
+     <option value="1280" selected>1280 px (Recomendado)</option>
+     <option value="1600">1600 px (Alta calidad)</option>
+     <option value="1024">1024 px (Más liviana)</option>
+    </select>
+   </div>
+   <div>
+    <label for="optQuality" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase">Calidad</label>
+    <select id="optQuality" style="width:100%">
+     <option value="0.86">86% (Muy alta)</option>
+     <option value="0.82" selected>82% (Equilibrada)</option>
+     <option value="0.76">76% (Compacta)</option>
+    </select>
+   </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px">
+   <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px">
+    <div style="font-size:11px;color:var(--muted)">Revisadas</div>
+    <div id="optStatScanned" style="font:800 17px Manrope">0</div>
+   </div>
+   <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px">
+    <div style="font-size:11px;color:var(--muted)">Pesadas</div>
+    <div id="optStatHeavy" style="font:800 17px Manrope;color:var(--warn)">0</div>
+   </div>
+   <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px">
+    <div style="font-size:11px;color:var(--muted)">Optimizadas</div>
+    <div id="optStatDone" style="font:800 17px Manrope;color:var(--accent)">0</div>
+   </div>
+   <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px">
+    <div style="font-size:11px;color:var(--muted)">Ahorrado</div>
+    <div id="optStatSaved" style="font:800 17px Manrope;color:var(--accent2)">0 MB</div>
+   </div>
+  </div>
+
+  <div style="height:8px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:10px">
+   <div id="optProgressBar" style="height:100%;width:0%;background:var(--accent);transition:width .18s ease"></div>
+  </div>
+
+  <pre id="optPhotosLog" class="log" style="max-height:220px;min-height:110px">Tocá "Analizar fotos" para detectar qué imágenes son pesadas (no modifica nada).</pre>
+
+  <div class="dialogActions" style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+   <button type="button" class="secondary" id="optPhotosStopBtn" hidden>Detener</button>
+   <button type="button" class="secondary" id="optPhotosScanBtn">Analizar fotos</button>
+   <button type="button" id="optPhotosRunBtn" disabled>Optimizar ahora</button>
+   <button type="button" class="secondary" data-close="optimizePhotosModal" id="optPhotosCloseBtn">Cerrar</button>
+  </div>
+ </div>
+</div>
+
 <script>
 const BUCKET='articulos-fotos';
 const RECUENTOS_BUCKET='recuentos-fotos';
@@ -8486,6 +8555,61 @@ async function downloadAllPhotosAsZip(){
  }
 }
 
+async function compressImageBlobPreserveFormat(blob,ext,maxSide=1280,quality=0.82){
+ if(!blob || blob.size===0)throw new Error('Archivo vacío.');
+ const e=String(ext||'jpg').toLowerCase();
+ const useWebp=(e==='png' || e==='webp');
+ const targetMime=useWebp?'image/webp':'image/jpeg';
+
+ const arrayBuf=await blob.arrayBuffer();
+ const rawBlob=new Blob([arrayBuf],{type:blob.type||targetMime});
+ const objUrl=URL.createObjectURL(rawBlob);
+ try{
+  const img=await new Promise((resolve,reject)=>{
+   const el=new Image();
+   el.onload=()=>resolve(el);
+   el.onerror=()=>reject(new Error('No se pudo decodificar la imagen.'));
+   el.src=objUrl;
+  });
+  let w=img.naturalWidth||img.width||0;
+  let h=img.naturalHeight||img.height||0;
+  if(!w||!h)throw new Error('Dimensiones inválidas.');
+  if(w>maxSide || h>maxSide){
+   if(w>=h){
+    h=Math.max(1,Math.round((h*maxSide)/w));
+    w=maxSide;
+   }else{
+    w=Math.max(1,Math.round((w*maxSide)/h));
+    h=maxSide;
+   }
+  }
+  const canvas=document.createElement('canvas');
+  canvas.width=w;
+  canvas.height=h;
+  const ctx=canvas.getContext('2d');
+  if(!useWebp){
+   ctx.fillStyle='#ffffff';
+   ctx.fillRect(0,0,w,h);
+  }
+  ctx.drawImage(img,0,0,w,h);
+  let outBlob=await new Promise(resolve=>canvas.toBlob(b=>resolve(b),targetMime,quality));
+  if(!outBlob && useWebp){
+   outBlob=await new Promise(resolve=>canvas.toBlob(b=>resolve(b),'image/jpeg',quality));
+  }
+  if(!outBlob || !outBlob.size)throw new Error('No se pudo generar la imagen comprimida.');
+  return outBlob;
+ }finally{
+  URL.revokeObjectURL(objUrl);
+ }
+}
+
+function formatBytesHuman(bytes){
+ const b=Number(bytes||0);
+ if(b>=1024*1024)return `${(b/(1024*1024)).toFixed(2)} MB`;
+ if(b>=1024)return `${Math.round(b/1024)} KB`;
+ return `${b} B`;
+}
+
 async function importFiles(files){
  if(!isEditor||!files.length)return;
 
@@ -8508,9 +8632,23 @@ async function importFiles(files){
   }
 
   try{
-   await uploadPhoto(article,f,false,'catalogo','Carga masiva en catálogo');
+   let fileToUpload=f;
+   let sizeNote='';
+   if(f.size>280*1024){
+    try{
+     const ext=extOf(f)||'jpg';
+     const compressed=await compressImageBlobPreserveFormat(f,ext,1280,0.82);
+     if(compressed && compressed.size<f.size*0.88){
+      const outExt=compressed.type==='image/webp'?'webp':'jpg';
+      const baseName=f.name.replace(/\.[^.]+$/,'');
+      fileToUpload=new File([compressed],`${baseName}.${outExt}`,{type:compressed.type});
+      sizeNote=` (${formatBytesHuman(f.size)} → ${formatBytesHuman(compressed.size)})`;
+     }
+    }catch{}
+   }
+   await uploadPhoto(article,fileToUpload,false,'catalogo','Carga masiva en catálogo');
    ok++;
-   $('bulkLog').textContent+=`✓ ${f.name}\n`;
+   $('bulkLog').textContent+=`✓ ${f.name}${sizeNote}\n`;
   }catch(e){
    fail++;
    $('bulkLog').textContent+=`ERROR ${f.name}: ${e.message}\n`;
@@ -8520,6 +8658,261 @@ async function importFiles(files){
  $('bulkLog').textContent+=`\nResultado: ${ok} cargadas, ${skip} omitidas, ${fail} con error.`;
  $('loadPhotosMenuBtn').disabled=false;
  await loadData();
+}
+
+let _optHeavyItems=[];
+let _optRunning=false;
+let _optStopRequested=false;
+
+function openOptimizePhotosModal(){
+ if(!canManageCatalog())return;
+ _optStopRequested=false;
+ _optHeavyItems=[];
+ if($('optStatScanned'))$('optStatScanned').textContent='0';
+ if($('optStatHeavy'))$('optStatHeavy').textContent='0';
+ if($('optStatDone'))$('optStatDone').textContent='0';
+ if($('optStatSaved'))$('optStatSaved').textContent='0 MB';
+ if($('optProgressBar'))$('optProgressBar').style.width='0%';
+ if($('optPhotosLog'))$('optPhotosLog').textContent='Tocá "Analizar fotos" para detectar qué imágenes son pesadas (no modifica nada).';
+ if($('optPhotosRunBtn'))$('optPhotosRunBtn').disabled=true;
+ if($('optPhotosScanBtn'))$('optPhotosScanBtn').disabled=false;
+ if($('optPhotosStopBtn'))$('optPhotosStopBtn').hidden=true;
+ show('optimizePhotosModal');
+}
+
+async function _collectAllCatalogPhotoPaths(){
+ const pathSet=new Set();
+ (all||[]).forEach(a=>{
+  if(a && a.foto_archivo && String(a.foto_archivo).trim()){
+   pathSet.add(String(a.foto_archivo).trim());
+  }
+ });
+
+ // Traer todas las rutas registradas en articulo_fotografias (paginado)
+ let from=0;
+ const step=1000;
+ while(true){
+  const {data:galRows,error:galErr}=await sb
+   .from('articulo_fotografias')
+   .select('archivo')
+   .range(from,from+step-1);
+  if(galErr)throw galErr;
+  if(!galRows||!galRows.length)break;
+  galRows.forEach(r=>{
+   if(r && r.archivo && String(r.archivo).trim())pathSet.add(String(r.archivo).trim());
+  });
+  if(galRows.length<step)break;
+  from+=step;
+ }
+
+ // Incluir fotos clásicas en la raíz del bucket
+ let offset=0;
+ const pageLimit=500;
+ while(true){
+  const {data:rootBatch,error:listErr}=await sb.storage
+   .from(BUCKET)
+   .list('',{limit:pageLimit,offset,sortBy:{column:'name',order:'asc'}});
+  if(listErr||!rootBatch||!rootBatch.length)break;
+  rootBatch.forEach(f=>{
+   if(f && f.name && f.id!==null && /\.(jpe?g|png|webp)$/i.test(f.name)){
+    pathSet.add(f.name);
+   }
+  });
+  if(rootBatch.length<pageLimit)break;
+  offset+=pageLimit;
+ }
+
+ return [...pathSet].sort((a,b)=>a.localeCompare(b,'es'));
+}
+
+async function scanHeavyCatalogPhotos(){
+ if(!canManageCatalog()||_optRunning)return;
+ if(!navigator.onLine){
+  alert('Necesitás conexión a internet para analizar las fotografías.');
+  return;
+ }
+ _optRunning=true;
+ _optStopRequested=false;
+ _optHeavyItems=[];
+ const thresholdBytes=Number($('optMinKb')?.value||250)*1024;
+ const logEl=$('optPhotosLog');
+ const scanBtn=$('optPhotosScanBtn');
+ const runBtn=$('optPhotosRunBtn');
+ const stopBtn=$('optPhotosStopBtn');
+ scanBtn.disabled=true;
+ runBtn.disabled=true;
+ stopBtn.hidden=false;
+ stopBtn.disabled=false;
+ $('optStatScanned').textContent='0';
+ $('optStatHeavy').textContent='0';
+ $('optStatDone').textContent='0';
+ $('optStatSaved').textContent='0 MB';
+ $('optProgressBar').style.width='0%';
+ logEl.textContent='Listando inventario completo de fotos en articulos-fotos…\n';
+
+ try{
+  const paths=await _collectAllCatalogPhotoPaths();
+  if(!paths.length){
+   logEl.textContent+='No se encontraron fotografías en el catálogo.\n';
+   return;
+  }
+  logEl.textContent+=`Se encontraron ${paths.length} ruta(s). Consultando tamaño (HEAD)…\n`;
+  let scanned=0;
+  let totalHeavyBytes=0;
+  const batchSize=10;
+  for(let i=0;i<paths.length;i+=batchSize){
+   if(_optStopRequested){
+    logEl.textContent+='\nAnálisis detenido por el usuario.\n';
+    break;
+   }
+   const chunk=paths.slice(i,i+batchSize);
+   const results=await Promise.all(chunk.map(async path=>{
+    try{
+     const url=imageUrl(path);
+     const res=await fetch(url,{method:'HEAD'});
+     if(!res.ok)return null;
+     const len=Number(res.headers.get('content-length')||0);
+     return {path,size:len,contentType:res.headers.get('content-type')||''};
+    }catch{
+     return null;
+    }
+   }));
+   results.forEach(item=>{
+    scanned++;
+    if(item && item.size>=thresholdBytes){
+     _optHeavyItems.push(item);
+     totalHeavyBytes+=item.size;
+    }
+   });
+   $('optStatScanned').textContent=scanned.toLocaleString('es-AR');
+   $('optStatHeavy').textContent=_optHeavyItems.length.toLocaleString('es-AR');
+   $('optProgressBar').style.width=`${Math.round((scanned/paths.length)*100)}%`;
+  }
+
+  _optHeavyItems.sort((a,b)=>b.size-a.size);
+  if(_optHeavyItems.length){
+   logEl.textContent+=`\n✓ Análisis listo: ${_optHeavyItems.length} foto(s) superan ${Math.round(thresholdBytes/1024)} KB (${formatBytesHuman(totalHeavyBytes)} en total).\n`;
+   const top=_optHeavyItems.slice(0,12);
+   top.forEach(it=>{
+    logEl.textContent+=`  · ${it.path} (${formatBytesHuman(it.size)})\n`;
+   });
+   if(_optHeavyItems.length>top.length){
+    logEl.textContent+=`  … y ${_optHeavyItems.length-top.length} más.\n`;
+   }
+   logEl.textContent+='\nTocá "Optimizar ahora" para comprimirlas en el lugar sin perder ninguna foto.\n';
+   runBtn.disabled=false;
+  }else if(!_optStopRequested){
+   logEl.textContent+=`\n✓ No se encontraron fotos mayores a ${Math.round(thresholdBytes/1024)} KB.\n`;
+  }
+  logEl.scrollTop=logEl.scrollHeight;
+ }catch(e){
+  console.error('Error analizando fotos:',e);
+  logEl.textContent+=`\nERROR: ${e.message||e}\n`;
+ }finally{
+  _optRunning=false;
+  scanBtn.disabled=false;
+  stopBtn.hidden=true;
+ }
+}
+
+async function _evictUrlFromSwImgCache(url){
+ if(!('caches' in window)||!url)return;
+ try{
+  const cache=await caches.open('hotelab-catalog-imgs-v1');
+  await cache.delete(url);
+ }catch{}
+}
+
+async function runOptimizeHeavyCatalogPhotos(){
+ if(!canManageCatalog()||_optRunning||!_optHeavyItems.length)return;
+ if(!navigator.onLine){
+  alert('Necesitás conexión a internet para optimizar las fotografías.');
+  return;
+ }
+ const maxSide=Number($('optMaxSide')?.value||1280);
+ const quality=Number($('optQuality')?.value||0.82);
+ const okConfirm=confirm(
+  `Se van a optimizar ${_optHeavyItems.length} fotografía(s) pesadas en el lugar (máx. ${maxSide} px, calidad ${Math.round(quality*100)}%).\n\n`+
+  `• No se elimina ninguna foto ni se cambian sus rutas.\n`+
+  `• Solo se reemplaza cada archivo si logra ahorrar al menos un 15% de peso.\n\n`+
+  `¿Deseás continuar?`
+ );
+ if(!okConfirm)return;
+
+ _optRunning=true;
+ _optStopRequested=false;
+ const logEl=$('optPhotosLog');
+ const scanBtn=$('optPhotosScanBtn');
+ const runBtn=$('optPhotosRunBtn');
+ const stopBtn=$('optPhotosStopBtn');
+ scanBtn.disabled=true;
+ runBtn.disabled=true;
+ stopBtn.hidden=false;
+ stopBtn.disabled=false;
+ $('optStatDone').textContent='0';
+ $('optStatSaved').textContent='0 MB';
+ $('optProgressBar').style.width='0%';
+ logEl.textContent+=`\n--- Iniciando optimización de ${_optHeavyItems.length} foto(s) ---\n`;
+
+ let done=0, skipped=0, failed=0, savedBytes=0;
+ const total=_optHeavyItems.length;
+
+ try{
+  for(let i=0;i<total;i++){
+   if(_optStopRequested){
+    logEl.textContent+='\nProceso detenido por el usuario. Podés reanudar volviendo a analizar.\n';
+    break;
+   }
+   const item=_optHeavyItems[i];
+   const url=imageUrl(item.path);
+   const extMatch=item.path.toLowerCase().match(/\.(jpe?g|png|webp)$/);
+   const ext=extMatch?extMatch[1]:'jpg';
+   try{
+    const res=await fetch(url,{cache:'no-store'});
+    if(!res.ok)throw new Error(`HTTP ${res.status}`);
+    const origBlob=await res.blob();
+    const origSize=origBlob.size;
+    if(!origSize)throw new Error('Blob vacío');
+
+    const newBlob=await compressImageBlobPreserveFormat(origBlob,ext,maxSide,quality);
+    if(newBlob.size>=origSize*0.85){
+     skipped++;
+     logEl.textContent+=`· Omitida ${item.path} (${formatBytesHuman(origSize)} → ahorro < 15%)\n`;
+    }else{
+     const {error:upErr}=await sb.storage.from(BUCKET).upload(item.path,newBlob,{
+      upsert:true,
+      contentType:newBlob.type||'image/jpeg',
+      cacheControl:'3600'
+     });
+     if(upErr)throw upErr;
+     await _evictUrlFromSwImgCache(url);
+     const saved=origSize-newBlob.size;
+     savedBytes+=saved;
+     done++;
+     const pct=Math.round((saved/origSize)*100);
+     logEl.textContent+=`✓ ${item.path}: ${formatBytesHuman(origSize)} → ${formatBytesHuman(newBlob.size)} (-${pct}%)\n`;
+     $('optStatDone').textContent=done.toLocaleString('es-AR');
+     $('optStatSaved').textContent=formatBytesHuman(savedBytes);
+    }
+   }catch(e){
+    failed++;
+    logEl.textContent+=`ERROR ${item.path}: ${e.message||e}\n`;
+   }
+   $('optProgressBar').style.width=`${Math.round(((i+1)/total)*100)}%`;
+   logEl.scrollTop=logEl.scrollHeight;
+  }
+
+  logEl.textContent+=`\n✓ Finalizado: ${done} optimizada(s), ${skipped} omitida(s), ${failed} con error. Total ahorrado: ${formatBytesHuman(savedBytes)}.\n`;
+  logEl.scrollTop=logEl.scrollHeight;
+  if(done>0){
+   invalidateCatalogPhotoCache();
+   if(typeof render==='function')render();
+  }
+ }finally{
+  _optRunning=false;
+  scanBtn.disabled=false;
+  stopBtn.hidden=true;
+ }
 }
 
 /* =========================================================
@@ -15730,6 +16123,17 @@ $('bulkPhotos').onclick=()=>{
 $('bulkFolder').onclick=()=>{
  $('loadPhotosMenu').classList.remove('show');
  $('folderInput').click();
+};
+
+if($('optimizePhotosBtn'))$('optimizePhotosBtn').onclick=()=>{
+ $('loadPhotosMenu').classList.remove('show');
+ openOptimizePhotosModal();
+};
+if($('optPhotosScanBtn'))$('optPhotosScanBtn').onclick=scanHeavyCatalogPhotos;
+if($('optPhotosRunBtn'))$('optPhotosRunBtn').onclick=runOptimizeHeavyCatalogPhotos;
+if($('optPhotosStopBtn'))$('optPhotosStopBtn').onclick=()=>{
+ _optStopRequested=true;
+ $('optPhotosStopBtn').disabled=true;
 };
 
 $('bulkInput').onchange=()=>{
