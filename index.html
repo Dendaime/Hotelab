@@ -6979,12 +6979,35 @@ async function saveCroppedCatalogPhoto(){
   if(upErr)throw upErr;
 
   const nowIso=new Date().toISOString();
-  // Actualizar referencia en articulo_fotografias si existe para la ruta anterior
+  // Reemplazar referencia en articulo_fotografias (update, o delete+upsert si RLS/política no permite UPDATE)
   try{
-   await sb.from('articulo_fotografias')
-    .update({archivo:newPath})
+   const {data:oldGalRow}=await sb.from('articulo_fotografias')
+    .select('id,origen,descripcion_origen,subtitulo,creado_por')
     .eq('articulo_codigo',articulo.codigo)
-    .eq('archivo',archivo);
+    .eq('archivo',archivo)
+    .maybeSingle();
+
+   if(oldGalRow && oldGalRow.id){
+    const {error:updGalErr}=await sb.from('articulo_fotografias')
+     .update({archivo:newPath})
+     .eq('id',oldGalRow.id);
+    if(updGalErr){
+     await sb.from('articulo_fotografias').upsert({
+      articulo_codigo:articulo.codigo,
+      archivo:newPath,
+      origen:oldGalRow.origen||'catalogo',
+      descripcion_origen:oldGalRow.descripcion_origen||'Foto recortada en catálogo',
+      subtitulo:oldGalRow.subtitulo||'',
+      creado_por:oldGalRow.creado_por||currentUser?.id||null
+     },{onConflict:'articulo_codigo,archivo',ignoreDuplicates:true});
+     await sb.from('articulo_fotografias').delete().eq('id',oldGalRow.id);
+    }
+   }else{
+    await sb.from('articulo_fotografias')
+     .update({archivo:newPath})
+     .eq('articulo_codigo',articulo.codigo)
+     .eq('archivo',archivo);
+   }
   }catch{}
 
   // Actualizar articulos.foto_archivo si era la foto principal (o no tenía foto_archivo)
@@ -8554,12 +8577,16 @@ async function showDetail(a){
        if(isAlreadyMaster)captionParts.push('Miniatura principal');
        if(sub)captionParts.push(sub);
        captionParts.push(`Origen: ${descOrigen}`);
+       const cropCtx=canManageCatalog()
+        ? {articulo:a,galId,archivo}
+        : null;
        openImageZoom(
         url,
         `${a.codigo} · ${a.descripcion}`,
         promoteCtx,
         captionParts.join(' · '),
-        deleteCtx
+        deleteCtx,
+        cropCtx
        );
       };
      });
