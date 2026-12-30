@@ -281,6 +281,13 @@ input::placeholder{color:#9aa8ad}
 .zoomActions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 #promoteMasterBtn{font-size:18px;padding:8px 14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;color:#fff}
 #promoteMasterBtn svg{display:block;width:18px;height:18px}
+#cropPhotoBtn{padding:8px 14px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+#cropPhotoBtn svg{display:block;width:18px;height:18px}
+.cropWorkspace{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.cropStage{position:relative;display:inline-flex;align-items:center;justify-content:center;max-width:100%;max-height:66vh;background:#0e1417;border-radius:10px;overflow:hidden;border:1px solid var(--line);touch-action:none;user-select:none}
+#cropCanvas{display:block;max-width:100%;max-height:66vh;cursor:crosshair;touch-action:none}
+.cropBar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%}
+.cropRatioBtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 
 
 /* =========================================================
@@ -4456,10 +4463,22 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
  <div class="zoomDialog">
   <button class="secondary closeDialog" data-close="imageZoomOverlay">Cerrar</button>
   <img id="zoomedImg" class="zoomImg" alt="Vista ampliada">
+  <div id="cropWorkspace" class="cropWorkspace" hidden>
+   <div class="cropStage">
+    <canvas id="cropCanvas"></canvas>
+   </div>
+   <div class="cropBar">
+    <button type="button" class="secondary sm cropRatioBtn active" data-crop-ratio="free">Libre</button>
+    <button type="button" class="secondary sm cropRatioBtn" data-crop-ratio="1">1:1</button>
+    <button type="button" class="secondary sm" id="cropCancelBtn">Cancelar</button>
+    <button type="button" class="sm" id="cropSaveBtn">Guardar recorte</button>
+   </div>
+  </div>
   <div id="zoomedCaption" class="zoomCaption"></div>
   <div id="zoomedSubCaption" class="zoomSubCaption"></div>
   <div id="zoomActions" class="zoomActions" hidden>
    <button id="promoteMasterBtn" title="Definir como miniatura principal" aria-label="Definir como miniatura principal"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.25l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.15l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.25z"/></svg></button>
+   <button type="button" class="secondary" id="cropPhotoBtn" title="Encuadrar / recortar foto" aria-label="Encuadrar / recortar foto" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></button>
    <button class="danger" id="deleteSingleGalleryPhotoBtn" hidden>Eliminar esta foto</button>
   </div>
  </div>
@@ -6745,18 +6764,298 @@ function setImage(img,a,onStateChange=null){
  img.src=imageUrl(paths[0]);
 }
 
-function openImageZoom(src,caption='',promoteCtx=null,subCaption='',deleteCtx=null){
+let zoomCropContext=null;
+let _cropState=null;
+
+function exitCropMode(){
+ _cropState=null;
+ if($('cropWorkspace'))$('cropWorkspace').hidden=true;
+ if($('zoomedImg'))$('zoomedImg').hidden=false;
+ if($('zoomActions'))$('zoomActions').hidden=(!zoomPromoteContext && !zoomDeleteContext && !zoomCropContext);
+}
+
+function openImageZoom(src,caption='',promoteCtx=null,subCaption='',deleteCtx=null,cropCtx=null){
  if(!src)return;
  zoomPromoteContext=promoteCtx;
  zoomDeleteContext=deleteCtx;
+ zoomCropContext=cropCtx;
+ exitCropMode();
  $('zoomedImg').src=src;
  $('zoomedCaption').textContent=caption;
  $('zoomedSubCaption').textContent=subCaption||'';
  $('promoteMasterBtn').hidden=!promoteCtx;
+ if($('cropPhotoBtn'))$('cropPhotoBtn').hidden=!cropCtx;
  $('deleteSingleGalleryPhotoBtn').hidden=!deleteCtx;
- $('zoomActions').hidden=(!promoteCtx && !deleteCtx);
+ $('zoomActions').hidden=(!promoteCtx && !deleteCtx && !cropCtx);
  show('imageZoomOverlay');
 }
+
+function _drawCropCanvas(){
+ const st=_cropState;
+ const canvas=$('cropCanvas');
+ if(!st||!canvas)return;
+ const ctx=canvas.getContext('2d');
+ const {cw,ch,img,box}=st;
+ ctx.clearRect(0,0,cw,ch);
+ ctx.drawImage(img,0,0,cw,ch);
+
+ // Máscara oscura fuera del recorte
+ ctx.save();
+ ctx.fillStyle='rgba(0,0,0,0.52)';
+ ctx.fillRect(0,0,cw,ch);
+ ctx.clearRect(box.x,box.y,box.w,box.h);
+ ctx.drawImage(img,
+  (box.x/cw)*img.naturalWidth,(box.y/ch)*img.naturalHeight,
+  (box.w/cw)*img.naturalWidth,(box.h/ch)*img.naturalHeight,
+  box.x,box.y,box.w,box.h
+ );
+ ctx.restore();
+
+ // Guías de tercios
+ ctx.save();
+ ctx.strokeStyle='rgba(255,255,255,0.45)';
+ ctx.lineWidth=1;
+ for(let i=1;i<=2;i++){
+  const gx=box.x+(box.w*i/3);
+  const gy=box.y+(box.h*i/3);
+  ctx.beginPath();ctx.moveTo(gx,box.y);ctx.lineTo(gx,box.y+box.h);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(box.x,gy);ctx.lineTo(box.x+box.w,gy);ctx.stroke();
+ }
+ // Borde del recuadro
+ ctx.strokeStyle='#ffffff';
+ ctx.lineWidth=2;
+ ctx.strokeRect(box.x,box.y,box.w,box.h);
+
+ // Manijas en las 4 esquinas
+ const hs=10;
+ const corners=[
+  [box.x,box.y],
+  [box.x+box.w,box.y],
+  [box.x,box.y+box.h],
+  [box.x+box.w,box.y+box.h]
+ ];
+ ctx.fillStyle='#258b8d';
+ ctx.strokeStyle='#ffffff';
+ ctx.lineWidth=1.5;
+ corners.forEach(([cx,cy])=>{
+  ctx.beginPath();
+  ctx.arc(cx,cy,hs*0.58,0,Math.PI*2);
+  ctx.fill();
+  ctx.stroke();
+ });
+ ctx.restore();
+}
+
+function _applyCropRatio(ratio){
+ if(!_cropState)return;
+ _cropState.ratio=ratio;
+ document.querySelectorAll('.cropRatioBtn').forEach(b=>{
+  b.classList.toggle('active',String(b.dataset.cropRatio)===String(ratio));
+ });
+ if(ratio==='1'){
+  const {cw,ch,box}=_cropState;
+  const side=Math.max(24,Math.min(box.w,box.h,cw,ch));
+  const cx=box.x+box.w/2;
+  const cy=box.y+box.h/2;
+  let nx=Math.max(0,Math.min(cw-side,cx-side/2));
+  let ny=Math.max(0,Math.min(ch-side,cy-side/2));
+  _cropState.box={x:nx,y:ny,w:side,h:side};
+ }
+ _drawCropCanvas();
+}
+
+async function openCropMode(){
+ if(!zoomCropContext || !zoomCropContext.archivo || !canManageCatalog())return;
+ const {archivo}=zoomCropContext;
+ const btn=$('cropPhotoBtn');
+ if(btn)btn.disabled=true;
+ try{
+  const url=imageUrl(archivo);
+  const res=await fetch(url,{cache:'no-store'});
+  if(!res.ok)throw new Error(`HTTP ${res.status}`);
+  const blob=await res.blob();
+  const objUrl=URL.createObjectURL(blob);
+  const img=await new Promise((resolve,reject)=>{
+   const el=new Image();
+   el.onload=()=>resolve(el);
+   el.onerror=()=>reject(new Error('No se pudo cargar la imagen para recortar.'));
+   el.src=objUrl;
+  });
+  URL.revokeObjectURL(objUrl);
+
+  const maxW=Math.min(window.innerWidth-64,680);
+  const maxH=Math.min(Math.round(window.innerHeight*0.62),520);
+  const scale=Math.min(1,maxW/img.naturalWidth,maxH/img.naturalHeight);
+  const cw=Math.max(120,Math.round(img.naturalWidth*scale));
+  const ch=Math.max(120,Math.round(img.naturalHeight*scale));
+
+  const canvas=$('cropCanvas');
+  canvas.width=cw;
+  canvas.height=ch;
+  const pad=Math.round(Math.min(cw,ch)*0.08);
+  _cropState={
+   img,cw,ch,ratio:'free',drag:null,
+   box:{x:pad,y:pad,w:cw-(pad*2),h:ch-(pad*2)}
+  };
+  document.querySelectorAll('.cropRatioBtn').forEach(b=>b.classList.toggle('active',b.dataset.cropRatio==='free'));
+
+  $('zoomedImg').hidden=true;
+  $('zoomActions').hidden=true;
+  $('cropWorkspace').hidden=false;
+  _drawCropCanvas();
+ }catch(e){
+  alert('No se pudo abrir el editor de recorte: '+(e.message||e));
+ }finally{
+  if(btn)btn.disabled=false;
+ }
+}
+
+function _getCropPointerPos(e,canvas){
+ const rect=canvas.getBoundingClientRect();
+ return {
+  x:((e.clientX-rect.left)/rect.width)*canvas.width,
+  y:((e.clientY-rect.top)/rect.height)*canvas.height
+ };
+}
+
+function _hitTestCrop(p,box){
+ const tol=18;
+ const near=(ax,ay)=>Math.hypot(p.x-ax,p.y-ay)<=tol;
+ if(near(box.x,box.y))return 'nw';
+ if(near(box.x+box.w,box.y))return 'ne';
+ if(near(box.x,box.y+box.h))return 'sw';
+ if(near(box.x+box.w,box.y+box.h))return 'se';
+ if(p.x>=box.x && p.x<=box.x+box.w && p.y>=box.y && p.y<=box.y+box.h)return 'move';
+ return null;
+}
+
+async function saveCroppedCatalogPhoto(){
+ if(!_cropState || !zoomCropContext || !canManageCatalog())return;
+ const saveBtn=$('cropSaveBtn');
+ const cancelBtn=$('cropCancelBtn');
+ saveBtn.disabled=true;
+ cancelBtn.disabled=true;
+ saveBtn.textContent='Guardando…';
+ try{
+  const {img,cw,ch,box}=_cropState;
+  const {articulo,archivo}=zoomCropContext;
+  const sx=Math.max(0,Math.round((box.x/cw)*img.naturalWidth));
+  const sy=Math.max(0,Math.round((box.y/ch)*img.naturalHeight));
+  const sw=Math.max(10,Math.min(img.naturalWidth-sx,Math.round((box.w/cw)*img.naturalWidth)));
+  const sh=Math.max(10,Math.min(img.naturalHeight-sy,Math.round((box.h/ch)*img.naturalHeight)));
+
+  const maxSide=1600;
+  const outScale=Math.min(1,maxSide/Math.max(sw,sh));
+  const dw=Math.max(1,Math.round(sw*outScale));
+  const dh=Math.max(1,Math.round(sh*outScale));
+
+  const outCanvas=document.createElement('canvas');
+  outCanvas.width=dw;
+  outCanvas.height=dh;
+  const ctx=outCanvas.getContext('2d');
+  const extMatch=String(archivo||'').toLowerCase().match(/\.(jpe?g|png|webp)$/);
+  const ext=extMatch?extMatch[1]:'jpg';
+  const useWebp=(ext==='png' || ext==='webp');
+  const mime=useWebp?'image/webp':'image/jpeg';
+  if(!useWebp){
+   ctx.fillStyle='#ffffff';
+   ctx.fillRect(0,0,dw,dh);
+  }
+  ctx.drawImage(img,sx,sy,sw,sh,0,0,dw,dh);
+  let outBlob=await new Promise(resolve=>outCanvas.toBlob(b=>resolve(b),mime,0.86));
+  if(!outBlob && useWebp){
+   outBlob=await new Promise(resolve=>outCanvas.toBlob(b=>resolve(b),'image/jpeg',0.86));
+  }
+  if(!outBlob || !outBlob.size)throw new Error('No se pudo generar la imagen recortada.');
+
+  const {error:upErr}=await sb.storage.from(BUCKET).upload(archivo,outBlob,{
+   upsert:true,
+   contentType:outBlob.type||mime,
+   cacheControl:'3600'
+  });
+  if(upErr)throw upErr;
+
+  const baseUrl=imageUrl(archivo);
+  await _evictUrlFromSwImgCache(baseUrl);
+  invalidateCatalogPhotoCache();
+
+  const bustUrl=`${baseUrl}?t=${Date.now()}`;
+  $('zoomedImg').src=bustUrl;
+  exitCropMode();
+
+  if(articulo && selectedArticle && selectedArticle.codigo===articulo.codigo && $('modal').classList.contains('show')){
+   const dp=$('detailPhoto');
+   if(dp && getEffectiveCatalogPhotoPath(articulo)===archivo){
+    dp.src=bustUrl;
+    dp.style.display='block';
+   }
+   showDetail(articulo);
+  }
+  if(typeof render==='function')render();
+ }catch(e){
+  alert('No se pudo guardar el recorte: '+(e.message||e));
+ }finally{
+  saveBtn.disabled=false;
+  cancelBtn.disabled=false;
+  saveBtn.textContent='Guardar recorte';
+ }
+}
+
+(function _initCropperEvents(){
+ const canvas=$('cropCanvas');
+ if(!canvas)return;
+ canvas.addEventListener('pointerdown',e=>{
+  if(!_cropState)return;
+  const p=_getCropPointerPos(e,canvas);
+  const mode=_hitTestCrop(p,_cropState.box);
+  if(!mode)return;
+  canvas.setPointerCapture(e.pointerId);
+  _cropState.drag={mode,startP:p,startBox:{..._cropState.box}};
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(!_cropState)return;
+  const p=_getCropPointerPos(e,canvas);
+  if(!_cropState.drag){
+   const hit=_hitTestCrop(p,_cropState.box);
+   canvas.style.cursor=hit==='move'?'grab':(hit==='nw'||hit==='se'?'nwse-resize':(hit==='ne'||hit==='sw'?'nesw-resize':'default'));
+   return;
+  }
+  const {mode,startP,startBox}=_cropState.drag;
+  const {cw,ch,ratio}=_cropState;
+  const dx=p.x-startP.x;
+  const dy=p.y-startP.y;
+  const minSize=24;
+
+  if(mode==='move'){
+   const nx=Math.max(0,Math.min(cw-startBox.w,startBox.x+dx));
+   const ny=Math.max(0,Math.min(ch-startBox.h,startBox.y+dy));
+   _cropState.box={x:nx,y:ny,w:startBox.w,h:startBox.h};
+  }else{
+   let x1=startBox.x, y1=startBox.y, x2=startBox.x+startBox.w, y2=startBox.y+startBox.h;
+   if(mode.includes('w'))x1=Math.max(0,Math.min(x2-minSize,startBox.x+dx));
+   if(mode.includes('e'))x2=Math.min(cw,Math.max(x1+minSize,startBox.x+startBox.w+dx));
+   if(mode.includes('n'))y1=Math.max(0,Math.min(y2-minSize,startBox.y+dy));
+   if(mode.includes('s'))y2=Math.min(ch,Math.max(y1+minSize,startBox.y+startBox.h+dy));
+   if(ratio==='1'){
+    const side=Math.max(minSize,Math.min(x2-x1,y2-y1));
+    if(mode.includes('w'))x1=x2-side; else x2=x1+side;
+    if(mode.includes('n'))y1=y2-side; else y2=y1+side;
+   }
+   _cropState.box={x:x1,y:y1,w:x2-x1,h:y2-y1};
+  }
+  _drawCropCanvas();
+ });
+ const endDrag=()=>{if(_cropState)_cropState.drag=null;};
+ canvas.addEventListener('pointerup',endDrag);
+ canvas.addEventListener('pointercancel',endDrag);
+
+ if($('cropPhotoBtn'))$('cropPhotoBtn').addEventListener('click',openCropMode);
+ if($('cropCancelBtn'))$('cropCancelBtn').addEventListener('click',exitCropMode);
+ if($('cropSaveBtn'))$('cropSaveBtn').addEventListener('click',saveCroppedCatalogPhoto);
+ document.querySelectorAll('.cropRatioBtn').forEach(btn=>{
+  btn.addEventListener('click',()=>_applyCropRatio(btn.dataset.cropRatio||'free'));
+ });
+})();
 
 function photoState(a){
  return a.verificacion_foto==='Con foto'?'yes':
@@ -7887,7 +8186,9 @@ function _ensureRowsDelegatedClick(){
    const fullUrl=im.dataset.fullSrc||im.src;
    if(a && fullUrl){
     e.stopPropagation();
-    openImageZoom(fullUrl,`${a.codigo} · ${a.descripcion}`);
+    const effPath=getEffectiveCatalogPhotoPath(a);
+    const cropCtx=(canManageCatalog() && effPath)?{articulo:a,archivo:effPath}:null;
+    openImageZoom(fullUrl,`${a.codigo} · ${a.descripcion}`,null,'',null,cropCtx);
     return;
    }
   }
@@ -8027,7 +8328,11 @@ async function showDetail(a){
  im.onerror=()=>{im.style.display='none';};
  setImage(im,a);
  im.onclick=()=>{
-  if(im.src)openImageZoom(im.src,`${a.codigo} · ${a.descripcion}`,null,'Miniatura principal del catálogo');
+  if(im.src){
+   const effPath=getEffectiveCatalogPhotoPath(a);
+   const cropCtx=(canManageCatalog() && effPath)?{articulo:a,archivo:effPath}:null;
+   openImageZoom(im.src,`${a.codigo} · ${a.descripcion}`,null,'Miniatura principal del catálogo',null,cropCtx);
+  }
  };
 
  let actions=$('adminDetailActions');
