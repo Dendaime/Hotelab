@@ -24,7 +24,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-anchor:none}
-header{position:sticky;top:0;z-index:45;padding:0;border-bottom:1px solid var(--line);background:linear-gradient(120deg,#ffffff,#f0f7f7);box-shadow:0 2px 10px #1622270f}
+header{position:sticky;top:0;z-index:60;padding:0;border-bottom:1px solid var(--line);background:linear-gradient(120deg,#ffffff,#f0f7f7);box-shadow:0 2px 10px #1622270f}
 .top{max-width:100%;margin:0 auto;padding:8px clamp(10px,1.5vw,22px);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap}
 .brand{display:flex;align-items:center;gap:14px;min-width:0}
 .brandIdentity{display:flex;flex-direction:column;align-items:flex-start}
@@ -537,11 +537,11 @@ html[data-theme="dark"] .cronoDayCell.holiday{background:#361f22}
 .menuTriggerBtn{width:44px;height:44px;border-radius:13px;background:#e6f2f1;color:var(--accent);display:grid;place-items:center;font-size:21px;border:1px solid #c8dfdd;padding:0;cursor:pointer;flex-shrink:0;transition:background .15s,transform .12s}
 .menuTriggerBtn:hover{background:#d6ebe9}
 .menuTriggerBtn:active{transform:scale(.96)}
-.sideDrawerBackdrop{position:fixed;inset:0;background:#16222766;z-index:55;display:none;opacity:0;transition:opacity .2s}
+.sideDrawerBackdrop{position:fixed;top:var(--header-h,65px);left:0;right:0;bottom:0;background:#16222766;z-index:55;display:none;opacity:0;transition:opacity .2s}
 .sideDrawerBackdrop.show{display:block;opacity:1}
-.sideDrawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);background:var(--panel);border-right:1px solid var(--line);box-shadow:12px 0 36px #16222726;z-index:56;transform:translateX(-102%);transition:transform .22s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;padding:14px 12px;overflow-y:auto}
+.sideDrawer{position:fixed;top:var(--header-h,65px);left:0;bottom:0;width:min(300px,84vw);background:var(--panel);border-right:1px solid var(--line);box-shadow:12px 0 36px #16222726;z-index:56;transform:translateX(-102%);transition:transform .22s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;padding:12px 12px 14px;overflow-y:auto}
 .sideDrawer.show{transform:translateX(0)}
-.sideDrawerHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 10px;border-bottom:1px solid var(--line);margin-bottom:8px;flex-shrink:0}
+.sideDrawerHead{display:none}
 .sideDrawerNav{display:grid;gap:3px;flex-shrink:0}
 .sideDrawerItem{background:transparent;color:var(--text);border:1px solid transparent;border-radius:10px;padding:9px 12px;font-weight:700;font-size:13.5px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;width:100%}
 .sideDrawerItem:hover{background:var(--panel2);filter:none}
@@ -6557,6 +6557,8 @@ function insertMathOp(inputId,op){
 }
 
 function openSideDrawer(){
+ const hdr=document.querySelector('header');
+ if(hdr)document.documentElement.style.setProperty('--header-h',Math.ceil(hdr.getBoundingClientRect().height)+'px');
  $('sideDrawerBackdrop').classList.add('show');
  $('sideDrawer').classList.add('show');
 }
@@ -12731,7 +12733,10 @@ $('tabRecuentos').addEventListener('click',()=>switchView('recuentos'));
 $('tabPrealtas').addEventListener('click',()=>switchView('prealtas'));
 $('tabPlanificacion').addEventListener('click',()=>switchView('planificacion'));
 
-$('menuDrawerTrigger').addEventListener('click',openSideDrawer);
+$('menuDrawerTrigger').addEventListener('click',()=>{
+ if($('sideDrawer').classList.contains('show'))closeSideDrawer();
+ else openSideDrawer();
+});
 $('closeSideDrawerBtn').addEventListener('click',closeSideDrawer);
 $('sideDrawerBackdrop').addEventListener('click',closeSideDrawer);
 $('drawerTabCatalogo').addEventListener('click',()=>switchView('catalogo'));
