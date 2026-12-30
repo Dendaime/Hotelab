@@ -146,7 +146,12 @@ tr.item:hover{background:#f0f6f6}
 .pill.na{background:#edf1f2;color:#647780}
 .pill.inactive{background:#fbe9e8;color:#9a3833}
 .pill.prealta,.pill.consolidado{background:#e7eefc;color:#24529e}
-.thumb{width:42px;height:42px;object-fit:cover;border-radius:8px;background:#f1f5f6;border:1px solid var(--line);cursor:zoom-in}
+.thumbSlot{width:42px;height:42px;border-radius:8px;background:#f1f5f6;border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.thumbSlot.noPhoto{background:transparent;border-style:dashed;opacity:.45}
+.thumb{width:42px;height:42px;object-fit:cover;border-radius:8px;background:#f1f5f6;border:1px solid var(--line);cursor:zoom-in;display:block}
+.thumbSlot .thumb{width:100%;height:100%;border:0;border-radius:0;background:transparent;opacity:0;transition:opacity .16s ease}
+.thumbSlot.loaded .thumb{opacity:1}
+.thumbSlot.noPhoto .thumb{display:none}
 .pager{display:flex;justify-content:center;align-items:center;gap:12px;padding:16px;color:var(--muted);font-size:12px}
 .empty{padding:36px;text-align:center;color:var(--muted)}
 footer{color:#637780;text-align:center;font-size:11px;padding:25px}
@@ -911,7 +916,9 @@ html[data-theme="dark"] .cronoDayCell.holiday{background:#361f22}
  #rows tr.item td:nth-child(3){grid-area:desc;font-weight:700;font-size:13.5px;color:var(--text);line-height:1.25}
  #rows tr.item td:nth-child(4){grid-area:cat;font-size:11.5px;color:var(--muted)}
  #rows tr.item td:nth-child(5){grid-area:pill;justify-self:end}
+ #rows .thumbSlot{width:50px;height:50px;border-radius:9px}
  #rows .thumb{width:50px;height:50px;border-radius:9px}
+ #rows .thumbSlot .thumb{width:100%;height:100%;border-radius:0}
 
  /* 2. Módulo Recuentos: Nuevo recuento colapsable y tarjetas de recuentos */
  #newRecuentoCard{padding:13px 15px;margin-bottom:12px}
@@ -1387,9 +1394,12 @@ html[data-theme="dark"] .dueBadge.overdue{background:#47201f;color:#f7a9a4}
 html[data-theme="dark"] .dueBadge.dueSoon{background:#453314;color:#f5cb75}
 html[data-theme="dark"] .dueBadge.done,
 html[data-theme="dark"] .checklistBadge.allDone{background:#183626;color:#7fe0aa}
+html[data-theme="dark"] .thumbSlot,
 html[data-theme="dark"] .thumb,
 html[data-theme="dark"] .photo,
 html[data-theme="dark"] .galleryCard{background:#121c20;border-color:var(--line)}
+html[data-theme="dark"] .thumbSlot .thumb{background:transparent;border:0}
+html[data-theme="dark"] .thumbSlot.noPhoto{background:transparent}
 html[data-theme="dark"] .commentBubble,
 html[data-theme="dark"] .subtaskRow{background:#1b282e;border-color:var(--line)}
 html[data-theme="dark"] button.iconDelBtn{background:#3d1d1c;color:#f5a39e;border-color:#6b302d}
@@ -2184,7 +2194,7 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
     <table>
      <thead>
       <tr>
-       <th>Foto</th>
+       <th style="width:74px">Foto</th>
        <th>Código</th>
        <th>Descripción</th>
        <th>
@@ -6358,31 +6368,116 @@ function cfgLoad(){
  }
 }
 
+const CATALOG_PHOTO_CACHE_KEY='hotelab_cat_photo_cache_v1';
+const CATALOG_PHOTO_CACHE_TTL_MS=30*60*1000;
+let _catPhotoCache=(()=>{
+ try{
+  const raw=sessionStorage.getItem(CATALOG_PHOTO_CACHE_KEY);
+  const parsed=raw?JSON.parse(raw):null;
+  return (parsed && typeof parsed==='object')?parsed:{};
+ }catch{return {};}
+})();
+let _catPhotoCacheSaveTimer=null;
+function _scheduleSaveCatPhotoCache(){
+ if(_catPhotoCacheSaveTimer)return;
+ _catPhotoCacheSaveTimer=setTimeout(()=>{
+  _catPhotoCacheSaveTimer=null;
+  try{sessionStorage.setItem(CATALOG_PHOTO_CACHE_KEY,JSON.stringify(_catPhotoCache));}catch{}
+ },500);
+}
+function _getCachedCatalogPhotoPath(codigo){
+ if(!codigo)return undefined;
+ const entry=_catPhotoCache[codigo];
+ if(!entry || typeof entry!=='object')return undefined;
+ if((Date.now()-(entry.t||0))>CATALOG_PHOTO_CACHE_TTL_MS){
+  delete _catPhotoCache[codigo];
+  return undefined;
+ }
+ return entry.p;
+}
+function _setCachedCatalogPhotoPath(codigo,pathOrEmpty){
+ if(!codigo)return;
+ _catPhotoCache[codigo]={p:pathOrEmpty||'',t:Date.now()};
+ _scheduleSaveCatPhotoCache();
+}
+function invalidateCatalogPhotoCache(codigo){
+ if(!codigo){
+  _catPhotoCache={};
+  try{sessionStorage.removeItem(CATALOG_PHOTO_CACHE_KEY);}catch{}
+  return;
+ }
+ delete _catPhotoCache[codigo];
+ _scheduleSaveCatPhotoCache();
+}
+function getCatalogFingerprint(list){
+ if(!Array.isArray(list)||!list.length)return '0';
+ let maxUpd='';
+ let withFoto=0;
+ let conFoto=0;
+ for(let i=0;i<list.length;i++){
+  const a=list[i];
+  if(a.foto_archivo)withFoto++;
+  if(a.verificacion_foto==='Con foto')conFoto++;
+  if(a.actualizado_en && a.actualizado_en>maxUpd)maxUpd=a.actualizado_en;
+ }
+ return `${list.length}|${withFoto}|${conFoto}|${maxUpd}`;
+}
+
 function imageUrl(path){
  return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
 function candidatePaths(a){
+ if(!a)return [];
  if(a.foto_archivo)return [a.foto_archivo];
+ if(a.verificacion_foto==='Sin foto')return [];
+ const cached=_getCachedCatalogPhotoPath(a.codigo);
+ if(cached!==undefined)return cached?[cached]:[];
  return ['jpg','jpeg','png','webp'].map(ext=>`${a.codigo}.${ext}`);
 }
 
+let _photoTokenSeq=0;
 function setImage(img,a,onStateChange=null){
+ const token=String(++_photoTokenSeq);
+ img.dataset.photoToken=token;
+ const slot=img.closest('.thumbSlot');
+ if(slot){
+  slot.classList.remove('loaded','noPhoto');
+ }
  const paths=candidatePaths(a);
+ if(!paths.length){
+  img.onload=null;
+  img.onerror=null;
+  img.removeAttribute('src');
+  if(slot)slot.classList.add('noPhoto');
+  else img.style.display='none';
+  if(onStateChange)onStateChange(false);
+  return;
+ }
  let i=0;
- img.onerror=()=>{
+ const handleFail=()=>{
+  if(img.dataset.photoToken!==token)return;
   i++;
-  if(i<paths.length)img.src=imageUrl(paths[i]);
-  else{
+  if(i<paths.length){
+   img.src=imageUrl(paths[i]);
+  }else{
+   if(a && !a.foto_archivo)_setCachedCatalogPhotoPath(a.codigo,'');
    img.removeAttribute('src');
-   img.style.display='none';
+   if(slot)slot.classList.add('noPhoto');
+   else img.style.display='none';
    if(onStateChange)onStateChange(false);
   }
  };
- img.onload=()=>{
-  img.style.display='block';
+ const handleLoad=()=>{
+  if(img.dataset.photoToken!==token)return;
+  if(a && !a.foto_archivo)_setCachedCatalogPhotoPath(a.codigo,paths[i]);
+  if(slot)slot.classList.add('loaded');
+  else img.style.display='block';
   if(onStateChange)onStateChange(true);
  };
+ img.onerror=handleFail;
+ img.onload=handleLoad;
+ if(!slot)img.style.display='block';
  img.src=imageUrl(paths[0]);
 }
 
@@ -6696,6 +6791,10 @@ function switchView(view){
  if(view==='bsu_kardex' && $('movSubKardex'))$('movSubKardex').hidden=false;
  closeSideDrawer();
  syncUrlAndTitle();
+ if(view==='catalogo' && window._catalogRenderDirty){
+  window._catalogRenderDirty=false;
+  render();
+ }
  if(view==='dashboard' && typeof initDashboardView==='function')initDashboardView();
  if(view==='recuentos')loadRecuentos();
  if(view==='cruce' && typeof initCruceMovRecuentosSub==='function')initCruceMovRecuentosSub();
@@ -6861,7 +6960,11 @@ async function connect(){
 
   sb.auth.onAuthStateChange((event,session)=>{
    if(event==='INITIAL_SESSION')return;
+   const prevUserId=currentUser?.id||null;
+   const nextUserId=session?.user?.id||null;
    currentUser=session?.user||null;
+   if(event==='TOKEN_REFRESHED' && prevUserId===nextUserId)return;
+   if(event==='SIGNED_IN' && prevUserId && prevUserId===nextUserId)return;
    setTimeout(()=>loadData(),0);
   });
 
@@ -6896,6 +6999,7 @@ async function loadData(opts={}){
  try{
   const prevIsEditor=isEditor;
   const prevRole=editorRole;
+  const prevCatalogFp=getCatalogFingerprint(all);
   let nextIsEditor=false;
   let nextRole='admin';
 
@@ -6955,7 +7059,13 @@ async function loadData(opts={}){
    all=cached||[];
   }
 
-  applyEditorUiState();
+  const nextCatalogFp=getCatalogFingerprint(all);
+  const authChanged=(prevIsEditor!==isEditor || prevRole!==editorRole);
+  const catalogChanged=(prevCatalogFp!==nextCatalogFp);
+
+  if(!opts.background || authChanged){
+   applyEditorUiState();
+  }
 
   const authNoticeKey=`${currentUser?.id||'anon'}|${isEditor}|${editorRole}`;
   let alreadyShown=window._lastTopNoticeAuthKey===authNoticeKey;
@@ -6974,8 +7084,10 @@ async function loadData(opts={}){
    window._topNoticeTimer=setTimeout(()=>{tn.hidden=true;},4000);
   }
 
-  populateCategories();
-  render();
+  if(!opts.background || authChanged || catalogChanged){
+   populateCategories();
+   render();
+  }
   updateSyncIndicator();
 
   if(isEditor){
@@ -7193,6 +7305,31 @@ function exportActiveCatalogToExcel(){
  XLSX.writeFile(wb,`Maestro_Articulos_${fecha}.xlsx`);
 }
 
+let _rowsDelegatedClickBound=false;
+function _ensureRowsDelegatedClick(){
+ if(_rowsDelegatedClickBound)return;
+ const tbody=$('rows');
+ if(!tbody)return;
+ _rowsDelegatedClickBound=true;
+ tbody.addEventListener('click',e=>{
+  const im=e.target.closest('img.thumb');
+  if(im){
+   const idx=Number(im.dataset.img);
+   const a=filtered[idx];
+   if(a && im.src){
+    e.stopPropagation();
+    openImageZoom(im.src,`${a.codigo} · ${a.descripcion}`);
+    return;
+   }
+  }
+  const tr=e.target.closest('tr.item');
+  if(tr){
+   const a=filtered[Number(tr.dataset.index)];
+   if(a)showDetail(a);
+  }
+ });
+}
+
 function render(){
  const q=$('search').value.toLocaleLowerCase('es');
 
@@ -7205,49 +7342,59 @@ function render(){
   return matchQ && matchCat && matchSt;
  });
 
- const active=all.filter(a=>a.activo!==false);
+ let activeCount=0, activeWithPhoto=0, activeWithoutPhoto=0;
+ for(let i=0;i<all.length;i++){
+  const a=all[i];
+  if(a.activo===false)continue;
+  activeCount++;
+  const st=photoState(a);
+  if(st==='yes')activeWithPhoto++;
+  else if(st==='no')activeWithoutPhoto++;
+ }
 
- $('total').textContent=active.length.toLocaleString('es-AR');
- $('withPhoto').textContent=active.filter(a=>photoState(a)==='yes').length.toLocaleString('es-AR');
- $('withoutPhoto').textContent=active.filter(a=>photoState(a)==='no').length.toLocaleString('es-AR');
+ $('total').textContent=activeCount.toLocaleString('es-AR');
+ $('withPhoto').textContent=activeWithPhoto.toLocaleString('es-AR');
+ $('withoutPhoto').textContent=activeWithoutPhoto.toLocaleString('es-AR');
 
  const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
  page=Math.min(page,pages);
  const start=(page-1)*pageSize;
  const items=filtered.slice(start,start+pageSize);
 
- $('rows').innerHTML=items.map((a,i)=>`
-  <tr class="item" data-index="${start+i}">
-   <td><img class="thumb" data-img="${start+i}" alt="" loading="lazy"></td>
-   <td class="code">${esc(a.codigo)}</td>
-   <td>${esc(a.descripcion)}</td>
-   <td>${esc(a.categoria||'—')}</td>
-   <td>${pill(a)}${a.activo===false?' <span class="pill inactive">Inactivo</span>':''}</td>
-  </tr>
- `).join('');
-
- items.forEach((a,i)=>{
-  const im=document.querySelector(`img[data-img="${start+i}"]`);
-  if(im){
-   setImage(im,a);
-   im.addEventListener('click',e=>{
-    if(im.src){
-     e.stopPropagation();
-     openImageZoom(im.src,`${a.codigo} · ${a.descripcion}`);
-    }
-   });
-  }
- });
-
- document.querySelectorAll('#rows tr.item').forEach(tr=>{
-  tr.addEventListener('click',()=>showDetail(filtered[Number(tr.dataset.index)]));
- });
-
  $('count').textContent=`${filtered.length.toLocaleString('es-AR')} artículos encontrados`;
  $('pageLabel').textContent=`Página ${page} de ${pages}`;
  $('empty').hidden=filtered.length!==0;
  $('prev').disabled=page<=1;
  $('next').disabled=page>=pages;
+
+ // No disparar descargas de miniaturas ni reconstruir filas si Maestro no está visible
+ const viewEl=$('viewCatalogo');
+ if(viewEl && viewEl.hidden){
+  window._catalogRenderDirty=true;
+  return;
+ }
+ window._catalogRenderDirty=false;
+
+ _ensureRowsDelegatedClick();
+ $('rows').innerHTML=items.map((a,i)=>{
+  const idx=start+i;
+  const prio=i<8?'high':'low';
+  return `
+   <tr class="item" data-index="${idx}">
+    <td><div class="thumbSlot"><img class="thumb" data-img="${idx}" width="42" height="42" alt="" decoding="async" fetchpriority="${prio}" loading="lazy"></div></td>
+    <td class="code">${esc(a.codigo)}</td>
+    <td>${esc(a.descripcion)}</td>
+    <td>${esc(a.categoria||'—')}</td>
+    <td>${pill(a)}${a.activo===false?' <span class="pill inactive">Inactivo</span>':''}</td>
+   </tr>
+  `;
+ }).join('');
+
+ const imgs=$('rows').querySelectorAll('img[data-img]');
+ imgs.forEach((im,i)=>{
+  const a=items[i];
+  if(a)setImage(im,a);
+ });
 }
 
 function pill(a){
@@ -7374,17 +7521,19 @@ async function showDetail(a){
 
    if(!error){
     const list=[...(galRows||[])];
-    // Rescatar también cualquier foto clásica CODIGO.ext en la raíz del bucket si aún no estaba en articulo_fotografias
-    const legacyRoot = await detectLegacyRootPhoto(a.codigo);
-    if(legacyRoot && !list.some(x=>x.archivo===legacyRoot)){
-     list.unshift({
-      id:null,
-      articulo_codigo:a.codigo,
-      archivo:legacyRoot,
-      origen:'catalogo',
-      descripcion_origen:'Foto principal original del catálogo',
-      subtitulo:''
-     });
+    // Rescatar foto clásica CODIGO.ext en la raíz solo si aún no hay foto_archivo y no está marcada Sin foto
+    if(!a.foto_archivo && a.verificacion_foto!=='Sin foto'){
+     const legacyRoot = await detectLegacyRootPhoto(a.codigo);
+     if(legacyRoot && !list.some(x=>x.archivo===legacyRoot)){
+      list.unshift({
+       id:null,
+       articulo_codigo:a.codigo,
+       archivo:legacyRoot,
+       origen:'catalogo',
+       descripcion_origen:'Foto principal original del catálogo',
+       subtitulo:''
+      });
+     }
     }
     if(a.foto_archivo && !list.some(x=>x.archivo===a.foto_archivo)){
      list.unshift({
@@ -7679,6 +7828,7 @@ async function uploadPhoto(a,file,forceSetAsMaster=false,origen='catalogo',descO
   }).eq('codigo',a.codigo);
   if(dbErr)throw dbErr;
  }
+ invalidateCatalogPhotoCache(a.codigo);
 }
 
 async function collectAllStoragePathsForArticle(a){
@@ -7748,6 +7898,7 @@ async function deleteSingleGalleryPhoto(ctx){
   }
 
   hide('imageZoomOverlay');
+  invalidateCatalogPhotoCache(articulo.codigo);
   await loadData();
 
   const refreshed=all.find(x=>x.codigo===articulo.codigo);
@@ -7794,6 +7945,7 @@ async function removePhoto(a){
   }).eq('codigo',a.codigo);
   if(dbErr)throw dbErr;
 
+  invalidateCatalogPhotoCache(a.codigo);
   hide('modal');
   await loadData();
   alert(`Fotografías eliminadas correctamente para ${a.codigo}.`);
@@ -10158,6 +10310,7 @@ async function promoteEvidenceToMaster(ctx){
    await uploadPhoto(articulo,fileObj,true,'recuento',descOrigen);
   }
 
+  invalidateCatalogPhotoCache(articulo.codigo);
   await loadData();
   const refreshedArt=all.find(x=>x.codigo===articulo.codigo);
 
@@ -12819,7 +12972,11 @@ $('refresh').addEventListener('click',()=>{
  render();
  $('search').focus();
 });
-$('search').addEventListener('input',()=>{page=1;render()});
+let _catalogSearchTimer=null;
+$('search').addEventListener('input',()=>{
+ clearTimeout(_catalogSearchTimer);
+ _catalogSearchTimer=setTimeout(()=>{page=1;render();},140);
+});
 $('prev').addEventListener('click',()=>{page--;render()});
 $('next').addEventListener('click',()=>{page++;render()});
 $('exportCatalogoExcelBtn').addEventListener('click',exportActiveCatalogToExcel);

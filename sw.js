@@ -1,4 +1,6 @@
-const CACHE_NAME = 'hotelab-static-v46';
+const CACHE_NAME = 'hotelab-static-v47';
+const IMG_CACHE_NAME = 'hotelab-catalog-imgs-v1';
+const IMG_CACHE_MAX_ENTRIES = 400;
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -21,19 +23,48 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter(k => k !== CACHE_NAME && k !== IMG_CACHE_NAME)
+          .map(k => caches.delete(k))
+      )
     )
   );
   self.clients.claim();
 });
+
+async function pruneImgCache(cache) {
+  try {
+    const keys = await cache.keys();
+    if (keys.length > IMG_CACHE_MAX_ENTRIES) {
+      const removeCount = keys.length - IMG_CACHE_MAX_ENTRIES;
+      await Promise.all(keys.slice(0, removeCount).map(k => cache.delete(k)));
+    }
+  } catch {}
+}
 
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // No cachear peticiones a la API/Storage de Supabase (se manejan con IndexedDB)
-  if (url.hostname.endsWith('supabase.co')) return;
+  if (url.hostname.endsWith('supabase.co')) {
+    // Cache-first para imágenes públicas del catálogo maestro (rutas con UUID inmutables)
+    if (url.pathname.includes('/storage/v1/object/public/articulos-fotos/')) {
+      event.respondWith(
+        caches.open(IMG_CACHE_NAME).then(async cache => {
+          const cached = await cache.match(req);
+          if (cached) return cached;
+          const res = await fetch(req);
+          if (res && res.status === 200) {
+            cache.put(req, res.clone()).then(() => pruneImgCache(cache));
+          }
+          return res;
+        })
+      );
+    }
+    return;
+  }
 
   const isHtmlNav = req.mode === 'navigate' || (url.origin === self.location.origin && (url.pathname.endsWith('/') || url.pathname.endsWith('.html')));
   const fetchPromise = isHtmlNav
