@@ -8710,6 +8710,13 @@ async function deleteArticle(a){
  try{
   const paths=await collectAllStoragePathsForArticle(a);
 
+  // Desvincular pre-altas que apunten a este código para evitar error de clave foránea sin perder historial
+  const {error:preUnlinkErr}=await sb
+   .from('recuento_prealtas')
+   .update({articulo_codigo:null})
+   .eq('articulo_codigo',codigo);
+  if(preUnlinkErr)throw preUnlinkErr;
+
   const {data,error:dbError}=await sb
    .from('articulos')
    .delete()
@@ -8729,6 +8736,7 @@ async function deleteArticle(a){
    if(error)photoError=error;
   }
 
+  invalidateCatalogPhotoCache(codigo);
   selectedArticle=null;
   hide('modal');
   await loadData();
