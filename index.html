@@ -6968,25 +6968,72 @@ async function saveCroppedCatalogPhoto(){
   }
   if(!outBlob || !outBlob.size)throw new Error('No se pudo generar la imagen recortada.');
 
-  const {error:upErr}=await sb.storage.from(BUCKET).upload(archivo,outBlob,{
-   upsert:true,
+  const outExt=(outBlob.type==='image/webp')?'webp':'jpg';
+  const newPath=`${articulo.codigo}/${newUuid()}.${outExt}`;
+
+  const {error:upErr}=await sb.storage.from(BUCKET).upload(newPath,outBlob,{
+   upsert:false,
    contentType:outBlob.type||mime,
-   cacheControl:'3600'
+   cacheControl:'31536000'
   });
   if(upErr)throw upErr;
 
-  const baseUrl=imageUrl(archivo);
-  await _evictUrlFromSwImgCache(baseUrl);
-  invalidateCatalogPhotoCache();
+  const nowIso=new Date().toISOString();
+  // Actualizar referencia en articulo_fotografias si existe para la ruta anterior
+  try{
+   await sb.from('articulo_fotografias')
+    .update({archivo:newPath})
+    .eq('articulo_codigo',articulo.codigo)
+    .eq('archivo',archivo);
+  }catch{}
 
-  const bustUrl=`${baseUrl}?t=${Date.now()}`;
-  $('zoomedImg').src=bustUrl;
+  // Actualizar articulos.foto_archivo si era la foto principal (o no tenía foto_archivo)
+  const wasMaster=(!articulo.foto_archivo || articulo.foto_archivo===archivo || getEffectiveCatalogPhotoPath(articulo)===archivo);
+  if(wasMaster){
+   const {error:dbErr}=await sb.from('articulos').update({
+    foto_archivo:newPath,
+    verificacion_foto:'Con foto',
+    actualizado_en:nowIso
+   }).eq('codigo',articulo.codigo);
+   if(dbErr)throw dbErr;
+   articulo.foto_archivo=newPath;
+   articulo.verificacion_foto='Con foto';
+   articulo.actualizado_en=nowIso;
+   articulo._resolvedFallbackPath=newPath;
+   const rowInAll=all.find(x=>x.codigo===articulo.codigo);
+   if(rowInAll){
+    rowInAll.foto_archivo=newPath;
+    rowInAll.verificacion_foto='Con foto';
+    rowInAll.actualizado_en=nowIso;
+    rowInAll._resolvedFallbackPath=newPath;
+   }
+  }
+
+  // Actualizar índices locales en memoria
+  const ck=String(articulo.codigo||'').trim().toUpperCase();
+  if(ck){
+   if(_galleryFirstPathByCode.get(ck)===archivo)_galleryFirstPathByCode.set(ck,newPath);
+   if(_rootLegacyPathByCode.get(ck)===archivo)_rootLegacyPathByCode.delete(ck);
+  }
+
+  // Borrar el archivo anterior del storage recién después de actualizar la BD (sin riesgo de pérdida)
+  if(archivo && archivo!==newPath){
+   try{await _evictUrlFromSwImgCache(imageUrl(archivo));}catch{}
+   try{await sb.storage.from(BUCKET).remove([archivo]);}catch{}
+  }
+
+  zoomCropContext={articulo,archivo:newPath};
+  invalidateCatalogPhotoCache();
+  schedulePersistCatalogAll();
+
+  const newUrl=imageUrl(newPath);
+  $('zoomedImg').src=newUrl;
   exitCropMode();
 
   if(articulo && selectedArticle && selectedArticle.codigo===articulo.codigo && $('modal').classList.contains('show')){
    const dp=$('detailPhoto');
-   if(dp && getEffectiveCatalogPhotoPath(articulo)===archivo){
-    dp.src=bustUrl;
+   if(dp && wasMaster){
+    dp.src=newUrl;
     dp.style.display='block';
    }
    showDetail(articulo);
