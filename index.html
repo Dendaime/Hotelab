@@ -10360,6 +10360,7 @@ function generateSignablePdfReport({tituloReporte='Reporte de recuento físico',
  }
 
  const hasImgCol=Array.isArray(rowImages) && imageColIndex>=0;
+ const imgRowMinH=hasImgCol?31.2:0;
  doc.autoTable({
   startY:headerBottomY+2,
   margin:{top:headerBottomY+2,bottom:26,left:marginL,right:marginR},
@@ -10373,13 +10374,14 @@ function generateSignablePdfReport({tituloReporte='Reporte de recuento físico',
    textColor:[38,54,61],
    lineColor:[215,224,228],
    lineWidth:0.2,
-   ...(hasImgCol?{valign:'middle',minCellHeight:16}:{})
+   ...(hasImgCol?{valign:'middle',minCellHeight:imgRowMinH}:{})
   },
   headStyles:{
    fillColor:[237,242,243],
    textColor:[60,78,86],
    fontStyle:'bold',
-   fontSize:8
+   fontSize:8,
+   ...(hasImgCol?{minCellHeight:8}:{})
   },
   alternateRowStyles:{
    fillColor:[250,252,252]
@@ -10389,7 +10391,7 @@ function generateSignablePdfReport({tituloReporte='Reporte de recuento físico',
    if(!hasImgCol || data.section!=='body' || data.column.index!==imageColIndex)return;
    const img=rowImages[data.row.index];
    if(!img || !img.dataUrl)return;
-   const pad=1.5;
+   const pad=0.35;
    const maxW=Math.max(1,data.cell.width-(pad*2));
    const maxH=Math.max(1,data.cell.height-(pad*2));
    const iw=img.width||1;
@@ -10417,7 +10419,7 @@ function generateSignablePdfReport({tituloReporte='Reporte de recuento físico',
  doc.save(fileName);
 }
 
-async function loadPdfImageDataUrl(url,maxDim=240){
+async function loadPdfImageDataUrl(url,maxDim=420){
  if(!url)return null;
  try{
   const resp=await fetch(url,{mode:'cors'});
@@ -10455,42 +10457,146 @@ async function loadPdfImageDataUrl(url,maxDim=240){
 
 async function resolveRecuentoItemFirstImages(rec,summaryItems){
  const catalogMap=new Map();
- (all||[]).forEach(a=>{if(a && a.codigo)catalogMap.set(a.codigo,a);});
+ (all||[]).forEach(a=>{
+  if(a && a.codigo){
+   catalogMap.set(String(a.codigo).trim().toUpperCase(),a);
+  }
+ });
+
+ // Buscar en articulo_fotografias las fotos de los códigos que no tengan foto_archivo explícito
+ const codesNeedingGallery=[];
+ summaryItems.forEach(it=>{
+  const codeKey=String(it.codigo||'').trim().toUpperCase();
+  if(!codeKey || codeKey==='PRE-ALTA')return;
+  const art=catalogMap.get(codeKey);
+  if(art && art.foto_archivo && String(art.foto_archivo).trim())return;
+  if(art && art.verificacion_foto==='Sin foto')return;
+  const cached=_getCachedCatalogPhotoPath(art?art.codigo:it.codigo);
+  if(cached)return;
+  codesNeedingGallery.push(art?art.codigo:String(it.codigo).trim());
+ });
+
+ const galleryFirstByCode=new Map();
+ if(codesNeedingGallery.length && navigator.onLine){
+  try{
+   const uniqueCodes=[...new Set(codesNeedingGallery)];
+   const galRows=await sbSelectInChunks(
+    'articulo_fotografias',
+    'articulo_codigo,archivo,creado_en',
+    'articulo_codigo',
+    uniqueCodes,
+    'creado_en'
+   );
+   (galRows||[]).forEach(r=>{
+    const ck=String(r?.articulo_codigo||'').trim().toUpperCase();
+    const arch=String(r?.archivo||'').trim();
+    if(ck && arch && !galleryFirstByCode.has(ck)){
+     galleryFirstByCode.set(ck,arch);
+    }
+   });
+  }catch{}
+ }
 
  const fotosList=(activeRecuento && activeRecuento.id===rec.id && Array.isArray(workFotos))
   ? workFotos
   : [];
 
  const urlsNeeded=[];
- const itemUrls=summaryItems.map(it=>{
-  const art=it.codigo?catalogMap.get(it.codigo):null;
+ const itemCandidates=summaryItems.map(it=>{
+  const codeRaw=String(it.codigo||'').trim();
+  const codeKey=codeRaw.toUpperCase();
+  const art=codeKey?catalogMap.get(codeKey):null;
+  const targetCode=art?art.codigo:codeRaw;
+
+  // 1. Foto principal explícita del maestro
   if(art && art.foto_archivo && String(art.foto_archivo).trim()){
-   return imageUrl(String(art.foto_archivo).trim());
+   return {urls:[imageUrl(String(art.foto_archivo).trim())],legacyCode:null};
   }
+
+  // 2. Foto cacheada de sesión del maestro
+  if(targetCode){
+   const cached=_getCachedCatalogPhotoPath(targetCode);
+   if(cached){
+    return {urls:[imageUrl(cached)],legacyCode:null};
+   }
+  }
+
+  // 3. Primera foto registrada en la galería del maestro (articulo_fotografias)
+  if(codeKey && galleryFirstByCode.has(codeKey)){
+   return {urls:[imageUrl(galleryFirstByCode.get(codeKey))],legacyCode:targetCode};
+  }
+
+  // 4. Foto clásica en la raíz del bucket (CODIGO.jpg/.jpeg/.png/.webp)
+  if(targetCode && codeKey!=='PRE-ALTA' && (!art || art.verificacion_foto!=='Sin foto')){
+   const cachedMiss=_getCachedCatalogPhotoPath(targetCode);
+   if(cachedMiss!==''){
+    const legacyUrls=['jpg','jpeg','png','webp'].map(ext=>({
+     path:`${targetCode}.${ext}`,
+     url:imageUrl(`${targetCode}.${ext}`)
+    }));
+    return {legacyPaths:legacyUrls,legacyCode:targetCode,urls:[]};
+   }
+  }
+
+  // 5. Fallback: primera foto del recuento (pre-alta o parciales)
   const pIds=Array.isArray(it.parciales)?it.parciales.map(p=>p.id).filter(Boolean):[];
   const recFoto=fotosList.find(f=>(it.prealtaId && f.prealta_id===it.prealtaId) || (f.parcial_id && pIds.includes(f.parcial_id)));
   if(recFoto && recFoto.archivo){
-   if(signedFotoUrls[recFoto.archivo])return signedFotoUrls[recFoto.archivo];
+   if(signedFotoUrls[recFoto.archivo])return {urls:[signedFotoUrls[recFoto.archivo]],legacyCode:null};
    urlsNeeded.push(recFoto.archivo);
-   return `SIGNED:${recFoto.archivo}`;
+   return {urls:[`SIGNED:${recFoto.archivo}`],legacyCode:null};
   }
-  return '';
+  return {urls:[],legacyCode:null};
  });
 
  if(urlsNeeded.length){
   try{await signStoragePaths(urlsNeeded);}catch{}
  }
 
- const resolvedUrls=itemUrls.map(u=>u.startsWith('SIGNED:')?(signedFotoUrls[u.slice(7)]||''):u);
  const cache=new Map();
- const unique=[...new Set(resolvedUrls.filter(Boolean))];
+ const loadCached=async u=>{
+  if(!u)return null;
+  if(cache.has(u))return cache.get(u);
+  const res=await loadPdfImageDataUrl(u);
+  cache.set(u,res||null);
+  return res||null;
+ };
+
+ const results=new Array(summaryItems.length).fill(null);
  const batchSize=6;
- for(let i=0;i<unique.length;i+=batchSize){
-  const chunk=unique.slice(i,i+batchSize);
-  const res=await Promise.all(chunk.map(u=>loadPdfImageDataUrl(u)));
-  chunk.forEach((u,idx)=>cache.set(u,res[idx]||null));
+ for(let i=0;i<itemCandidates.length;i+=batchSize){
+  const chunk=itemCandidates.slice(i,i+batchSize);
+  await Promise.all(chunk.map(async (cand,offset)=>{
+   const idx=i+offset;
+   if(cand.legacyPaths && cand.legacyPaths.length){
+    for(const lp of cand.legacyPaths){
+     const loaded=await loadCached(lp.url);
+     if(loaded){
+      _setCachedCatalogPhotoPath(cand.legacyCode,lp.path);
+      results[idx]=loaded;
+      return;
+     }
+    }
+    if(cand.legacyCode)_setCachedCatalogPhotoPath(cand.legacyCode,'');
+    // Si no tenía foto clásica en maestro, probar si hay foto en el recuento
+    const it=summaryItems[idx];
+    const pIds=Array.isArray(it.parciales)?it.parciales.map(p=>p.id).filter(Boolean):[];
+    const recFoto=fotosList.find(f=>(it.prealtaId && f.prealta_id===it.prealtaId) || (f.parcial_id && pIds.includes(f.parcial_id)));
+    if(recFoto && recFoto.archivo){
+     let rUrl=signedFotoUrls[recFoto.archivo]||'';
+     if(!rUrl){
+      try{await signStoragePaths([recFoto.archivo]);rUrl=signedFotoUrls[recFoto.archivo]||'';}catch{}
+     }
+     if(rUrl)results[idx]=await loadCached(rUrl);
+    }
+    return;
+   }
+   const rawUrl=(cand.urls&&cand.urls[0])||'';
+   const resolvedUrl=rawUrl.startsWith('SIGNED:')?(signedFotoUrls[rawUrl.slice(7)]||''):rawUrl;
+   if(resolvedUrl)results[idx]=await loadCached(resolvedUrl);
+  }));
  }
- return resolvedUrls.map(u=>u?(cache.get(u)||null):null);
+ return results;
 }
 
 async function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null,opts={}){
