@@ -152,6 +152,29 @@ tr.item:hover{background:#f0f6f6}
 .thumbSlot .thumb{width:100%;height:100%;border:0;border-radius:0;background:transparent;opacity:0;transition:opacity .16s ease}
 .thumbSlot.loaded .thumb{opacity:1}
 .thumbSlot.noPhoto .thumb{display:none}
+.inlineEditableCell{cursor:text;border-radius:7px;transition:background .12s ease}
+#rows tr.item td.inlineEditableCell:hover{background:#e4f1f1;box-shadow:inset 0 0 0 1px #b5d5d5}
+.inlineEditableCell .inlinePlaceholder{color:var(--muted);font-style:italic}
+.inlineEditableCell.isEditing{padding:6px 10px!important}
+.inlineEditableCell.inlineSaved{animation:inlineSavedFlash .7s ease}
+.inlineEditableCell.inlineSaving{opacity:.65}
+.inlineEditableCell.inlineError{box-shadow:inset 0 0 0 1.5px var(--danger)!important}
+@keyframes inlineSavedFlash{0%{background:#d4f4df}100%{background:transparent}}
+.inlineEditInput{width:100%;min-width:120px;padding:6px 8px;font-size:13px;line-height:1.25;border:1.5px solid var(--accent);border-radius:8px;background:#fff;color:var(--text);outline:none;box-shadow:0 0 0 3px #258b8d1f}
+.inlineCatWrap{display:flex;align-items:center;gap:4px;min-width:150px}
+.inlineCatWrap .inlineEditInput{flex:1;min-width:0}
+.inlineCatBtn{flex-shrink:0;width:28px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;background:var(--panel2);color:var(--text);border:1px solid var(--line);font-size:11px;font-weight:800;cursor:pointer}
+.inlineCatBtn:hover{border-color:var(--accent);background:#e8f4f4}
+.inlineCatPop{position:fixed;z-index:120;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #26363d28;max-height:240px;overflow-y:auto;padding:5px;min-width:200px}
+.inlineCatOpt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;background:transparent;color:var(--text);border:0;border-radius:7px;padding:8px 10px;font-size:12.5px;font-weight:600;cursor:pointer}
+.inlineCatOpt:hover,.inlineCatOpt.active{background:#edf6f6;color:var(--accent)}
+.inlineCatOpt.muted{color:var(--muted);font-style:italic;font-weight:500}
+.inlineCatOpt.createNew{color:var(--accent);border-top:1px solid var(--line);margin-top:3px;padding-top:9px}
+html[data-theme="dark"] #rows tr.item td.inlineEditableCell:hover{background:#1c2e35;box-shadow:inset 0 0 0 1px #355863}
+html[data-theme="dark"] .inlineEditInput{background:#121c20;color:var(--text);border-color:var(--accent)}
+html[data-theme="dark"] .inlineCatPop{background:#162227;border-color:var(--line);box-shadow:0 12px 32px #00000066}
+html[data-theme="dark"] .inlineCatOpt:hover,html[data-theme="dark"] .inlineCatOpt.active{background:#21343b}
+html[data-theme="dark"] .inlineCatBtn{background:#1e2d33;border-color:var(--line)}
 .pager{display:flex;justify-content:center;align-items:center;gap:12px;padding:16px;color:var(--muted);font-size:12px}
 .empty{padding:36px;text-align:center;color:var(--muted)}
 footer{color:#637780;text-align:center;font-size:11px;padding:25px}
@@ -7305,6 +7328,308 @@ function exportActiveCatalogToExcel(){
  XLSX.writeFile(wb,`Maestro_Articulos_${fecha}.xlsx`);
 }
 
+let _activeInlineEdit=null;
+let _inlineCatPopEl=null;
+let _inlineCatDismissBound=false;
+
+function _getExistingCatalogCategories(){
+ return [...new Set(all.map(x=>(x.categoria||'').trim()).filter(Boolean))]
+  .sort((a,b)=>a.localeCompare(b,'es'));
+}
+
+function _closeInlineCatPopover(){
+ if(_inlineCatPopEl){
+  _inlineCatPopEl.remove();
+  _inlineCatPopEl=null;
+ }
+}
+
+function _positionInlineCatPopover(anchorEl,popEl){
+ if(!anchorEl||!popEl)return;
+ const rect=anchorEl.getBoundingClientRect();
+ const vw=window.innerWidth||document.documentElement.clientWidth||1024;
+ const vh=window.innerHeight||document.documentElement.clientHeight||768;
+ const popW=Math.max(rect.width,210);
+ popEl.style.width=`${Math.min(popW,vw-16)}px`;
+ const left=Math.max(8,Math.min(rect.left,vw-Math.min(popW,vw-16)-8));
+ popEl.style.left=`${left}px`;
+ const spaceBelow=vh-rect.bottom-10;
+ const spaceAbove=rect.top-10;
+ if(spaceBelow>=160 || spaceBelow>=spaceAbove){
+  popEl.style.top=`${rect.bottom+4}px`;
+  popEl.style.bottom='auto';
+  popEl.style.maxHeight=`${Math.max(120,Math.min(240,spaceBelow))}px`;
+ }else{
+  popEl.style.bottom=`${vh-rect.top+4}px`;
+  popEl.style.top='auto';
+  popEl.style.maxHeight=`${Math.max(120,Math.min(240,spaceAbove))}px`;
+ }
+}
+
+function _restoreInlineCell(td,a,field){
+ if(!td)return;
+ td.classList.remove('isEditing');
+ if(field==='descripcion'){
+  td.textContent=a.descripcion||'';
+ }else{
+  const val=(a.categoria||'').trim();
+  td.innerHTML=val?esc(val):'<span class="inlinePlaceholder">Sin categoría</span>';
+ }
+}
+
+function _finishActiveInlineEdit(commit){
+ const cur=_activeInlineEdit;
+ if(!cur)return;
+ _activeInlineEdit=null;
+ _closeInlineCatPopover();
+ if(cur.saving)return;
+ if(!commit){
+  _restoreInlineCell(cur.td,cur.a,cur.field);
+  return;
+ }
+ _commitInlineCatalogEdit(cur.td,cur.a,cur.field,cur.input.value);
+}
+
+async function _commitInlineCatalogEdit(td,a,field,rawVal){
+ if(!canManageCatalog()||!a||!td)return;
+ const nextVal=String(rawVal??'').trim();
+ const prevVal=field==='descripcion'?String(a.descripcion||'').trim():String(a.categoria||'').trim();
+
+ if(field==='descripcion' && !nextVal){
+  _restoreInlineCell(td,a,field);
+  td.classList.add('inlineError');
+  setTimeout(()=>td.classList.remove('inlineError'),900);
+  return;
+ }
+ if(nextVal===prevVal){
+  _restoreInlineCell(td,a,field);
+  return;
+ }
+ if(!navigator.onLine){
+  _restoreInlineCell(td,a,field);
+  alert('Necesitás conexión a internet para guardar cambios en el catálogo.');
+  return;
+ }
+
+ const dbVal=(field==='categoria' && !nextVal)?null:nextVal;
+ td.classList.remove('isEditing','inlineError','inlineSaved');
+ td.classList.add('inlineSaving');
+ if(field==='descripcion')td.textContent=nextVal;
+ else td.innerHTML=nextVal?esc(nextVal):'<span class="inlinePlaceholder">Sin categoría</span>';
+
+ try{
+  const nowIso=new Date().toISOString();
+  const payload=field==='descripcion'
+   ? {descripcion:dbVal,actualizado_en:nowIso}
+   : {categoria:dbVal,actualizado_en:nowIso};
+  const {error}=await sb.from('articulos')
+   .update(payload)
+   .eq('codigo',a.codigo);
+  if(error)throw error;
+
+  const updatedVal=dbVal===null?'':dbVal;
+  a[field]=updatedVal;
+  a.actualizado_en=nowIso;
+  const idx=all.findIndex(x=>x.codigo===a.codigo);
+  if(idx>=0){
+   all[idx][field]=updatedVal;
+   all[idx].actualizado_en=nowIso;
+  }
+  idbPut('kv',all,'catalogo_all').catch(()=>{});
+
+  if(field==='categoria'){
+   populateCategories();
+  }
+  if(selectedArticle && selectedArticle.codigo===a.codigo){
+   selectedArticle[field]=updatedVal;
+   if($('detailTitle') && field==='descripcion')$('detailTitle').textContent=updatedVal;
+  }
+  td.classList.remove('inlineSaving');
+  td.classList.add('inlineSaved');
+  setTimeout(()=>td.classList.remove('inlineSaved'),750);
+ }catch(e){
+  console.error('Error al guardar cambio inline en Maestro:',e);
+  td.classList.remove('inlineSaving');
+  _restoreInlineCell(td,a,field);
+  td.classList.add('inlineError');
+  setTimeout(()=>td.classList.remove('inlineError'),1000);
+  alert('No se pudo guardar el cambio: '+(e.message||e));
+ }
+}
+
+function _ensureInlineCatGlobalDismiss(){
+ if(_inlineCatDismissBound)return;
+ _inlineCatDismissBound=true;
+ document.addEventListener('mousedown',e=>{
+  if(!_activeInlineEdit)return;
+  if(_activeInlineEdit.td.contains(e.target))return;
+  if(_inlineCatPopEl && _inlineCatPopEl.contains(e.target))return;
+  _finishActiveInlineEdit(true);
+ });
+ window.addEventListener('scroll',()=>{
+  if(_activeInlineEdit && _inlineCatPopEl){
+   _positionInlineCatPopover(_activeInlineEdit.anchorEl||_activeInlineEdit.input,_inlineCatPopEl);
+  }
+ },true);
+ window.addEventListener('resize',()=>{
+  if(_activeInlineEdit && _inlineCatPopEl){
+   _positionInlineCatPopover(_activeInlineEdit.anchorEl||_activeInlineEdit.input,_inlineCatPopEl);
+  }
+ });
+}
+
+function startInlineCatalogEdit(td,a,field){
+ if(!canManageCatalog()||!td||!a)return;
+ if(_activeInlineEdit && _activeInlineEdit.td===td)return;
+ if(_activeInlineEdit)_finishActiveInlineEdit(true);
+ _ensureInlineCatGlobalDismiss();
+
+ const currentVal=field==='descripcion'?String(a.descripcion||''):String(a.categoria||'');
+ td.classList.add('isEditing');
+
+ if(field==='descripcion'){
+  const input=document.createElement('input');
+  input.type='text';
+  input.className='inlineEditInput';
+  input.value=currentVal;
+  input.placeholder='Descripción del artículo…';
+  input.maxLength=250;
+  td.innerHTML='';
+  td.appendChild(input);
+
+  _activeInlineEdit={td,a,field,input,anchorEl:input,saving:false};
+  input.focus();
+  input.select();
+
+  input.addEventListener('click',e=>e.stopPropagation());
+  input.addEventListener('keydown',e=>{
+   if(e.key==='Enter'){
+    e.preventDefault();
+    _finishActiveInlineEdit(true);
+   }else if(e.key==='Escape'){
+    e.preventDefault();
+    _finishActiveInlineEdit(false);
+   }
+  });
+  return;
+ }
+
+ // Categoría: input libre + botón desplegable con categorías existentes
+ const wrap=document.createElement('div');
+ wrap.className='inlineCatWrap';
+
+ const input=document.createElement('input');
+ input.type='text';
+ input.className='inlineEditInput';
+ input.value=currentVal;
+ input.placeholder='Sin categoría…';
+ input.maxLength=120;
+ input.autocomplete='off';
+
+ const dropBtn=document.createElement('button');
+ dropBtn.type='button';
+ dropBtn.className='inlineCatBtn';
+ dropBtn.title='Ver categorías existentes';
+ dropBtn.textContent='▾';
+
+ wrap.appendChild(input);
+ wrap.appendChild(dropBtn);
+ td.innerHTML='';
+ td.appendChild(wrap);
+
+ const state={td,a,field,input,anchorEl:wrap,saving:false};
+ _activeInlineEdit=state;
+
+ let activeOptIdx=-1;
+ const renderCatPopover=(filterText='')=>{
+  _closeInlineCatPopover();
+  const q=String(filterText||'').trim().toLocaleLowerCase('es');
+  const allCats=_getExistingCatalogCategories();
+  const matches=q
+   ? allCats.filter(c=>c.toLocaleLowerCase('es').includes(q))
+   : allCats;
+  const exactExists=q && allCats.some(c=>c.toLocaleLowerCase('es')===q);
+
+  const pop=document.createElement('div');
+  pop.className='inlineCatPop';
+
+  const opts=[];
+  if(matches.length){
+   matches.forEach(c=>opts.push({label:c,value:c,cls:''}));
+  }
+  opts.push({label:'(Sin categoría)',value:'',cls:'muted'});
+  const rawTrim=String(input.value||'').trim();
+  if(rawTrim && !exactExists){
+   opts.push({label:`Usar "${rawTrim}"`,value:rawTrim,cls:'createNew'});
+  }
+
+  activeOptIdx=-1;
+  pop.innerHTML=opts.map((o,i)=>`<button type="button" class="inlineCatOpt ${o.cls}" data-cat-opt-idx="${i}">${esc(o.label)}</button>`).join('');
+  document.body.appendChild(pop);
+  _inlineCatPopEl=pop;
+  _positionInlineCatPopover(wrap,pop);
+
+  pop.addEventListener('mousedown',e=>{
+   e.preventDefault();
+   e.stopPropagation();
+  });
+  pop.addEventListener('click',e=>{
+   e.stopPropagation();
+   const btn=e.target.closest('[data-cat-opt-idx]');
+   if(!btn)return;
+   const chosen=opts[Number(btn.dataset.catOptIdx)];
+   if(!chosen)return;
+   input.value=chosen.value;
+   _finishActiveInlineEdit(true);
+  });
+ };
+
+ const setHighlightedOpt=nextIdx=>{
+  if(!_inlineCatPopEl)return;
+  const btns=[..._inlineCatPopEl.querySelectorAll('.inlineCatOpt')];
+  if(!btns.length)return;
+  activeOptIdx=((nextIdx%btns.length)+btns.length)%btns.length;
+  btns.forEach((b,i)=>b.classList.toggle('active',i===activeOptIdx));
+  btns[activeOptIdx].scrollIntoView({block:'nearest'});
+ };
+
+ input.focus();
+ input.select();
+ renderCatPopover('');
+
+ wrap.addEventListener('click',e=>e.stopPropagation());
+ input.addEventListener('input',()=>renderCatPopover(input.value));
+ dropBtn.addEventListener('mousedown',e=>{e.preventDefault();e.stopPropagation();});
+ dropBtn.addEventListener('click',e=>{
+  e.stopPropagation();
+  if(_inlineCatPopEl)_closeInlineCatPopover();
+  else{
+   renderCatPopover('');
+   input.focus();
+  }
+ });
+ input.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){
+   e.preventDefault();
+   if(!_inlineCatPopEl)renderCatPopover(input.value);
+   else setHighlightedOpt(activeOptIdx+1);
+  }else if(e.key==='ArrowUp'){
+   e.preventDefault();
+   if(_inlineCatPopEl)setHighlightedOpt(activeOptIdx-1);
+  }else if(e.key==='Enter'){
+   e.preventDefault();
+   if(_inlineCatPopEl && activeOptIdx>=0){
+    const btn=_inlineCatPopEl.querySelector(`[data-cat-opt-idx="${activeOptIdx}"]`);
+    if(btn){btn.click();return;}
+   }
+   _finishActiveInlineEdit(true);
+  }else if(e.key==='Escape'){
+   e.preventDefault();
+   _finishActiveInlineEdit(false);
+  }
+ });
+}
+
 let _rowsDelegatedClickBound=false;
 function _ensureRowsDelegatedClick(){
  if(_rowsDelegatedClickBound)return;
@@ -7322,6 +7647,14 @@ function _ensureRowsDelegatedClick(){
     return;
    }
   }
+  const editTd=e.target.closest('td[data-inline-field]');
+  if(editTd && canManageCatalog()){
+   e.stopPropagation();
+   const tr=editTd.closest('tr.item');
+   const a=tr?filtered[Number(tr.dataset.index)]:null;
+   if(a)startInlineCatalogEdit(editTd,a,editTd.dataset.inlineField);
+   return;
+  }
   const tr=e.target.closest('tr.item');
   if(tr){
    const a=filtered[Number(tr.dataset.index)];
@@ -7331,6 +7664,7 @@ function _ensureRowsDelegatedClick(){
 }
 
 function render(){
+ if(_activeInlineEdit)_finishActiveInlineEdit(false);
  const q=$('search').value.toLocaleLowerCase('es');
 
  filtered=all.filter(a=>{
@@ -7375,16 +7709,21 @@ function render(){
  }
  window._catalogRenderDirty=false;
 
+ const canInlineEdit=canManageCatalog();
  _ensureRowsDelegatedClick();
  $('rows').innerHTML=items.map((a,i)=>{
   const idx=start+i;
   const prio=i<8?'high':'low';
+  const catText=(a.categoria||'').trim();
+  const descAttr=canInlineEdit?' class="inlineEditableCell" data-inline-field="descripcion" title="Clic para editar descripción"':'';
+  const catAttr=canInlineEdit?' class="inlineEditableCell" data-inline-field="categoria" title="Clic para editar o elegir categoría"':'';
+  const catHtml=catText?esc(catText):(canInlineEdit?'<span class="inlinePlaceholder">Sin categoría</span>':'—');
   return `
    <tr class="item" data-index="${idx}">
     <td><div class="thumbSlot"><img class="thumb" data-img="${idx}" width="42" height="42" alt="" decoding="async" fetchpriority="${prio}" loading="lazy"></div></td>
     <td class="code">${esc(a.codigo)}</td>
-    <td>${esc(a.descripcion)}</td>
-    <td>${esc(a.categoria||'—')}</td>
+    <td${descAttr}>${esc(a.descripcion)}</td>
+    <td${catAttr}>${catHtml}</td>
     <td>${pill(a)}${a.activo===false?' <span class="pill inactive">Inactivo</span>':''}</td>
    </tr>
   `;
