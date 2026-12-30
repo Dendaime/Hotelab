@@ -2190,6 +2190,7 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
       <button type="button" class="dropdownItem" id="bulkPhotos">Carga masiva de fotos</button>
       <button type="button" class="dropdownItem" id="bulkFolder">Cargar carpeta</button>
       <button type="button" class="dropdownItem" id="optimizePhotosBtn">Optimizar fotos pesadas</button>
+      <button type="button" class="dropdownItem" id="syncRecPhotosToMasterBtn">Sincronizar fotos de recuentos</button>
      </div>
     </div>
     <input id="systemListInput" type="file" accept=".xlsx,.xls,.csv" hidden>
@@ -5458,6 +5459,41 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
    <button type="button" class="secondary" id="optPhotosScanBtn">Analizar fotos</button>
    <button type="button" id="optPhotosRunBtn" disabled>Optimizar ahora</button>
    <button type="button" class="secondary" data-close="optimizePhotosModal" id="optPhotosCloseBtn">Cerrar</button>
+  </div>
+ </div>
+</div>
+
+<div id="syncRecPhotosModal" class="overlay">
+ <div class="dialog" style="max-width:640px">
+  <button type="button" class="secondary closeDialog" data-close="syncRecPhotosModal">Cerrar</button>
+  <h2>Sincronizar fotos desde recuentos al Maestro</h2>
+  <p style="margin-bottom:12px">Busca artículos del Maestro que figuran <b>sin foto</b> (o sin miniatura principal) pero que sí tienen fotografías cargadas en algún recuento físico o pre-alta vinculada, y copia la primera automáticamente a su galería del Maestro (sin borrar ni modificar las fotos de recuentos).</p>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px">
+   <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px">
+    <div style="font-size:11px;color:var(--muted)">Sin foto en Maestro</div>
+    <div id="syncRecStatMissing" style="font:800 17px Manrope">0</div>
+   </div>
+   <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px">
+    <div style="font-size:11px;color:var(--muted)">Recuperables</div>
+    <div id="syncRecStatFound" style="font:800 17px Manrope;color:var(--warn)">0</div>
+   </div>
+   <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px">
+    <div style="font-size:11px;color:var(--muted)">Sincronizadas</div>
+    <div id="syncRecStatDone" style="font:800 17px Manrope;color:var(--accent)">0</div>
+   </div>
+  </div>
+
+  <div style="height:8px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:10px">
+   <div id="syncRecProgressBar" style="height:100%;width:0%;background:var(--accent);transition:width .18s ease"></div>
+  </div>
+
+  <pre id="syncRecPhotosLog" class="log" style="max-height:220px;min-height:110px">Tocá "Buscar faltantes" para detectar qué artículos tienen fotos en recuentos sin sincronizar.</pre>
+
+  <div class="dialogActions" style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+   <button type="button" class="secondary" id="syncRecPhotosScanBtn">Buscar faltantes</button>
+   <button type="button" id="syncRecPhotosRunBtn" disabled>Sincronizar ahora</button>
+   <button type="button" class="secondary" data-close="syncRecPhotosModal">Cerrar</button>
   </div>
  </div>
 </div>
@@ -8990,6 +9026,259 @@ async function runOptimizeHeavyCatalogPhotos(){
  }
 }
 
+let _syncRecRecoverable=[];
+let _syncRecRunning=false;
+
+function openSyncRecPhotosModal(){
+ if(!canManageCatalog())return;
+ _syncRecRecoverable=[];
+ if($('syncRecStatMissing'))$('syncRecStatMissing').textContent='0';
+ if($('syncRecStatFound'))$('syncRecStatFound').textContent='0';
+ if($('syncRecStatDone'))$('syncRecStatDone').textContent='0';
+ if($('syncRecProgressBar'))$('syncRecProgressBar').style.width='0%';
+ if($('syncRecPhotosLog'))$('syncRecPhotosLog').textContent='Tocá "Buscar faltantes" para detectar qué artículos tienen fotos en recuentos sin sincronizar.';
+ if($('syncRecPhotosRunBtn'))$('syncRecPhotosRunBtn').disabled=true;
+ if($('syncRecPhotosScanBtn'))$('syncRecPhotosScanBtn').disabled=false;
+ show('syncRecPhotosModal');
+}
+
+async function scanMissingMasterPhotosFromRecuentos(){
+ if(!canManageCatalog()||_syncRecRunning)return;
+ if(!navigator.onLine){
+  alert('Necesitás conexión a internet para buscar fotos en recuentos.');
+  return;
+ }
+ _syncRecRunning=true;
+ _syncRecRecoverable=[];
+ const logEl=$('syncRecPhotosLog');
+ const scanBtn=$('syncRecPhotosScanBtn');
+ const runBtn=$('syncRecPhotosRunBtn');
+ scanBtn.disabled=true;
+ runBtn.disabled=true;
+ $('syncRecStatDone').textContent='0';
+ $('syncRecProgressBar').style.width='10%';
+ logEl.textContent='Identificando artículos sin foto principal en el Maestro…\n';
+
+ try{
+  const missingArts=(all||[]).filter(a=>a && a.codigo && (!a.foto_archivo || !String(a.foto_archivo).trim()) && a.verificacion_foto!=='Con foto');
+  const missingByKey=new Map();
+  missingArts.forEach(a=>missingByKey.set(String(a.codigo).trim().toUpperCase(),a));
+  $('syncRecStatMissing').textContent=missingArts.length.toLocaleString('es-AR');
+
+  if(!missingArts.length){
+   logEl.textContent+='✓ Todos los artículos del Maestro ya tienen foto registrada.\n';
+   $('syncRecProgressBar').style.width='100%';
+   return;
+  }
+
+  logEl.textContent+=`Hay ${missingArts.length} artículo(s) sin foto principal. Consultando recuentos históricos…\n`;
+
+  // 1. Traer todos los recuento_articulos y recuento_prealtas vinculados a códigos
+  const missingCodes=[...new Set(missingArts.map(a=>String(a.codigo).trim()))];
+  const [raRows,preRows]=await Promise.all([
+   sbSelectInChunks('recuento_articulos','id,recuento_id,articulo_codigo,prealta_id','articulo_codigo',missingCodes,'id'),
+   sbSelectInChunks('recuento_prealtas','id,recuento_id,articulo_codigo','articulo_codigo',missingCodes,'id')
+  ]);
+
+  const preById=new Map();
+  (preRows||[]).forEach(p=>{if(p && p.id)preById.set(p.id,p);});
+
+  const preIds=(preRows||[]).map(p=>p.id).filter(Boolean);
+  let raByPre=[];
+  if(preIds.length){
+   raByPre=await sbSelectInChunks('recuento_articulos','id,recuento_id,articulo_codigo,prealta_id','prealta_id',preIds,'id');
+  }
+
+  const allRa=[...(raRows||[]),...(raByPre||[])];
+  const raById=new Map();
+  allRa.forEach(ra=>{if(ra && ra.id && !raById.has(ra.id))raById.set(ra.id,ra);});
+  const raIds=[...raById.keys()];
+
+  $('syncRecProgressBar').style.width='40%';
+  logEl.textContent+=`Revisando parciales y fotografías vinculadas (${raIds.length} vínculo(s) en recuentos)…\n`;
+
+  const parciales=raIds.length
+   ? await sbSelectInChunks('recuento_parciales','id,recuento_articulo_id,creado_en','recuento_articulo_id',raIds,'creado_en')
+   : [];
+  const pById=new Map();
+  (parciales||[]).forEach(p=>{if(p && p.id)pById.set(p.id,p);});
+  const pIds=[...pById.keys()];
+
+  const [fByP,fByPre]=await Promise.all([
+   pIds.length?sbSelectInChunks('recuento_fotografias','id,parcial_id,prealta_id,archivo,tipo_mime,creado_en','parcial_id',pIds,'creado_en'):Promise.resolve([]),
+   preIds.length?sbSelectInChunks('recuento_fotografias','id,parcial_id,prealta_id,archivo,tipo_mime,creado_en','prealta_id',preIds,'creado_en'):Promise.resolve([])
+  ]);
+
+  const seenFotoIds=new Set();
+  const allFotos=[...(fByP||[]),...(fByPre||[])].filter(f=>{
+   if(!f||!f.archivo||seenFotoIds.has(f.id))return false;
+   seenFotoIds.add(f.id);
+   return true;
+  });
+
+  $('syncRecProgressBar').style.width='75%';
+
+  // Resolver primera foto por cada articulo_codigo faltante
+  const firstFotoByCode=new Map();
+  allFotos.sort((a,b)=>String(a.creado_en||'').localeCompare(String(b.creado_en||'')));
+
+  allFotos.forEach(f=>{
+   let code='';
+   let recId='';
+   if(f.parcial_id && pById.has(f.parcial_id)){
+    const p=pById.get(f.parcial_id);
+    const ra=raById.get(p.recuento_articulo_id);
+    if(ra){
+     recId=ra.recuento_id||'';
+     code=String(ra.articulo_codigo||'').trim();
+     if(!code && ra.prealta_id && preById.has(ra.prealta_id)){
+      code=String(preById.get(ra.prealta_id).articulo_codigo||'').trim();
+     }
+    }
+   }
+   if(!code && f.prealta_id && preById.has(f.prealta_id)){
+    const pre=preById.get(f.prealta_id);
+    recId=pre.recuento_id||recId;
+    code=String(pre.articulo_codigo||'').trim();
+   }
+   const ck=code.toUpperCase();
+   if(!ck || !missingByKey.has(ck) || firstFotoByCode.has(ck))return;
+   const art=missingByKey.get(ck);
+   const recObj=(recuentos||[]).find(r=>r.id===recId);
+   firstFotoByCode.set(ck,{
+    articulo:art,
+    foto:f,
+    recuentoNombre:recObj?.nombre||'Recuento',
+    auditorNombre:recObj?.responsable||''
+   });
+  });
+
+  // También incluir fotos que ya estén en articulo_fotografias pero cuyo registro en articulos siga como "Sin foto"
+  const galRows=await sbSelectInChunks('articulo_fotografias','articulo_codigo,archivo,creado_en','articulo_codigo',missingCodes,'creado_en');
+  (galRows||[]).forEach(g=>{
+   const ck=String(g?.articulo_codigo||'').trim().toUpperCase();
+   const arch=String(g?.archivo||'').trim();
+   if(!ck || !arch || !missingByKey.has(ck) || firstFotoByCode.has(ck))return;
+   firstFotoByCode.set(ck,{
+    articulo:missingByKey.get(ck),
+    existingGalleryPath:arch
+   });
+  });
+
+  _syncRecRecoverable=[...firstFotoByCode.values()].sort((a,b)=>String(a.articulo.codigo).localeCompare(String(b.articulo.codigo),'es'));
+  $('syncRecStatFound').textContent=_syncRecRecoverable.length.toLocaleString('es-AR');
+  $('syncRecProgressBar').style.width='100%';
+
+  if(_syncRecRecoverable.length){
+   logEl.textContent+=`\n✓ Se encontraron ${_syncRecRecoverable.length} artículo(s) recuperables:\n`;
+   _syncRecRecoverable.slice(0,25).forEach(it=>{
+    const src=it.existingGalleryPath?'ya en galería del Maestro':`recuento "${it.recuentoNombre}"`;
+    logEl.textContent+=`  · ${it.articulo.codigo} — ${it.articulo.descripcion} (${src})\n`;
+   });
+   if(_syncRecRecoverable.length>25){
+    logEl.textContent+=`  … y ${_syncRecRecoverable.length-25} más.\n`;
+   }
+   logEl.textContent+='\nTocá "Sincronizar ahora" para actualizar el Maestro.\n';
+   runBtn.disabled=false;
+  }else{
+   logEl.textContent+='\n✓ No se encontraron fotos pendientes de sincronizar en recuentos históricos.\n';
+  }
+  logEl.scrollTop=logEl.scrollHeight;
+ }catch(e){
+  console.error('Error buscando fotos en recuentos:',e);
+  logEl.textContent+=`\nERROR: ${e.message||e}\n`;
+ }finally{
+  _syncRecRunning=false;
+  scanBtn.disabled=false;
+ }
+}
+
+async function runSyncRecPhotosToMaster(){
+ if(!canManageCatalog()||_syncRecRunning||!_syncRecRecoverable.length)return;
+ if(!navigator.onLine){
+  alert('Necesitás conexión a internet para sincronizar las fotos.');
+  return;
+ }
+ _syncRecRunning=true;
+ const logEl=$('syncRecPhotosLog');
+ const scanBtn=$('syncRecPhotosScanBtn');
+ const runBtn=$('syncRecPhotosRunBtn');
+ scanBtn.disabled=true;
+ runBtn.disabled=true;
+ $('syncRecStatDone').textContent='0';
+ $('syncRecProgressBar').style.width='0%';
+ logEl.textContent+=`\n--- Sincronizando ${_syncRecRecoverable.length} artículo(s) al Maestro ---\n`;
+
+ let done=0, fail=0;
+ const total=_syncRecRecoverable.length;
+
+ try{
+  for(let i=0;i<total;i++){
+   const it=_syncRecRecoverable[i];
+   const code=it.articulo.codigo;
+   try{
+    if(it.existingGalleryPath){
+     const {error:upErr}=await sb.from('articulos').update({
+      foto_archivo:it.existingGalleryPath,
+      verificacion_foto:'Con foto',
+      actualizado_en:new Date().toISOString()
+     }).eq('codigo',code);
+     if(upErr)throw upErr;
+     logEl.textContent+=`✓ ${code}: vinculada foto existente en galería\n`;
+    }else{
+     const f=it.foto;
+     const {data:dlBlob,error:dlErr}=await sb.storage.from(RECUENTOS_BUCKET).download(f.archivo);
+     if(dlErr)throw dlErr;
+     if(!dlBlob||!dlBlob.size)throw new Error('Archivo vacío');
+
+     const extMatch=String(f.archivo||'').toLowerCase().match(/\.(jpe?g|png|webp)$/);
+     let ext=extMatch?extMatch[1]:'jpg';
+     let mime=f.tipo_mime||dlBlob.type||('image/'+(ext==='jpg'?'jpeg':ext));
+     let finalBlob=dlBlob;
+     if(dlBlob.size>280*1024){
+      try{
+       const comp=await compressImageBlobPreserveFormat(dlBlob,ext,1280,0.82);
+       if(comp && comp.size<dlBlob.size*0.88){
+        finalBlob=comp;
+        mime=comp.type||mime;
+        ext=mime==='image/webp'?'webp':'jpg';
+       }
+      }catch{}
+     }
+     await syncEvidenceToMasterCatalog({
+      articuloCodigo:code,
+      blob:finalBlob,
+      mime,
+      ext,
+      recuentoNombre:it.recuentoNombre,
+      auditorNombre:it.auditorNombre,
+      fechaIso:f.creado_en||new Date().toISOString()
+     });
+     logEl.textContent+=`✓ ${code}: copiada desde recuento "${it.recuentoNombre}"\n`;
+    }
+    invalidateCatalogPhotoCache(code);
+    done++;
+    $('syncRecStatDone').textContent=done.toLocaleString('es-AR');
+   }catch(e){
+    fail++;
+    logEl.textContent+=`ERROR ${code}: ${e.message||e}\n`;
+   }
+   $('syncRecProgressBar').style.width=`${Math.round(((i+1)/total)*100)}%`;
+   logEl.scrollTop=logEl.scrollHeight;
+  }
+
+  logEl.textContent+=`\n✓ Finalizado: ${done} sincronizada(s)`+(fail?`, ${fail} con error.`:'.')+'\n';
+  logEl.scrollTop=logEl.scrollHeight;
+  if(done>0){
+   invalidateCatalogPhotoCache();
+   await loadData();
+  }
+ }finally{
+  _syncRecRunning=false;
+  scanBtn.disabled=false;
+ }
+}
+
 /* =========================================================
    MÓDULO RECUENTOS, CONSOLIDACIÓN Y REPORTES (ONLINE + OFFLINE)
    ========================================================= */
@@ -10470,7 +10759,6 @@ async function resolveRecuentoItemFirstImages(rec,summaryItems){
   if(!codeKey || codeKey==='PRE-ALTA')return;
   const art=catalogMap.get(codeKey);
   if(art && art.foto_archivo && String(art.foto_archivo).trim())return;
-  if(art && art.verificacion_foto==='Sin foto')return;
   const cached=_getCachedCatalogPhotoPath(art?art.codigo:it.codigo);
   if(cached)return;
   codesNeedingGallery.push(art?art.codigo:String(it.codigo).trim());
@@ -16316,6 +16604,12 @@ if($('optPhotosStopBtn'))$('optPhotosStopBtn').onclick=()=>{
  _optStopRequested=true;
  $('optPhotosStopBtn').disabled=true;
 };
+if($('syncRecPhotosToMasterBtn'))$('syncRecPhotosToMasterBtn').onclick=()=>{
+ $('loadPhotosMenu').classList.remove('show');
+ openSyncRecPhotosModal();
+};
+if($('syncRecPhotosScanBtn'))$('syncRecPhotosScanBtn').onclick=scanMissingMasterPhotosFromRecuentos;
+if($('syncRecPhotosRunBtn'))$('syncRecPhotosRunBtn').onclick=runSyncRecPhotosToMaster;
 
 $('bulkInput').onchange=()=>{
  const files=Array.from($('bulkInput').files);
