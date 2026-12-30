@@ -10545,22 +10545,22 @@ async function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null,
  const pdfColStyles={};
  let ci=0;
  if(withImages){
-  pdfColStyles[ci++]={cellWidth:18,halign:'center',valign:'middle'};
+  pdfColStyles[ci++]={cellWidth:hasRef?32:34,halign:'center',valign:'middle',cellPadding:0.4};
  }
  if(isDecomiso){
-  pdfColStyles[ci++]={cellWidth:28,fontStyle:'bold'};
+  pdfColStyles[ci++]={cellWidth:withImages?24:28,fontStyle:'bold'};
   pdfColStyles[ci++]={cellWidth:'auto'};
-  pdfColStyles[ci++]={cellWidth:withImages?38:44};
-  pdfColStyles[ci++]={cellWidth:22,halign:'right',fontStyle:'bold'};
+  pdfColStyles[ci++]={cellWidth:withImages?34:44};
+  pdfColStyles[ci++]={cellWidth:withImages?20:22,halign:'right',fontStyle:'bold'};
  }else{
-  pdfColStyles[ci++]={cellWidth:hasRef?22:(withImages?24:28),fontStyle:'bold'};
+  pdfColStyles[ci++]={cellWidth:hasRef?(withImages?20:22):(withImages?22:28),fontStyle:'bold'};
   pdfColStyles[ci++]={cellWidth:'auto'};
-  pdfColStyles[ci++]={cellWidth:hasRef?28:(withImages?32:38)};
-  if(showParciales)pdfColStyles[ci++]={cellWidth:hasRef?12:18,halign:'center'};
-  pdfColStyles[ci++]={cellWidth:hasRef?16:24,halign:'right',fontStyle:'bold'};
+  pdfColStyles[ci++]={cellWidth:hasRef?(withImages?24:28):(withImages?26:38)};
+  if(showParciales)pdfColStyles[ci++]={cellWidth:hasRef?(withImages?11:12):(withImages?14:18),halign:'center'};
+  pdfColStyles[ci++]={cellWidth:hasRef?(withImages?14:16):(withImages?18:24),halign:'right',fontStyle:'bold'};
   if(hasRef){
-   pdfColStyles[ci++]={cellWidth:16,halign:'right'};
-   pdfColStyles[ci++]={cellWidth:16,halign:'right',fontStyle:'bold'};
+   pdfColStyles[ci++]={cellWidth:withImages?14:16,halign:'right'};
+   pdfColStyles[ci++]={cellWidth:withImages?14:16,halign:'right',fontStyle:'bold'};
   }
  }
 
