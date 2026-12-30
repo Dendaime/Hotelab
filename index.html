@@ -4259,6 +4259,10 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
     <input type="checkbox" id="recExpOnlyCounted" style="width:16px;height:16px;accent-color:var(--accent)">
     <span>Exportar sólo recontados</span>
    </label>
+   <label id="recExpWithImagesWrap" hidden style="display:flex;align-items:center;gap:9px;margin:0;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text)">
+    <input type="checkbox" id="recExpWithImages" style="width:16px;height:16px;accent-color:var(--accent)">
+    <span>Exportar con imágenes</span>
+   </label>
    <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:2px">
     <label for="recExpSortBy" style="margin-bottom:6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.35px">Orden</label>
     <select id="recExpSortBy" style="width:100%">
@@ -9337,7 +9341,7 @@ function generateExcelForSingleRecuento(rec,items,refRec=null,refItems=null,opts
  XLSX.writeFile(wb,`${isDecomiso?'Decomiso':'Reporte'}_${safeName}.xlsx`);
 }
 
-function generateSignablePdfReport({tituloReporte='Reporte de recuento físico',tituloRecuento,auditores,fechaCreacion,estadoTexto,headColumns,bodyRows,columnStyles,fileName}){
+function generateSignablePdfReport({tituloReporte='Reporte de recuento físico',tituloRecuento,auditores,fechaCreacion,estadoTexto,headColumns,bodyRows,columnStyles,fileName,rowImages=null,imageColIndex=-1}){
  if(!window.jspdf || !window.jspdf.jsPDF){
   alert('No se pudo cargar la librería de PDF (jsPDF).');
   return;
@@ -9396,6 +9400,7 @@ function generateSignablePdfReport({tituloReporte='Reporte de recuento físico',
   doc.text(`${pageNum}/${totalPages}`,pageWidth-marginR,sigLineY+4.5,{align:'right'});
  }
 
+ const hasImgCol=Array.isArray(rowImages) && imageColIndex>=0;
  doc.autoTable({
   startY:headerBottomY+2,
   margin:{top:headerBottomY+2,bottom:26,left:marginL,right:marginR},
@@ -9408,7 +9413,8 @@ function generateSignablePdfReport({tituloReporte='Reporte de recuento físico',
    cellPadding:2.5,
    textColor:[38,54,61],
    lineColor:[215,224,228],
-   lineWidth:0.2
+   lineWidth:0.2,
+   ...(hasImgCol?{valign:'middle',minCellHeight:16}:{})
   },
   headStyles:{
    fillColor:[237,242,243],
@@ -9420,6 +9426,24 @@ function generateSignablePdfReport({tituloReporte='Reporte de recuento físico',
    fillColor:[250,252,252]
   },
   columnStyles:columnStyles||{},
+  didDrawCell:(data)=>{
+   if(!hasImgCol || data.section!=='body' || data.column.index!==imageColIndex)return;
+   const img=rowImages[data.row.index];
+   if(!img || !img.dataUrl)return;
+   const pad=1.5;
+   const maxW=Math.max(1,data.cell.width-(pad*2));
+   const maxH=Math.max(1,data.cell.height-(pad*2));
+   const iw=img.width||1;
+   const ih=img.height||1;
+   const scale=Math.min(maxW/iw,maxH/ih);
+   const drawW=iw*scale;
+   const drawH=ih*scale;
+   const x=data.cell.x+((data.cell.width-drawW)/2);
+   const y=data.cell.y+((data.cell.height-drawH)/2);
+   try{
+    doc.addImage(img.dataUrl,'JPEG',x,y,drawW,drawH);
+   }catch{}
+  },
   didDrawPage:()=>{
    drawHeader();
   }
@@ -9434,10 +9458,87 @@ function generateSignablePdfReport({tituloReporte='Reporte de recuento físico',
  doc.save(fileName);
 }
 
-function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null,opts={}){
+async function loadPdfImageDataUrl(url,maxDim=240){
+ if(!url)return null;
+ try{
+  const resp=await fetch(url,{mode:'cors'});
+  if(!resp.ok)return null;
+  const blob=await resp.blob();
+  const objUrl=URL.createObjectURL(blob);
+  try{
+   const img=await new Promise((resolve,reject)=>{
+    const el=new Image();
+    el.onload=()=>resolve(el);
+    el.onerror=()=>reject(new Error('No se pudo cargar imagen'));
+    el.src=objUrl;
+   });
+   const nw=img.naturalWidth||img.width||0;
+   const nh=img.naturalHeight||img.height||0;
+   if(!nw||!nh)return null;
+   const scale=Math.min(1,maxDim/Math.max(nw,nh));
+   const w=Math.max(1,Math.round(nw*scale));
+   const h=Math.max(1,Math.round(nh*scale));
+   const canvas=document.createElement('canvas');
+   canvas.width=w;
+   canvas.height=h;
+   const ctx=canvas.getContext('2d');
+   ctx.fillStyle='#ffffff';
+   ctx.fillRect(0,0,w,h);
+   ctx.drawImage(img,0,0,w,h);
+   return {dataUrl:canvas.toDataURL('image/jpeg',0.82),width:w,height:h};
+  }finally{
+   URL.revokeObjectURL(objUrl);
+  }
+ }catch{
+  return null;
+ }
+}
+
+async function resolveRecuentoItemFirstImages(rec,summaryItems){
+ const catalogMap=new Map();
+ (all||[]).forEach(a=>{if(a && a.codigo)catalogMap.set(a.codigo,a);});
+
+ const fotosList=(activeRecuento && activeRecuento.id===rec.id && Array.isArray(workFotos))
+  ? workFotos
+  : [];
+
+ const urlsNeeded=[];
+ const itemUrls=summaryItems.map(it=>{
+  const art=it.codigo?catalogMap.get(it.codigo):null;
+  if(art && art.foto_archivo && String(art.foto_archivo).trim()){
+   return imageUrl(String(art.foto_archivo).trim());
+  }
+  const pIds=Array.isArray(it.parciales)?it.parciales.map(p=>p.id).filter(Boolean):[];
+  const recFoto=fotosList.find(f=>(it.prealtaId && f.prealta_id===it.prealtaId) || (f.parcial_id && pIds.includes(f.parcial_id)));
+  if(recFoto && recFoto.archivo){
+   if(signedFotoUrls[recFoto.archivo])return signedFotoUrls[recFoto.archivo];
+   urlsNeeded.push(recFoto.archivo);
+   return `SIGNED:${recFoto.archivo}`;
+  }
+  return '';
+ });
+
+ if(urlsNeeded.length){
+  try{await signStoragePaths(urlsNeeded);}catch{}
+ }
+
+ const resolvedUrls=itemUrls.map(u=>u.startsWith('SIGNED:')?(signedFotoUrls[u.slice(7)]||''):u);
+ const cache=new Map();
+ const unique=[...new Set(resolvedUrls.filter(Boolean))];
+ const batchSize=6;
+ for(let i=0;i<unique.length;i+=batchSize){
+  const chunk=unique.slice(i,i+batchSize);
+  const res=await Promise.all(chunk.map(u=>loadPdfImageDataUrl(u)));
+  chunk.forEach((u,idx)=>cache.set(u,res[idx]||null));
+ }
+ return resolvedUrls.map(u=>u?(cache.get(u)||null):null);
+}
+
+async function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null,opts={}){
  const showRef=opts.showRef!==false;
  const showParciales=opts.showParciales!==false;
  const onlyCounted=Boolean(opts.onlyCounted);
+ const withImages=Boolean(opts.withImages);
  const sortBy=opts.sortBy==='codigo'?'codigo':'descripcion';
  const isDecomiso=isDecomisoRecuento(rec);
  const hasRef=!isDecomiso && showRef && !!(refRec && refItems);
@@ -9451,14 +9552,18 @@ function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null,opts={
   return;
  }
 
+ const rowImages=withImages?await resolveRecuentoItemFirstImages(rec,summaryItems):null;
+
  const bodyRows=isDecomiso
   ? summaryItems.map(it=>[
+     ...(withImages?['']:[]),
      it.codigo,
      it.descripcion,
      it.categoria,
      formatQty(it.total)
     ])
   : summaryItems.map(it=>[
+     ...(withImages?['']:[]),
      it.codigo,
      it.descripcion,
      it.categoria,
@@ -9467,30 +9572,36 @@ function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null,opts={
      ...(hasRef?[formatQty(it.refTotal),(it.diff>0?'+':'')+formatQty(it.diff)]:[])
     ]);
 
- const pdfCols=isDecomiso
-  ? ['Código','Descripción','Categoría','Cantidad']
-  : [
-     'Código','Descripción','Categoría',
-     ...(showParciales?[hasRef?'Parc.':'Parciales']:[]),
-     hasRef?'Total':'Cantidad Total',
-     ...(hasRef?['Ref.','Dif.']:[])
-    ];
+ const pdfCols=[
+  ...(withImages?['Imagen']:[]),
+  ...(isDecomiso
+   ? ['Código','Descripción','Categoría','Cantidad']
+   : [
+      'Código','Descripción','Categoría',
+      ...(showParciales?[hasRef?'Parc.':'Parciales']:[]),
+      hasRef?'Total':'Cantidad Total',
+      ...(hasRef?['Ref.','Dif.']:[])
+     ])
+ ];
  const pdfColStyles={};
+ let ci=0;
+ if(withImages){
+  pdfColStyles[ci++]={cellWidth:18,halign:'center',valign:'middle'};
+ }
  if(isDecomiso){
-  pdfColStyles[0]={cellWidth:28,fontStyle:'bold'};
-  pdfColStyles[1]={cellWidth:'auto'};
-  pdfColStyles[2]={cellWidth:44};
-  pdfColStyles[3]={cellWidth:24,halign:'right',fontStyle:'bold'};
- }else{
-  let ci=0;
-  pdfColStyles[ci++]={cellWidth:hasRef?24:28,fontStyle:'bold'};
+  pdfColStyles[ci++]={cellWidth:28,fontStyle:'bold'};
   pdfColStyles[ci++]={cellWidth:'auto'};
-  pdfColStyles[ci++]={cellWidth:hasRef?32:38};
+  pdfColStyles[ci++]={cellWidth:withImages?38:44};
+  pdfColStyles[ci++]={cellWidth:22,halign:'right',fontStyle:'bold'};
+ }else{
+  pdfColStyles[ci++]={cellWidth:hasRef?22:(withImages?24:28),fontStyle:'bold'};
+  pdfColStyles[ci++]={cellWidth:'auto'};
+  pdfColStyles[ci++]={cellWidth:hasRef?28:(withImages?32:38)};
   if(showParciales)pdfColStyles[ci++]={cellWidth:hasRef?12:18,halign:'center'};
-  pdfColStyles[ci++]={cellWidth:hasRef?18:26,halign:'right',fontStyle:'bold'};
+  pdfColStyles[ci++]={cellWidth:hasRef?16:24,halign:'right',fontStyle:'bold'};
   if(hasRef){
-   pdfColStyles[ci++]={cellWidth:18,halign:'right'};
-   pdfColStyles[ci++]={cellWidth:18,halign:'right',fontStyle:'bold'};
+   pdfColStyles[ci++]={cellWidth:16,halign:'right'};
+   pdfColStyles[ci++]={cellWidth:16,halign:'right',fontStyle:'bold'};
   }
  }
 
@@ -9509,7 +9620,9 @@ function generatePdfForSingleRecuento(rec,items,refRec=null,refItems=null,opts={
   headColumns:pdfCols,
   bodyRows,
   columnStyles:pdfColStyles,
-  fileName:`${isDecomiso?'Decomiso':'Reporte'}_${safeName}.pdf`
+  fileName:`${isDecomiso?'Decomiso':'Reporte'}_${safeName}.pdf`,
+  rowImages,
+  imageColIndex:withImages?0:-1
  });
 }
 
@@ -9524,10 +9637,11 @@ function loadRecExportOpts(){
    showRef:parsed?.showRef!==false,
    showParciales:parsed?.showParciales!==false,
    onlyCounted:Boolean(parsed?.onlyCounted),
+   withImages:Boolean(parsed?.withImages),
    sortBy:parsed?.sortBy==='codigo'?'codigo':'descripcion'
   };
  }catch{
-  return {showRef:true,showParciales:true,onlyCounted:false,sortBy:'descripcion'};
+  return {showRef:true,showParciales:true,onlyCounted:false,withImages:false,sortBy:'descripcion'};
  }
 }
 
@@ -9540,15 +9654,18 @@ function openRecuentoExportModal(rec,format,triggerBtn=null){
  pendingRecExport={rec,format:format==='pdf'?'pdf':'excel',triggerBtn};
  const opts=loadRecExportOpts();
  const isDec=isDecomisoRecuento(rec);
- if($('recExportTitle'))$('recExportTitle').textContent=format==='pdf'?'Exportar recuento a PDF':'Exportar recuento a Excel';
+ const isPdf=format==='pdf';
+ if($('recExportTitle'))$('recExportTitle').textContent=isPdf?'Exportar recuento a PDF':'Exportar recuento a Excel';
  if($('recExportSub'))$('recExportSub').textContent=`${rec.nombre||'Recuento'} · Elegí qué opciones aplicar al archivo.`;
  if($('recExpShowRefWrap'))$('recExpShowRefWrap').hidden=isDec;
  if($('recExpShowRef'))$('recExpShowRef').checked=isDec?false:opts.showRef;
  if($('recExpShowParcialesWrap'))$('recExpShowParcialesWrap').hidden=isDec;
  if($('recExpShowParciales'))$('recExpShowParciales').checked=isDec?false:opts.showParciales;
  if($('recExpOnlyCounted'))$('recExpOnlyCounted').checked=opts.onlyCounted;
+ if($('recExpWithImagesWrap'))$('recExpWithImagesWrap').hidden=!isPdf;
+ if($('recExpWithImages'))$('recExpWithImages').checked=isPdf?opts.withImages:false;
  if($('recExpSortBy'))$('recExpSortBy').value=opts.sortBy;
- if($('recExpConfirmBtn'))$('recExpConfirmBtn').textContent=format==='pdf'?'Exportar PDF':'Exportar Excel';
+ if($('recExpConfirmBtn'))$('recExpConfirmBtn').textContent=isPdf?'Exportar PDF':'Exportar Excel';
  show('recExportModal');
 }
 
@@ -9583,7 +9700,7 @@ async function exportRecuentoById(rec,format,opts={}){
   }
 
   if(format==='excel')generateExcelForSingleRecuento(rec,items,refRec,refItems,opts);
-  else generatePdfForSingleRecuento(rec,items,refRec,refItems,opts);
+  else await generatePdfForSingleRecuento(rec,items,refRec,refItems,opts);
  }catch(e){
   alert('No se pudo generar el reporte: '+(e.message||e));
  }
@@ -14423,16 +14540,21 @@ if($('recExpConfirmBtn'))$('recExpConfirmBtn').addEventListener('click',async()=
  const {rec,format,triggerBtn}=pendingRecExport||{};
  if(!rec)return;
  const isDec=isDecomisoRecuento(rec);
+ const isPdf=format==='pdf';
+ const withImages=isPdf?Boolean($('recExpWithImages')?.checked):false;
  const opts={
   showRef:isDec?false:Boolean($('recExpShowRef')?.checked),
   showParciales:isDec?false:Boolean($('recExpShowParciales')?.checked),
   onlyCounted:Boolean($('recExpOnlyCounted')?.checked),
+  withImages,
   sortBy:$('recExpSortBy')?.value==='codigo'?'codigo':'descripcion'
  };
+ const prevOpts=loadRecExportOpts();
  saveRecExportOpts({
   showRef:Boolean($('recExpShowRef')?.checked),
   showParciales:Boolean($('recExpShowParciales')?.checked),
   onlyCounted:opts.onlyCounted,
+  withImages:isPdf?withImages:prevOpts.withImages,
   sortBy:opts.sortBy
  });
  hide('recExportModal');
