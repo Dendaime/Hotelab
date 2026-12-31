@@ -4671,6 +4671,7 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
     <p id="vDetMeta">—</p>
    </div>
    <div class="vDetHeadActs">
+    <button type="button" class="secondary sm" id="vDetChessBtn" hidden title="Validar factura directamente en Chess ERP">Validar Chess</button>
     <button type="button" class="vDetReconBtn" id="vDetReconBtn" title="Cruzar ítems registrados contra el comprobante usando IA de Hotelab">
      <span class="vDetAiHBadge green" style="margin:0;width:15px;height:15px;font-size:9.5px">H</span>
      <span>Conciliar IA</span>
@@ -5088,6 +5089,42 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
     </div>
    </div>
 
+   <div class="card extConnCard">
+    <div class="extConnHead">
+     <strong>Chess ERP · Suría S.A.</strong>
+     <span id="chessSuriaConnBadge" class="extConnBadge">Desconectado</span>
+    </div>
+    <div class="extConnFoot">
+     <div id="chessSuriaConnStatus" class="extConnStatus">Desconectado. http://grupomanzur.ddns.net:8090</div>
+     <div id="chessSuriaConnectedActions" class="extConnActions">
+      <button type="button" class="danger sm" id="chessSuriaLogoutBtn">Desconectar</button>
+     </div>
+    </div>
+    <div id="chessSuriaLoginForm" class="extConnForm">
+     <input id="chessSuriaLoginUser" placeholder="Usuario Chess Suría" autocomplete="off">
+     <input id="chessSuriaLoginPass" type="password" placeholder="Contraseña" autocomplete="off">
+     <button type="button" class="sm" id="chessSuriaLoginBtn">Conectar Suría</button>
+    </div>
+   </div>
+
+   <div class="card extConnCard">
+    <div class="extConnHead">
+     <strong>Chess ERP · Badie S.A.</strong>
+     <span id="chessBadieConnBadge" class="extConnBadge">Desconectado</span>
+    </div>
+    <div class="extConnFoot">
+     <div id="chessBadieConnStatus" class="extConnStatus">Desconectado. http://grupomanzur.ddns.net:8089</div>
+     <div id="chessBadieConnectedActions" class="extConnActions">
+      <button type="button" class="danger sm" id="chessBadieLogoutBtn">Desconectar</button>
+     </div>
+    </div>
+    <div id="chessBadieLoginForm" class="extConnForm">
+     <input id="chessBadieLoginUser" placeholder="Usuario Chess Badie" autocomplete="off">
+     <input id="chessBadieLoginPass" type="password" placeholder="Contraseña" autocomplete="off">
+     <button type="button" class="sm" id="chessBadieLoginBtn">Conectar Badie</button>
+    </div>
+   </div>
+
    <div class="card extConnCard extConnCard--wide">
     <div class="extConnWideInfo">
      <div class="extConnHead">
@@ -5101,6 +5138,35 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
      <button type="button" class="sm" id="bejConnSyncNowBtn">Sincronizar ahora</button>
     </div>
    </div>
+  </div>
+ </div>
+</div>
+
+<!-- MODAL: VALIDACIÓN DIRECTA CONTRA CHESS ERP -->
+<div id="chessCompareModal" class="overlay">
+ <div class="dialog wide" style="max-width:960px">
+  <button type="button" class="secondary closeDialog" data-close="chessCompareModal">Cerrar</button>
+  <h2 id="chessCmpTitle">Validación en Chess ERP</h2>
+  <p id="chessCmpSub" style="margin-bottom:10px;color:var(--muted)">Consultando comprobante…</p>
+  <div id="chessCmpMeta" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"></div>
+  <div id="chessCmpBody" class="tablewrap" style="max-height:58vh;margin-top:0">
+   <table style="min-width:600px">
+    <thead>
+     <tr>
+      <th>Código</th>
+      <th>Descripción (Chess)</th>
+      <th style="text-align:right">Bultos</th>
+      <th style="text-align:center">Factor</th>
+      <th style="text-align:right">Unidades est.</th>
+      <th style="text-align:right">Neto</th>
+     </tr>
+    </thead>
+    <tbody id="chessCmpRows"></tbody>
+   </table>
+  </div>
+  <div id="chessCmpError" class="error" style="margin-top:10px"></div>
+  <div class="dialogActions">
+   <button type="button" class="secondary" data-close="chessCompareModal">Cerrar</button>
   </div>
  </div>
 </div>
@@ -18880,6 +18946,13 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
   $('vDetReconBtn').disabled=false;
   const sp=$('vDetReconBtn').querySelector('span:last-child');
   if(sp)sp.textContent='Conciliar IA';
+ }
+ if($('vDetChessBtn')){
+  const chessComp=typeof detectChessCompanyFromRec==='function'?detectChessCompanyFromRec(r):null;
+  $('vDetChessBtn').hidden=!chessComp;
+  if(chessComp){
+   $('vDetChessBtn').textContent=chessComp==='badie'?'Validar Chess (Badie)':'Validar Chess (Suría)';
+  }
  }
 
  if(Array.isArray(navList)){
@@ -34565,6 +34638,234 @@ document.querySelectorAll('[data-drawer-cort]').forEach(btn=>{
   closeSideDrawer();
  });
 });
+
+/* =========================================================
+   CHESS ERP (SURIA S.A. :8090 · BADIE S.A. :8089)
+   ========================================================= */
+const CHESS_PROXY_URL='https://dhcwsqgnbkcoxlrlatey.supabase.co/functions/v1/chess-proxy';
+const CHESS_STORAGE_KEYS={
+ suria:'hotelab_chess_suria_session',
+ badie:'hotelab_chess_badie_session'
+};
+const chessSessions={suria:null,badie:null};
+
+function _chessUiIds(company){
+ const p=company==='badie'?'chessBadie':'chessSuria';
+ return {
+  badge:`${p}ConnBadge`,
+  status:`${p}ConnStatus`,
+  form:`${p}LoginForm`,
+  actions:`${p}ConnectedActions`,
+  user:`${p}LoginUser`,
+  pass:`${p}LoginPass`,
+  loginBtn:`${p}LoginBtn`,
+  logoutBtn:`${p}LogoutBtn`,
+  label:company==='badie'?'Badie S.A.':'Suría S.A.',
+  url:company==='badie'?'http://grupomanzur.ddns.net:8089':'http://grupomanzur.ddns.net:8090'
+ };
+}
+
+function loadChessSession(company){
+ try{
+  const raw=localStorage.getItem(CHESS_STORAGE_KEYS[company]);
+  chessSessions[company]=raw?JSON.parse(raw):null;
+ }catch{
+  chessSessions[company]=null;
+ }
+ updateChessAuthUI(company);
+}
+
+function saveChessSession(company,sess){
+ chessSessions[company]=sess;
+ try{
+  if(sess)localStorage.setItem(CHESS_STORAGE_KEYS[company],JSON.stringify(sess));
+  else localStorage.removeItem(CHESS_STORAGE_KEYS[company]);
+ }catch{}
+ updateChessAuthUI(company);
+}
+
+function updateChessAuthUI(company){
+ const ids=_chessUiIds(company);
+ const sess=chessSessions[company];
+ const conn=Boolean(sess?.cookie);
+ const badge=$(ids.badge);
+ if(badge){
+  badge.textContent=conn?'• Conectado':'Desconectado';
+  badge.style.color=conn?'var(--accent2)':'var(--muted)';
+ }
+ const st=$(ids.status);
+ if(st){
+  if(conn){
+   const u=sess?.username||'usuario Chess';
+   st.innerHTML=`<span style="color:var(--accent2);font-weight:700">• Conectado</span> como <strong>${esc(u)}</strong> (${esc(ids.url)})`;
+  }else{
+   st.textContent=`Desconectado. ${ids.url}`;
+  }
+ }
+ if($(ids.form))$(ids.form).style.display=conn?'none':'grid';
+ if($(ids.actions))$(ids.actions).style.display=conn?'flex':'none';
+}
+
+async function chessProxyCall(payload){
+ const res=await fetch(CHESS_PROXY_URL,{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify(payload)
+ });
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok || data.ok===false){
+  const err=new Error(data.error||`Error Chess (HTTP ${res.status})`);
+  err.authExpired=Boolean(data.authExpired || res.status===401);
+  throw err;
+ }
+ return data;
+}
+
+async function chessLogin(company){
+ const ids=_chessUiIds(company);
+ const username=String($(ids.user)?.value||'').trim();
+ const password=String($(ids.pass)?.value||'');
+ if(!username||!password){
+  alert(`Ingresá usuario y contraseña de Chess ${ids.label}.`);
+  return;
+ }
+ const btn=$(ids.loginBtn);
+ if(btn){btn.disabled=true;btn.textContent='Conectando…';}
+ try{
+  const data=await chessProxyCall({action:'login',company,username,password});
+  saveChessSession(company,{
+   company,
+   username,
+   cookie:data.cookie,
+   session:data.session||null,
+   connectedAt:new Date().toISOString()
+  });
+  if($(ids.pass))$(ids.pass).value='';
+ }catch(e){
+  alert(`No se pudo conectar a Chess ${ids.label}: `+(e.message||e));
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent=company==='badie'?'Conectar Badie':'Conectar Suría';}
+ }
+}
+
+function chessLogout(company){
+ saveChessSession(company,null);
+}
+
+function detectChessCompanyFromRec(r){
+ if(!r)return null;
+ const prov=String(r.proveedor||r.razon_social||r.nombre_proveedor||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ if(prov.includes('SURIA'))return 'suria';
+ if(prov.includes('BADIE'))return 'badie';
+ return null;
+}
+
+function parseChessFacturaNumber(raw){
+ const s=String(raw||'').toUpperCase().trim();
+ // Ej: "FACTURA A-00003-00098590", "A-00003-00098590", "FC A 0003-00098590"
+ const m=s.match(/([ABC])\s*[-\s]?\s*(\d{1,5})\s*[-\s]\s*(\d{1,8})/);
+ if(!m)return null;
+ return {
+  pcLetra:m[1],
+  piSerie:Number(m[2]),
+  piNrodoc:Number(m[3])
+ };
+}
+
+function _formatChessMoney(v){
+ const n=Number(v||0);
+ return n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+async function openVDetChessValidation(){
+ const r=vDetViewer?.currentRec;
+ if(!r)return;
+ const company=detectChessCompanyFromRec(r);
+ if(!company){
+  alert('Esta planilla no corresponde a Suría S.A. ni Badie S.A.');
+  return;
+ }
+ const label=company==='badie'?'Badie S.A.':'Suría S.A.';
+ if(!chessSessions[company]?.cookie){
+  alert(`Primero conectá tu cuenta de Chess ${label} en Conexiones.`);
+  if(typeof openConexionesModal==='function')openConexionesModal();
+  else show('conexionesModal');
+  return;
+ }
+ const rawNum=r.numero_documento||r.comprobante||r.factura||$('vDetTitle')?.textContent||'';
+ const parsed=parseChessFacturaNumber(rawNum);
+ if(!parsed){
+  alert(`No se pudo detectar letra, punto de venta y número de factura en: "${rawNum}".`);
+  return;
+ }
+
+ $('chessCmpTitle').textContent=`Chess ${label} · Factura ${parsed.pcLetra}-${String(parsed.piSerie).padStart(5,'0')}-${String(parsed.piNrodoc).padStart(8,'0')}`;
+ $('chessCmpSub').textContent='Consultando comprobante en Chess ERP…';
+ $('chessCmpMeta').innerHTML='';
+ $('chessCmpRows').innerHTML='';
+ $('chessCmpError').textContent='';
+ show('chessCompareModal');
+
+ try{
+  const data=await chessProxyCall({
+   action:'consultar_comprobante',
+   company,
+   cookie:chessSessions[company].cookie,
+   piEmp:1,
+   pcIddocu:'FCVTA',
+   pcLetra:parsed.pcLetra,
+   piSerie:parsed.piSerie,
+   piNrodoc:parsed.piNrodoc
+  });
+  const cab=data.cabecera||{};
+  const lines=Array.isArray(data.lineas)?data.lineas:[];
+  const estadoTxt=cab.anulado?'ANULADA':(cab.rechazado?'RECHAZADA':'OK');
+  $('chessCmpSub').textContent=`${cab.dsempresa||label} → ${cab.nomcli||'—'} · Fecha: ${cab.fechafac||'—'}`;
+  $('chessCmpMeta').innerHTML=`
+   <span class="pill ${cab.anulado||cab.rechazado?'inactive':''}">${esc(estadoTxt)}</span>
+   <span class="pill na">Neto grav.: $ ${_formatChessMoney(cab.netogra)}</span>
+   <span class="pill na">IVA: $ ${_formatChessMoney(Number(cab.iva1||0)+Number(cab.iva2||0))}</span>
+   <span class="pill">Total: $ ${_formatChessMoney(cab.valtot)}</span>
+   <span class="pill na">${lines.length} línea(s)</span>
+  `;
+  if(!lines.length){
+   $('chessCmpRows').innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">El comprobante no devolvió líneas.</td></tr>';
+   return;
+  }
+  $('chessCmpRows').innerHTML=lines.map(ln=>{
+   const factor=Number(ln._packFactor||1);
+   const bultos=Number(ln.cant||0);
+   const resto=Number(ln.resto||0);
+   const bultoTxt=resto>0?`${bultos} + ${resto} u.`:String(bultos);
+   const factorBadge=factor>1?`<span class="pill na">×${factor}</span>`:'—';
+   const unidades=Number(ln._unidadesEstimadas??bultos);
+   return `
+    <tr>
+     <td class="code">${esc(ln.codart||'')}</td>
+     <td><strong>${esc(ln.descrip||'')}</strong></td>
+     <td style="text-align:right">${esc(bultoTxt)}</td>
+     <td style="text-align:center">${factorBadge}</td>
+     <td style="text-align:right;font-weight:800;color:var(--accent)">${formatQty(unidades)}</td>
+     <td style="text-align:right">$ ${_formatChessMoney(ln.netogra)}</td>
+    </tr>
+   `;
+  }).join('');
+ }catch(e){
+  if(e.authExpired){
+   saveChessSession(company,null);
+  }
+  $('chessCmpSub').textContent='No se pudo consultar el comprobante.';
+  $('chessCmpError').textContent=e.message||String(e);
+ }
+}
+
+['suria','badie'].forEach(c=>{
+ loadChessSession(c);
+ const ids=_chessUiIds(c);
+ if($(ids.loginBtn))$(ids.loginBtn).addEventListener('click',()=>chessLogin(c));
+ if($(ids.logoutBtn))$(ids.logoutBtn).addEventListener('click',()=>chessLogout(c));
+});
+if($('vDetChessBtn'))$('vDetChessBtn').addEventListener('click',openVDetChessValidation);
 
 cfgLoad();
 </script>
