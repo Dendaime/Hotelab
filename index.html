@@ -776,6 +776,15 @@ html[data-theme="dark"] .cronoDayCell.holiday{background:#361f22}
 .vDetDocTab{padding:4px 10px!important;font-size:11.5px!important;border-radius:8px!important;background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line)!important;font-weight:600}
 .vDetDocTab:hover{background:var(--hover-bg)!important;border-color:var(--hover-border)!important;color:var(--hover-ink)!important}
 .vDetDocTab.active{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+.vDetChessView{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--panel);overflow:hidden;padding:12px;gap:10px;user-select:text;touch-action:auto}
+.vDetChessView[hidden]{display:none!important}
+.vDetChessMeta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.vDetChessSub{font-size:12px;color:var(--muted);line-height:1.35}
+.vDetChessTableWrap{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.vDetChessTableWrap table{width:100%;border-collapse:collapse;min-width:460px;font-size:12px}
+.vDetChessTableWrap th{position:sticky;top:0;z-index:1;background:var(--panel2);padding:7px 9px;font-size:10.5px}
+.vDetChessTableWrap td{padding:7px 9px;border-top:1px solid var(--line);font-size:12px}
+.vDetChessErr{color:var(--danger);font-size:12.5px;font-weight:600;padding:8px 0}
 .vDetViewerBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-shrink:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .vDetDocName{font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
 .vDetViewerCtrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -4790,6 +4799,26 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
      <div id="vDetNoDoc" class="vDetEmpty">
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:.55"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
       <span>Sin comprobante adjunto en esta planilla.</span>
+     </div>
+     <div id="vDetChessView" class="vDetChessView" hidden>
+      <div id="vDetChessSub" class="vDetChessSub">Consultando factura en Chess ERP…</div>
+      <div id="vDetChessMeta" class="vDetChessMeta"></div>
+      <div class="vDetChessTableWrap">
+       <table>
+        <thead>
+         <tr>
+          <th>Código</th>
+          <th>Descripción (Chess)</th>
+          <th style="text-align:right">Bultos</th>
+          <th style="text-align:center">Factor</th>
+          <th style="text-align:right">Unid. est.</th>
+          <th style="text-align:right">Neto</th>
+         </tr>
+        </thead>
+        <tbody id="vDetChessRows"></tbody>
+       </table>
+      </div>
+      <div id="vDetChessErr" class="vDetChessErr" hidden></div>
      </div>
     </div>
    </div>
@@ -18430,12 +18459,14 @@ function vDetShowActiveDoc(idx){
  const pdfCanvas=$('vDetPdfCanvas');
  const pdf=$('vDetPdfFrame');
  const noDoc=$('vDetNoDoc');
+ const chessView=$('vDetChessView');
 
  vDetViewer.pdfSeq=(vDetViewer.pdfSeq||0)+1;
  vDetViewer.pdfDoc=null;
  vDetViewer.pdfCanvasActive=false;
  if(navEl)navEl.hidden=true;
  if(pdfCanvas)pdfCanvas.hidden=true;
+ if(chessView)chessView.hidden=true;
 
  if(!docs.length){
   vDetViewer.activeIdx=0;
@@ -18461,6 +18492,19 @@ function vDetShowActiveDoc(idx){
   tabsEl.innerHTML=docs.map((d,i)=>`<button type="button" class="vDetDocTab${i===safeIdx?' active':''}" data-vdet-doc-idx="${i}">${esc(d.label)}</button>`).join('');
  }
  if(nameEl)nameEl.textContent=doc.label;
+
+ if(doc.type==='chess'){
+  vDetViewer.isPdf=false;
+  if(ctrlsEl)ctrlsEl.hidden=true;
+  if(openBtn){openBtn.hidden=true;openBtn.removeAttribute('href');}
+  if(img){img.hidden=true;img.removeAttribute('src');}
+  if(pdf){pdf.hidden=true;pdf.removeAttribute('src');}
+  if(noDoc)noDoc.hidden=true;
+  if(chessView)chessView.hidden=false;
+  if(typeof loadVDetChessTab==='function')loadVDetChessTab(vDetViewer.currentRec,doc.company);
+  return;
+ }
+
  if(openBtn){openBtn.href=doc.url;openBtn.hidden=false;}
  if(noDoc)noDoc.hidden=true;
 
@@ -18988,6 +19032,21 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
   {url:r.url_autorizacion_dm,label:'Autorización DM'},
   {url:r.url_comprobante_pago,label:'Comprobante de pago'}
  ].filter(x=>x.url);
+
+ const _chessCompForTab=typeof detectChessCompanyFromRec==='function'?detectChessCompanyFromRec(r):null;
+ if(_chessCompForTab && typeof chessSessions!=='undefined' && chessSessions[_chessCompForTab]?.cookie){
+  const _rawN=r.numero_documento||r.comprobante||r.factura||'';
+  if(typeof parseChessFacturaNumber==='function' && parseChessFacturaNumber(_rawN)){
+   vDetViewer.docs.push({type:'chess',label:'Chess',company:_chessCompForTab});
+  }
+  const _pk=getVestaRecordKey(r);
+  if(_pk && typeof _shouldAutoChessReconcile==='function' && _shouldAutoChessReconcile(r) && !vestaReconInFlight.has(`chess_open:${_pk}`)){
+   vestaReconInFlight.add(`chess_open:${_pk}`);
+   reconcileSingleVestaRecepcion(r,{force:true})
+    .catch(err=>console.warn('Re-conciliación automática con Chess:',err))
+    .finally(()=>vestaReconInFlight.delete(`chess_open:${_pk}`));
+  }
+ }
 
  if(expired){
   const canRefresh=!_skipAutoRefresh && isVestaUnitConnected(activeVestaUnit) && navigator.onLine;
@@ -20471,6 +20530,8 @@ async function reconcileVestaWithChessData(r,chessData,{unit=null,company='suria
   assignVestaCategory(r,targetCat.id);
  }
 
+ if(typeof _markChessReconciled==='function')_markChessReconciled(planillaKey);
+
  if(vestaCurrentDetailKey===planillaKey){
   applyVestaItemMarksToDom($('vDetItemsRows'));
   updateVDetReconBanner(r);
@@ -20505,16 +20566,18 @@ async function reconcileSingleVestaRecepcion(r,{force=false,unit=null}={}){
   const parsed=typeof parseChessFacturaNumber==='function'?parseChessFacturaNumber(rawNum):null;
   if(parsed){
    try{
-    const chessData=await chessProxyCall({
-     action:'consultar_comprobante',
-     company:chessComp,
-     cookie:chessSessions[chessComp].cookie,
-     piEmp:1,
-     pcIddocu:'FCVTA',
-     pcLetra:parsed.pcLetra,
-     piSerie:parsed.piSerie,
-     piNrodoc:parsed.piNrodoc
-    });
+    const chessData=typeof fetchChessInvoiceCached==='function'
+     ? await fetchChessInvoiceCached(chessComp,parsed,false)
+     : await chessProxyCall({
+        action:'consultar_comprobante',
+        company:chessComp,
+        cookie:chessSessions[chessComp].cookie,
+        piEmp:1,
+        pcIddocu:'FCVTA',
+        pcLetra:parsed.pcLetra,
+        piSerie:parsed.piSerie,
+        piNrodoc:parsed.piNrodoc
+       });
     if(Array.isArray(chessData?.lineas) && chessData.lineas.length>0){
      return await reconcileVestaWithChessData(r,chessData,{unit:u,company:chessComp});
     }
@@ -20677,20 +20740,22 @@ function enqueueVestaAutoReconciliaciones(rows){
   }
  });
 
- // 2) Cola IA en segundo plano para planillas con comprobante y sin categoría
+  // 2) Cola en segundo plano: sin categoría o planillas Suría/Badie conciliadas previamente con IA (para re-conciliar con Chess)
  if(typeof aiCallEdge!=='function' || !navigator.onLine)return;
  const existingQueueKeys=new Set(vestaReconQueueItems.map(x=>x.queueKey));
  const candidates=[];
  rows.forEach(r=>{
   const recKey=getVestaRecordKey(r);
-  if(!recKey || acgmAuditMeta[recKey]?.catId)return;
+  if(!recKey)return;
+  const needsChessRe=(typeof _shouldAutoChessReconcile==='function') && _shouldAutoChessReconcile(r);
+  if(!needsChessRe && acgmAuditMeta[recKey]?.catId)return;
   const hasDoc=!!(String(r.url_comprobante||'').trim() || String(r.url_factura_pago||'').trim());
-  if(!hasDoc)return;
-  if(typeof vestaRecordHasExpiredSignedUrl==='function' && vestaRecordHasExpiredSignedUrl(r))return;
+  if(!needsChessRe && !hasDoc)return;
+  if(!needsChessRe && typeof vestaRecordHasExpiredSignedUrl==='function' && vestaRecordHasExpiredSignedUrl(r))return;
   const queueKey=`${unit}:${recKey}`;
   if(vestaReconFailedKeys.has(queueKey))return;
   if(vestaReconInFlight.has(queueKey) || existingQueueKeys.has(queueKey))return;
-  candidates.push({r,unit,recKey,queueKey});
+  candidates.push({r,unit,recKey,queueKey,forceChess:needsChessRe});
  });
  if(!candidates.length)return;
  candidates.sort((a,b)=>{
@@ -20725,9 +20790,9 @@ async function runVestaAutoReconciliacionesQueue(){
     break;
    }
    const entry=vestaReconQueueItems.shift();
-   const {r,unit,recKey,queueKey}=entry;
+   const {r,unit,recKey,queueKey,forceChess}=entry;
    vestaReconQueueSet.delete(queueKey);
-   if(!recKey || acgmAuditMeta[recKey]?.catId){
+   if(!recKey || (!forceChess && acgmAuditMeta[recKey]?.catId)){
     vestaReconQueueDoneCount++;
     updateVestaReconQueueUI();
     continue;
@@ -20735,7 +20800,7 @@ async function runVestaAutoReconciliacionesQueue(){
    vestaReconInFlight.add(queueKey);
    updateVestaReconQueueUI();
    try{
-    await reconcileSingleVestaRecepcion(r,{force:false,unit});
+    await reconcileSingleVestaRecepcion(r,{force:Boolean(forceChess),unit});
    }catch(err){
     const msg=String(err?.message||err||'');
     if(/Falta el historial de mensajes|contents/i.test(msg)){
@@ -35010,6 +35075,10 @@ async function chessLogin(company){
    connectedAt:new Date().toISOString()
   });
   if($(ids.pass))$(ids.pass).value='';
+  if(typeof enqueueVestaAutoReconciliaciones==='function'){
+   const rowsToCheck=(typeof vestaRawRows!=='undefined' && Array.isArray(vestaRawRows) && vestaRawRows.length)?vestaRawRows:[];
+   if(rowsToCheck.length)enqueueVestaAutoReconciliaciones(rowsToCheck);
+  }
  }catch(e){
   alert(`No se pudo conectar a Chess ${ids.label}: `+(e.message||e));
  }finally{
@@ -35046,7 +35115,141 @@ function _formatChessMoney(v){
  return n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 
-async function openVDetChessValidation(prefetchedData=null){
+const _chessInvoiceCache=new Map();
+const CHESS_RECONCILED_KEYS_STORAGE='hotelab_chess_reconciled_keys_v1';
+const _chessReconciledSet=new Set((()=>{
+ try{
+  const raw=localStorage.getItem(CHESS_RECONCILED_KEYS_STORAGE);
+  const arr=raw?JSON.parse(raw):[];
+  return Array.isArray(arr)?arr:[];
+ }catch{return [];}
+})());
+
+function _markChessReconciled(planillaKey){
+ if(!planillaKey)return;
+ _chessReconciledSet.add(planillaKey);
+ try{localStorage.setItem(CHESS_RECONCILED_KEYS_STORAGE,JSON.stringify([..._chessReconciledSet]));}catch{}
+}
+
+function _getChessCacheKey(company,parsed){
+ return `${company}:${parsed.pcLetra}:${parsed.piSerie}:${parsed.piNrodoc}`;
+}
+
+function _shouldAutoChessReconcile(r){
+ if(!r)return false;
+ const company=detectChessCompanyFromRec(r);
+ if(!company || !chessSessions[company]?.cookie)return false;
+ const rawNum=r.numero_documento||r.comprobante||r.factura||'';
+ if(!parseChessFacturaNumber(rawNum))return false;
+ const planillaKey=getVestaRecordKey(r);
+ if(!planillaKey)return false;
+ if(_chessReconciledSet.has(planillaKey))return false;
+
+ // Si ya tiene una categoría MANUAL del usuario (no auto H), no la pisamos
+ const catId=acgmAuditMeta[planillaKey]?.catId||null;
+ if(catId){
+  const sinObs=typeof ensureVestaAutoCategory==='function'?ensureVestaAutoCategory('sin_observaciones_h'):null;
+  const conDesv=typeof ensureVestaAutoCategory==='function'?ensureVestaAutoCategory('con_desvios_h'):null;
+  const autoIds=new Set([sinObs?.id,conDesv?.id].filter(Boolean));
+  if(autoIds.size && !autoIds.has(catId))return false;
+ }
+ return true;
+}
+
+async function fetchChessInvoiceCached(company,parsed,forceFresh=false){
+ const cKey=_getChessCacheKey(company,parsed);
+ if(!forceFresh && _chessInvoiceCache.has(cKey))return _chessInvoiceCache.get(cKey);
+ const data=await chessProxyCall({
+  action:'consultar_comprobante',
+  company,
+  cookie:chessSessions[company].cookie,
+  piEmp:1,
+  pcIddocu:'FCVTA',
+  pcLetra:parsed.pcLetra,
+  piSerie:parsed.piSerie,
+  piNrodoc:parsed.piNrodoc
+ });
+ _chessInvoiceCache.set(cKey,data);
+ return data;
+}
+
+function _renderChessLinesInto(subEl,metaEl,rowsEl,errEl,data,label){
+ const cab=data?.cabecera||{};
+ const lines=Array.isArray(data?.lineas)?data.lineas:[];
+ const estadoTxt=cab.anulado?'ANULADA':(cab.rechazado?'RECHAZADA':'OK');
+ if(subEl)subEl.textContent=`${cab.dsempresa||label} → ${cab.nomcli||'—'} · Fecha: ${cab.fechafac||'—'}`;
+ if(metaEl){
+  metaEl.innerHTML=`
+   <span class="pill ${cab.anulado||cab.rechazado?'inactive':''}">${esc(estadoTxt)}</span>
+   <span class="pill na">Neto: $ ${_formatChessMoney(cab.netogra)}</span>
+   <span class="pill na">IVA: $ ${_formatChessMoney(Number(cab.iva1||0)+Number(cab.iva2||0))}</span>
+   <span class="pill">Total: $ ${_formatChessMoney(cab.valtot)}</span>
+   <span class="pill na">${lines.length} ítem(s)</span>
+  `;
+ }
+ if(errEl){errEl.hidden=true;errEl.textContent='';}
+ if(!rowsEl)return;
+ if(!lines.length){
+  rowsEl.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">El comprobante no devolvió líneas en Chess.</td></tr>';
+  return;
+ }
+ rowsEl.innerHTML=lines.map(ln=>{
+  const factor=Number(ln._packFactor||1);
+  const bultos=Number(ln.cant||0);
+  const resto=Number(ln.resto||0);
+  const bultoTxt=resto>0?`${bultos} + ${resto} u.`:String(bultos);
+  const factorBadge=factor>1?`<span class="pill na">×${factor}</span>`:'—';
+  const unidades=Number(ln._unidadesEstimadas??bultos);
+  return `
+   <tr>
+    <td class="code">${esc(ln.codart||'')}</td>
+    <td><strong>${esc(ln.descrip||'')}</strong></td>
+    <td style="text-align:right">${esc(bultoTxt)}</td>
+    <td style="text-align:center">${factorBadge}</td>
+    <td style="text-align:right;font-weight:800;color:var(--accent)">${formatQty(unidades)}</td>
+    <td style="text-align:right">$ ${_formatChessMoney(ln.netogra)}</td>
+   </tr>
+  `;
+ }).join('');
+}
+
+async function loadVDetChessTab(r,company){
+ const subEl=$('vDetChessSub');
+ const metaEl=$('vDetChessMeta');
+ const rowsEl=$('vDetChessRows');
+ const errEl=$('vDetChessErr');
+ if(!r)return;
+ const comp=company||detectChessCompanyFromRec(r);
+ if(!comp || !chessSessions[comp]?.cookie){
+  if(subEl)subEl.textContent='Conectá tu cuenta de Chess en Conexiones para ver el detalle.';
+  if(metaEl)metaEl.innerHTML='';
+  if(rowsEl)rowsEl.innerHTML='';
+  return;
+ }
+ const label=comp==='badie'?'Badie S.A.':'Suría S.A.';
+ const rawNum=r.numero_documento||r.comprobante||r.factura||$('vDetTitle')?.textContent||'';
+ const parsed=parseChessFacturaNumber(rawNum);
+ if(!parsed){
+  if(subEl)subEl.textContent=`No se pudo interpretar el número de factura: "${rawNum}".`;
+  if(metaEl)metaEl.innerHTML='';
+  if(rowsEl)rowsEl.innerHTML='';
+  return;
+ }
+ if(subEl)subEl.textContent=`Consultando factura ${parsed.pcLetra}-${String(parsed.piSerie).padStart(5,'0')}-${String(parsed.piNrodoc).padStart(8,'0')} en Chess ${label}…`;
+ if(metaEl)metaEl.innerHTML='';
+ if(rowsEl)rowsEl.innerHTML='';
+ if(errEl){errEl.hidden=true;errEl.textContent='';}
+ try{
+  const data=await fetchChessInvoiceCached(comp,parsed,false);
+  _renderChessLinesInto(subEl,metaEl,rowsEl,errEl,data,label);
+ }catch(e){
+  if(e.authExpired)saveChessSession(comp,null);
+  if(subEl)subEl.textContent='No se encontró el comprobante en Chess ERP.';
+  if(errEl){errEl.hidden=false;errEl.textContent=e.message||String(e);}
+ }
+}
+
+async function openVDetChessValidation(){
  const r=vDetViewer?.currentRec;
  if(!r)return;
  const company=detectChessCompanyFromRec(r);
@@ -35055,83 +35258,34 @@ async function openVDetChessValidation(prefetchedData=null){
   return;
  }
  const label=company==='badie'?'Badie S.A.':'Suría S.A.';
- if(!prefetchedData && !chessSessions[company]?.cookie){
+ if(!chessSessions[company]?.cookie){
   alert(`Primero conectá tu cuenta de Chess ${label} en Conexiones.`);
   if(typeof openConexionesModal==='function')openConexionesModal();
   else show('conexionesModal');
   return;
  }
- const rawNum=r.numero_documento||r.comprobante||r.factura||$('vDetTitle')?.textContent||'';
- const parsed=parseChessFacturaNumber(rawNum);
- if(!parsed){
-  alert(`No se pudo detectar letra, punto de venta y número de factura en: "${rawNum}".`);
-  return;
- }
-
- $('chessCmpTitle').textContent=`Chess ${label} · Factura ${parsed.pcLetra}-${String(parsed.piSerie).padStart(5,'0')}-${String(parsed.piNrodoc).padStart(8,'0')}`;
- $('chessCmpSub').textContent='Consultando comprobante en Chess ERP…';
- $('chessCmpMeta').innerHTML='';
- $('chessCmpRows').innerHTML='';
- $('chessCmpError').textContent='';
- show('chessCompareModal');
-
+ const btn=$('vDetChessBtn');
+ const prevText=btn?btn.textContent:'Validar Chess';
+ if(btn){btn.disabled=true;btn.textContent='Validando…';}
  try{
-  const data=prefetchedData||await chessProxyCall({
-   action:'consultar_comprobante',
-   company,
-   cookie:chessSessions[company].cookie,
-   piEmp:1,
-   pcIddocu:'FCVTA',
-   pcLetra:parsed.pcLetra,
-   piSerie:parsed.piSerie,
-   piNrodoc:parsed.piNrodoc
-  });
-  const cab=data.cabecera||{};
-  const lines=Array.isArray(data.lineas)?data.lineas:[];
-  if(lines.length && typeof reconcileVestaWithChessData==='function'){
-   try{
-    await reconcileVestaWithChessData(r,data,{company});
-   }catch(recErr){
-    console.warn('Error aplicando cruce Vesta vs Chess:',recErr);
-   }
+  const res=await reconcileSingleVestaRecepcion(r,{force:true});
+  if(btn){
+   btn.textContent=res?.source==='chess'?'✓ Validado Chess':'Validado con IA';
+   setTimeout(()=>{
+    if($('vDetChessBtn'))$('vDetChessBtn').textContent=prevText;
+   },1800);
   }
-  const estadoTxt=cab.anulado?'ANULADA':(cab.rechazado?'RECHAZADA':'OK');
-  $('chessCmpSub').textContent=`${cab.dsempresa||label} → ${cab.nomcli||'—'} · Fecha: ${cab.fechafac||'—'}`;
-  $('chessCmpMeta').innerHTML=`
-   <span class="pill ${cab.anulado||cab.rechazado?'inactive':''}">${esc(estadoTxt)}</span>
-   <span class="pill na">Neto grav.: $ ${_formatChessMoney(cab.netogra)}</span>
-   <span class="pill na">IVA: $ ${_formatChessMoney(Number(cab.iva1||0)+Number(cab.iva2||0))}</span>
-   <span class="pill">Total: $ ${_formatChessMoney(cab.valtot)}</span>
-   <span class="pill na">${lines.length} línea(s)</span>
-  `;
-  if(!lines.length){
-   $('chessCmpRows').innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">El comprobante no devolvió líneas.</td></tr>';
-   return;
+  // Si el tab Chess está abierto, refrescar su vista con los datos recién consultados
+  const curDoc=vDetViewer?.docs?.[vDetViewer.activeIdx];
+  if(curDoc?.type==='chess'){
+   loadVDetChessTab(r,company);
   }
-  $('chessCmpRows').innerHTML=lines.map(ln=>{
-   const factor=Number(ln._packFactor||1);
-   const bultos=Number(ln.cant||0);
-   const resto=Number(ln.resto||0);
-   const bultoTxt=resto>0?`${bultos} + ${resto} u.`:String(bultos);
-   const factorBadge=factor>1?`<span class="pill na">×${factor}</span>`:'—';
-   const unidades=Number(ln._unidadesEstimadas??bultos);
-   return `
-    <tr>
-     <td class="code">${esc(ln.codart||'')}</td>
-     <td><strong>${esc(ln.descrip||'')}</strong></td>
-     <td style="text-align:right">${esc(bultoTxt)}</td>
-     <td style="text-align:center">${factorBadge}</td>
-     <td style="text-align:right;font-weight:800;color:var(--accent)">${formatQty(unidades)}</td>
-     <td style="text-align:right">$ ${_formatChessMoney(ln.netogra)}</td>
-    </tr>
-   `;
-  }).join('');
  }catch(e){
-  if(e.authExpired){
-   saveChessSession(company,null);
-  }
-  $('chessCmpSub').textContent='No se pudo consultar el comprobante.';
-  $('chessCmpError').textContent=e.message||String(e);
+  if(e.authExpired)saveChessSession(company,null);
+  alert('No se pudo validar contra Chess: '+(e.message||e));
+  if(btn)btn.textContent=prevText;
+ }finally{
+  if(btn)btn.disabled=false;
  }
 }
 
