@@ -1470,6 +1470,9 @@ html[data-theme="dark"] .vDetAiReason{color:#fbbf24}
 .vDetReconBtn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:9px;border:1px solid var(--accent2);background:var(--panel);color:var(--accent2);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .14s,color .14s}
 .vDetReconBtn:hover{background:var(--accent2);color:#fff}
 .vDetReconBtn:disabled{opacity:.55;cursor:wait}
+.vDetChessBtn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:9px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .14s,color .14s}
+.vDetChessBtn:hover{background:var(--accent);color:#fff}
+.vDetChessBtn:disabled{opacity:.55;cursor:wait}
 .vDetReconBanner{font-size:11.5px;padding:7px 10px;border-top:1px solid var(--line);background:var(--panel2);color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .vDetReconBanner.warn{background:#fff7ed;color:#9a3412;border-top-color:#fed7aa}
 html[data-theme="dark"] .vDetReconBanner.warn{background:#331e0e;color:#fdba74;border-top-color:#7c2d12}
@@ -4680,7 +4683,10 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
     <p id="vDetMeta">—</p>
    </div>
    <div class="vDetHeadActs">
-    <button type="button" class="secondary sm" id="vDetChessBtn" hidden title="Validar factura directamente en Chess ERP">Validar Chess</button>
+    <button type="button" class="vDetChessBtn" id="vDetChessBtn" hidden title="Validar factura directamente en Chess ERP">
+     <span class="vDetAiHBadge" style="margin:0;width:15px;height:15px;font-size:9.5px;background:var(--accent);color:#fff">C</span>
+     <span>Validar Chess</span>
+    </button>
     <button type="button" class="vDetReconBtn" id="vDetReconBtn" title="Cruzar ítems registrados contra el comprobante usando IA de Hotelab">
      <span class="vDetAiHBadge green" style="margin:0;width:15px;height:15px;font-size:9.5px">H</span>
      <span>Conciliar IA</span>
@@ -19000,7 +19006,10 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
   const chessComp=typeof detectChessCompanyFromRec==='function'?detectChessCompanyFromRec(r):null;
   $('vDetChessBtn').hidden=!chessComp;
   if(chessComp){
-   $('vDetChessBtn').textContent=chessComp==='badie'?'Validar Chess (Badie)':'Validar Chess (Suría)';
+   const sp=$('vDetChessBtn').querySelector('span:last-child');
+   const lbl=chessComp==='badie'?'Validar Chess (Badie)':'Validar Chess (Suría)';
+   if(sp)sp.textContent=lbl;
+   else $('vDetChessBtn').textContent=lbl;
   }
  }
 
@@ -20579,7 +20588,13 @@ async function reconcileSingleVestaRecepcion(r,{force=false,unit=null}={}){
         piNrodoc:parsed.piNrodoc
        });
     if(Array.isArray(chessData?.lineas) && chessData.lineas.length>0){
-     return await reconcileVestaWithChessData(r,chessData,{unit:u,company:chessComp});
+     const dateCheck=(typeof checkChessInvoiceDateDiff==='function')
+      ? checkChessInvoiceDateDiff(r,chessData,30)
+      : {ok:true};
+     if(dateCheck.ok){
+      return await reconcileVestaWithChessData(r,chessData,{unit:u,company:chessComp});
+     }
+     console.warn(`Factura de Chess descartada por diferencia de fecha (${dateCheck.diffDays} días): Chess ${dateCheck.chessDate} vs Vesta ${dateCheck.vestaDate}. Cayendo a IA.`);
     }
    }catch(chessErr){
     if(chessErr?.authExpired && typeof saveChessSession==='function')saveChessSession(chessComp,null);
@@ -35173,11 +35188,53 @@ async function fetchChessInvoiceCached(company,parsed,forceFresh=false){
  return data;
 }
 
-function _renderChessLinesInto(subEl,metaEl,rowsEl,errEl,data,label){
+function _parseIsoDayMs(raw){
+ const m=String(raw||'').match(/(\d{4})-(\d{2})-(\d{2})/);
+ if(!m)return null;
+ return Date.UTC(Number(m[1]),Number(m[2])-1,Number(m[3]));
+}
+
+function checkChessInvoiceDateDiff(r,chessData,maxDays=30){
+ const cab=chessData?.cabecera||{};
+ const chessDateStr=String(cab.fechafac||cab.fecpedido||cab.fecentre||'').slice(0,10);
+ const vestaDateStr=String(r?.fecha_documento||r?.fecha_recepcion||'').slice(0,10);
+ const cMs=_parseIsoDayMs(chessDateStr);
+ const vMs=_parseIsoDayMs(vestaDateStr);
+ if(cMs===null || vMs===null){
+  return {ok:true,diffDays:null,chessDate:chessDateStr||'—',vestaDate:vestaDateStr||'—'};
+ }
+ const diffDays=Math.round(Math.abs(vMs-cMs)/86400000);
+ return {
+  ok:diffDays<=maxDays,
+  diffDays,
+  chessDate:chessDateStr,
+  vestaDate:vestaDateStr
+ };
+}
+
+function _formatChessDocFull(cab,parsed){
+ const letra=String(cab?.letra||parsed?.pcLetra||'A').toUpperCase();
+ const serie=String(cab?.serie??parsed?.piSerie??0).padStart(5,'0');
+ const nro=String(cab?.nrodoc??parsed?.piNrodoc??0).padStart(8,'0');
+ const tipo=String(cab?.dsdocumento||cab?.iddocumento||'FACTURA').toUpperCase();
+ return `${tipo} ${letra}-${serie}-${nro}`;
+}
+
+function _renderChessLinesInto(subEl,metaEl,rowsEl,errEl,data,label,rec=null,parsed=null){
  const cab=data?.cabecera||{};
  const lines=Array.isArray(data?.lineas)?data.lineas:[];
  const estadoTxt=cab.anulado?'ANULADA':(cab.rechazado?'RECHAZADA':'OK');
- if(subEl)subEl.textContent=`${cab.dsempresa||label} → ${cab.nomcli||'—'} · Fecha: ${cab.fechafac||'—'}`;
+ const docFull=_formatChessDocFull(cab,parsed);
+ const sucursal=String(cab.dssucursal||cab.desdepo||'').trim();
+ const dateCheck=rec?checkChessInvoiceDateDiff(rec,data,30):{ok:true};
+
+ if(subEl){
+  subEl.innerHTML=`
+   <div style="font-size:13.5px;font-weight:800;color:var(--text);margin-bottom:2px">${esc(docFull)}</div>
+   ${sucursal?`<div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:2px">Sucursal: ${esc(sucursal)}</div>`:''}
+   <div>${esc(cab.dsempresa||label)} → ${esc(cab.nomcli||'—')} · Fecha: <strong>${esc(cab.fechafac||'—')}</strong></div>
+  `;
+ }
  if(metaEl){
   metaEl.innerHTML=`
    <span class="pill ${cab.anulado||cab.rechazado?'inactive':''}">${esc(estadoTxt)}</span>
@@ -35187,7 +35244,15 @@ function _renderChessLinesInto(subEl,metaEl,rowsEl,errEl,data,label){
    <span class="pill na">${lines.length} ítem(s)</span>
   `;
  }
- if(errEl){errEl.hidden=true;errEl.textContent='';}
+ if(errEl){
+  if(!dateCheck.ok){
+   errEl.hidden=false;
+   errEl.textContent=`Comprobante descartado para conciliar: la fecha en Chess (${dateCheck.chessDate}) difiere en ${dateCheck.diffDays} días respecto de la planilla (${dateCheck.vestaDate}, máx. 30 días). Verificá el número de factura cargado en Vesta.`;
+  }else{
+   errEl.hidden=true;
+   errEl.textContent='';
+  }
+ }
  if(!rowsEl)return;
  if(!lines.length){
   rowsEl.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">El comprobante no devolvió líneas en Chess.</td></tr>';
@@ -35241,7 +35306,7 @@ async function loadVDetChessTab(r,company){
  if(errEl){errEl.hidden=true;errEl.textContent='';}
  try{
   const data=await fetchChessInvoiceCached(comp,parsed,false);
-  _renderChessLinesInto(subEl,metaEl,rowsEl,errEl,data,label);
+  _renderChessLinesInto(subEl,metaEl,rowsEl,errEl,data,label,r,parsed);
  }catch(e){
   if(e.authExpired)saveChessSession(comp,null);
   if(subEl)subEl.textContent='No se encontró el comprobante en Chess ERP.';
@@ -35265,17 +35330,16 @@ async function openVDetChessValidation(){
   return;
  }
  const btn=$('vDetChessBtn');
- const prevText=btn?btn.textContent:'Validar Chess';
- if(btn){btn.disabled=true;btn.textContent='Validando…';}
+ const sp=btn?btn.querySelector('span:last-child'):null;
+ const setLbl=txt=>{if(sp)sp.textContent=txt;else if(btn)btn.textContent=txt;};
+ const prevText=sp?sp.textContent:(btn?btn.textContent:'Validar Chess');
+ if(btn){btn.disabled=true;setLbl('Validando…');}
  try{
   const res=await reconcileSingleVestaRecepcion(r,{force:true});
   if(btn){
-   btn.textContent=res?.source==='chess'?'✓ Validado Chess':'Validado con IA';
-   setTimeout(()=>{
-    if($('vDetChessBtn'))$('vDetChessBtn').textContent=prevText;
-   },1800);
+   setLbl(res?.source==='chess'?'✓ Validado Chess':'Validado con IA');
+   setTimeout(()=>setLbl(prevText),1800);
   }
-  // Si el tab Chess está abierto, refrescar su vista con los datos recién consultados
   const curDoc=vDetViewer?.docs?.[vDetViewer.activeIdx];
   if(curDoc?.type==='chess'){
    loadVDetChessTab(r,company);
@@ -35283,7 +35347,7 @@ async function openVDetChessValidation(){
  }catch(e){
   if(e.authExpired)saveChessSession(company,null);
   alert('No se pudo validar contra Chess: '+(e.message||e));
-  if(btn)btn.textContent=prevText;
+  setLbl(prevText);
  }finally{
   if(btn)btn.disabled=false;
  }
