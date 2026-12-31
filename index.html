@@ -5206,6 +5206,44 @@ html[data-theme="dark"] #cortDetModal .vDetCanvas{background:#121b1f}
  </div>
 </div>
 
+<!-- MODAL: CORREGIR NÚMERO SOLO PARA BÚSQUEDA EN CHESS -->
+<div id="chessFixDocModal" class="overlay">
+ <div class="dialog" style="max-width:480px">
+  <button type="button" class="secondary closeDialog" data-close="chessFixDocModal">Cerrar</button>
+  <h2 id="chessFixTitle">Buscar comprobante en Chess</h2>
+  <p id="chessFixReason" style="font-size:13px;color:var(--warn);margin-bottom:8px;font-weight:600"></p>
+  <p id="chessFixMeta" style="font-size:12.5px;color:var(--muted);margin-bottom:12px"></p>
+
+  <div style="display:grid;grid-template-columns:76px 104px 1fr;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px">
+   <div>
+    <label for="chessFixLetra" style="display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase">Letra</label>
+    <select id="chessFixLetra" style="width:100%">
+     <option value="A">A</option>
+     <option value="B">B</option>
+     <option value="C">C</option>
+    </select>
+   </div>
+   <div>
+    <label for="chessFixSerie" style="display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase">Pto. venta</label>
+    <input id="chessFixSerie" type="number" min="1" max="99999" style="width:100%">
+   </div>
+   <div>
+    <label for="chessFixNro" style="display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase">Número</label>
+    <input id="chessFixNro" type="number" min="1" max="99999999" style="width:100%">
+   </div>
+  </div>
+
+  <p style="font-size:11.5px;color:var(--muted);margin-bottom:8px">Este ajuste se usa <b>únicamente para buscar y conciliar en Hotelab</b>. No modifica los datos cargados en Vesta.</p>
+  <div id="chessFixError" class="error" style="min-height:18px;margin-bottom:6px"></div>
+
+  <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
+   <button type="button" class="secondary" id="chessFixUseAiBtn">Usar IA</button>
+   <button type="button" class="secondary" data-close="chessFixDocModal">Cancelar</button>
+   <button type="button" id="chessFixSearchBtn">Buscar y conciliar</button>
+  </div>
+ </div>
+</div>
+
 <div id="newRecuentoModal" class="overlay">
  <div class="dialog" style="max-width:520px">
   <button class="secondary closeDialog" data-close="newRecuentoModal">Cerrar</button>
@@ -19045,7 +19083,7 @@ function openVestaRecepcionDetail(r,navList=null,navIdx=-1,_skipAutoRefresh=fals
  const _chessCompForTab=typeof detectChessCompanyFromRec==='function'?detectChessCompanyFromRec(r):null;
  if(_chessCompForTab && typeof chessSessions!=='undefined' && chessSessions[_chessCompForTab]?.cookie){
   const _rawN=r.numero_documento||r.comprobante||r.factura||'';
-  if(typeof parseChessFacturaNumber==='function' && parseChessFacturaNumber(_rawN)){
+  if(typeof getEffectiveChessParsedNumber==='function'?getEffectiveChessParsedNumber(r):(typeof parseChessFacturaNumber==='function' && parseChessFacturaNumber(_rawN))){
    vDetViewer.docs.push({type:'chess',label:'Chess',company:_chessCompForTab});
   }
   const _pk=getVestaRecordKey(r);
@@ -20572,7 +20610,9 @@ async function reconcileSingleVestaRecepcion(r,{force=false,unit=null}={}){
  const chessComp=typeof detectChessCompanyFromRec==='function'?detectChessCompanyFromRec(r):null;
  if(chessComp && typeof chessSessions!=='undefined' && chessSessions[chessComp]?.cookie && typeof chessProxyCall==='function'){
   const rawNum=r.numero_documento||r.comprobante||r.factura||'';
-  const parsed=typeof parseChessFacturaNumber==='function'?parseChessFacturaNumber(rawNum):null;
+  const parsed=typeof getEffectiveChessParsedNumber==='function'
+   ? getEffectiveChessParsedNumber(r)
+   : (typeof parseChessFacturaNumber==='function'?parseChessFacturaNumber(rawNum):null);
   if(parsed){
    try{
     const chessData=typeof fetchChessInvoiceCached==='function'
@@ -35150,12 +35190,47 @@ function _getChessCacheKey(company,parsed){
  return `${company}:${parsed.pcLetra}:${parsed.piSerie}:${parsed.piNrodoc}`;
 }
 
+const CHESS_DOC_OVERRIDES_STORAGE='hotelab_chess_doc_overrides_v1';
+const _chessDocOverrides=(()=>{
+ try{
+  const raw=localStorage.getItem(CHESS_DOC_OVERRIDES_STORAGE);
+  const parsed=raw?JSON.parse(raw):null;
+  return (parsed && typeof parsed==='object')?parsed:{};
+ }catch{return {};}
+})();
+
+function saveChessDocOverride(planillaKey,parsed){
+ if(!planillaKey || !parsed)return;
+ _chessDocOverrides[planillaKey]={
+  pcLetra:String(parsed.pcLetra||'A').toUpperCase(),
+  piSerie:Number(parsed.piSerie||0),
+  piNrodoc:Number(parsed.piNrodoc||0),
+  savedAt:new Date().toISOString()
+ };
+ try{localStorage.setItem(CHESS_DOC_OVERRIDES_STORAGE,JSON.stringify(_chessDocOverrides));}catch{}
+}
+
+function getEffectiveChessParsedNumber(r){
+ if(!r)return null;
+ const planillaKey=typeof getVestaRecordKey==='function'?getVestaRecordKey(r):'';
+ const ov=planillaKey?_chessDocOverrides[planillaKey]:null;
+ if(ov && ov.piSerie && ov.piNrodoc){
+  return {
+   pcLetra:String(ov.pcLetra||'A').toUpperCase(),
+   piSerie:Number(ov.piSerie),
+   piNrodoc:Number(ov.piNrodoc),
+   _isOverride:true
+  };
+ }
+ const rawNum=r.numero_documento||r.comprobante||r.factura||'';
+ return parseChessFacturaNumber(rawNum);
+}
+
 function _shouldAutoChessReconcile(r){
  if(!r)return false;
  const company=detectChessCompanyFromRec(r);
  if(!company || !chessSessions[company]?.cookie)return false;
- const rawNum=r.numero_documento||r.comprobante||r.factura||'';
- if(!parseChessFacturaNumber(rawNum))return false;
+ if(!getEffectiveChessParsedNumber(r))return false;
  const planillaKey=getVestaRecordKey(r);
  if(!planillaKey)return false;
  if(_chessReconciledSet.has(planillaKey))return false;
@@ -35293,7 +35368,7 @@ async function loadVDetChessTab(r,company){
  }
  const label=comp==='badie'?'Badie S.A.':'Suría S.A.';
  const rawNum=r.numero_documento||r.comprobante||r.factura||$('vDetTitle')?.textContent||'';
- const parsed=parseChessFacturaNumber(rawNum);
+ const parsed=getEffectiveChessParsedNumber(r);
  if(!parsed){
   if(subEl)subEl.textContent=`No se pudo interpretar el número de factura: "${rawNum}".`;
   if(metaEl)metaEl.innerHTML='';
@@ -35314,6 +35389,84 @@ async function loadVDetChessTab(r,company){
  }
 }
 
+let _chessFixCtx=null;
+function openChessFixDocModal(r,company,parsed,reasonText){
+ const label=company==='badie'?'Badie S.A.':'Suría S.A.';
+ const vestaDate=String(r?.fecha_documento||r?.fecha_recepcion||'—').slice(0,10);
+ const origRaw=String(r?.numero_documento||r?.comprobante||r?.factura||'—');
+ _chessFixCtx={r,company};
+
+ if($('chessFixTitle'))$('chessFixTitle').textContent=`Buscar en Chess ${label}`;
+ if($('chessFixReason'))$('chessFixReason').textContent=reasonText||'No se encontró un comprobante válido dentro de los 30 días.';
+ if($('chessFixMeta'))$('chessFixMeta').textContent=`Planilla Vesta: ${origRaw} · Fecha: ${vestaDate}`;
+ if($('chessFixLetra'))$('chessFixLetra').value=parsed?.pcLetra||'A';
+ if($('chessFixSerie'))$('chessFixSerie').value=parsed?.piSerie||'';
+ if($('chessFixNro'))$('chessFixNro').value=parsed?.piNrodoc||'';
+ if($('chessFixError'))$('chessFixError').textContent='';
+ show('chessFixDocModal');
+ setTimeout(()=>{
+  const nroEl=$('chessFixNro');
+  if(nroEl){
+   nroEl.focus();
+   const len=String(nroEl.value||'').length;
+   try{nroEl.setSelectionRange(len,len);}catch{}
+  }
+ },60);
+}
+
+async function runChessFixSearch(){
+ const ctx=_chessFixCtx;
+ if(!ctx?.r)return;
+ const {r,company}=ctx;
+ const label=company==='badie'?'Badie S.A.':'Suría S.A.';
+ const pcLetra=String($('chessFixLetra')?.value||'A').toUpperCase();
+ const piSerie=Number($('chessFixSerie')?.value||0);
+ const piNrodoc=Number($('chessFixNro')?.value||0);
+ const errEl=$('chessFixError');
+ const searchBtn=$('chessFixSearchBtn');
+ if(!piSerie || !piNrodoc){
+  if(errEl)errEl.textContent='Ingresá punto de venta y número de comprobante.';
+  return;
+ }
+ if(errEl)errEl.textContent='';
+ if(searchBtn){searchBtn.disabled=true;searchBtn.textContent='Buscando…';}
+ try{
+  const parsed={pcLetra,piSerie,piNrodoc};
+  const data=await fetchChessInvoiceCached(company,parsed,true);
+  const lines=Array.isArray(data?.lineas)?data.lineas:[];
+  if(!lines.length){
+   if(errEl)errEl.textContent=`Chess ${label} no devolvió ítems para ${pcLetra}-${String(piSerie).padStart(5,'0')}-${String(piNrodoc).padStart(8,'0')}.`;
+   return;
+  }
+  const dateCheck=checkChessInvoiceDateDiff(r,data,30);
+  if(!dateCheck.ok){
+   if(errEl)errEl.textContent=`Encontrado pero con fecha ${dateCheck.chessDate} (${dateCheck.diffDays} días de diferencia, máx. 30). Verificá el número.`;
+   return;
+  }
+
+  // Guardar override SOLO para búsqueda y matcheo en Hotelab (no edita Vesta)
+  const planillaKey=getVestaRecordKey(r);
+  saveChessDocOverride(planillaKey,parsed);
+  await reconcileVestaWithChessData(r,data,{company});
+
+  // Asegurar que la pestaña Chess exista y activarla en el visor derecho
+  if(vDetViewer?.currentRec && getVestaRecordKey(vDetViewer.currentRec)===planillaKey){
+   let chessTabIdx=vDetViewer.docs.findIndex(d=>d.type==='chess');
+   if(chessTabIdx<0){
+    vDetViewer.docs.push({type:'chess',label:'Chess',company});
+    chessTabIdx=vDetViewer.docs.length-1;
+   }
+   vDetShowActiveDoc(chessTabIdx);
+  }
+  hide('chessFixDocModal');
+ }catch(e){
+  if(e.authExpired)saveChessSession(company,null);
+  if(errEl)errEl.textContent=e.message||String(e);
+ }finally{
+  if(searchBtn){searchBtn.disabled=false;searchBtn.textContent='Buscar y conciliar';}
+ }
+}
+
 async function openVDetChessValidation(){
  const r=vDetViewer?.currentRec;
  if(!r)return;
@@ -35329,23 +35482,59 @@ async function openVDetChessValidation(){
   else show('conexionesModal');
   return;
  }
+ const parsed=getEffectiveChessParsedNumber(r);
+ if(!parsed){
+  openChessFixDocModal(r,company,{pcLetra:'A',piSerie:'',piNrodoc:''},'No se pudo interpretar el número de factura cargado en Vesta.');
+  return;
+ }
+
  const btn=$('vDetChessBtn');
  const sp=btn?btn.querySelector('span:last-child'):null;
  const setLbl=txt=>{if(sp)sp.textContent=txt;else if(btn)btn.textContent=txt;};
  const prevText=sp?sp.textContent:(btn?btn.textContent:'Validar Chess');
  if(btn){btn.disabled=true;setLbl('Validando…');}
  try{
-  const res=await reconcileSingleVestaRecepcion(r,{force:true});
-  if(btn){
-   setLbl(res?.source==='chess'?'✓ Validado Chess':'Validado con IA');
-   setTimeout(()=>setLbl(prevText),1800);
+  let data=null;
+  let fetchErr=null;
+  try{
+   data=await fetchChessInvoiceCached(company,parsed,false);
+  }catch(e){
+   if(e.authExpired){
+    saveChessSession(company,null);
+    alert(`La sesión de Chess ${label} expiró. Volvé a conectar en Conexiones.`);
+    return;
+   }
+   fetchErr=e;
   }
+
+  const lines=Array.isArray(data?.lineas)?data.lineas:[];
+  if(fetchErr || !lines.length){
+   openChessFixDocModal(
+    r,company,parsed,
+    `No se encontró el comprobante ${parsed.pcLetra}-${String(parsed.piSerie).padStart(5,'0')}-${String(parsed.piNrodoc).padStart(8,'0')} en Chess ${label}.`
+   );
+   setLbl(prevText);
+   return;
+  }
+
+  const dateCheck=checkChessInvoiceDateDiff(r,data,30);
+  if(!dateCheck.ok){
+   openChessFixDocModal(
+    r,company,parsed,
+    `La fecha en Chess (${dateCheck.chessDate}) difiere en ${dateCheck.diffDays} días respecto de la planilla (${dateCheck.vestaDate}, máx. 30 días).`
+   );
+   setLbl(prevText);
+   return;
+  }
+
+  await reconcileVestaWithChessData(r,data,{company});
+  setLbl('✓ Validado Chess');
+  setTimeout(()=>setLbl(prevText),1800);
   const curDoc=vDetViewer?.docs?.[vDetViewer.activeIdx];
   if(curDoc?.type==='chess'){
    loadVDetChessTab(r,company);
   }
  }catch(e){
-  if(e.authExpired)saveChessSession(company,null);
   alert('No se pudo validar contra Chess: '+(e.message||e));
   setLbl(prevText);
  }finally{
@@ -35360,6 +35549,18 @@ async function openVDetChessValidation(){
  if($(ids.logoutBtn))$(ids.logoutBtn).addEventListener('click',()=>chessLogout(c));
 });
 if($('vDetChessBtn'))$('vDetChessBtn').addEventListener('click',()=>openVDetChessValidation());
+if($('chessFixSearchBtn'))$('chessFixSearchBtn').addEventListener('click',runChessFixSearch);
+if($('chessFixNro'))$('chessFixNro').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runChessFixSearch();}});
+if($('chessFixUseAiBtn'))$('chessFixUseAiBtn').addEventListener('click',async()=>{
+ const ctx=_chessFixCtx;
+ hide('chessFixDocModal');
+ if(!ctx?.r)return;
+ try{
+  await reconcileSingleVestaRecepcion(ctx.r,{force:true});
+ }catch(e){
+  alert('No se pudo conciliar con IA: '+(e.message||e));
+ }
+});
 
 cfgLoad();
 </script>
