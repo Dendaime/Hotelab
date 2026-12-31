@@ -34707,14 +34707,24 @@ function updateChessAuthUI(company){
 }
 
 async function chessProxyCall(payload){
+ const headers={'Content-Type':'application/json'};
+ try{
+  if(typeof SUPABASE_PUBLISHABLE_KEY!=='undefined' && SUPABASE_PUBLISHABLE_KEY){
+   headers['apikey']=SUPABASE_PUBLISHABLE_KEY;
+  }
+  const sess=(typeof sb!=='undefined' && sb?.auth)?(await sb.auth.getSession())?.data?.session:null;
+  const bearer=sess?.access_token||(typeof SUPABASE_PUBLISHABLE_KEY!=='undefined'?SUPABASE_PUBLISHABLE_KEY:'');
+  if(bearer)headers['Authorization']=`Bearer ${bearer}`;
+ }catch{}
  const res=await fetch(CHESS_PROXY_URL,{
   method:'POST',
-  headers:{'Content-Type':'application/json'},
+  headers,
   body:JSON.stringify(payload)
  });
  const data=await res.json().catch(()=>({}));
  if(!res.ok || data.ok===false){
-  const err=new Error(data.error||`Error Chess (HTTP ${res.status})`);
+  const msg=data.error||data.message||`Error Chess (HTTP ${res.status})`;
+  const err=new Error(msg);
   err.authExpired=Boolean(data.authExpired || res.status===401);
   throw err;
  }
