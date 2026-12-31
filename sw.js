@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hotelab-static-v62';
+const CACHE_NAME = 'hotelab-static-v63';
 const IMG_CACHE_NAME = 'hotelab-catalog-imgs-v1';
 const IMG_CACHE_MAX_ENTRIES = 400;
 const STATIC_ASSETS = [

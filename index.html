@@ -21972,9 +21972,37 @@ if($('vDetReconBtn')){
   btn.disabled=true;
   if(sp)sp.textContent='Conciliando…';
   try{
+   const chessComp=typeof detectChessCompanyFromRec==='function'?detectChessCompanyFromRec(r):null;
+   if(chessComp && typeof chessSessions!=='undefined' && chessSessions[chessComp]?.cookie && typeof openVDetChessValidation==='function'){
+    const rawNum=r.numero_documento||r.comprobante||r.factura||$('vDetTitle')?.textContent||'';
+    const parsed=parseChessFacturaNumber(rawNum);
+    if(parsed){
+     try{
+      if(sp)sp.textContent='Consultando Chess…';
+      const data=await chessProxyCall({
+       action:'consultar_comprobante',
+       company:chessComp,
+       cookie:chessSessions[chessComp].cookie,
+       piEmp:1,
+       pcIddocu:'FCVTA',
+       pcLetra:parsed.pcLetra,
+       piSerie:parsed.piSerie,
+       piNrodoc:parsed.piNrodoc
+      });
+      if(Array.isArray(data.lineas) && data.lineas.length>0){
+       await openVDetChessValidation(data);
+       return;
+      }
+     }catch(chessErr){
+      if(chessErr?.authExpired)saveChessSession(chessComp,null);
+      console.warn('No encontrado en Chess, usando conciliación IA:',chessErr);
+     }
+    }
+   }
+   if(sp)sp.textContent='Conciliando IA…';
    await reconcileSingleVestaRecepcion(r,{force:true});
   }catch(e){
-   alert('No se pudo conciliar con IA: '+(e.message||e));
+   alert('No se pudo conciliar: '+(e.message||e));
   }finally{
    btn.disabled=false;
    if(sp)sp.textContent='Conciliar IA';
@@ -34764,7 +34792,7 @@ function chessLogout(company){
 
 function detectChessCompanyFromRec(r){
  if(!r)return null;
- const prov=String(r.proveedor||r.razon_social||r.nombre_proveedor||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const prov=String(r.proveedor_nombre||r.nombre_proveedor||r.proveedor||r.razon_social||$('vDetTitle')?.textContent||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  if(prov.includes('SURIA'))return 'suria';
  if(prov.includes('BADIE'))return 'badie';
  return null;
@@ -34787,7 +34815,7 @@ function _formatChessMoney(v){
  return n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 
-async function openVDetChessValidation(){
+async function openVDetChessValidation(prefetchedData=null){
  const r=vDetViewer?.currentRec;
  if(!r)return;
  const company=detectChessCompanyFromRec(r);
@@ -34796,7 +34824,7 @@ async function openVDetChessValidation(){
   return;
  }
  const label=company==='badie'?'Badie S.A.':'Suría S.A.';
- if(!chessSessions[company]?.cookie){
+ if(!prefetchedData && !chessSessions[company]?.cookie){
   alert(`Primero conectá tu cuenta de Chess ${label} en Conexiones.`);
   if(typeof openConexionesModal==='function')openConexionesModal();
   else show('conexionesModal');
@@ -34817,7 +34845,7 @@ async function openVDetChessValidation(){
  show('chessCompareModal');
 
  try{
-  const data=await chessProxyCall({
+  const data=prefetchedData||await chessProxyCall({
    action:'consultar_comprobante',
    company,
    cookie:chessSessions[company].cookie,
@@ -34875,7 +34903,7 @@ async function openVDetChessValidation(){
  if($(ids.loginBtn))$(ids.loginBtn).addEventListener('click',()=>chessLogin(c));
  if($(ids.logoutBtn))$(ids.logoutBtn).addEventListener('click',()=>chessLogout(c));
 });
-if($('vDetChessBtn'))$('vDetChessBtn').addEventListener('click',openVDetChessValidation);
+if($('vDetChessBtn'))$('vDetChessBtn').addEventListener('click',()=>openVDetChessValidation());
 
 cfgLoad();
 </script>
